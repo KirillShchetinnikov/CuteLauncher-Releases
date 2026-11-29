@@ -1,21 +1,28 @@
 package com.leanbitlab.ltvL;
 
 final class RemoteAdbCommand {
-    static String saveScreenshot(AdbBridge.Shell shell) throws Exception {
+    static String saveScreenshot(AdbBridge.Shell shell, String folder) throws Exception {
         String stamp = java.time.LocalDateTime.now().format(
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS", java.util.Locale.ROOT));
         String name = "CuteLauncher_" + stamp + ".png";
+        String directory = quote(folder);
+        String prepare = folder.equals(RemoteScreenshotSettings.DEFAULT_FOLDER)
+            ? "mkdir -p " + directory + " && " : "";
         // Publish the final name only after screencap has written the whole PNG.
-        shell.execute(bounded("mkdir -p /sdcard/Download && cd /sdcard/Download || exit 1\n"
+        shell.execute(bounded(prepare + "cd " + directory + " || exit 1\n"
             + "tmp=$(mktemp .cutelauncher-XXXXXX) || exit 1\n"
             + "trap 'rm -f \"$tmp\"' EXIT\n"
-            + "test ! -e " + name + " && screencap -p > \"$tmp\" && test -s \"$tmp\" && mv \"$tmp\" " + name));
-        return name;
+            + "screencap -p > \"$tmp\" && test -s \"$tmp\" && test ! -e " + name
+            + " && mv -n \"$tmp\" " + name + " && test ! -e \"$tmp\" && test -f " + name));
+        return folder + "/" + name;
     }
 
     static String bounded(String script) {
         // Quote the script as one argument and keep its output out of the ADB client.
-        return "/system/bin/timeout -k 1s 8s /system/bin/sh -c '"
-            + script.replace("'", "'\\''") + "' >/dev/null 2>&1";
+        return "/system/bin/timeout -k 1s 8s /system/bin/sh -c " + quote(script) + " >/dev/null 2>&1";
+    }
+
+    private static String quote(String value) {
+        return "'" + value.replace("'", "'\\''") + "'";
     }
 }

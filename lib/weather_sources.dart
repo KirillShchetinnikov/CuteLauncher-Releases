@@ -501,9 +501,10 @@ double? _gismeteoTemperature(XmlElement element, String attribute) {
 
 int? _gismeteoCondition(XmlElement element) {
   if (element.getAttribute('ts') == '1') return 211;
+  final intensity = element.getAttribute('pr');
   return switch (element.getAttribute('pt')) {
-    '1' => element.getAttribute('pr') == '3' ? 502 : 500,
-    '2' => 601,
+    '1' => switch (intensity) { '1' => 500, '3' => 502, _ => 501 },
+    '2' => switch (intensity) { '1' => 600, '3' => 602, _ => 601 },
     '3' => 611,
     _ => switch (element.getAttribute('cl')) {
       '0' => 800,
@@ -598,15 +599,36 @@ Map<String, dynamic> normalizeOpenWeather(Map<String, dynamic> current, Map<Stri
 }
 
 int? wmoCondition(dynamic value) => switch (value) {
-  0 => 800, 1 => 801, 2 => 802, 3 => 804, 45 || 48 => 741,
-  51 || 53 || 55 || 56 || 57 => 500, 61 || 63 || 65 || 66 || 67 => 501,
-  71 || 73 || 75 || 77 || 85 || 86 => 601, 80 || 81 || 82 => 521,
-  95 || 96 || 97 || 99 => 211, _ => null,
+  0 => 800,
+  1 => 801,
+  2 => 802,
+  3 => 804,
+  45 || 48 => 741,
+  51 || 53 || 55 || 56 || 57 || 61 => 500,
+  63 => 501,
+  65 => 502,
+  66 || 67 => 511,
+  71 || 77 || 85 => 600,
+  73 => 601,
+  75 || 86 => 602,
+  80 => 520,
+  81 => 521,
+  82 => 522,
+  95 || 96 || 97 || 99 => 211,
+  _ => null,
 };
 int? yandexCondition(dynamic value) => switch (value) {
-  'clear' => 800, 'partly-cloudy' => 801, 'cloudy' => 803, 'overcast' => 804,
-  'light-rain' => 500, 'rain' || 'heavy-rain' => 501, 'showers' => 521,
-  'wet-snow' => 611, 'light-snow' || 'snow' || 'snow-showers' || 'hail' => 601,
+  'clear' => 800,
+  'partly-cloudy' => 801,
+  'cloudy' => 803,
+  'overcast' => 804,
+  'drizzle' || 'light-rain' => 500,
+  'rain' => 501,
+  'heavy-rain' => 502,
+  'showers' => 521,
+  'wet-snow' => 611,
+  'light-snow' => 600,
+  'snow' || 'snow-showers' || 'hail' => 601,
   'thunderstorm' || 'thunderstorm-with-rain' || 'thunderstorm-with-hail' => 211,
   _ => null,
 };
@@ -742,10 +764,22 @@ int? metNorwayCondition(dynamic value) {
   final symbol = value.split('_').first;
   if (symbol.contains('thunder')) return 211;
   if (symbol.contains('sleet')) return 611;
-  if (symbol.contains('snow')) return 601;
-  if (symbol.contains('rain')) return symbol.contains('showers') ? 521 : 501;
+  if (symbol.contains('snow')) {
+    if (symbol.startsWith('heavy')) return 602;
+    if (symbol.startsWith('light')) return 600;
+    return 601;
+  }
+  if (symbol.contains('rain')) {
+    if (symbol.startsWith('heavy')) return 502;
+    if (symbol.startsWith('light')) return 500;
+    return symbol.contains('showers') ? 521 : 501;
+  }
   return switch (symbol) {
-    'clearsky' => 800, 'fair' => 801, 'partlycloudy' => 802,
-    'cloudy' => 804, 'fog' => 741, _ => null,
+    'clearsky' => 800,
+    'fair' => 801,
+    'partlycloudy' => 802,
+    'cloudy' => 804,
+    'fog' => 741,
+    _ => null,
   };
 }

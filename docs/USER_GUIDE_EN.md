@@ -194,6 +194,7 @@ by default. **Section title size** in the same settings lets you choose a size
 from 12 to 40 (default 24), shared across sections or overridden for an individual
 section, including App feeds and Continue Watching. When
 titles are hidden, the control is disabled and the saved size is kept.
+Under **Headings**, **Space below title** reduces the gap above the tiles from 8 to 0 in steps of one logical pixel. Set it for all sections or for an individual section. Tiles keep the space they need to grow and glow on focus.
 Colored category backgrounds
 have Background transparency (0–100%) and Corner radius (0–64) sliders. Adjust them
 for all categories in the home appearance settings or for one category, including
@@ -509,7 +510,7 @@ When sun times are unavailable, the settings show that the landscape is using
 your custom times, initially 08:00 and 20:00. **Night mode** follows that
 feature’s saved schedule. **Custom schedule** always uses the hours you set.
 The first visible solar pixels emerge above the mountains at sunrise, and the last disappear at sunset. Ambient lighting transitions from 40 minutes before sunrise to 40 minutes after it. Evenings pass through sunset and a separate violet twilight before night, 80 minutes after sunset. Transitions shorten on days with little daylight.
-The **Demonstrate changes** button in landscape settings starts at the current time and previews a full day at variable speed: a steady hour passes in about a third of a second, while an hour within the glow takes four seconds. Fast time resumes as soon as the glow ends. Dawn and sunset slow down so the color changes remain visible. The glow spreads across the sky in soft waves from the sunrise or sunset point, strongest near the sun and much weaker on mountains and forest. It starts 10 minutes before sunrise or an hour before sunset and fades out an hour after sunrise or 10 minutes after sunset; the sun already emerges from behind the mountains red-orange and becomes lighter after sunrise. In the evening, it starts turning red 40 minutes before the local sunset and stays red as it disappears behind the mountains. Moderately dense rain falls down and slightly left, parallel to its streaks, and remains visible in both the regular weather effect and the preview. Four pairs follow: summer with clouds, autumn with rain, winter with snow, and spring with fog. Each season appears clear for 2 seconds, followed by its weather effect for 3 seconds. Seasonal images crossfade smoothly in 0.5 seconds. The preview ends automatically after one full run. You can also stop it by pressing **Stop**, leaving the screen, or moving the app to the background. The preview enables weather movement and star rotation even when the normal switches are off, without changing saved settings; sun and moon visibility follows their switch. During the preview, settings are completely hidden. At the top center of the screen, a progress bar without numbers shows the full run, followed by the current effect and simulated time, and a **Stop** button to the right of the caption. Stop or Back cancels the preview and restores the same settings page; Home cancels it and returns to the home screen.
+The **Demonstrate changes** button in landscape settings starts at the current time and previews a full day at variable speed: a steady hour passes in about a third of a second, while an hour within the glow takes four seconds. Fast time resumes as soon as the glow ends. Dawn and sunset slow down so the color changes remain visible. The glow spreads across the sky in soft waves from the sunrise or sunset point, strongest near the sun and much weaker on mountains and forest. It starts 10 minutes before sunrise or an hour before sunset and fades out an hour after sunrise or 10 minutes after sunset; the sun already emerges from behind the mountains red-orange and becomes lighter after sunrise. In the evening, it starts turning red 40 minutes before the local sunset and stays red as it disappears behind the mountains. In the preview, rain falls down and slightly left along its streaks. After the daily cycle, each season starts with two seconds of clear scenery. Each weather scene then plays for three seconds. Summer brings a downpour, a thunderstorm with lightning, and a rainbow. In autumn, cloudy skies turn overcast, followed by wind, drizzle, and rain. Winter progresses from mixed rain and snow to light snowfall, steady snowfall, and a blizzard. In spring, fog gives way to scattered clouds. The caption shows the season, weather, and time. The preview ends automatically after spring. You can also stop it by pressing **Stop**, leaving the screen, or moving the app to the background. The preview enables weather movement and star rotation even when the normal switches are off, without changing saved settings; sun and moon visibility follows their switch. During the preview, settings are completely hidden. At the top center of the screen, a progress bar without numbers shows the full run, followed by the current effect and simulated time, and a **Stop** button to the right of the caption. Stop or Back cancels the preview and restores the same settings page; Home cancels it and returns to the home screen.
 
 Sky colors and landscape lighting change gradually throughout sunrise and sunset. Seasons follow the month and hemisphere: automatic
 selection uses weather coordinates, then Night mode coordinates, then Northern.
@@ -523,6 +524,15 @@ randomly chosen as left or right when the scene is created. Their speeds vary
 slightly; clouds move off-screen and enter from the opposite side.
 Realistic scenes are bundled; time changes their lighting and weather
 is drawn over them.
+
+Scattered clouds leave patches of open sky. Overcast skies dim the light above
+the mountains. Drizzle appears as sparse, short streaks, downpours as dense,
+long streaks, and sleet mixes raindrops with snowflakes. When the source reports
+wind speed, it changes cloud speed and the angle of precipitation. Strong winds
+carry snow sideways. Thunderstorms darken the sky, with occasional lightning
+above the mountains when weather motion is enabled. If the sky clears after rain
+while the sun is low, a rainbow appears opposite the sun and fades over ten
+minutes. Enable **Time of day** and **Rain and snow** to see it.
 
 Wallpaper placement, brightness, saturation, and dimming depend on the source
 and memory-saving mode.
@@ -1461,7 +1471,9 @@ only the request URL, without commands or explanations. Line breaks are removed.
 HTTPS or local HTTP is required. Import errors and cancellation preserve the
 previous URL; the editor masks the address.
 
-Under “Screen and sound”, select “Take screenshot”. With local ADB configured, the button saves the device screen to Downloads. The PNG filename includes the local date and time, for example `CuteLauncher_2026-11-24_19-42-08-135.png`.
+Under “Screen and sound”, assign “Take screenshot” to a short or long press. Screenshots require a configured local ADB connection.
+
+Open “Settings → Launcher features → Take screenshot” to choose a folder in the built-in file browser or enter the absolute path to a folder in shared storage. Screenshots go to Downloads by default. The delay after the assigned press triggers can be 0, 1, 2, 3, 5, 10, 15 or 30 seconds. Choose 0 seconds to capture immediately. A notification shows the full PNG path after saving. The filename includes the local date and time, for example `CuteLauncher_2026-11-24_19-42-08-135.png`.
 
 Under “Automation”, choose “ADB command”. Type a command or import a UTF-8
 `.txt` or `.sh` file up to 64 KB. You can paste a line beginning with `adb shell`

@@ -24,7 +24,7 @@ void main() {
         LandscapeSeason.summer,
       );
       final winter = CaptureDemoFrame(
-        first.timeline.dayDuration + const Duration(seconds: 10),
+        first.timeline.dayDuration + const Duration(seconds: 28),
         start,
       );
       expect(winter.season, LandscapeSeason.winter);
@@ -92,8 +92,8 @@ void main() {
           'Времена года · Лето · 12:00',
         ),
         (
-          LandscapeDemoFrame.weatherStart + const Duration(seconds: 6),
-          'Погода · Дождь · 12:00',
+          LandscapeDemoFrame.dayDuration + const Duration(seconds: 25),
+          'Осень · Дождь · 12:00',
         ),
       ];
       for (final (elapsed, label) in cases) {

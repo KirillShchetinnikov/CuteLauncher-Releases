@@ -62,6 +62,29 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
+    'preserves precipitation intensity from the current observation',
+    () async {
+      final transport = _Transport();
+      final provider = DirectWeatherProvider(transport);
+      for (final (type, intensity, code) in [
+        ('1', '1', 500),
+        ('1', '2', 501),
+        ('1', '3', 502),
+        ('2', '1', 600),
+        ('2', '2', 601),
+        ('2', '3', 602),
+      ]) {
+        transport.forecast = () => _forecastXml.replaceFirst(
+          'pt="3" pr="1"',
+          'pt="$type" pr="$intensity"',
+        );
+        final result = await provider.fetch(_config);
+        expect(result['currentConditionCode'], code);
+      }
+    },
+  );
+
+  test(
     'gets the selected city and seven dated XML forecast days without a key',
     () async {
       final transport = _Transport();

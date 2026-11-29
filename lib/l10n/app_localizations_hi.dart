@@ -10,6 +10,20 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => 'सहेजने का फ़ोल्डर';
+
+  @override
+  String get screenshotDelay => 'स्क्रीनशॉट की देरी';
+
+  @override
+  String get screenshotSettingsSaveFailed =>
+      'स्क्रीनशॉट की सेटिंग सहेजी नहीं जा सकीं।';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'बटन रीमैपर में किसी बटन को «स्क्रीनशॉट लें» क्रिया असाइन करें। इसके लिए स्थानीय ADB कनेक्शन चाहिए।';
+
+  @override
   String get appIconPack => 'ऐप आइकन पैक';
 
   @override
@@ -4139,6 +4153,33 @@ class AppLocalizationsHi extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => 'फुहार';
+
+  @override
+  String get landscapeDemoDownpour => 'मूसलाधार बारिश';
+
+  @override
+  String get landscapeDemoSleet => 'बारिश के साथ बर्फ़';
+
+  @override
+  String get landscapeDemoLightSnow => 'हल्की बर्फ़बारी';
+
+  @override
+  String get landscapeDemoBlizzard => 'बर्फ़ीला तूफ़ान';
+
+  @override
+  String get landscapeDemoScattered => 'छिटपुट बादल';
+
+  @override
+  String get landscapeDemoOvercast => 'घने बादल';
+
+  @override
+  String get landscapeDemoThunderstorm => 'बिजली के साथ तूफ़ान';
+
+  @override
+  String get landscapeDemoRainbow => 'बारिश के बाद इंद्रधनुष';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -6076,6 +6117,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'अनुभाग शीर्षक का आकार';
+
+  @override
+  String get sectionTitleGap => 'शीर्षक के नीचे की जगह';
 
   @override
   String get backupSyncResume => 'सिंक फिर से शुरू करें';

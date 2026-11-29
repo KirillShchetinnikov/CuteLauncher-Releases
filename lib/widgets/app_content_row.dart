@@ -619,7 +619,7 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
             padding: EdgeInsetsDirectional.only(
               start: style.sectionTitleAligned ? _horizontalInset : 16,
               end: style.sectionTitleAligned ? _horizontalInset : 0,
-              bottom: 8,
+              bottom: style.sectionTitles ? style.sectionTitleGap : 8,
             ),
             child: Row(
               children: [

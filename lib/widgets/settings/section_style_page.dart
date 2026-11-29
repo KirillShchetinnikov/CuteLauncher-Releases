@@ -122,6 +122,9 @@ class SectionStylePage extends StatelessWidget {
           number('sectionTitleSize', l.sectionTitleSize, a.sectionTitleSize, [
             for (var n = 12; n <= 40; n++) n,
           ]),
+          number('sectionTitleGap', l.sectionTitleGap, a.sectionTitleGap.round(), [
+            for (var n = 0; n <= 8; n++) n,
+          ]),
           toggle('sectionIcons', l.homeSectionIcons, a.sectionIcons),
           if (categoryId != null)
             _SectionIconChoice(
@@ -195,6 +198,7 @@ class SectionStylePage extends StatelessWidget {
           onReset: () => s.resetFields([
             'sectionTitles',
             'sectionTitleSize',
+            'sectionTitleGap',
             'sectionTitleAligned',
             'sectionIcons',
             if (categoryId != null) 'sectionPadding',

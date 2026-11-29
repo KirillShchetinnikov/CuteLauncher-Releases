@@ -72,6 +72,7 @@ class TileAppearance {
     'contentUseSourceLabels' => contentUseSourceLabels,
     'sectionTitles' => sectionTitles,
     'sectionTitleSize' => sectionTitleSize,
+    'sectionTitleGap' => sectionTitleGap,
     'sectionTitleAligned' => sectionTitleAligned,
     'sectionIcons' => sectionIcons,
     'sectionPadding' => number(key) ?? 0,
@@ -126,6 +127,7 @@ class TileAppearance {
   }
   bool get sectionTitles => values['sectionTitles'] != false;
   double get sectionTitleSize => number('sectionTitleSize') ?? 24;
+  double get sectionTitleGap => number('sectionTitleGap') ?? 8;
   bool get sectionTitleAligned => values['sectionTitleAligned'] == true;
   bool get sectionIcons => values['sectionIcons'] == true;
   bool get active => _tileStyleActive ??
@@ -303,7 +305,7 @@ class TileAppearance {
       'sectionSpacing': (0, _legacySectionGapOffset + 96),
       'sectionPadding': (0, 64), 'inactiveOpacity': (0, 1),
       'sectionOpacity': (0, 1), 'sectionRadius': (0, 64),
-      'sectionTitleSize': (12, 40),
+      'sectionTitleSize': (12, 40), 'sectionTitleGap': (0, 8),
       'radius': (0, 100),
       'horizontalGap': (0, 48),
       'verticalGap': (0, 48),

@@ -10,6 +10,18 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => '保存文件夹';
+
+  @override
+  String get screenshotDelay => '截图延迟';
+
+  @override
+  String get screenshotSettingsSaveFailed => '无法保存截图设置。';
+
+  @override
+  String get screenshotSettingsHelp => '在按键重映射中将“截屏”分配给一个按键。需要本地 ADB 连接。';
+
+  @override
   String get appIconPack => '应用图标包';
 
   @override
@@ -3960,6 +3972,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => '毛毛雨';
+
+  @override
+  String get landscapeDemoDownpour => '倾盆大雨';
+
+  @override
+  String get landscapeDemoSleet => '雨夹雪';
+
+  @override
+  String get landscapeDemoLightSnow => '小雪';
+
+  @override
+  String get landscapeDemoBlizzard => '暴风雪';
+
+  @override
+  String get landscapeDemoScattered => '零散云层';
+
+  @override
+  String get landscapeDemoOvercast => '阴天';
+
+  @override
+  String get landscapeDemoThunderstorm => '雷电交加';
+
+  @override
+  String get landscapeDemoRainbow => '雨后彩虹';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -5823,6 +5862,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sectionTitleSize => '分区标题大小';
+
+  @override
+  String get sectionTitleGap => '标题下方间距';
 
   @override
   String get backupSyncResume => '恢复同步';

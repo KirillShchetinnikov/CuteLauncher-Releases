@@ -46,6 +46,7 @@ abstract final class LauncherDefaults {
     'panelWrapNavigation': true,
     'sectionTitles': true,
     'sectionTitleSize': 24,
+    'sectionTitleGap': 8,
     'sectionIcons': true,
     'sectionTitleAligned': false,
     'noticeWidth': 360,

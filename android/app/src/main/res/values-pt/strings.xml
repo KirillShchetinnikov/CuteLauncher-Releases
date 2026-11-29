@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Captura de ecrã guardada</string>
+    <string name="screenshot_failed">Não foi possível guardar a captura de ecrã. Verifique a ligação ADB local e a pasta de destino.</string>
     <string name="recovery_cleaner_retry">Tentar restaurar apps novamente</string>
     <string name="recovery_cleaner_running">Restaurando estados base…</string>
     <string name="recovery_cleaner_done">Estados base restaurados.</string>

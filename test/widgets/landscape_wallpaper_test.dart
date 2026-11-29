@@ -61,7 +61,7 @@ void main() {
         when(weather.weatherData).thenReturn(WeatherData(currentConditionCode: condition));
         for (final mode in ['normal', 'memory', 'bright', 'demo']) {
           settings.landscapeDemo.value = mode == 'demo'
-              ? LandscapeDemoFrame(LandscapeDemoTimeline(DateTime(2026, 11, 1, 12)).dayDuration + Duration(seconds: 2 + [803, 500, 600, 741].indexOf(condition) * 5), DateTime(2026, 11, 1, 12))
+              ? LandscapeDemoFrame(LandscapeDemoTimeline(DateTime(2026, 11, 1, 12)).dayDuration + Duration(seconds: const {803: 13, 500: 22, 600: 33, 741: 44}[condition]!), DateTime(2026, 11, 1, 12))
               : null;
           await tester.pumpWidget(MultiProvider(
             providers: [

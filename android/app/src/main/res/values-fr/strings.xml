@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Capture d’écran enregistrée</string>
+    <string name="screenshot_failed">Impossible d’enregistrer la capture. Vérifiez la connexion ADB locale et le dossier de destination.</string>
     <string name="recovery_cleaner_retry">Réessayer la restauration des applications</string>
     <string name="recovery_cleaner_running">Restauration des états de base…</string>
     <string name="recovery_cleaner_done">États de base restaurés.</string>

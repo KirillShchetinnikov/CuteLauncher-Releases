@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Screenshot salvato</string>
+    <string name="screenshot_failed">Impossibile salvare lo screenshot. Verifica la connessione ADB locale e la cartella di destinazione.</string>
     <string name="recovery_cleaner_retry">Riprova ripristino app</string>
     <string name="recovery_cleaner_running">Ripristino stati di base…</string>
     <string name="recovery_cleaner_done">Stati di base ripristinati.</string>

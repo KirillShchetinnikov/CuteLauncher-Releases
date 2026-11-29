@@ -30,6 +30,34 @@ Map<String, dynamic> payload() => {
 const config = WeatherConfiguration(source: WeatherSource.openMeteo, latitude: 55.75, longitude: 37.62, location: 'Москва');
 
 void main() {
+  test(
+    'providers preserve current precipitation intensity for the landscape',
+    () {
+      expect([51, 63, 65, 71, 73, 75, 82].map(wmoCondition), [
+        500,
+        501,
+        502,
+        600,
+        601,
+        602,
+        522,
+      ]);
+      expect(
+        ['light-rain', 'rain', 'heavy-rain', 'wet-snow'].map(yandexCondition),
+        [500, 501, 502, 611],
+      );
+      expect(
+        [
+          'lightrain',
+          'heavyrain',
+          'sleet',
+          'heavysnow',
+          'rainandthunder',
+        ].map(metNorwayCondition),
+        [500, 502, 611, 602, 211],
+      );
+    },
+  );
   TestWidgetsFlutterBinding.ensureInitialized();
   test('all supported Open-Meteo fields are requested and parsed regardless of display', () async {
     final response = payload();

@@ -19,6 +19,7 @@ import 'remote_buttons_page.dart';
 import 'remote_battery_settings_page.dart';
 import 'remote_panel_page.dart';
 import 'render_compatibility_tile.dart';
+import 'screenshot_settings_page.dart';
 import 'screensaver_clock_style_page.dart';
 import 'settings_page_layout.dart';
 import 'settings_route.dart';
@@ -60,6 +61,13 @@ class LauncherFunctionsPage extends StatelessWidget {
                 onPressed: () =>
                     Navigator.of(context)
                         .pushNamed(RemoteButtonsPage.routeName),
+              ),
+              FocusableSettingsTile(
+                leading: const Icon(Icons.screenshot_monitor_outlined),
+                title: Text(l.remoteMappingScreenshot),
+                onPressed: () => Navigator.of(context).push(
+                  SettingsRoute(builder: (_) => const ScreenshotSettingsPage()),
+                ),
               ),
               FocusableSettingsTile(
                 leading: const Icon(Icons.filter_none_outlined),

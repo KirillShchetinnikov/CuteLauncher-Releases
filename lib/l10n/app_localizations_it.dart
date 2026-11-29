@@ -10,6 +10,20 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => 'Cartella di destinazione';
+
+  @override
+  String get screenshotDelay => 'Ritardo di acquisizione';
+
+  @override
+  String get screenshotSettingsSaveFailed =>
+      'Impossibile salvare le impostazioni degli screenshot.';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'Assegna «Acquisisci screenshot» a un pulsante nella rimappatura. È necessaria una connessione ADB locale.';
+
+  @override
   String get appIconPack => 'Pacchetto icone delle app';
 
   @override
@@ -4199,6 +4213,33 @@ class AppLocalizationsIt extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => 'Pioviggine';
+
+  @override
+  String get landscapeDemoDownpour => 'Acquazzone';
+
+  @override
+  String get landscapeDemoSleet => 'Nevischio misto a pioggia';
+
+  @override
+  String get landscapeDemoLightSnow => 'Nevicata leggera';
+
+  @override
+  String get landscapeDemoBlizzard => 'Bufera di neve';
+
+  @override
+  String get landscapeDemoScattered => 'Nubi sparse';
+
+  @override
+  String get landscapeDemoOvercast => 'Cielo coperto';
+
+  @override
+  String get landscapeDemoThunderstorm => 'Temporale con fulmini';
+
+  @override
+  String get landscapeDemoRainbow => 'Arcobaleno dopo la pioggia';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -6161,6 +6202,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'Dimensione del titolo della sezione';
+
+  @override
+  String get sectionTitleGap => 'Spazio sotto il titolo';
 
   @override
   String get backupSyncResume => 'Riprendi la sincronizzazione';

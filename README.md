@@ -34,7 +34,7 @@
 
 | Разделы приложений | Осенний пейзаж |
 |---|---|
-| [![Разделы приложений](docs/images/screenshots/06-sections.webp)](docs/images/screenshots/06-sections.webp) | [![Осенний пейзаж](docs/images/screenshots/32-home-autumn.webp)](docs/images/screenshots/32-home-autumn.webp) |
+| [![Разделы приложений](docs/images/screenshots/ru/06-sections.webp)](docs/images/screenshots/ru/06-sections.webp) | [![Осенний пейзаж](docs/images/screenshots/32-home-autumn.webp)](docs/images/screenshots/32-home-autumn.webp) |
 
 | Графитовый градиент | Весенний пейзаж |
 |---|---|
@@ -46,11 +46,11 @@
 
 | Календарь | Календарь с примером прогноза |
 |---|---|
-| [![Календарь](docs/images/screenshots/03-calendar.webp)](docs/images/screenshots/03-calendar.webp) | [![Календарь с примером прогноза](docs/images/screenshots/03-calendar-weather.webp)](docs/images/screenshots/03-calendar-weather.webp) |
+| [![Календарь](docs/images/screenshots/ru/03-calendar.webp)](docs/images/screenshots/ru/03-calendar.webp) | [![Календарь с примером прогноза](docs/images/screenshots/03-calendar-weather.webp)](docs/images/screenshots/03-calendar-weather.webp) |
 
 | Таймер отключения | Система |
 |---|---|
-| [![Таймер отключения](docs/images/screenshots/04-sleep-timer.webp)](docs/images/screenshots/04-sleep-timer.webp) | [![Система](docs/images/screenshots/15-system-widget.webp)](docs/images/screenshots/15-system-widget.webp) |
+| [![Таймер отключения](docs/images/screenshots/ru/04-sleep-timer.webp)](docs/images/screenshots/ru/04-sleep-timer.webp) | [![Система](docs/images/screenshots/15-system-widget.webp)](docs/images/screenshots/15-system-widget.webp) |
 
 | Сеть | Скорость сети |
 |---|---|

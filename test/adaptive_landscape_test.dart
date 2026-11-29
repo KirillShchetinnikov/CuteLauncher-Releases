@@ -9,7 +9,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('demo is 1.5x faster and pairs two seconds of each season with three seconds of weather', () {
+  test('rainbow is short-lived and opposite a low sun', () {
+    final start = DateTime(2026, 11, 29, 9);
+    expect(landscapeRainbow(start, null, .1), isNull);
+    for (final sun in [-.2, 0.0, .5, 1.0, 1.2]) {
+      expect(landscapeRainbow(start, start, sun), isNull);
+    }
+    expect(landscapeRainbow(start, start, .1)?.morning, true);
+    expect(landscapeRainbow(start, start, .9)?.morning, false);
+    expect(
+      landscapeRainbow(
+        start.add(const Duration(minutes: 5)),
+        start,
+        .1,
+      )?.opacity,
+      closeTo(.15, .001),
+    );
+    expect(
+      landscapeRainbow(start.add(const Duration(minutes: 10)), start, .1),
+      isNull,
+    );
+    expect(
+      landscapeRainbow(start.subtract(const Duration(seconds: 1)), start, .1),
+      isNull,
+    );
+  });
+  test('demo is 1.5x faster and groups three-second weather scenes after each season', () {
     final start = DateTime(2026, 10, 24);
     LandscapeDemoFrame at(int ms) =>
         LandscapeDemoFrame(Duration(milliseconds: ms), start);
@@ -52,27 +77,56 @@ void main() {
     );
     final dayEnd = at(0).timeline.dayDuration.inMilliseconds;
     expect(dayEnd, LandscapeDemoFrame.dayDuration.inMilliseconds);
-    const pairs = [
-      (LandscapeSeason.summer, LandscapeWeather.cloudy),
-      (LandscapeSeason.autumn, LandscapeWeather.rain),
-      (LandscapeSeason.winter, LandscapeWeather.snow),
-      (LandscapeSeason.spring, LandscapeWeather.fog),
-    ];
-    for (var i = 0; i < 4; i++) {
-      for (final offset in [0, 1999, 2000, 4999]) {
-        final frame = at(dayEnd + i * 5000 + offset);
-        expect(frame.season, pairs[i].$1);
-        expect(
-          frame.weather,
-          offset < 2000 ? LandscapeWeather.clear : pairs[i].$2,
-        );
-        expect(frame.showingSeasons, offset < 2000);
-        expect(frame.now.hour, 12);
+    const groups = {
+      LandscapeSeason.summer: [
+        LandscapeDemoWeather.downpour,
+        LandscapeDemoWeather.thunderstorm,
+        LandscapeDemoWeather.rainbow,
+      ],
+      LandscapeSeason.autumn: [
+        LandscapeDemoWeather.cloudy,
+        LandscapeDemoWeather.overcast,
+        LandscapeDemoWeather.wind,
+        LandscapeDemoWeather.drizzle,
+        LandscapeDemoWeather.rain,
+      ],
+      LandscapeSeason.winter: [
+        LandscapeDemoWeather.sleet,
+        LandscapeDemoWeather.lightSnow,
+        LandscapeDemoWeather.snow,
+        LandscapeDemoWeather.blizzard,
+      ],
+      LandscapeSeason.spring: [
+        LandscapeDemoWeather.fog,
+        LandscapeDemoWeather.scattered,
+      ],
+    };
+    var ms = dayEnd;
+    final seen = <LandscapeDemoWeather>[];
+    for (final group in groups.entries) {
+      for (final offset in [0, 1999]) {
+        final frame = at(ms + offset);
+        expect(frame.season, group.key);
+        expect(frame.showingSeasons, true);
+        expect(frame.weather, LandscapeWeather.clear);
+      }
+      ms += 2000;
+      for (final weather in group.value) {
+        for (final offset in [0, 2999]) {
+          final frame = at(ms + offset);
+          expect(frame.season, group.key);
+          expect(frame.sample, weather);
+          expect(frame.showingSeasons, false);
+          expect(frame.isComplete, false);
+        }
+        seen.add(weather);
+        ms += 3000;
       }
     }
-    expect(at(dayEnd + 20000).isComplete, true);
-    expect(at(dayEnd + 20000).progress, 1);
-    expect(at(dayEnd + 20000).weather, LandscapeWeather.fog);
+    expect(seen, unorderedEquals(LandscapeDemoWeather.values));
+    expect(at(ms).isComplete, true);
+    expect(at(ms).progress, 1);
+    expect(at(ms).sample, LandscapeDemoWeather.scattered);
   });
 
   test('demo starts at the exact current time and makes one full day from every starting hour', () {
@@ -339,15 +393,15 @@ void main() {
     final start = DateTime(2026, 6, 21);
     final timeline = LandscapeDemoTimeline(start);
     final rain = LandscapeDemoFrame(
-      timeline.dayDuration + const Duration(seconds: 7),
+      timeline.dayDuration + const Duration(seconds: 25),
       start,
     );
     final snow = LandscapeDemoFrame(
-      timeline.dayDuration + const Duration(seconds: 12),
+      timeline.dayDuration + const Duration(seconds: 36),
       start,
     );
     final fog = LandscapeDemoFrame(
-      timeline.dayDuration + const Duration(seconds: 17),
+      timeline.dayDuration + const Duration(seconds: 44),
       start,
     );
     expect(

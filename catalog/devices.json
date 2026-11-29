@@ -802,6 +802,32 @@
           "evidenceSection": "Tanix W2 на SlimboxTV: отчёт об ADB — 22 ноября 2026"
         }
       ]
+    },
+    {
+      "id": "vontar-x5-android14-20261128",
+      "label": "Vontar X5 — Android 14, прошивка 20261114",
+      "kind": "physical",
+      "exactMatch": true,
+      "identity": {
+        "manufacturer": "Amlogic",
+        "model": "Vontar_X5",
+        "device": "ross_009",
+        "fingerprint": "google/sabrina/sabrina:12/STT1.210812.001/7679548:user/release-keys",
+        "firmware": "UD2A.240505.001.W1.eng.user.20261114.110300 release-keys",
+        "android": "14",
+        "sdk": "34",
+        "abis": "arm64-v8a,armeabi-v7a,armeabi"
+      },
+      "results": [
+        {
+          "feature": "launch-and-home",
+          "status": "unverified",
+          "date": "2026-11-28",
+          "appBuild": "1.8.6+297",
+          "summary": "В отчёте видны запуск приложения и два быстрых возврата домой. Причина задержки первого кадра и доступность штатной панели недавних на этой прошивке не установлены.",
+          "evidenceSection": "Vontar X5 — запуск приложений и двойное нажатие Home, 28 ноября 2026"
+        }
+      ]
     }
   ]
 }

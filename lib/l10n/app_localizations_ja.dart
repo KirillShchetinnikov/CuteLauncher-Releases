@@ -10,6 +10,19 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => '保存先フォルダ';
+
+  @override
+  String get screenshotDelay => '撮影までの待ち時間';
+
+  @override
+  String get screenshotSettingsSaveFailed => 'スクリーンショットの設定を保存できませんでした。';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'ボタンの割り当てで「スクリーンショットを撮る」をボタンに割り当てます。ローカル ADB 接続が必要です。';
+
+  @override
   String get appIconPack => 'アプリアイコンパック';
 
   @override
@@ -4031,6 +4044,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => '霧雨';
+
+  @override
+  String get landscapeDemoDownpour => '土砂降り';
+
+  @override
+  String get landscapeDemoSleet => 'みぞれ';
+
+  @override
+  String get landscapeDemoLightSnow => '小雪';
+
+  @override
+  String get landscapeDemoBlizzard => '吹雪';
+
+  @override
+  String get landscapeDemoScattered => 'まばらな雲';
+
+  @override
+  String get landscapeDemoOvercast => '曇天';
+
+  @override
+  String get landscapeDemoThunderstorm => '稲妻を伴う雷雨';
+
+  @override
+  String get landscapeDemoRainbow => '雨上がりの虹';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -5921,6 +5961,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'セクション見出しのサイズ';
+
+  @override
+  String get sectionTitleGap => '見出しの下の余白';
 
   @override
   String get backupSyncResume => '同期を再開';

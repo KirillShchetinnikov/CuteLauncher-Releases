@@ -74,6 +74,7 @@ HomeStyleBlock? homeStyleBlock(
       }
     case 'sectionIcons':
     case 'sectionTitleSize':
+    case 'sectionTitleGap':
     case 'sectionTitleAligned':
       if (!tiles.sectionTitles) return HomeStyleBlock.title;
     case 'blurTiles':

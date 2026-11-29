@@ -10,6 +10,20 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => 'Save folder';
+
+  @override
+  String get screenshotDelay => 'Capture delay';
+
+  @override
+  String get screenshotSettingsSaveFailed =>
+      'Could not save screenshot settings.';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'Assign “Take screenshot” to a button in the button remapper. A local ADB connection is required.';
+
+  @override
   String get appIconPack => 'App icon pack';
 
   @override
@@ -4135,6 +4149,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => 'Drizzle';
+
+  @override
+  String get landscapeDemoDownpour => 'Downpour';
+
+  @override
+  String get landscapeDemoSleet => 'Rain and snow';
+
+  @override
+  String get landscapeDemoLightSnow => 'Light snowfall';
+
+  @override
+  String get landscapeDemoBlizzard => 'Blizzard';
+
+  @override
+  String get landscapeDemoScattered => 'Scattered clouds';
+
+  @override
+  String get landscapeDemoOvercast => 'Overcast';
+
+  @override
+  String get landscapeDemoThunderstorm => 'Thunderstorm with lightning';
+
+  @override
+  String get landscapeDemoRainbow => 'Rainbow after rain';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -6071,6 +6112,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'Section title size';
+
+  @override
+  String get sectionTitleGap => 'Space below title';
 
   @override
   String get backupSyncResume => 'Resume synchronization';

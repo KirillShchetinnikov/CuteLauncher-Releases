@@ -173,7 +173,8 @@ class _LandscapeCaptureState extends State<LandscapeCapture>
     ready = true;
     _reset();
     debugPrint(
-      'LANDSCAPE_CAPTURE ready start=${start.toIso8601String()} season=summer',
+      'LANDSCAPE_CAPTURE ready start=${start.toIso8601String()} season=summer '
+      'durationMs=${settings.landscapeDemo.value!.totalDuration.inMilliseconds}',
     );
   }
 

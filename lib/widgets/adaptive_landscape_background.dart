@@ -133,6 +133,7 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
     }
     final weatherMoving =
         config.motion &&
+        demo?.sampleSeconds == null &&
         (config.precipitation && precipitation ||
             config.clouds &&
                 (precipitation || condition == LandscapeWeather.cloudy));
@@ -288,6 +289,37 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
         (weather?.stale == true
             ? LandscapeWeather.clear
             : landscapeWeather(weather?.weatherData));
+    final live =
+        demo == null &&
+        settings.screenshotScene == null &&
+        weather?.stale != true;
+    final data = live ? weather?.weatherData : null;
+    final sample = demo?.sample;
+    final detail = (
+      code: sample?.code ?? data?.currentConditionCode,
+      wind: sample?.windSpeed ?? data?.windSpeed,
+    );
+    final canClear =
+        detail.code != null && detail.code! >= 800 && detail.code! <= 802;
+    final clearing = sample == LandscapeDemoWeather.rainbow
+        ? now
+        : live && canClear && config.precipitation && config.timeOfDay
+        ? weather?.clearedAfterRain
+        : null;
+    final rainbow = landscapeRainbow(
+      now,
+      clearing,
+      clearing == null
+          ? 0.5
+          : (bodies ??
+                    LandscapeCelestialState.at(
+                      now,
+                      config,
+                      solarDays: solarDays,
+                    ))
+                .sunProgress,
+    );
+    final shade = config.clouds ? detail.skyShade : 0.0;
     final staticScene = RepaintBoundary(
       child: config.variant == 'realistic'
           ? _PhotoScene(
@@ -339,6 +371,18 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
               Stack(
                 fit: StackFit.expand,
                 children: [
+                  if (shade > 0 || rainbow != null)
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: LandscapeWeatherSkyPainter(
+                          season: season,
+                          photographic: config.variant == 'realistic',
+                          shade: shade,
+                          rainbow: rainbow,
+                          colors: widget.effectsColors,
+                        ),
+                      ),
+                    ),
                   RepaintBoundary(
                     child: CustomPaint(
                       painter: LandscapeMeteorsPainter(
@@ -369,6 +413,12 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
                         phase,
                         _frame,
                         colors: widget.effectsColors,
+                        detail: detail,
+                        previewSeconds: demo?.sampleSeconds,
+                        season: season,
+                        animateWeather:
+                            !settings.memorySaverEnabled &&
+                            !MediaQuery.disableAnimationsOf(context),
                         cloudsMoveLeft: _cloudsMoveLeft,
                         cloudCache:
                             _foreground &&
@@ -1155,12 +1205,21 @@ class LandscapeMeteorsPainter extends CustomPainter {
 }
 
 /// Rain falls slightly left, parallel to its visible streaks.
-Offset landscapeRainPosition(int index, double seconds, Size size) => Offset(
-  (index * 113.3 - seconds * 12.6) % size.width,
-  (index * 71.7 + seconds * 105) % size.height,
+Offset landscapeRainPosition(
+  int index,
+  double seconds,
+  Size size, {
+  double slope = -.12,
+  double fall = 105,
+}) => Offset(
+  (index * 113.3 + seconds * fall * slope) % size.width,
+  (index * 71.7 + seconds * fall) % size.height,
 );
-Offset landscapeRainStreak(Size size) =>
-    Offset(-size.height * .0215 * .12, size.height * .0215);
+Offset landscapeRainStreak(
+  Size size, {
+  double slope = -.12,
+  double length = .0215,
+}) => Offset(slope, 1) * (size.height * length);
 
 /// Linear wallpaper adjustments baked into particle paints, avoiding a
 /// fullscreen ShaderMask pass for every weather update.
@@ -1211,7 +1270,107 @@ class LandscapeEffectsColors {
   int get hashCode => Object.hash(brightness, saturation, dimming);
 }
 
+/// Static weather tint and rainbow share the terrain's exact sky contour.
+class LandscapeWeatherSkyPainter extends CustomPainter {
+  final LandscapeSeason season;
+  final bool photographic;
+  final double shade;
+  final LandscapeRainbow? rainbow;
+  final LandscapeEffectsColors? colors;
+  const LandscapeWeatherSkyPainter({
+    required this.season,
+    required this.photographic,
+    required this.shade,
+    required this.rainbow,
+    this.colors,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final ridge = LandscapeHorizon(size, season, photographic: photographic);
+    canvas.save();
+    canvas.clipPath(ridge.sky);
+    if (shade > 0) {
+      final color = const Color(0xFF364356).withValues(alpha: shade);
+      canvas.drawPaint(colors?.paint(color, size) ?? (Paint()..color = color));
+      if (shade >= .3) {
+        // Continuous cloud deck, thinning towards the mountains.
+        final top = Path()
+          ..moveTo(0, 0)
+          ..lineTo(size.width, 0)
+          ..lineTo(size.width, size.height * .21)
+          ..cubicTo(
+            size.width * .81,
+            size.height * .28,
+            size.width * .72,
+            size.height * .17,
+            size.width * .51,
+            size.height * .22,
+          )
+          ..cubicTo(
+            size.width * .29,
+            size.height * .29,
+            size.width * .17,
+            size.height * .18,
+            0,
+            size.height * .24,
+          )
+          ..close();
+        final bank = const Color(0xFF596477).withValues(alpha: shade * .85);
+        canvas.drawPath(
+          top,
+          colors?.paint(bank, size) ?? (Paint()..color = bank),
+        );
+      }
+    }
+    final arc = rainbow;
+    if (arc != null) {
+      final x = size.width * (arc.morning ? .76 : .24);
+      final center = Offset(x, ridge.heightAt(x) + size.height * .08);
+      final radius = size.height * .31;
+      const bands = [
+        0xFFEF9693,
+        0xFFF1BD88,
+        0xFFF0DB9B,
+        0xFF9AC7A2,
+        0xFF92B3D5,
+        0xFFAA9ACB,
+      ];
+      for (var i = 0; i < bands.length; i++) {
+        final color = Color(bands[i]).withValues(alpha: arc.opacity);
+        final paint = (colors?.paint(color, size) ?? (Paint()..color = color))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.height * .003;
+        canvas.drawArc(
+          Rect.fromCircle(
+            center: center,
+            radius: radius - i * size.height * .003,
+          ),
+          math.pi,
+          math.pi,
+          false,
+          paint,
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(LandscapeWeatherSkyPainter old) =>
+      old.season != season ||
+      old.photographic != photographic ||
+      old.shade != shade ||
+      old.rainbow != rainbow ||
+      old.colors != colors;
+}
+
 class LandscapeEffectsPainter extends CustomPainter {
+  final double? previewSeconds;
+  final LandscapeWeatherDetail detail;
+  final LandscapeSeason season;
+  final bool animateWeather;
   final bool cloudsMoveLeft;
   final LandscapeCloudCache? cloudCache;
   final double pixelRatio;
@@ -1231,25 +1390,36 @@ class LandscapeEffectsPainter extends CustomPainter {
     this.cloudsMoveLeft = false,
     this.cloudCache,
     this.pixelRatio = 1,
-  }) : super(repaint: frame);
+    this.detail = const (code: null, wind: null),
+    this.previewSeconds,
+    this.season = LandscapeSeason.summer,
+    this.animateWeather = true,
+  }) : super(repaint: previewSeconds == null ? frame : null);
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     if (w <= 0 || h <= 0) return;
-    final t = frame.value;
+    final moving = config.motion && animateWeather;
+    final t = moving ? (previewSeconds ?? frame.value) : 0.0;
+    final wind = detail.windStrength;
+    final direction = cloudsMoveLeft ? -1.0 : 1.0;
     if (config.clouds &&
         weather != LandscapeWeather.clear &&
         weather != LandscapeWeather.fog) {
       final color =
-          (phase == LandscapePhase.night
+          (detail.storm
+                  ? const Color(0xFF435069)
+                  : phase == LandscapePhase.night
                   ? const Color(0xFF47546B)
                   : const Color(0xFFC5CCD0))
-              .withValues(alpha: .40);
+              .withValues(
+                alpha: detail.storm || detail.code == 804 ? .64 : .40,
+              );
       final paint = colors?.paint(color, size) ?? (Paint()..color = color);
       if (_cloudSize != size) {
         _cloudSize = size;
         _cloudPaths = [
-          for (final cloud in LandscapeCloud.all)
+          for (final cloud in LandscapeCloud.all.take(detail.clouds))
             cloud.silhouette(size).shift(Offset(0, cloud.altitude * h)),
         ];
       }
@@ -1257,11 +1427,12 @@ class LandscapeEffectsPainter extends CustomPainter {
           cloudCache?.prepare(size, pixelRatio, _cloudPaths, paint, (
             color,
             colors,
+            detail.clouds,
           )) ??
           false;
-      for (var i = 0; i < LandscapeCloud.all.length; i++) {
+      for (var i = 0; i < _cloudPaths.length; i++) {
         final position = LandscapeCloud.all[i].position(
-          config.motion ? t : 0,
+          t * detail.cloudSpeed,
           size,
           left: cloudsMoveLeft,
         );
@@ -1281,29 +1452,53 @@ class LandscapeEffectsPainter extends CustomPainter {
         (weather == LandscapeWeather.rain ||
             weather == LandscapeWeather.snow)) {
       final snow = weather == LandscapeWeather.snow;
-      final color = Colors.white.withValues(alpha: snow ? .62 : .45);
+      final color = Colors.white.withValues(
+        alpha: snow
+            ? .62
+            : detail.lightRain
+            ? .36
+            : .45,
+      );
       final paint = (colors?.paint(color, size) ?? (Paint()..color = color))
         ..strokeWidth = snow ? 1 : 1.3;
       final rainEdge =
           (colors?.paint(const Color(0x33304459), size) ??
                 (Paint()..color = const Color(0x33304459)))
             ..strokeWidth = 2;
-      for (var i = 0; i < (snow ? 70 : 115); i++) {
-        final position = snow
-            ? Offset(
-                (i * 113.3 + math.sin(t * .3 + i) * 10) % w,
-                (i * 71.7 + t * 14) % h,
-              )
-            : landscapeRainPosition(i, t, size);
-        final x = position.dx, y = position.dy;
-        if (snow) {
-          canvas.drawCircle(Offset(x, y), i % 3 + 1.0, paint);
+      final slope = wind == null ? -.12 : direction * wind * .75;
+      final fall = detail.lightRain
+          ? 70.0
+          : detail.downpour
+          ? 145.0
+          : 105.0;
+      final streak = landscapeRainStreak(
+        size,
+        slope: slope,
+        length: detail.rainLength,
+      );
+      final drift = (wind ?? 0) * 90 * direction;
+      final snowFall = 14 + (wind ?? 0) * 20;
+      for (var i = 0; i < (snow ? detail.snowCount : detail.rainCount); i++) {
+        if (snow && (!detail.sleet || i.isEven)) {
+          final flake = Offset(
+            (i * 113.3 + drift * t + math.sin(t * .3 + i) * 10) % w,
+            (i * 71.7 + t * snowFall) % h,
+          );
+          canvas.drawCircle(flake, i % 3 + 1.0, paint);
         } else {
-          final from = position, to = position + landscapeRainStreak(size);
+          final from = landscapeRainPosition(
+            i,
+            t,
+            size,
+            slope: slope,
+            fall: fall,
+          );
+          final to = from + streak;
           canvas.drawLine(from, to, rainEdge);
           canvas.drawLine(from, to, paint);
         }
       }
+      if (detail.storm && moving) _lightning(canvas, size, t);
     }
     if (config.fog && weather == LandscapeWeather.fog) {
       // Fog is static; retain exact compositing for its varying alpha gradient.
@@ -1364,6 +1559,52 @@ class LandscapeEffectsPainter extends CustomPainter {
     }
   }
 
+  void _lightning(Canvas canvas, Size size, double seconds) {
+    final elapsed = seconds % 13 - 4;
+    if (elapsed < 0 || elapsed >= .55) return;
+    final strength = math.sin(math.pi * elapsed / .55);
+    final ridge = LandscapeHorizon(
+      size,
+      season,
+      photographic: config.variant == 'realistic',
+    );
+    final cloud = LandscapeCloud.all[(seconds ~/ 13).isEven ? 1 : 2];
+    final origin = cloud.position(
+      seconds * detail.cloudSpeed,
+      size,
+      left: cloudsMoveLeft,
+    );
+    final x = origin.dx.clamp(size.width * .06, size.width * .94).toDouble();
+    final y = math.min(origin.dy, ridge.heightAt(x) - size.height * .10);
+    final h = size.height;
+    final center = Offset(x, y);
+    final glow = Color.fromRGBO(212, 223, 252, strength * .26);
+    final bounds = Rect.fromCenter(
+      center: center,
+      width: h * .23,
+      height: h * .13,
+    );
+    canvas.drawOval(
+      bounds,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [colors?.tone(glow) ?? glow, Colors.transparent],
+        ).createShader(bounds),
+    );
+    final line = const Color(0xFFD6DFF6).withValues(alpha: strength * .72);
+    final bolt = Path()
+      ..moveTo(x, y)
+      ..relativeLineTo(-h * .013, h * .027)
+      ..relativeLineTo(h * .012, -h * .003)
+      ..relativeLineTo(-h * .018, h * .033);
+    canvas.drawPath(
+      bolt,
+      (colors?.paint(line, size) ?? (Paint()..color = line))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = h * .002,
+    );
+  }
+
   @override
   bool shouldRepaint(covariant LandscapeEffectsPainter old) =>
       old.cloudsMoveLeft != cloudsMoveLeft ||
@@ -1371,6 +1612,10 @@ class LandscapeEffectsPainter extends CustomPainter {
       old.pixelRatio != pixelRatio ||
       old.config.encode() != config.encode() ||
       old.weather != weather ||
+      old.detail != detail ||
+      old.previewSeconds != previewSeconds ||
+      old.animateWeather != animateWeather ||
+      old.season != season ||
       old.phase != phase ||
       old.colors != colors ||
       old.frame != frame;

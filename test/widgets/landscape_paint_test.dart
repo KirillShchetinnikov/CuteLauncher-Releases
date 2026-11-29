@@ -26,6 +26,126 @@ Future<Uint8List> pixels(ui.Image image) async =>
 
 void main() {
   testWidgets(
+    'weather detail changes particles, clouds and localized lightning',
+    (tester) async {
+      await tester.runAsync(() async {
+        final frame = ValueNotifier<double>(4.25);
+        addTearDown(frame.dispose);
+        Future<Uint8List> sample(
+          int code,
+          LandscapeWeather kind, {
+          double wind = 0,
+          bool motion = true,
+          bool clouds = true,
+        }) async {
+          final image = await render(
+            LandscapeEffectsPainter(
+              LandscapeConfiguration(motion: motion, clouds: clouds),
+              kind,
+              LandscapePhase.day,
+              frame,
+              detail: (code: code, wind: wind),
+            ),
+          );
+          try {
+            return await pixels(image);
+          } finally {
+            image.dispose();
+          }
+        }
+
+        int coverage(Uint8List bytes) {
+          var count = 0;
+          for (var i = 3; i < bytes.length; i += 4) {
+            if (bytes[i] != 0) count++;
+          }
+          return count;
+        }
+
+        expect(
+          coverage(await sample(502, LandscapeWeather.rain)),
+          greaterThan(coverage(await sample(300, LandscapeWeather.rain))),
+        );
+        expect(
+          coverage(await sample(804, LandscapeWeather.cloudy)),
+          greaterThan(coverage(await sample(801, LandscapeWeather.cloudy))),
+        );
+        expect(
+          listEquals(
+            await sample(611, LandscapeWeather.snow),
+            await sample(601, LandscapeWeather.snow),
+          ),
+          false,
+        );
+        expect(
+          listEquals(
+            await sample(602, LandscapeWeather.snow, wind: 18),
+            await sample(602, LandscapeWeather.snow),
+          ),
+          false,
+        );
+        final bolt = await sample(211, LandscapeWeather.rain, clouds: false);
+        final rain = await sample(502, LandscapeWeather.rain, clouds: false);
+        expect(listEquals(bolt, rain), false);
+        expect(
+          listEquals(bolt.sublist(320 * 90 * 4), rain.sublist(320 * 90 * 4)),
+          true,
+        );
+        final still = await sample(211, LandscapeWeather.rain, motion: false);
+        frame.value = 9;
+        expect(
+          listEquals(
+            await sample(211, LandscapeWeather.rain, motion: false),
+            still,
+          ),
+          true,
+        );
+        expect(
+          listEquals(
+            await sample(211, LandscapeWeather.rain, clouds: false),
+            await sample(502, LandscapeWeather.rain, clouds: false),
+          ),
+          true,
+        );
+        for (final photo in [false, true]) {
+          final image = await render(
+            LandscapeWeatherSkyPainter(
+              season: LandscapeSeason.autumn,
+              photographic: photo,
+              shade: 0,
+              rainbow: (morning: true, opacity: .3),
+            ),
+          );
+          final sky = await pixels(image);
+          image.dispose();
+          expect(coverage(sky), greaterThan(20));
+          expect(coverage(sky.sublist(320 * 110 * 4)), 0);
+        }
+        final cache = LandscapeCloudCache();
+        addTearDown(cache.clear);
+        Future<int> cachedBytes(int code) async {
+          final image = await render(
+            LandscapeEffectsPainter(
+              const LandscapeConfiguration(),
+              LandscapeWeather.cloudy,
+              LandscapePhase.day,
+              frame,
+              cloudCache: cache,
+              detail: (code: code, wind: null),
+            ),
+          );
+          image.dispose();
+          return cache.bytes;
+        }
+
+        final fewClouds = await cachedBytes(801);
+        expect(fewClouds, greaterThan(0));
+        expect(await cachedBytes(804), greaterThan(fewClouds));
+        expect(await cachedBytes(801), fewClouds);
+      });
+    },
+  );
+  testWidgets(
     'cloud sprites are bounded, preserve appearance and can be evicted',
     (tester) async {
       await tester.runAsync(() async {

@@ -424,7 +424,7 @@ class _HomeSectionState extends State<HomeSection> {
     );
     Widget sectionHeader(double inset) =>
       Padding(
-        padding: EdgeInsets.fromLTRB(inset, 8, inset, 8),
+        padding: EdgeInsets.fromLTRB(inset, 8, inset, style.sectionTitles ? style.sectionTitleGap : 8),
         child: Row(
           children: [
             if (style.sectionTitles && style.sectionIcons) ...[
@@ -568,7 +568,7 @@ class _HomeSectionState extends State<HomeSection> {
                     _horizontalInset = result.horizontalInset;
                     _layout = l;
                     final signature =
-                        '${l.mode}:${l.columns}:${l.rows}:${l.width}:${l.height}:${l.gapX}:${l.gapY}:${l.labelHeight}:${categoryStyle?.maxRows ?? 0}:${style.labels}:${service?.appearance.anchored}:${service?.appearance.sectionPosition}:$padding:${style.sectionTitles}:${style.sectionTitleSize}:${_apps.map((a) => a.packageName).join(',')}';
+                        '${l.mode}:${l.columns}:${l.rows}:${l.width}:${l.height}:${l.gapX}:${l.gapY}:${l.labelHeight}:${categoryStyle?.maxRows ?? 0}:${style.labels}:${service?.appearance.anchored}:${service?.appearance.sectionPosition}:$padding:${style.sectionTitles}:${style.sectionTitleSize}:${style.sectionTitleGap}:${_apps.map((a) => a.packageName).join(',')}';
                     if (_signature != signature) {
                       _signature = signature;
                       _preferredColumn = null;

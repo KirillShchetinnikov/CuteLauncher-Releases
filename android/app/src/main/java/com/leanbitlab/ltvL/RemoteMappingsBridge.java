@@ -38,6 +38,19 @@ final class RemoteMappingsBridge implements AutoCloseable {
                     });
                     main.postDelayed(learningTimeout, 30_000); break;
                 case "cancelLearn": RemoteButtonLearning.cancel(); result.success(null); break;
+                case "screenshotInfo": case "saveScreenshotSettings":
+                    io.execute(() -> {
+                        try {
+                            var settings = call.method.equals("screenshotInfo")
+                                ? RemoteScreenshotSettings.load(this.context)
+                                : RemoteScreenshotSettings.save(this.context, (Map<?, ?>) call.arguments);
+                            main.post(() -> { if (!closed) result.success(settings.toMap()); });
+                        } catch (IllegalArgumentException | ClassCastException invalid) {
+                            main.post(() -> { if (!closed) result.error("invalid_argument", "Invalid screenshot settings", null); });
+                        } catch (java.io.IOException failure) {
+                            main.post(() -> { if (!closed) result.error("unavailable", "Screenshot settings unavailable", null); });
+                        }
+                    }); break;
                 case "info": case "save":
                     RemoteMappingConfiguration value;
                     try {

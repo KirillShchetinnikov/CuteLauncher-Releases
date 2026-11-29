@@ -205,6 +205,7 @@ class AppChannelsAppearancePage extends StatelessWidget {
               'labelColor',
               'sectionTitles',
               'sectionTitleSize',
+              'sectionTitleGap',
               'sectionTitleAligned',
               'sectionIcons',
               'sectionPadding',

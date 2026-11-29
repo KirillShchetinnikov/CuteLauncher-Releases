@@ -133,8 +133,10 @@ enum LandscapeSeason { spring, summer, autumn, winter }
 
 enum LandscapeWeather { clear, cloudy, rain, snow, fog }
 
-LandscapeWeather landscapeWeather(WeatherData? weather) {
-  final code = weather?.currentConditionCode;
+LandscapeWeather landscapeWeather(WeatherData? weather) =>
+    _landscapeWeatherForCode(weather?.currentConditionCode);
+
+LandscapeWeather _landscapeWeatherForCode(int? code) {
   if (code == null) return LandscapeWeather.clear;
   if (WeatherData.snowCodes.contains(code)) return LandscapeWeather.snow;
   if (WeatherData.rainCodes.contains(code) ||
@@ -145,6 +147,74 @@ LandscapeWeather landscapeWeather(WeatherData? weather) {
   if (code >= 700 && code < 800) return LandscapeWeather.fog;
   if (code > 800 && code <= 804) return LandscapeWeather.cloudy;
   return LandscapeWeather.clear;
+}
+
+/// Current observations refine the broad categories used by previews and settings.
+typedef LandscapeWeatherDetail = ({int? code, double? wind});
+
+extension LandscapeWeatherAppearance on LandscapeWeatherDetail {
+  bool get storm => WeatherData.stormCodes.contains(code);
+  bool get sleet => const {611, 612, 613, 615, 616}.contains(code);
+  bool get lightRain =>
+      (code != null && code! >= 300 && code! < 400) ||
+      code == 500 ||
+      code == 520;
+  bool get downpour =>
+      storm || const {502, 503, 504, 521, 522, 531}.contains(code);
+  int get rainCount => lightRain
+      ? 44
+      : downpour
+      ? 145
+      : 115;
+  int get snowCount => code == 600 || code == 620
+      ? 36
+      : code == 602 || code == 622
+      ? 100
+      : 70;
+  double get rainLength => lightRain
+      ? .009
+      : downpour
+      ? .032
+      : .0215;
+  int get clouds => switch (code) {
+    801 => 2,
+    802 => 4,
+    803 => 6,
+    _ => 7,
+  };
+  double get skyShade => storm
+      ? .43
+      : code == 804
+      ? .34
+      : code == 803
+      ? .13
+      : 0;
+  double? get windStrength {
+    final speed = wind;
+    return speed == null || !speed.isFinite || speed < 0
+        ? null
+        : speed.clamp(0, 20) / 20;
+  }
+
+  double get cloudSpeed {
+    final strength = windStrength;
+    return strength == null ? 1 : .3 + strength * 3;
+  }
+}
+
+typedef LandscapeRainbow = ({bool morning, double opacity});
+
+LandscapeRainbow? landscapeRainbow(
+  DateTime now,
+  DateTime? clearing,
+  double sun,
+) {
+  if (clearing == null || sun <= 0 || sun >= 1 || (sun > .22 && sun < .78)) {
+    return null;
+  }
+  final age = now.difference(clearing).inSeconds;
+  if (age < 0 || age >= 600) return null;
+  return (morning: sun < .5, opacity: (1 - age / 600) * .30);
 }
 
 LandscapeSeason landscapeSeason(
@@ -516,48 +586,113 @@ class LandscapeDemoTimeline {
   }
 }
 
-/// A complete day, then summer/clouds, autumn/rain, winter/snow, spring/fog.
+enum LandscapeDemoWeather {
+  downpour(502, 7, LandscapeSeason.summer),
+  thunderstorm(211, 12, LandscapeSeason.summer),
+  rainbow(800, 2, LandscapeSeason.summer),
+  cloudy(803, 4, LandscapeSeason.autumn),
+  overcast(804, 5, LandscapeSeason.autumn),
+  wind(802, 20, LandscapeSeason.autumn),
+  drizzle(300, 2, LandscapeSeason.autumn),
+  rain(501, null, LandscapeSeason.autumn),
+  sleet(611, 5, LandscapeSeason.winter),
+  lightSnow(600, 0, LandscapeSeason.winter),
+  snow(601, null, LandscapeSeason.winter),
+  blizzard(602, 18, LandscapeSeason.winter),
+  fog(741, null, LandscapeSeason.spring),
+  scattered(801, 3, LandscapeSeason.spring);
+
+  const LandscapeDemoWeather(this.code, this.windSpeed, this.season);
+  final int code;
+  final double? windSpeed;
+  final LandscapeSeason season;
+}
+
+typedef _SeasonStep = ({
+  int startMs,
+  LandscapeSeason season,
+  LandscapeDemoWeather? weather,
+});
+
+/// A complete day, then each clear season followed by its weather.
 class LandscapeDemoFrame {
   static const dayDuration = Duration(milliseconds: 16556);
-  static const stateDuration = Duration(seconds: 5);
   static const clearDuration = Duration(seconds: 2);
   static const weatherStart = Duration(milliseconds: 18556);
-  static const cycleDuration = Duration(milliseconds: 36556);
+  static const sampleDuration = Duration(seconds: 3);
+  static final _steps = _seasonSteps();
+  static final _seasonDuration =
+      Duration(milliseconds: _steps.last.startMs) + sampleDuration;
+  static Duration get cycleDuration => dayDuration + _seasonDuration;
   static const seasons = [
     LandscapeSeason.summer,
     LandscapeSeason.autumn,
     LandscapeSeason.winter,
     LandscapeSeason.spring,
   ];
-  static const effects = [
-    LandscapeWeather.cloudy,
-    LandscapeWeather.rain,
-    LandscapeWeather.snow,
-    LandscapeWeather.fog,
-  ];
+
+  static List<_SeasonStep> _seasonSteps() {
+    final steps = <_SeasonStep>[];
+    var startMs = 0;
+    for (final season in seasons) {
+      steps.add((startMs: startMs, season: season, weather: null));
+      startMs += clearDuration.inMilliseconds;
+      for (final weather in LandscapeDemoWeather.values.where(
+        (w) => w.season == season,
+      )) {
+        steps.add((startMs: startMs, season: season, weather: weather));
+        startMs += sampleDuration.inMilliseconds;
+      }
+    }
+    return steps;
+  }
+
   final Duration elapsed;
   final DateTime _start;
   final LandscapeDemoTimeline timeline;
-  Duration get weatherOffset => timeline.dayDuration + clearDuration;
-  Duration get totalDuration =>
-      timeline.dayDuration + const Duration(seconds: 20);
+  Duration get totalDuration => timeline.dayDuration + _seasonDuration;
   bool get isComplete => elapsed >= totalDuration;
   int get _milliseconds =>
       elapsed.inMilliseconds.clamp(0, totalDuration.inMilliseconds - 1);
-  int get _stageTime => _milliseconds - timeline.dayDuration.inMilliseconds;
-  int get _stage => (_stageTime ~/ stateDuration.inMilliseconds).clamp(0, 3);
+  late final int _stageTime =
+      _milliseconds - timeline.dayDuration.inMilliseconds;
+  late final _SeasonStep? _step = showingTime
+      ? null
+      : _steps.lastWhere((step) => step.startMs <= _stageTime);
+  LandscapeDemoWeather? get sample => _step?.weather;
+
+  // Basic rain and snow use the regular animation clock. Time the storm so
+  // its lightning always appears one second into the preview.
+  double? get sampleSeconds => switch (sample) {
+    null ||
+    LandscapeDemoWeather.rain ||
+    LandscapeDemoWeather.snow ||
+    LandscapeDemoWeather.fog => null,
+    _ =>
+      (_stageTime - _step!.startMs) / 1000 +
+          (sample == LandscapeDemoWeather.thunderstorm ? 3.0 : 0.0),
+  };
   double get progress =>
       (elapsed.inMilliseconds / totalDuration.inMilliseconds).clamp(0, 1);
-  bool get showingTime => _milliseconds < timeline.dayDuration.inMilliseconds;
-  bool get showingSeasons =>
-      !showingTime &&
-      _stageTime % stateDuration.inMilliseconds < clearDuration.inMilliseconds;
-  DateTime get now => showingTime
-      ? timeline.at(Duration(milliseconds: _milliseconds))
-      : DateTime(_start.year, _start.month, _start.day, 12);
-  LandscapeSeason? get season => showingTime ? null : seasons[_stage];
-  LandscapeWeather get weather =>
-      showingTime || showingSeasons ? LandscapeWeather.clear : effects[_stage];
+  bool get showingTime => _stageTime < 0;
+  bool get showingSeasons => !showingTime && sample == null;
+  DateTime get now {
+    if (showingTime) return timeline.at(Duration(milliseconds: _milliseconds));
+    if (sample == LandscapeDemoWeather.thunderstorm ||
+        sample == LandscapeDemoWeather.rainbow) {
+      final sun = landscapeSunTimes(
+        _start,
+        timeline.solarDays,
+        preferPrevious: false,
+      );
+      return sun.sunrise.add(sun.sunset.difference(sun.sunrise) ~/ 8);
+    }
+    return DateTime(_start.year, _start.month, _start.day, 12);
+  }
+
+  LandscapeSeason? get season => _step?.season;
+  LandscapeWeather get weather => _landscapeWeatherForCode(sample?.code);
+
   LandscapeDemoFrame(
     this.elapsed,
     this._start, {

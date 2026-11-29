@@ -73,7 +73,10 @@ class FileSelection {
         }
       }
 
+      // Screenshot destinations are local paths used by the native remapper.
+      final screenshotFolder = operation == 'pickScreenshotFolder';
       final available =
+          !screenshotFolder &&
           preference != FileManagerPreference.builtIn &&
           await _channel.invokeMethod<bool>('filePickerAvailable', {
                 'operation': operation,
@@ -119,7 +122,9 @@ class FileSelection {
       }
       final save = operation.startsWith('save');
       final folder =
-          operation == 'pickWallpaperFolder' || operation == 'pickBackupFolder';
+          screenshotFolder ||
+          operation == 'pickWallpaperFolder' ||
+          operation == 'pickBackupFolder';
       final kind = save || folder
           ? FileBrowserKind.folder
           : switch (operation) {
@@ -143,6 +148,8 @@ class FileSelection {
         kind: kind,
         saveName: save ? arguments['name'] as String? : null,
         title: switch (operation) {
+          'pickScreenshotFolder' =>
+            AppLocalizations.of(context)!.screenshotSaveFolder,
           'saveBackupDocument' => AppLocalizations.of(context)!.exportBackup,
           'saveDiagnosticsDocument' => AppLocalizations.of(
             context,

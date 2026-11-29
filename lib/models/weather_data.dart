@@ -109,7 +109,7 @@ class WeatherData {
   });
 
   static const rainCodes = {500, 501, 502, 503, 504, 511, 520, 521, 522, 531};
-  static const snowCodes = {600, 601, 602, 611, 612, 615, 616, 620, 621, 622};
+  static const snowCodes = {600, 601, 602, 611, 612, 613, 615, 616, 620, 621, 622};
   static const stormCodes = {200, 201, 202, 210, 211, 212, 221, 230, 231, 232};
 
   static double? _coordinate(Object? value, int limit) =>

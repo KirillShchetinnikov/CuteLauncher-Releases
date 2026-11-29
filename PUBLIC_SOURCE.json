@@ -1,7 +1,7 @@
 {
   "kind": "public-project-source",
-  "version": "1.8.6+297",
-  "sourceCommit": "1aa205692eae046a2ae295dc09987dbaf5e721da",
+  "version": "1.8.7+301",
+  "sourceCommit": "5cf3fbd7c0ab8540b5a543955cb7688e9b9e5fb6",
   "completeCorrespondingSource": false,
   "history": "Independent public snapshots; private history is not included."
 }

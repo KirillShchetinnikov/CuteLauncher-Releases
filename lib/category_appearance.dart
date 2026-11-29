@@ -57,7 +57,7 @@ class CategoryAppearance {
           'verticalGap', 'iconScale', 'labels', 'labelPosition', 'labelSize', 'labelColor',
           'backgroundColor', 'opacity', 'shadow', 'blurTiles', 'contentAppTileStyle',
           'contentUseSourceLabels', 'sectionPadding', 'sectionBackground',
-          'sectionTitles', 'sectionTitleSize', 'sectionTitleAligned', 'sectionIcons', 'sectionOpacity', 'sectionRadius'];
+          'sectionTitles', 'sectionTitleSize', 'sectionTitleGap', 'sectionTitleAligned', 'sectionIcons', 'sectionOpacity', 'sectionRadius'];
         result['tiles'] = TileAppearance.validValues(v)
           ..removeWhere((key, _) => !keys.contains(key));
       }

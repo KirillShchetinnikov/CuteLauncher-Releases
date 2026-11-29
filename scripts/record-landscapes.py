@@ -59,10 +59,12 @@ def main():
         pid = ''
         while time.monotonic() < deadline:
             pid = adb('shell', 'pidof', args.package)
-            if pid and 'LANDSCAPE_CAPTURE ready' in adb(
-                'logcat', '-d', '--pid', pid, '-s', 'flutter:I', '*:S',
-            ):
-                break
+            if pid:
+                log = adb('logcat', '-d', '--pid', pid, '-s', 'flutter:I', '*:S')
+                ready = re.search(r'LANDSCAPE_CAPTURE ready [^\n]*durationMs=(\d+)', log)
+                if ready:
+                    record_seconds = (int(ready.group(1)) + 999) // 1000 + 5
+                    break
             time.sleep(.5)
         else:
             raise RuntimeError('The debug/profile capture target did not become ready.')
@@ -80,10 +82,10 @@ def main():
                 completed_before = adb(
                     'logcat', '-d', '--pid', pid, '-s', 'flutter:I', '*:S',
                 ).count('LANDSCAPE_CAPTURE complete')
-                print(f'Recording {variant} / {language}: 1920x1080, 45 seconds', flush=True)
+                print(f'Recording {variant} / {language}: 1920x1080, {record_seconds} seconds', flush=True)
                 recorder = subprocess.Popen(
                     [args.adb, '-s', args.serial, 'shell', 'screenrecord',
-                     '--size', '1920x1080', '--bit-rate', '20M', '--time-limit', '45', remote],
+                     '--size', '1920x1080', '--bit-rate', '20M', '--time-limit', str(record_seconds), remote],
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                 )
                 time.sleep(2)
@@ -95,7 +97,7 @@ def main():
                 log = adb('logcat', '-d', '--pid', pid, '-s', 'flutter:I', '*:S')
                 if f'LANDSCAPE_CAPTURE start {variant}' not in log:
                     raise RuntimeError(f'The capture target did not start {variant}.')
-                stdout, stderr = recorder.communicate(timeout=55)
+                stdout, stderr = recorder.communicate(timeout=record_seconds + 10)
                 if recorder.returncode:
                     raise RuntimeError(f'screenrecord failed: {stdout}\n{stderr}')
                 log = adb('logcat', '-d', '--pid', pid, '-s', 'flutter:I', '*:S')

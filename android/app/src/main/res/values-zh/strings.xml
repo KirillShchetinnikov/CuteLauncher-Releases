@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">截图已保存</string>
+    <string name="screenshot_failed">无法保存截图。请检查本地 ADB 连接和保存文件夹。</string>
     <string name="recovery_cleaner_retry">重试应用恢复</string>
     <string name="recovery_cleaner_running">正在恢复基准应用状态…</string>
     <string name="recovery_cleaner_done">已恢复基准应用状态。</string>

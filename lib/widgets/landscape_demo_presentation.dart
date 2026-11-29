@@ -130,25 +130,34 @@ class _LandscapeDemoPresentationState extends State<LandscapeDemoPresentation> {
 
 /// Shared effect/time caption for the app demo and local capture target.
 String landscapeDemoDescription(AppLocalizations l, LandscapeDemoFrame demo) {
-  final effect = demo.showingTime
-      ? l.landscapeTimeOfDay
-      : demo.showingSeasons
-      ? '${l.landscapeSeasons} · ${switch (demo.season!) {
-          LandscapeSeason.spring => l.landscapeDemoSpring,
-          LandscapeSeason.summer => l.landscapeDemoSummer,
-          LandscapeSeason.autumn => l.landscapeDemoAutumn,
-          LandscapeSeason.winter => l.landscapeDemoWinter,
-        }}'
-      : '${l.weather} · ${switch (demo.weather) {
-          LandscapeWeather.clear => l.landscapeDemoClear,
-          LandscapeWeather.cloudy => l.landscapeDemoCloudy,
-          LandscapeWeather.rain => l.weatherRain,
-          LandscapeWeather.snow => l.weatherSnow,
-          LandscapeWeather.fog => l.landscapeDemoFog,
-        }}';
   final time =
       '${demo.now.hour.toString().padLeft(2, '0')}:${demo.now.minute.toString().padLeft(2, '0')}';
-  return '$effect · $time';
+  if (demo.showingTime) return '${l.landscapeTimeOfDay} · $time';
+  final season = switch (demo.season!) {
+    LandscapeSeason.spring => l.landscapeDemoSpring,
+    LandscapeSeason.summer => l.landscapeDemoSummer,
+    LandscapeSeason.autumn => l.landscapeDemoAutumn,
+    LandscapeSeason.winter => l.landscapeDemoWinter,
+  };
+  final sample = demo.sample;
+  if (sample == null) return '${l.landscapeSeasons} · $season · $time';
+  final weather = switch (sample) {
+    LandscapeDemoWeather.drizzle => l.landscapeDemoDrizzle,
+    LandscapeDemoWeather.downpour => l.landscapeDemoDownpour,
+    LandscapeDemoWeather.sleet => l.landscapeDemoSleet,
+    LandscapeDemoWeather.lightSnow => l.landscapeDemoLightSnow,
+    LandscapeDemoWeather.blizzard => l.landscapeDemoBlizzard,
+    LandscapeDemoWeather.scattered => l.landscapeDemoScattered,
+    LandscapeDemoWeather.wind => l.weatherWind,
+    LandscapeDemoWeather.cloudy => l.landscapeDemoCloudy,
+    LandscapeDemoWeather.overcast => l.landscapeDemoOvercast,
+    LandscapeDemoWeather.thunderstorm => l.landscapeDemoThunderstorm,
+    LandscapeDemoWeather.rainbow => l.landscapeDemoRainbow,
+    LandscapeDemoWeather.rain => l.weatherRain,
+    LandscapeDemoWeather.snow => l.weatherSnow,
+    LandscapeDemoWeather.fog => l.landscapeDemoFog,
+  };
+  return '$season · $weather · $time';
 }
 
 class _DemoStatus extends StatelessWidget {

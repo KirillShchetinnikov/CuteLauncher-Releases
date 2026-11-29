@@ -50,6 +50,43 @@ void main() {
   });
 
   group('WeatherService', () {
+    test('only a nearby rain-to-clearing observation starts a rainbow', () async {
+      final service = WeatherService(mockChannel);
+      addTearDown(service.dispose);
+      while (!service.initialized) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      final start = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      Future<void> sample(
+        int minutes,
+        int code, {
+        String city = 'Berlin',
+      }) async {
+        weatherStreamController.add(
+          '{"timestamp":${start + minutes * 60},"location":"$city","currentConditionCode":$code,"forecasts":[]}',
+        );
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      await sample(0, 501);
+      await sample(15, 801);
+      expect(
+        service.clearedAfterRain?.millisecondsSinceEpoch,
+        (start + 900) * 1000,
+      );
+      await sample(20, 800);
+      expect(
+        service.clearedAfterRain?.millisecondsSinceEpoch,
+        (start + 900) * 1000,
+      );
+      await sample(25, 211);
+      expect(service.clearedAfterRain, isNull);
+      await sample(26, 800, city: 'Munich');
+      expect(service.clearedAfterRain, isNull);
+      await sample(30, 300);
+      await sample(240, 800);
+      expect(service.clearedAfterRain, isNull);
+    });
     test('initializes with cached data and Breezy installed status', () async {
       weatherService = WeatherService(mockChannel);
       while (!weatherService.initialized) {

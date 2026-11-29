@@ -10,6 +10,19 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => 'مجلد الحفظ';
+
+  @override
+  String get screenshotDelay => 'تأخير التقاط لقطة الشاشة';
+
+  @override
+  String get screenshotSettingsSaveFailed => 'تعذّر حفظ إعدادات لقطة الشاشة.';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'عيّن «التقاط لقطة شاشة» لزر في أداة إعادة تعيين الأزرار. يلزم اتصال ADB محلي.';
+
+  @override
   String get appIconPack => 'حزمة أيقونات التطبيقات';
 
   @override
@@ -4124,6 +4137,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => 'رذاذ';
+
+  @override
+  String get landscapeDemoDownpour => 'مطر غزير';
+
+  @override
+  String get landscapeDemoSleet => 'مطر ممزوج بالثلج';
+
+  @override
+  String get landscapeDemoLightSnow => 'ثلوج خفيفة';
+
+  @override
+  String get landscapeDemoBlizzard => 'عاصفة ثلجية';
+
+  @override
+  String get landscapeDemoScattered => 'سحب متفرقة';
+
+  @override
+  String get landscapeDemoOvercast => 'سماء ملبدة بالغيوم';
+
+  @override
+  String get landscapeDemoThunderstorm => 'عاصفة رعدية مع برق';
+
+  @override
+  String get landscapeDemoRainbow => 'قوس قزح بعد المطر';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -6044,6 +6084,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'حجم عنوان القسم';
+
+  @override
+  String get sectionTitleGap => 'المسافة أسفل العنوان';
 
   @override
   String get backupSyncResume => 'استئناف المزامنة';

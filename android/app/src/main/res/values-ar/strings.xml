@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">تم حفظ لقطة الشاشة</string>
+    <string name="screenshot_failed">تعذّر حفظ لقطة الشاشة. تحقّق من اتصال ADB المحلي ومن مجلد الحفظ.</string>
     <string name="recovery_cleaner_retry">إعادة محاولة استعادة التطبيقات</string>
     <string name="recovery_cleaner_running">جارٍ استعادة حالات التطبيقات الأساسية…</string>
     <string name="recovery_cleaner_done">تمت استعادة الحالات الأساسية.</string>

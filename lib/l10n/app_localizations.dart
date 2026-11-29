@@ -122,6 +122,30 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @screenshotSaveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save folder'**
+  String get screenshotSaveFolder;
+
+  /// No description provided for @screenshotDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture delay'**
+  String get screenshotDelay;
+
+  /// No description provided for @screenshotSettingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save screenshot settings.'**
+  String get screenshotSettingsSaveFailed;
+
+  /// No description provided for @screenshotSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign “Take screenshot” to a button in the button remapper. A local ADB connection is required.'**
+  String get screenshotSettingsHelp;
+
   /// No description provided for @appIconPack.
   ///
   /// In en, this message translates to:
@@ -7700,6 +7724,60 @@ abstract class AppLocalizations {
   /// **'Fog'**
   String get landscapeDemoFog;
 
+  /// No description provided for @landscapeDemoDrizzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drizzle'**
+  String get landscapeDemoDrizzle;
+
+  /// No description provided for @landscapeDemoDownpour.
+  ///
+  /// In en, this message translates to:
+  /// **'Downpour'**
+  String get landscapeDemoDownpour;
+
+  /// No description provided for @landscapeDemoSleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain and snow'**
+  String get landscapeDemoSleet;
+
+  /// No description provided for @landscapeDemoLightSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Light snowfall'**
+  String get landscapeDemoLightSnow;
+
+  /// No description provided for @landscapeDemoBlizzard.
+  ///
+  /// In en, this message translates to:
+  /// **'Blizzard'**
+  String get landscapeDemoBlizzard;
+
+  /// No description provided for @landscapeDemoScattered.
+  ///
+  /// In en, this message translates to:
+  /// **'Scattered clouds'**
+  String get landscapeDemoScattered;
+
+  /// No description provided for @landscapeDemoOvercast.
+  ///
+  /// In en, this message translates to:
+  /// **'Overcast'**
+  String get landscapeDemoOvercast;
+
+  /// No description provided for @landscapeDemoThunderstorm.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm with lightning'**
+  String get landscapeDemoThunderstorm;
+
+  /// No description provided for @landscapeDemoRainbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainbow after rain'**
+  String get landscapeDemoRainbow;
+
   /// No description provided for @landscapeDemoStart.
   ///
   /// In en, this message translates to:
@@ -11221,6 +11299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Section title size'**
   String get sectionTitleSize;
+
+  /// No description provided for @sectionTitleGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Space below title'**
+  String get sectionTitleGap;
 
   /// No description provided for @backupSyncResume.
   ///

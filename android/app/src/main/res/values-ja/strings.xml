@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">スクリーンショットを保存しました</string>
+    <string name="screenshot_failed">スクリーンショットを保存できませんでした。ローカル ADB 接続と保存先フォルダを確認してください。</string>
     <string name="recovery_cleaner_retry">アプリの復元を再試行</string>
     <string name="recovery_cleaner_running">基準のアプリ状態を復元中…</string>
     <string name="recovery_cleaner_done">基準のアプリ状態を復元しました。</string>

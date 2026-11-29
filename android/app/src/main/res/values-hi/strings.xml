@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">स्क्रीनशॉट सहेजा गया</string>
+    <string name="screenshot_failed">स्क्रीनशॉट सहेजा नहीं जा सका। स्थानीय ADB कनेक्शन और फ़ोल्डर की जाँच करें।</string>
     <string name="recovery_cleaner_retry">ऐप बहाली फिर आज़माएँ</string>
     <string name="recovery_cleaner_running">मूल ऐप स्थितियाँ बहाल हो रही हैं…</string>
     <string name="recovery_cleaner_done">मूल ऐप स्थितियाँ बहाल हुईं।</string>

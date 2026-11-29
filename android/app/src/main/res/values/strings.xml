@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Screenshot saved</string>
+    <string name="screenshot_failed">Could not save the screenshot. Check local ADB and the save folder.</string>
     <string name="screensaver_label">CuteLauncher Clock</string>
     <string name="notification_service_label">CuteLauncher Notification Service</string>
     <string name="accessibility_service_label" translatable="false">CuteLauncher</string>

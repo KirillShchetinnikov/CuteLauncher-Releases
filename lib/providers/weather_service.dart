@@ -71,6 +71,39 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
   bool _foreground = true;
   DateTime? _lastAttempt;
   DateTime? _updatedAt;
+  DateTime? _clearedAfterRain;
+  DateTime? get clearedAfterRain => _clearedAfterRain;
+
+  void _acceptObservation(WeatherData next, DateTime observed) {
+    final previous = _weatherData;
+    final previousTime = _updatedAt;
+    final code = next.currentConditionCode;
+    final samePlace =
+        previous != null &&
+        previous.source == next.source &&
+        previous.latitude == next.latitude &&
+        previous.longitude == next.longitude &&
+        previous.location == next.location;
+    final gap = previousTime == null ? null : observed.difference(previousTime);
+    final continuous =
+        samePlace &&
+        gap != null &&
+        !gap.isNegative &&
+        gap <= Duration(minutes: _configuration.intervalMinutes + 5);
+    if (!continuous || code == null || code < 800 || code > 802) {
+      _clearedAfterRain = null;
+    } else {
+      final last = previous.currentConditionCode;
+      if (WeatherData.rainCodes.contains(last) ||
+          WeatherData.stormCodes.contains(last) ||
+          (last != null && last >= 300 && last < 400)) {
+        _clearedAfterRain = observed;
+      }
+    }
+    _weatherData = next;
+    _updatedAt = observed;
+  }
+
   DateTime? _fetchedAt;
   WeatherConfiguration get configuration => _configuration;
   WeatherFailure? get failure => _failure;
@@ -146,6 +179,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     }
     _fetchGeneration++;
     _configuration = value;
+    _clearedAfterRain = null;
     _weatherData = null;
     _lastJson = null;
     _lastAttempt = null;
@@ -342,9 +376,9 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
         isCurrent: config.source == WeatherSource.auto ? isCurrent : null);
       if (!isCurrent()) return;
       final fetched = DateTime.now();
-      _weatherData = WeatherData.fromJson(data, referenceTime: fetched);
+      _acceptObservation(WeatherData.fromJson(data, referenceTime: fetched),
+          requiresForeground ? _observationUpdatedAt(data, fetched) : fetched);
       _fetchedAt = fetched;
-      _updatedAt = requiresForeground ? _observationUpdatedAt(data, fetched) : fetched;
       _failure = null;
       await _preferences?.setString('weather_cache', jsonEncode({'configuration': identity, 'fetchedAt': fetched.toIso8601String(), 'data': data}));
     } on WeatherException catch (error, stack) {
@@ -378,10 +412,10 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
       return;
     }
     try {
-      _weatherData = WeatherData.fromJsonString(jsonString);
-      final timestamp = _weatherData?.timestamp;
-      _updatedAt = timestamp == null ? DateTime.now()
-          : DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+      final next = WeatherData.fromJsonString(jsonString);
+      final timestamp = next.timestamp;
+      _acceptObservation(next, timestamp == null ? DateTime.now()
+          : DateTime.fromMillisecondsSinceEpoch(timestamp * 1000));
       _lastJson = jsonString;
       notifyListeners();
     } catch (e, stack) {

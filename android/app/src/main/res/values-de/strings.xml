@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Screenshot gespeichert</string>
+    <string name="screenshot_failed">Screenshot konnte nicht gespeichert werden. Prüfe die lokale ADB-Verbindung und den Speicherordner.</string>
     <string name="recovery_cleaner_retry">App-Wiederherstellung wiederholen</string>
     <string name="recovery_cleaner_running">Basiszustände werden wiederhergestellt…</string>
     <string name="recovery_cleaner_done">Basiszustände wiederhergestellt.</string>

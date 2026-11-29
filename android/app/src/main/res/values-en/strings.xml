@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Screenshot saved</string>
+    <string name="screenshot_failed">Could not save the screenshot. Check local ADB and the save folder.</string>
     <string name="recovery_cleaner_retry">Retry app recovery</string>
     <string name="recovery_cleaner_running">Restoring baseline app states…</string>
     <string name="recovery_cleaner_done">Baseline app states restored.</string>

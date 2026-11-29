@@ -10,6 +10,20 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => 'Kayıt klasörü';
+
+  @override
+  String get screenshotDelay => 'Yakalama gecikmesi';
+
+  @override
+  String get screenshotSettingsSaveFailed =>
+      'Ekran görüntüsü ayarları kaydedilemedi.';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'Düğme eşleyicide bir düğmeye “Ekran görüntüsü al” eylemini atayın. Yerel ADB bağlantısı gerekir.';
+
+  @override
   String get appIconPack => 'Uygulama simge paketi';
 
   @override
@@ -4155,6 +4169,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => 'Çiseleme';
+
+  @override
+  String get landscapeDemoDownpour => 'Sağanak';
+
+  @override
+  String get landscapeDemoSleet => 'Karla karışık yağmur';
+
+  @override
+  String get landscapeDemoLightSnow => 'Hafif kar yağışı';
+
+  @override
+  String get landscapeDemoBlizzard => 'Tipi';
+
+  @override
+  String get landscapeDemoScattered => 'Parçalı bulutlu';
+
+  @override
+  String get landscapeDemoOvercast => 'Kapalı gökyüzü';
+
+  @override
+  String get landscapeDemoThunderstorm => 'Şimşekli fırtına';
+
+  @override
+  String get landscapeDemoRainbow => 'Yağmur sonrası gökkuşağı';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -6094,6 +6135,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'Bölüm başlığı boyutu';
+
+  @override
+  String get sectionTitleGap => 'Başlığın altındaki boşluk';
 
   @override
   String get backupSyncResume => 'Senkronizasyona devam et';

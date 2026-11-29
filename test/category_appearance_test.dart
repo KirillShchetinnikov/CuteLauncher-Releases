@@ -153,6 +153,19 @@ void main() {
             child: SectionStylePage(categoryId: categoryId))))));
       await tester.pumpAndSettle();
       final title = find.text('Размер заголовка раздела');
+      final gap = find.text('Отступ под заголовком');
+      await tester.ensureVisible(gap);
+      Focus.of(tester.element(gap)).requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      TileAppearance style() => categoryId == null ? service.appearance : service.tilesFor(categoryId);
+      expect(style().sectionTitleGap, 8);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(style().sectionTitleGap, 7);
+      expect(TileAppearance.validValues({'sectionTitleGap': 9}), isEmpty);
+      expect(TileAppearance.validValues({'sectionTitleGap': -1}), isEmpty);
       await tester.ensureVisible(title);
       Focus.of(tester.element(title)).requestFocus();
       await tester.pumpAndSettle();
@@ -168,6 +181,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<SettingsValueStepper>(find.byWidgetPredicate(
         (w) => w is SettingsValueStepper && w.title == 'Размер заголовка раздела')).enabled, isFalse);
+      expect(tester.widget<SettingsValueStepper>(find.byWidgetPredicate(
+        (w) => w is SettingsValueStepper && w.title == 'Отступ под заголовком')).enabled, isFalse);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -258,7 +273,9 @@ void main() {
     expect(service.tilesFor(1).number('sectionPadding'), 4);
     final alignment = find.text('Выровнять заголовки по плиткам');
     await tester.ensureVisible(alignment);
-    await tester.tap(alignment);
+    Focus.of(tester.element(alignment)).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(service.tilesFor(1).sectionTitleAligned, isTrue);
     expect(service.tilesFor(2).sectionTitleAligned, isFalse);

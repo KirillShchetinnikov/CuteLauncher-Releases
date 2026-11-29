@@ -2,6 +2,19 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.8.7 — 2026-11-29
+
+### Adaptive landscape
+
+- The landscape reflects different amounts of cloud cover and precipitation. Drizzle, heavy rain, sleet, and blizzards have been added. When the weather source reports wind speed, it affects cloud movement and the angle of precipitation.
+- During thunderstorms, the sky darkens and lightning flashes when animation is enabled. A rainbow may appear if the sky clears after rain and the sun is low, with Time of Day and Rain and Snow enabled.
+- After showing a full day, the demo shows weather effects by season. Each season starts with a clear landscape.
+
+### Home screen and remote
+
+- The Gap Below Title setting reduces the space between a section title and its tiles from 8 to 0 logical pixels. Set the gap for all sections or for a specific section, including App Channels and Continue Watching.
+- The Take Screenshot remote action lets you choose a folder and set a delay of up to 30 seconds. PNG files go to Downloads by default, and the notification shows the full file path. Screenshots require configured local ADB.
+
 ## v1.8.6 — 2026-11-27
 
 ### Remote battery

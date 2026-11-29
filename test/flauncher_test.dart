@@ -852,6 +852,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(title).style!.fontSize, 40);
       final tile = find.byKey(const ValueKey('aligned.app'));
+      double titleGap() => tester.getTopLeft(tile).dy - tester.getBottomLeft(title).dy;
+      final originalGap = titleGap();
+      final originalSize = tester.getSize(tile);
+      await appearance.set('sectionTitleGap', 0);
+      await tester.pumpAndSettle();
+      expect(titleGap(), closeTo(originalGap - 8, .01));
+      expect(tester.getSize(tile), originalSize);
+      await appearance.setCategoryTile(section.id, 'sectionTitleGap', 3);
+      await tester.pumpAndSettle();
+      expect(titleGap(), closeTo(originalGap - 5, .01));
       final oldTitle = start(title);
       final oldTile = start(tile);
       expect((oldTitle - oldTile).abs(), greaterThan(1));
@@ -962,6 +972,11 @@ void main() {
       of: find.byType(AppContentRow), matching: find.byType(InkWell)).first;
     expect(tester.getTopLeft(headingIcon).dx,
         closeTo(tester.getTopLeft(firstTile).dx, .01));
+    double titleGap() => tester.getTopLeft(firstTile).dy - tester.getBottomLeft(headingIcon).dy;
+    final originalGap = titleGap();
+    await appearance.setCategoryTile(group.id, 'sectionTitleGap', 0);
+    await tester.pumpAndSettle();
+    expect(titleGap(), closeTo(originalGap - 8, .01));
     final restored = AppearanceService(prefs);
     expect(restored.tilesFor(group.id).values, appearance.tilesFor(group.id).values);
     restored.dispose();

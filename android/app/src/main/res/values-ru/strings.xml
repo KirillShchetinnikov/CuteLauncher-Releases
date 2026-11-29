@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Скриншот сохранён</string>
+    <string name="screenshot_failed">Не удалось сохранить скриншот. Проверьте локальный ADB и папку сохранения.</string>
     <string name="screensaver_label">Часы CuteLauncher</string>
     <string name="notification_service_label">CuteLauncher: доступ к уведомлениям</string>
 <string name="night_mode_title">Ночной режим</string><string name="night_mode_notice">Фильтр экрана включён; учитывается расписание</string><string name="night_mode_stop">Выключить</string>

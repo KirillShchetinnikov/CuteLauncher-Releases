@@ -10,6 +10,19 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => '저장 폴더';
+
+  @override
+  String get screenshotDelay => '캡처 지연 시간';
+
+  @override
+  String get screenshotSettingsSaveFailed => '스크린샷 설정을 저장하지 못했습니다.';
+
+  @override
+  String get screenshotSettingsHelp =>
+      '버튼 재매핑에서 버튼에 ‘스크린샷 찍기’를 할당하세요. 로컬 ADB 연결이 필요합니다.';
+
+  @override
   String get appIconPack => '앱 아이콘 팩';
 
   @override
@@ -4034,6 +4047,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get landscapeDemoFog => 'Fog';
 
   @override
+  String get landscapeDemoDrizzle => '이슬비';
+
+  @override
+  String get landscapeDemoDownpour => '폭우';
+
+  @override
+  String get landscapeDemoSleet => '진눈깨비';
+
+  @override
+  String get landscapeDemoLightSnow => '약한 눈';
+
+  @override
+  String get landscapeDemoBlizzard => '눈보라';
+
+  @override
+  String get landscapeDemoScattered => '흩어진 구름';
+
+  @override
+  String get landscapeDemoOvercast => '흐린 하늘';
+
+  @override
+  String get landscapeDemoThunderstorm => '번개를 동반한 뇌우';
+
+  @override
+  String get landscapeDemoRainbow => '비 온 뒤 무지개';
+
+  @override
   String get landscapeDemoStart => 'Demonstrate changes';
 
   @override
@@ -5923,6 +5963,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sectionTitleSize => '섹션 제목 크기';
+
+  @override
+  String get sectionTitleGap => '제목 아래 간격';
 
   @override
   String get backupSyncResume => '동기화 다시 시작';

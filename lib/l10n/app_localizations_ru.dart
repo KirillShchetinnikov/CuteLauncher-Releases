@@ -10,6 +10,20 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get screenshotSaveFolder => 'Папка сохранения';
+
+  @override
+  String get screenshotDelay => 'Задержка снимка';
+
+  @override
+  String get screenshotSettingsSaveFailed =>
+      'Не удалось сохранить настройки скриншотов.';
+
+  @override
+  String get screenshotSettingsHelp =>
+      'Назначьте «Сделать скриншот» на кнопку в ремапере. Для снимка нужен локальный ADB.';
+
+  @override
   String get appIconPack => 'Набор значков приложений';
 
   @override
@@ -4154,6 +4168,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get landscapeDemoFog => 'Туман';
 
   @override
+  String get landscapeDemoDrizzle => 'Морось';
+
+  @override
+  String get landscapeDemoDownpour => 'Ливень';
+
+  @override
+  String get landscapeDemoSleet => 'Мокрый снег';
+
+  @override
+  String get landscapeDemoLightSnow => 'Слабый снег';
+
+  @override
+  String get landscapeDemoBlizzard => 'Метель';
+
+  @override
+  String get landscapeDemoScattered => 'Переменная облачность';
+
+  @override
+  String get landscapeDemoOvercast => 'Сплошная облачность';
+
+  @override
+  String get landscapeDemoThunderstorm => 'Гроза с молнией';
+
+  @override
+  String get landscapeDemoRainbow => 'Радуга после дождя';
+
+  @override
   String get landscapeDemoStart => 'Демонстрация изменений';
 
   @override
@@ -6104,6 +6145,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sectionTitleSize => 'Размер заголовка раздела';
+
+  @override
+  String get sectionTitleGap => 'Отступ под заголовком';
 
   @override
   String get backupSyncResume => 'Как возобновить синхронизацию?';

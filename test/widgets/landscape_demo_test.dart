@@ -308,7 +308,7 @@ void main() {
           isNotNull,
         );
         settings.landscapeDemo.value = LandscapeDemoFrame(
-          LandscapeDemoFrame.dayDuration + const Duration(seconds: 5),
+          LandscapeDemoFrame.dayDuration + const Duration(seconds: 11),
           DateTime(2026, 10, 24),
         );
         await tester.pump();
@@ -588,7 +588,7 @@ void main() {
         final day = LandscapeDemoTimeline(start).dayDuration;
         for (var i = 0; i < 4; i++) {
           settings.landscapeDemo.value = LandscapeDemoFrame(
-            day + Duration(seconds: i * 5),
+            day + Duration(seconds: const [0, 11, 28, 42][i]),
             start,
           );
           await tester.pump();
@@ -617,8 +617,51 @@ void main() {
             );
           }
         }
+        const samples = [
+          (2, 502, 'Ливень'),
+          (5, 211, 'Гроза с молнией'),
+          (8, 800, 'Радуга после дождя'),
+          (13, 803, 'Облачно'),
+          (16, 804, 'Сплошная облачность'),
+          (19, 802, 'Ветер'),
+          (22, 300, 'Морось'),
+          (25, 501, 'Дождь'),
+          (30, 611, 'Мокрый снег'),
+          (33, 600, 'Слабый снег'),
+          (36, 601, 'Снег'),
+          (39, 602, 'Метель'),
+          (44, 741, 'Туман'),
+          (47, 801, 'Переменная облачность'),
+        ];
+        final saved = settings.landscape.encode();
+        for (final (startSecond, code, label) in samples) {
+          final demo = LandscapeDemoFrame(
+            day + Duration(milliseconds: startSecond * 1000 + 1250),
+            start,
+          );
+          settings.landscapeDemo.value = demo;
+          await tester.pump();
+          final painters = tester
+              .widgetList<CustomPaint>(find.byType(CustomPaint))
+              .map((w) => w.painter);
+          final effects = painters.whereType<LandscapeEffectsPainter>().single;
+          expect(effects.detail.code, code);
+          expect(
+            landscapeDemoDescription(
+              lookupAppLocalizations(const Locale('ru')),
+              demo,
+            ),
+            contains(label),
+          );
+          if (effects.detail.storm) expect(effects.previewSeconds, 4.25);
+          final rainbow = painters.whereType<LandscapeWeatherSkyPainter>().any(
+            (p) => p.rainbow != null,
+          );
+          expect(rainbow, code == 800);
+        }
         settings.landscapeDemo.value = null;
         await tester.pump();
+        expect(settings.landscape.encode(), saved);
         expect(
           tester
               .widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher))
@@ -687,7 +730,7 @@ void main() {
         final start = DateTime(2026, 10, 24);
         final day = LandscapeDemoTimeline(start).dayDuration;
         settings.landscapeDemo.value = LandscapeDemoFrame(
-          day + const Duration(milliseconds: 7500),
+          day + const Duration(milliseconds: 25500),
           start,
         );
         await tester.pumpWidget(
@@ -704,8 +747,8 @@ void main() {
             .whereType<LandscapeEffectsPainter>()
             .single;
         for (final (elapsed, weather) in [
-          (day + const Duration(milliseconds: 7500), LandscapeWeather.rain),
-          (day + const Duration(milliseconds: 12500), LandscapeWeather.snow),
+          (day + const Duration(milliseconds: 25500), LandscapeWeather.rain),
+          (day + const Duration(milliseconds: 36500), LandscapeWeather.snow),
         ]) {
           settings.landscapeDemo.value = LandscapeDemoFrame(elapsed, start);
           await tester.pump();

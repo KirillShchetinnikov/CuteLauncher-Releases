@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Знімок екрана збережено</string>
+    <string name="screenshot_failed">Не вдалося зберегти знімок екрана. Перевірте локальне підключення ADB і папку збереження.</string>
     <string name="recovery_cleaner_retry">Повторити відновлення застосунків</string>
     <string name="recovery_cleaner_running">Відновлення базових станів…</string>
     <string name="recovery_cleaner_done">Базові стани застосунків відновлено.</string>

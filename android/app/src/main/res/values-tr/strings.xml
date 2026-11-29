@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="screenshot_saved">Ekran görüntüsü kaydedildi</string>
+    <string name="screenshot_failed">Ekran görüntüsü kaydedilemedi. Yerel ADB bağlantısını ve kayıt klasörünü kontrol edin.</string>
     <string name="recovery_cleaner_retry">Uygulama geri yüklemeyi yeniden dene</string>
     <string name="recovery_cleaner_running">Temel uygulama durumları geri yükleniyor…</string>
     <string name="recovery_cleaner_done">Temel durumlar geri yüklendi.</string>
