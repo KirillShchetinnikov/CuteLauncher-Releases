@@ -10,6 +10,32 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return '동작 목록이 비어 있습니다. ‘$addAction’를 선택하세요.';
+  }
+
+  @override
+  String get remoteDpadUp => '위';
+
+  @override
+  String get remoteDpadDown => '아래';
+
+  @override
+  String get remoteDpadLeft => '왼쪽';
+
+  @override
+  String get remoteDpadRight => '오른쪽';
+
+  @override
+  String get remoteAddAction => '동작 추가';
+
+  @override
+  String get remoteRemoveAction => '선택한 동작 삭제';
+
+  @override
+  String get remoteActionDelay => '동작 전 대기 시간(초)';
+
+  @override
   String get screenshotSaveFolder => '저장 폴더';
 
   @override
@@ -19,8 +45,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get screenshotSettingsSaveFailed => '스크린샷 설정을 저장하지 못했습니다.';
 
   @override
+  String get screenshotCaptureFailed =>
+      '스크린샷을 저장하지 못했습니다. 로컬 ADB 연결과 저장 폴더를 확인하세요.';
+
+  @override
   String get screenshotSettingsHelp =>
-      '버튼 재매핑에서 버튼에 ‘스크린샷 찍기’를 할당하세요. 로컬 ADB 연결이 필요합니다.';
+      '여기에서 화면을 캡처하거나 이 동작을 리모컨 버튼에 할당하세요. 두 방법 모두 로컬 ADB 연결이 필요합니다.';
 
   @override
   String get appIconPack => '앱 아이콘 팩';
@@ -1002,8 +1032,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryObserveEmpty => '아직 측정 기록이 없습니다';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds초';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString초';
   }
 
   @override
@@ -3710,7 +3744,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get remoteMappingChooseAction => '동작 선택';
 
   @override
-  String get remoteMappingNavigationGroup => '앱 및 탐색';
+  String get remoteMappingNavigationGroup => '리모컨 버튼 (keycode)';
+
+  @override
+  String get remoteMappingPowerTimerGroup => '전원 및 타이머';
+
+  @override
+  String get remotePickerNavigate => '이동';
+
+  @override
+  String get remotePickerSelect => '선택';
 
   @override
   String get remoteMappingScreenSoundGroup => '화면 및 소리';
@@ -3739,6 +3782,66 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => '디스플레이 설정';
+
+  @override
+  String get remoteMappingMenu => '메뉴';
+
+  @override
+  String get remoteMappingPageUp => '페이지 위로';
+
+  @override
+  String get remoteMappingPageDown => '페이지 아래로';
+
+  @override
+  String get remoteMappingCopy => '복사';
+
+  @override
+  String get remoteMappingPaste => '붙여넣기';
+
+  @override
+  String get remoteMappingChannelUp => '채널 +';
+
+  @override
+  String get remoteMappingChannelDown => '채널 −';
+
+  @override
+  String get remoteMappingLastChannel => '직전에 본 채널';
+
+  @override
+  String get remoteMappingMediaPlayPause => '재생 / 일시정지';
+
+  @override
+  String get remoteMappingMediaStop => '정지';
+
+  @override
+  String get remoteMappingMediaPrevious => '이전 트랙';
+
+  @override
+  String get remoteMappingMediaRewind => '되감기';
+
+  @override
+  String get remoteMappingMediaFastForward => '빨리 감기';
+
+  @override
+  String get remoteMappingMediaRecord => '녹화';
+
+  @override
+  String get remoteMappingMediaAudioTrack => '오디오 트랙';
+
+  @override
+  String get remoteMappingCaptions => '자막';
+
+  @override
+  String get remoteMappingSoundSettings => '소리 설정';
+
+  @override
+  String get remoteMappingManageAppsSettings => '앱 관리';
+
+  @override
+  String get remoteMappingStorageSettings => '저장공간';
+
+  @override
+  String get remoteMappingCaptioningSettings => '자막 설정';
 
   @override
   String get remoteMappingBluetoothSettings => '블루투스 설정';
@@ -4231,6 +4334,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clockItalic => '기울임꼴';
+
+  @override
+  String get settingsWrapNavigation => '설정 메뉴 순환 탐색';
 
   @override
   String get panelWrapNavigation => '패널 순환 탐색';
@@ -4915,6 +5021,62 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => '리모컨 배터리';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return '현재 잔량: $value%';
+  }
+
+  @override
+  String get remoteBatteryToday => '오늘부터 이 잔량을 기록 중';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return '$duration 동안 같은 잔량 유지';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return '오늘 $value% 감소';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    return '최근 $days일 동안 $value% 감소';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return '주당 평균 소모량: $rate%';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return '방전까지 약 $duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return '마지막 측정: $value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => '배터리 잔량 기록';
+
+  @override
+  String remoteBatteryDays(int n) {
+    return '$n일';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    return '$n주';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    return '$n개월';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => '블루투스 접근 권한';
@@ -6376,6 +6538,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appChannelVisible => '피드 표시';
 
   @override
+  String get renameAppChannel => '피드 이름 변경';
+
+  @override
+  String get feedAppNameInTitle => '피드 제목에 앱 이름 표시';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ — 이동 · OK 또는 뒤로 — 완료. 목록 경계를 넘기면 섹션을 숨기거나 표시할 수 있습니다.';
 
@@ -6427,4 +6595,58 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get remoteMappingsLimit =>
       '버튼 할당이 이미 64개입니다. 새로 추가하려면 기존 할당 하나를 삭제하세요.';
+
+  @override
+  String get groupTimerChoice => '타이머 선택';
+
+  @override
+  String get groupTimerDisplay => '타이머 표시';
+
+  @override
+  String get groupServiceStatus => '서비스 상태';
+
+  @override
+  String get groupServiceControl => '서비스 제어';
+
+  @override
+  String get groupFeedPosters => '피드 포스터';
+
+  @override
+  String get groupAppImages => '앱 이미지';
+
+  @override
+  String get groupDecodedImages => '디코딩된 이미지';
+
+  @override
+  String get groupLandscapeSeasons => '풍경 및 계절';
+
+  @override
+  String get groupAllFeedScrolling => '모든 피드의 제목 스크롤';
+
+  @override
+  String get groupVpnConnection => 'VPN 연결';
+
+  @override
+  String get groupVpnTiming => 'VPN 시작 시점';
+
+  @override
+  String get groupLowBattery => '배터리 부족';
+
+  @override
+  String get groupCollectData => '데이터 수집';
+
+  @override
+  String get groupResultsExport => '결과 및 내보내기';
+
+  @override
+  String get groupStorageProtection => '저장소 및 보호';
+
+  @override
+  String get groupAutomation => '자동화';
+
+  @override
+  String get groupOnDevice => '이 기기에서';
+
+  @override
+  String get groupFromList => '목록에서';
 }

@@ -70,6 +70,7 @@ class BackupFeaturePage extends StatelessWidget {
         Navigator.of(context)
             .push(SettingsRoute(builder: (_) => backupServiceScope(s, page)));
     final storage = SettingsSection(
+      title: l.groupStorageProtection,
       children: [
         FocusableSettingsTile(
           autofocus: !s.configured,
@@ -99,15 +100,16 @@ class BackupFeaturePage extends StatelessWidget {
       child: ListView(
         children: [
           if (!s.configured) storage,
-          SettingsReadOnlyValue(
-            label: sync ? l.backupLastSync : l.backupLastCreated,
-            value: last == null
-                ? (sync ? l.backupNotSynced : l.backupNever)
-                : '${material.formatMediumDate(last)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(last))}',
-            wrapLines: true,
-          ),
           SettingsSection(
+            title: sync ? l.syncFiles : l.backupCopyList,
             children: [
+              SettingsReadOnlyValue(
+                label: sync ? l.backupLastSync : l.backupLastCreated,
+                value: last == null
+                    ? (sync ? l.backupNotSynced : l.backupNever)
+                    : '${material.formatMediumDate(last)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(last))}',
+                wrapLines: true,
+              ),
               FocusableSettingsTile(
                 autofocus: s.configured,
                 leading: Icon(sync ? Icons.sync : Icons.save_outlined),
@@ -154,7 +156,7 @@ class BackupFeaturePage extends StatelessWidget {
             ],
           ),
           SettingsSection(
-            title: l.settingsGroupControl,
+            title: l.groupAutomation,
             children: [
               BackupAutomationSwitch(sync: sync),
               FocusableSettingsTile(

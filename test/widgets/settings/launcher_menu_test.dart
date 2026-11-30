@@ -14,6 +14,7 @@ import '../../support/settings_help.dart';
 void main() {
   const adb = MethodChannel('cutelauncher/adb');
   const autoLaunch = MethodChannel('cutelauncher/auto_launch');
+  const remoteButtons = MethodChannel('cutelauncher/remote_mappings');
   const platform = MethodChannel('me.efesser.flauncher/method');
   late Map<String, dynamic> info, config;
   late bool? accessibility;
@@ -39,13 +40,16 @@ void main() {
       return info;
     });
     messenger.setMockMethodCallHandler(autoLaunch, (_) async => config);
+    messenger.setMockMethodCallHandler(remoteButtons, (_) async => {
+      'permission': accessibility == true, 'connected': accessibility == true, 'enabled': false, 'bindings': [],
+    });
     messenger.setMockMethodCallHandler(platform, (_) async => accessibility);
   });
 
   tearDown(() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    for (final channel in [adb, autoLaunch, platform]) {
+    for (final channel in [adb, autoLaunch, remoteButtons, platform]) {
       messenger.setMockMethodCallHandler(channel, null);
     }
   });

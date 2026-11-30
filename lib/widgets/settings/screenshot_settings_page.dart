@@ -27,6 +27,7 @@ class _ScreenshotSettingsPageState extends State<ScreenshotSettingsPage> {
   int _delay = 0;
   bool _loading = true;
   bool _saving = false;
+  bool _takingScreenshot = false;
 
   @override
   void initState() {
@@ -85,6 +86,21 @@ class _ScreenshotSettingsPageState extends State<ScreenshotSettingsPage> {
     }
   }
 
+  Future<void> _takeScreenshot() async {
+    if (_saving || _takingScreenshot) return;
+    setState(() => _takingScreenshot = true);
+    final result = await _channel.invokeResult<void>('takeScreenshot');
+    if (!mounted) return;
+    setState(() => _takingScreenshot = false);
+    if (!result.isSuccess && result.code != 'busy') {
+      showActionNotice(
+        context,
+        AppLocalizations.of(context)!.screenshotCaptureFailed,
+        error: true,
+      );
+    }
+  }
+
   Future<void> _chooseFolder(String folder, {required bool manual}) async {
     try {
       final selected = manual
@@ -125,6 +141,13 @@ class _ScreenshotSettingsPageState extends State<ScreenshotSettingsPage> {
             else
               SettingsLoadRetry(busy: false, onRetry: _load)
           else ...[
+            FocusableSettingsTile(
+              autofocus: true,
+              leading: const Icon(Icons.screenshot_monitor_outlined),
+              title: Text(l.remoteMappingScreenshot),
+              busy: _saving || _takingScreenshot,
+              onPressed: _takeScreenshot,
+            ),
             SettingsSection(
               children: [
                 SettingsReadOnlyValue(
@@ -133,7 +156,6 @@ class _ScreenshotSettingsPageState extends State<ScreenshotSettingsPage> {
                   textDirection: TextDirection.ltr,
                 ),
                 FocusableSettingsTile(
-                  autofocus: true,
                   leading: const Icon(Icons.folder_open),
                   title: Text(l.slideshowBrowseFolders),
                   busy: _saving,

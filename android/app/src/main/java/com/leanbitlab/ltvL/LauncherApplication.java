@@ -6,6 +6,7 @@ public final class LauncherApplication extends android.app.Application implement
 
     @Override public void onCreate() {
         super.onCreate();
+        SleepTimerBridge.observeStandby(this);
         try { observeAppPermissions(); }
         catch (RuntimeException error) {
             // Recovery still runs on foreground/WorkManager if an OEM rejects observation.

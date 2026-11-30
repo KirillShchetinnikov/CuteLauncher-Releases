@@ -116,11 +116,18 @@ class _AppContentRowState extends State<AppContentRow> {
     final aspectRatio = context.select<SettingsService, double>(
       (_) => service.formatFor(channel).aspectRatio,
     );
+    final title = context.select<SettingsService, String>((settings) {
+      final name = settings.appChannelName(channel.key) ?? channel.name;
+      final showAppName =
+          settings.appNameInFeedTitleOverride(channel.key) ??
+          settings.showAppNameInFeedTitles;
+      return showAppName ? '$name · ${channel.appName}' : name;
+    });
     return ContentPreviewRow(
       programs: widget.programs,
       displayedPrograms: _displayed,
       preload: (program, priority) => service.programPoster(program, priority: priority),
-      title: '${channel.name} · ${channel.appName}',
+      title: title,
       titleIcon: widget.titleIcon,
       style: style,
       appTileSize: widget.appTileSize,
@@ -521,11 +528,11 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
           final scale = result.focusScale;
           final focusGrowth = layout.height * (scale - 1);
           final lift = style.focusEffect == 'lift' ? style.focusLift : 0.0;
-          final topReserve = focusGrowth + lift + 2;
           final centered = appTiles && !showBelow;
-          final topInset = style.compactSectionInset(
-            math.max(8.0, topReserve),
-            focusReserve: (centered ? focusGrowth / 2 : focusGrowth) + lift + 2,
+          final topInset = style.contentRowTopInset(
+            focusGrowth: focusGrowth,
+            lift: lift,
+            centered: centered,
           );
           final bottomInset = style.compactSectionInset(
             8,

@@ -115,6 +115,27 @@ public class RemoteBlackScreenTest {
         }
     }
 
+    @Test public void tclAudioOnlyRequiresNonInteractiveStateAndMatchingSleepReason() {
+        assertTrue(TclScreenOff.isAudioOnlyPowerState(
+            "  mWakefulness=Asleep\n  mLastSleepReason=only_screen_off\n"));
+        assertTrue(TclScreenOff.isAudioOnlyPowerState(
+            "  mWakefulness=Dozing\r\n  mLastSleepReason=only_screen_off\r\n"));
+        assertFalse(TclScreenOff.isAudioOnlyPowerState(
+            "  mWakefulness=Awake\n  mLastSleepReason=only_screen_off\n"));
+        assertFalse(TclScreenOff.isAudioOnlyPowerState(
+            "  mWakefulness=Asleep\n  mLastSleepReason=screenless_mode\n"));
+        assertFalse(TclScreenOff.isAudioOnlyPowerState("  mLastSleepReason=only_screen_off\n"));
+    }
+
+    @Test public void detectsOrdinaryStandbySinceArmingEvenAfterWake() {
+        String awake = "  mWakefulness=Awake\n  mLastSleepTime=1200 (30 ms ago)\n  mLastSleepReason=";
+        assertTrue(TclScreenOff.sleptSince(awake + "screenless_mode\n", 1100));
+        assertFalse(TclScreenOff.sleptSince(awake + "screenless_mode\n", 1300));
+        assertFalse(TclScreenOff.sleptSince(awake + "only_screen_off\n", 1100));
+        assertFalse(TclScreenOff.sleptSince(awake + "screenless_mode\n", -1));
+        assertFalse(TclScreenOff.sleptSince("mLastSleepTime=1200", 1100));
+    }
+
     @Test public void builtInBlackScreenKeepsFocusAndClosesOnSecondPressOrBack() {
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
         ShadowWindowManagerImpl windows = Shadow.extract(service.getSystemService(WindowManager.class));

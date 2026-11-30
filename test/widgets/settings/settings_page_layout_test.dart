@@ -1,10 +1,147 @@
+import 'package:flauncher/providers/appearance_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/l10n/app_localizations.dart';
+import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
+import 'package:flauncher/widgets/settings/settings_style_page.dart';
 import 'package:flauncher/widgets/settings/settings_page_layout.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('OK enables wrap from the settings style page', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final service = AppearanceService(prefs);
+    final settings = SettingsService(prefs);
+    addTearDown(service.dispose);
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: service),
+          ChangeNotifierProvider.value(value: settings),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: SettingsStylePage()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final label = find.text('Wrap settings navigation');
+    final toggle = find.ancestor(
+      of: label,
+      matching: find.byType(RoundedSwitchListTile),
+    );
+    expect(tester.widget<RoundedSwitchListTile>(toggle).value, isFalse);
+    Focus.of(tester.element(label)).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RoundedSwitchListTile>(toggle).value, isTrue);
+    expect(service.appearance.settingsWrapNavigation, isTrue);
+  });
+
+  for (final fixedEnds in [false, true]) {
+    testWidgets('vertical wrap on a lazy page with fixed ends $fixedEnds', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final service = AppearanceService(prefs);
+      addTearDown(service.dispose);
+      Widget row(String label) =>
+          FocusableSettingsTile(title: Text(label), onPressed: () {});
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: service,
+          child: MaterialApp(
+            home: Scaffold(
+              body: SettingsPageLayout(
+                title: const Text('Settings'),
+                header: fixedEnds ? row('Header') : null,
+                footer: fixedEnds ? row('Footer') : null,
+                child: ListView.builder(
+                  itemCount: 80,
+                  itemBuilder: (_, i) => row('Row $i'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final first = fixedEnds ? 'Header' : 'Row 0';
+      final last = fixedEnds ? 'Footer' : 'Row 79';
+      Future<void> press(LogicalKeyboardKey key, String label) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(
+          Focus.of(tester.element(find.text(label))).hasPrimaryFocus,
+          isTrue,
+          reason: 'Expected $label after ${key.keyLabel}',
+        );
+      }
+
+      await press(LogicalKeyboardKey.arrowUp, first);
+      await service.set('settingsWrapNavigation', true);
+      await tester.pumpAndSettle();
+      final restored = AppearanceService(prefs);
+      addTearDown(restored.dispose);
+      expect(restored.appearance.settingsWrapNavigation, isTrue);
+      await press(LogicalKeyboardKey.arrowLeft, first);
+      await press(LogicalKeyboardKey.arrowUp, last);
+      await press(LogicalKeyboardKey.arrowDown, first);
+      await press(LogicalKeyboardKey.arrowDown, fixedEnds ? 'Row 0' : 'Row 1');
+      await press(LogicalKeyboardKey.arrowUp, first);
+      await service.resetFields(['settingsWrapNavigation']);
+      await press(LogicalKeyboardKey.arrowUp, first);
+    });
+  }
+
+  testWidgets('wrap finds the last enabled row before a lazy text-only tail', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final service = AppearanceService(await SharedPreferences.getInstance());
+    addTearDown(service.dispose);
+    await service.set('settingsWrapNavigation', true);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: service,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SettingsPageLayout(
+              title: const Text('Settings'),
+              child: ListView.builder(
+                itemCount: 60,
+                itemExtent: 100,
+                itemBuilder: (_, i) => i < 20
+                    ? FocusableSettingsTile(
+                        title: Text('Row $i'),
+                        onPressed: () {},
+                      )
+                    : Text('Description $i'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(
+      Focus.of(tester.element(find.text('Row 19'))).hasPrimaryFocus,
+      isTrue,
+    );
+  });
+
   testWidgets('offscreen focus returns to the nearest visible row upwards', (tester) async {
     final nodes = List.generate(15, (_) => FocusNode());
     addTearDown(() { for (final node in nodes) { node.dispose(); } });

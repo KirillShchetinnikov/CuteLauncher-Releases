@@ -113,6 +113,11 @@ class _SettingsStylePageState extends State<SettingsStylePage> {
                     onChanged: settings.setPanelTooltipsEnabled,
                     title: Text(l.panelTooltips),
                   ),
+                RoundedSwitchListTile(
+                  value: appearance.settingsWrapNavigation,
+                  onChanged: (value) => service.set('settingsWrapNavigation', value),
+                  title: Text(l.settingsWrapNavigation),
+                ),
                 if (!notifications)
                   SettingsChoiceTile<SettingsScrollbarMode>(
                     title: l.settingsScrollbar,

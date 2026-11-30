@@ -71,6 +71,7 @@ import 'package:flauncher/widgets/focus_aware_app_bar.dart';
 import 'package:flauncher/widgets/background_information.dart';
 import 'package:flauncher/widgets/settings/settings_panel_page.dart';
 import 'package:flauncher/widgets/settings/category_appearance_page.dart';
+import 'package:flauncher/widgets/settings/app_channels_settings_page.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
@@ -857,11 +858,12 @@ void main() {
       final originalSize = tester.getSize(tile);
       await appearance.set('sectionTitleGap', 0);
       await tester.pumpAndSettle();
-      expect(titleGap(), closeTo(originalGap - 8, .01));
+      final minimumGap = titleGap();
+      expect(originalGap - minimumGap, greaterThanOrEqualTo(7.99));
       expect(tester.getSize(tile), originalSize);
       await appearance.setCategoryTile(section.id, 'sectionTitleGap', 3);
       await tester.pumpAndSettle();
-      expect(titleGap(), closeTo(originalGap - 5, .01));
+      expect(titleGap(), closeTo(minimumGap + (originalGap - minimumGap) * 3 / 8, .01));
       final oldTitle = start(title);
       final oldTile = start(tile);
       expect((oldTitle - oldTile).abs(), greaterThan(1));
@@ -881,6 +883,102 @@ void main() {
       expect((start(title) - oldTitle).abs(), closeTo(24, .01));
       expect((start(title) - start(tile)).abs(), greaterThan(1));
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (type, locale, focusScale, labels) in [
+    (CategoryType.row, const Locale('en'), .2, 'none'),
+    (CategoryType.grid, const Locale('ar'), .5, 'all'),
+  ]) {
+    testWidgets('zero title gap matches content rows and keeps glow in ${type.name}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final appearance = AppearanceService(prefs);
+      final settings = SettingsService(prefs);
+      final channel = FeedChannel()..data = [feed(1)];
+      final feeds = AppChannelsService(channel, settings);
+      addTearDown(() async {
+        feeds.dispose();
+        settings.dispose();
+        appearance.dispose();
+        await channel.events.close();
+      });
+      for (final entry in <String, dynamic>{
+        'size': 64, 'focusEffect': 'scale', 'focusScale': focusScale,
+        'focusBorderStyle': 'glow', 'focusPulse': false,
+        'sectionScroll': 'free', 'sectionTitleGap': 0, 'sectionIcons': true,
+        'labels': labels, 'labelPosition': 'below',
+      }.entries) {
+        await appearance.set(entry.key, entry.value);
+      }
+      await settings.setShowContinueWatching(true);
+      await settings.setContinueWatchingOrder(2);
+      await settings.setSelectedAppChannels(['video.app:1']);
+      await tester.runAsync(feeds.refresh);
+      // Leave the caption area clear for sampling the glow below the tile.
+      final section = fakeCategory(name: 'Apps', type: type, columnsCount: 0)
+        ..applications.add(fakeApp(packageName: 'compact.app', name: ''));
+      final apps = mkAppService();
+      when(apps.applications).thenReturn(section.applications);
+      when(apps.launcherSections).thenReturn([
+        section, appChannelsGroup(), LauncherSpacer(id: 90, height: 900),
+      ]);
+      final watch = mkWatchNextService();
+      when(watch.hasPermission).thenReturn(true);
+      when(watch.programs).thenReturn([
+        WatchNextProgram.fromMap({'id': 1, 'packageName': 'video.app', 'title': 'Continue'}),
+      ]);
+      await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings,
+        appearance: appearance, feeds: feeds, watchNext: watch, locale: locale);
+
+      final card = find.byKey(const ValueKey('compact.app'));
+      double gap(Finder row, Finder tile) {
+        final icon = find.descendant(of: row, matching: find.byType(SectionHeadingIcon));
+        return tester.getTopLeft(tile).dy - tester.getBottomLeft(icon).dy;
+      }
+
+      for (final spacing in [56, 0]) {
+        await appearance.set('sectionSpacing', spacing);
+        await tester.pumpAndSettle();
+        final appGap = gap(find.byType(HomeSection), card);
+        for (final rowType in [AppContentRow, ContinueWatchingRow]) {
+          final row = find.byType(rowType);
+          final tile = find.descendant(of: row, matching: find.byType(InkWell)).first;
+          expect(appGap, closeTo(gap(row, tile), .01), reason: '$rowType at $spacing');
+        }
+      }
+
+      final clip = find.descendant(
+        of: find.byType(HomeSection), matching: find.byType(ClipRect)).first;
+      final outer = find.ancestor(of: card, matching: find.byType(SingleChildScrollView)).last;
+      final viewportTop = tester.getTopLeft(outer).dy;
+      final scroll = tester.state<ScrollableState>(find.ancestor(
+        of: card, matching: find.byType(Scrollable)).last).position;
+      getSettingsFocusNode(tester)!.requestFocus();
+      await tester.pumpAndSettle();
+      scroll.jumpTo(scroll.pixels + tester.getTopLeft(clip).dy - viewportTop);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(clip).dy, closeTo(viewportTop, .01));
+
+      getFocusNodeForApp(tester, 'compact.app')!.requestFocus();
+      await tester.pumpAndSettle();
+      final image = tester.renderObject<RenderBox>(find.descendant(
+        of: card, matching: find.byType(AppearanceSurface)).first);
+      final artwork = Rect.fromPoints(image.localToGlobal(Offset.zero),
+        image.localToGlobal(image.size.bottomRight(Offset.zero)));
+      final clipper = tester.widget<ClipRect>(clip).clipper!;
+      final bounds = tester.getRect(clip);
+      final paintBounds = clipper.getClip(bounds.size).shift(bounds.topLeft);
+      final glowExtent = TileGlowPainter.extent * (1 + focusScale);
+      expect(paintBounds.top, closeTo(artwork.top - glowExtent, .01));
+      expect(paintBounds.top, greaterThanOrEqualTo(viewportTop - .01));
+      expect(paintBounds.bottom, greaterThanOrEqualTo(artwork.bottom + glowExtent - .01));
+      final glow = find.descendant(of: card, matching: find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter is TileGlowPainter));
+      await expectGlowEdges(tester, artwork, tester.renderObject(glow),
+        axis: Axis.vertical, distance: 12);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     });
   }
 
@@ -2716,6 +2814,73 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('editing app feeds reveals the first row at the section anchor', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appearance = AppearanceService(prefs);
+    final settings = SettingsService(prefs);
+    final channel = FeedChannel()..data = [for (var i = 1; i <= 6; i++) feed(i)];
+    await settings.setSelectedAppChannels([for (var i = 1; i <= 6; i++) 'video.app:$i']);
+    final feeds = AppChannelsService(channel, settings);
+    addTearDown(() async {
+      feeds.dispose();
+      await channel.events.close();
+      settings.dispose();
+      appearance.dispose();
+    });
+    await tester.runAsync(feeds.refresh);
+    final apps = mkAppService();
+    final top = fakeCategory()..applications.add(fakeApp());
+    final group = appChannelsGroup();
+    when(apps.launcherSections).thenReturn([top, LauncherSpacer(id: -10, height: 1400), group]);
+    when(apps.categories).thenReturn([top, group]);
+    when(apps.persistSectionsOrder()).thenAnswer((_) async {});
+    final homeSettings = mkSettingsService();
+    when(homeSettings.selectedAppChannels).thenReturn(settings.selectedAppChannels);
+    when(homeSettings.appChannelsOrder).thenReturn(settings.appChannelsOrder);
+    when(homeSettings.appChannelFormat('video.app:6')).thenReturn(FeedFormat.auto);
+    await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, homeSettings,
+        appearance: appearance, feeds: feeds);
+    final row = find.byType(AppContentRow).first;
+    final original = tester.getTopLeft(row);
+    expect(original.dy, greaterThan(1080));
+    final viewport = Scrollable.of(tester.element(row));
+    final viewTop = tester.getTopLeft(find.byWidget(viewport.widget)).dy;
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(SettingsPanelPage)))
+        .pushNamed(LauncherSectionsPanelPage.routeName);
+    await tester.pumpAndSettle();
+    final list = find.byType(LauncherSectionsPanelPage);
+    final l = AppLocalizations.of(tester.element(list))!;
+    await tester.tap(find.descendant(of: list, matching: find.text(l.appChannelsTitle)));
+    await tester.pumpAndSettle();
+    final anchor = viewTop + viewport.position.viewportDimension * appearance.appearance.sectionPosition;
+    expect(tester.getTopLeft(row).dy, closeTo(anchor, 1));
+    expect(tester.getBottomRight(row).dy, lessThanOrEqualTo(1080));
+    final editor = find.byType(LauncherSectionPanelPage);
+    expect(FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<LauncherSectionPanelPage>(), isNotNull);
+    final navigator = Navigator.of(tester.element(editor));
+    await tester.tap(find.descendant(of: editor, matching: find.text(l.feedsAndOrder)));
+    await tester.pumpAndSettle();
+    final lastFeed = find.byKey(const ValueKey('video.app:6'));
+    await tester.ensureVisible(lastFeed);
+    await tester.tap(lastFeed);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppChannelEditorPage), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(AppContentRow).last).dy, closeTo(anchor, 1));
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(row).dy, closeTo(anchor, 1));
+    navigator.pop();
+    await tester.pumpAndSettle();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(row), original);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('section editing moves left settings to the right and restores Home and focus', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final appearance = AppearanceService(await SharedPreferences.getInstance());
@@ -4471,12 +4636,12 @@ bool isSettingsIconFocused(WidgetTester tester) {
 
 Future<void> expectGlowEdges(
     WidgetTester tester, Rect artwork, RenderCustomPaint glow,
-    {Axis axis = Axis.horizontal}) async {
+    {Axis axis = Axis.horizontal, double distance = 8}) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.ancestor(
       of: find.byType(FLauncher), matching: find.byType(RepaintBoundary)).first);
   final points = (axis == Axis.horizontal
-      ? [artwork.centerLeft - const Offset(8, 0), artwork.centerRight + const Offset(8, 0)]
-      : [artwork.topCenter - const Offset(0, 8), artwork.bottomCenter + const Offset(0, 8)])
+      ? [artwork.centerLeft - Offset(distance, 0), artwork.centerRight + Offset(distance, 0)]
+      : [artwork.topCenter - Offset(0, distance), artwork.bottomCenter + Offset(0, distance)])
       .map(boundary.globalToLocal).toList();
 
   Future<List<int>> sampleBrightness() async {

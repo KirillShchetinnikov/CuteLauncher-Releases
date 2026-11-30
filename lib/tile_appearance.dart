@@ -17,6 +17,7 @@ enum WeatherIconPack { standard, outline, solid, duotone, pixel, geometric, circ
 class TileAppearance {
   // Keep room below the old zero for reducing built-in vertical section insets.
   static const _legacySectionGapOffset = 32;
+  static const defaultSectionTitleGap = 8;
 
   static const informationAppearanceKeys = [
     'dateTextColor', 'weatherIconPack', 'weatherTextColor', 'weatherIconColor',
@@ -115,6 +116,15 @@ class TileAppearance {
     return math.max(inset - removable, paintReserve) + (1 - compact) * removable;
   }
 
+  double contentRowTopInset({
+    required double focusGrowth,
+    required double lift,
+    bool centered = false,
+  }) => compactSectionInset(
+    math.max(8.0, focusGrowth + lift + 2),
+    focusReserve: (centered ? focusGrowth / 2 : focusGrowth) + lift + 2,
+  );
+
   double get sectionOpacity => number('sectionOpacity') ?? 1;
   bool get sectionFadeInactiveFeeds => values['sectionFadeInactiveFeeds'] == true;
   double get sectionRadius => number('sectionRadius') ?? 0;
@@ -127,7 +137,8 @@ class TileAppearance {
   }
   bool get sectionTitles => values['sectionTitles'] != false;
   double get sectionTitleSize => number('sectionTitleSize') ?? 24;
-  double get sectionTitleGap => number('sectionTitleGap') ?? 8;
+  double get sectionTitleGap =>
+      number('sectionTitleGap') ?? defaultSectionTitleGap.toDouble();
   bool get sectionTitleAligned => values['sectionTitleAligned'] == true;
   bool get sectionIcons => values['sectionIcons'] == true;
   bool get active => _tileStyleActive ??
@@ -213,6 +224,7 @@ class TileAppearance {
   TextStyle dateTextStyle(TextStyle base) =>
       PanelClockStyle.withTextColor(base, dateTextColor);
   bool get panelWrapNavigation => values['panelWrapNavigation'] == true;
+  bool get settingsWrapNavigation => values['settingsWrapNavigation'] == true;
   bool get combinedInformation => values['panelCombinedInformation'] == true;
   bool get informationOnBackground => values['panelInformationPlacement'] == 'background';
   String informationPlacement(String id, {required bool visible}) {
@@ -305,7 +317,7 @@ class TileAppearance {
       'sectionSpacing': (0, _legacySectionGapOffset + 96),
       'sectionPadding': (0, 64), 'inactiveOpacity': (0, 1),
       'sectionOpacity': (0, 1), 'sectionRadius': (0, 64),
-      'sectionTitleSize': (12, 40), 'sectionTitleGap': (0, 8),
+      'sectionTitleSize': (12, 40), 'sectionTitleGap': (0, defaultSectionTitleGap),
       'radius': (0, 100),
       'horizontalGap': (0, 48),
       'verticalGap': (0, 48),
@@ -456,6 +468,7 @@ class TileAppearance {
             'panelBackgroundInformationAboveLandscape',
             'panelBackgroundInformationAboveWeather',
             'panelWrapNavigation',
+            'settingsWrapNavigation',
           ].contains(key) &&
           value is bool) {
         result[key] = value;

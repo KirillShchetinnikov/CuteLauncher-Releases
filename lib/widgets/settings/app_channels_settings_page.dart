@@ -7,8 +7,12 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/app_channels_service.dart';
 import '../../providers/settings_service.dart';
 import '../action_notice.dart';
+import '../launcher_dialog.dart';
+import '../menu_header_action.dart';
+import '../rename_dialog.dart';
 import '../rounded_switch_list_tile.dart';
 import 'memory_settings_page.dart';
+import 'settings_choice_tile.dart';
 import 'settings_help.dart';
 import 'settings_page_layout.dart';
 import 'settings_section.dart';
@@ -31,6 +35,9 @@ class AppChannelsSectionSettingsPage extends StatelessWidget {
     final limit = context.select(
       (SettingsService settings) => settings.appChannelCardLimit,
     );
+    final showAppName = context.select(
+      (SettingsService settings) => settings.showAppNameInFeedTitles,
+    );
     return SettingsPageLayout(
       title: Text(l.appChannelsSectionSettings),
       child: ListView(
@@ -50,6 +57,14 @@ class AppChannelsSectionSettingsPage extends StatelessWidget {
                   (settings) => settings.setAppChannelCardLimit(value.toInt()),
                 ),
               ),
+              RoundedSwitchListTile(
+                title: Text(l.feedAppNameInTitle),
+                value: showAppName,
+                onChanged: (value) => _saveSetting(
+                  context,
+                  (settings) => settings.setShowAppNameInFeedTitles(value),
+                ),
+              ),
               const PosterMemoryLink(PosterCacheSection.appChannels, fromSection: true),
             ],
           ),
@@ -60,6 +75,7 @@ class AppChannelsSectionSettingsPage extends StatelessWidget {
 }
 
 class AppChannelEditorPage extends StatefulWidget {
+  static const routeName = 'app_channel_editor';
   const AppChannelEditorPage({super.key, required this.channelKey});
 
   final String channelKey;
@@ -69,7 +85,27 @@ class AppChannelEditorPage extends StatefulWidget {
 }
 
 class _AppChannelEditorPageState extends State<AppChannelEditorPage> {
+  final _visibilityFocus = FocusNode();
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _visibilityFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _rename(String currentName) async {
+    final title = AppLocalizations.of(context)!.renameAppChannel;
+    final name = await showLauncherDialog<String>(
+      context: context,
+      builder: (_) => RenameDialog(title: title, initialValue: currentName),
+    );
+    if (!mounted || name == null || name.trim() == currentName) return;
+    await _saveSetting(
+      context,
+      (settings) => settings.setAppChannelName(widget.channelKey, name),
+    );
+  }
 
   Future<void> _select(bool enabled) async {
     if (_busy) return;
@@ -119,18 +155,55 @@ class _AppChannelEditorPageState extends State<AppChannelEditorPage> {
     final channel = context
         .watch<AppChannelsService>()
         .channels
-        .where((channel) => !channel.hidden && channel.key == key)
+        .where((channel) => channel.key == key)
         .firstOrNull;
+    final name = settings.appChannelName(key) ?? channel?.name;
+    final heading = Text(
+      name ?? l.appChannelsMissing,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
     return SettingsPageLayout(
-      title: Text(channel?.name ?? l.appChannelsMissing),
+      title: name == null
+          ? heading
+          : Row(
+              children: [
+                Expanded(child: heading),
+                MenuHeaderAction(
+                  tooltip: l.renameAppChannel,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _rename(name),
+                ),
+              ],
+            ),
+      subtitle: name != null && (channel == null || channel.hidden)
+          ? Text(l.appChannelsMissing)
+          : null,
+      initialFocus: _visibilityFocus,
       child: ListView(
         children: [
           RoundedSwitchListTile(
             key: ValueKey(key),
+            focusNode: _visibilityFocus,
             title: Text(l.appChannelVisible),
             value: settings.selectedAppChannels.contains(key),
             busy: _busy,
             onChanged: _select,
+          ),
+          SettingsChoiceTile<bool?>(
+            title: l.feedAppNameInTitle,
+            value: settings.appNameInFeedTitleOverride(key),
+            options: const [null, true, false],
+            label: (value) => switch (value) {
+              null => l.useGlobalTileSettings,
+              true => l.show,
+              false => l.hide,
+            },
+            valueBelow: true,
+            onChanged: (value) => _saveSetting(
+              context,
+              (settings) => settings.setAppNameInFeedTitleOverride(key, value),
+            ),
           ),
           SettingsValueStepper(
             key: ValueKey('format:$key'),

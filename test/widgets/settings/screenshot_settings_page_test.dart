@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/action_notice.dart';
@@ -20,10 +22,17 @@ void main() {
       const downloads = '/sdcard/Download';
       const pictures = '/sdcard/Download/My screenshots';
       var configuration = <String, Object>{'folder': downloads, 'delay': 0};
+      final captures = <Completer<void>>[];
       final fileCalls = <String>[];
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(screenshotChannel, (call) async {
+        if (call.method == 'takeScreenshot') {
+          final capture = Completer<void>();
+          captures.add(capture);
+          await capture.future;
+          return null;
+        }
         if (call.method == 'saveScreenshotSettings') {
           final update = Map<String, Object>.from(call.arguments as Map);
           if ((update['folder'] as String).startsWith('/data')) {
@@ -87,6 +96,19 @@ void main() {
 
       await tap(l.remoteMappingScreenshot);
       expect(find.text(downloads), findsOneWidget);
+      // Entry puts the direct action in focus even without a mapped key.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(captures, hasLength(1));
+      captures.single.completeError(PlatformException(code: 'unavailable'));
+      await tester.pumpAndSettle();
+      expect(find.text(l.screenshotCaptureFailed), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(captures, hasLength(2));
+      captures.last.complete();
+      await tester.pumpAndSettle();
       expect(find.text(l.memorySeconds(0)), findsOneWidget);
       final tile = tester.widget<SettingsChoiceTile<int>>(
         find.byType(SettingsChoiceTile<int>),

@@ -23,24 +23,24 @@ Future<T?> showLauncherDialog<T>({
   bool styleDialog = true,
   double? parentPanelWidth,
   bool parentPanelHidden = false,
+  // A replacement for the settings screen supplies its own panel insets.
+  bool coverSettings = false,
   bool? onRight,
   Rect? highlightRect,
   Rect? Function()? highlightRectResolver,
 }) {
-  final occupied = parentPanelHidden
+  final occupied = parentPanelHidden || coverSettings
       ? null
       : NoticePanels.instance.boundsForRoute(context);
   final menu = SettingsMenuLayout.maybeOf(context);
   final parent = context
       .dependOnInheritedWidgetOfExactType<LauncherDialogArea>();
-  final settingsOpen =
-      parentPanelWidth != null ||
-      menu != null ||
-      (parent?.settingsOpen ?? false);
+  final settingsOpen = !coverSettings &&
+      (parentPanelWidth != null || menu != null || (parent?.settingsOpen ?? false));
   final parentPanelOpen =
       parent != null && (ModalRoute.of(context)?.isActive ?? false);
   final panelOnRight = onRight ?? menu?.onRight ?? parent?.onRight ?? false;
-  final topInset = menu?.topInset ?? parent?.topInset ?? 0;
+  final topInset = coverSettings ? 0.0 : (menu?.topInset ?? parent?.topInset ?? 0.0);
   final highlight =
       highlightRect ??
       context

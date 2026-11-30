@@ -73,7 +73,7 @@ public class SleepTimerOverlayTest {
         }
     }
 
-    @Test public void wakingUsesOriginalDeadlineAndCancelOrDisablingHidesImmediately() {
+    @Test public void standbyClearsTimerAndDisablingHidesOverlayImmediately() {
         configure(true, true, "remaining");
         var blocked = new AtomicBoolean(false);
         try (var layout = new OverlayReadoutLayout(context);
@@ -88,13 +88,22 @@ public class SleepTimerOverlayTest {
             overlay.refresh();
             readout();
 
+            long deadline = SleepTimerBridge.activeDeadline(context);
             context.sendBroadcast(new Intent(Intent.ACTION_SCREEN_OFF));
             idle(10_200);
             assertTrue(windows.getViews().isEmpty());
+            assertEquals(0, SleepTimerBridge.activeDeadline(context));
             context.sendBroadcast(new Intent(Intent.ACTION_SCREEN_ON));
+            idle(20_000);
+            var deliveryFinished = new AtomicBoolean(false);
+            SleepTimerBridge.expire(context, deadline, () -> deliveryFinished.set(true));
             idle(0);
-            assertEquals("00:20", readout().getText().toString());
+            assertTrue(deliveryFinished.get());
+            assertTrue(windows.getViews().isEmpty());
+            assertEquals(0, SleepTimerBridge.activeDeadline(context));
 
+            setTimer(20_000, BOOT);
+            assertEquals("00:20", readout().getText().toString());
             configure(false, true, "remaining");
             assertTrue(windows.getViews().isEmpty());
             assertTrue(SleepTimerBridge.activeDeadline(context) > SystemClock.elapsedRealtime());

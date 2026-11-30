@@ -1,3 +1,5 @@
+import 'settings_section.dart';
+
 /*
  * FLauncher
  * Copyright (C) 2024 Oscar Rojas 
@@ -26,7 +28,7 @@ import '../../section_names.dart';
 import '../action_notice.dart';
 import '../launcher_dialog.dart';
 import '../menu_header_action.dart';
-import '../rename_category_dialog.dart';
+import '../rename_dialog.dart';
 import '../rounded_switch_list_tile.dart';
 import 'app_channels_order_page.dart';
 import 'app_channels_settings_page.dart';
@@ -167,7 +169,10 @@ class _LauncherSectionPanelPageState extends State<LauncherSectionPanelPage> {
     final name = choice == 'Custom...'
         ? await showLauncherDialog<String>(
             context: context,
-            builder: (_) => AddCategoryDialog(initialValue: displayedName),
+            builder: (_) => RenameDialog(
+              title: l.renameCategory,
+              initialValue: displayedName,
+            ),
           )
         : choice;
     if (!mounted ||
@@ -224,6 +229,97 @@ class _LauncherSectionPanelPageState extends State<LauncherSectionPanelPage> {
       LauncherSpacer() => l.spacer,
       _ => _creating ? l.newSection : l.modifySection,
     };
+    final sectionControls = <Widget>[
+      if (_creating)
+        SettingsChoiceTile<LauncherSectionType>(
+          title: l.type,
+          value: _sectionType,
+          options: LauncherSectionType.values,
+          label: (type) =>
+              type == LauncherSectionType.Spacer ? l.spacer : l.category,
+          onChanged: (type) => setState(() => _sectionType = type),
+        ),
+      if (!isSpacer) ...[
+        if (_creating) ...[
+          SettingsChoiceTile<String>(
+            title: l.name,
+            value: customName ? 'Custom...' : _name,
+            valueLabel: _name.isEmpty
+                ? l.customSectionName
+                : localizedSectionName(_name, l),
+            options: sectionNamePresets,
+            label: (name) => localizedSectionName(name, l),
+            onChanged: (name) {
+              if (name != 'Custom...') {
+                setState(() => _name = name);
+              } else if (!customName) {
+                setState(() => _name = '');
+              }
+            },
+          ),
+          if (customName)
+            SettingsTextTile(
+              title: l.customName,
+              value: _name,
+              maxLength: 256,
+              onChanged: (value) => setState(() => _name = value),
+            ),
+        ],
+        RoundedSwitchListTile(
+          title: Text(l.categoryVisible),
+          enabled: canHide,
+          value: category?.visible ?? (_visible || !canHide),
+          onChanged: (value) {
+            if (category == null) {
+              setState(() => _visible = value);
+            } else {
+              _persist(service.setCategoryVisible(category.id, value));
+            }
+          },
+        ),
+        if (!canHide) SettingsMessage(text: l.categoryLastVisibleHint),
+      ],
+    ];
+    final appControls = <Widget>[
+      if (!isSpacer && !feedGroup) ...[
+        SettingsChoiceTile<CategorySort>(
+          title: l.sort,
+          value: category?.sort ?? _sort,
+          options: const [
+            CategorySort.alphabetical,
+            CategorySort.manual,
+            CategorySort.mostUsed,
+            CategorySort.lastUsed,
+          ],
+          label: (sort) => switch (sort) {
+            CategorySort.alphabetical => l.alphabetical,
+            CategorySort.manual => l.manual,
+            CategorySort.mostUsed => l.mostUsed,
+            CategorySort.lastUsed => l.lastUsed,
+          },
+          onChanged: (sort) {
+            if (category == null) {
+              setState(() => _sort = sort);
+            } else {
+              _persist(service.setCategorySort(category, sort));
+            }
+          },
+        ),
+        SectionLayoutTile(
+          mode: effectiveLayout,
+          onChanged: (mode) {
+            final type = mode == 'grid' ? CategoryType.grid : CategoryType.row;
+            if (category == null) {
+              setState(() => _layout = type);
+            } else if (appearance != null) {
+              _persist(appearance.setCategory(category.id, 'layout', mode));
+            } else {
+              _persist(service.setCategoryType(category, type));
+            }
+          },
+        ),
+      ],
+    ];
     final heading = Text(title, maxLines: 2, overflow: TextOverflow.ellipsis);
     return SettingsPageLayout(
       title: category != null && !feedGroup
@@ -249,16 +345,13 @@ class _LauncherSectionPanelPageState extends State<LauncherSectionPanelPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_creating)
-                    SettingsChoiceTile<LauncherSectionType>(
-                      title: l.type,
-                      value: _sectionType,
-                      options: LauncherSectionType.values,
-                      label: (type) => type == LauncherSectionType.Spacer
-                          ? l.spacer
-                          : l.category,
-                      onChanged: (type) => setState(() => _sectionType = type),
-                    ),
+                  if (_creating && !isSpacer)
+                    SettingsSection(
+                      title: l.category,
+                      children: sectionControls,
+                    )
+                  else
+                    ...sectionControls,
                   if (isSpacer)
                     SettingsValueStepper(
                       title: l.height,
@@ -278,47 +371,6 @@ class _LauncherSectionPanelPageState extends State<LauncherSectionPanelPage> {
                       },
                     )
                   else ...[
-                    if (_creating) ...[
-                      SettingsChoiceTile<String>(
-                        title: l.name,
-                        value: customName ? 'Custom...' : _name,
-                        valueLabel: _name.isEmpty
-                            ? l.customSectionName
-                            : localizedSectionName(_name, l),
-                        options: sectionNamePresets,
-                        label: (name) => localizedSectionName(name, l),
-                        onChanged: (name) {
-                          if (name != 'Custom...') {
-                            setState(() => _name = name);
-                          } else if (!customName) {
-                            setState(() => _name = '');
-                          }
-                        },
-                      ),
-                      if (customName)
-                        SettingsTextTile(
-                          title: l.customName,
-                          value: _name,
-                          maxLength: 256,
-                          onChanged: (value) => setState(() => _name = value),
-                        ),
-                    ],
-                    RoundedSwitchListTile(
-                      title: Text(l.categoryVisible),
-                      enabled: canHide,
-                      value: category?.visible ?? (_visible || !canHide),
-                      onChanged: (value) {
-                        if (category == null) {
-                          setState(() => _visible = value);
-                        } else {
-                          _persist(
-                            service.setCategoryVisible(category.id, value),
-                          );
-                        }
-                      },
-                    ),
-                    if (!canHide)
-                      SettingsMessage(text: l.categoryLastVisibleHint),
                     if (feedGroup) ...[
                       FocusableSettingsTile(
                         focusNode: _entryFocus,
@@ -339,52 +391,13 @@ class _LauncherSectionPanelPageState extends State<LauncherSectionPanelPage> {
                           ),
                         ),
                       ),
-                    ] else ...[
-                      SettingsChoiceTile<CategorySort>(
-                        title: l.sort,
-                        value: category?.sort ?? _sort,
-                        options: const [
-                          CategorySort.alphabetical,
-                          CategorySort.manual,
-                          CategorySort.mostUsed,
-                          CategorySort.lastUsed,
-                        ],
-                        label: (sort) => switch (sort) {
-                          CategorySort.alphabetical => l.alphabetical,
-                          CategorySort.manual => l.manual,
-                          CategorySort.mostUsed => l.mostUsed,
-                          CategorySort.lastUsed => l.lastUsed,
-                        },
-                        onChanged: (sort) {
-                          if (category == null) {
-                            setState(() => _sort = sort);
-                          } else {
-                            _persist(service.setCategorySort(category, sort));
-                          }
-                        },
-                      ),
-                      SectionLayoutTile(
-                        mode: effectiveLayout,
-                        onChanged: (mode) {
-                          final type = mode == 'grid'
-                              ? CategoryType.grid
-                              : CategoryType.row;
-                          if (category == null) {
-                            setState(() => _layout = type);
-                          } else if (appearance != null) {
-                            _persist(
-                              appearance.setCategory(
-                                category.id,
-                                'layout',
-                                mode,
-                              ),
-                            );
-                          } else {
-                            _persist(service.setCategoryType(category, type));
-                          }
-                        },
-                      ),
-                    ],
+                    ] else if (_creating)
+                      SettingsSection(
+                        title: l.applications,
+                        children: appControls,
+                      )
+                    else
+                      ...appControls,
                     if (category != null)
                       FocusableSettingsTile(
                         title: Text(l.categoryAppearance),

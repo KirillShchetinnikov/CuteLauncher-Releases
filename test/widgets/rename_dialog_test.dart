@@ -1,11 +1,11 @@
 import 'package:flauncher/l10n/app_localizations.dart';
-import 'package:flauncher/widgets/rename_category_dialog.dart';
+import 'package:flauncher/widgets/rename_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('AddCategoryDialog renders with PopScope and initial value', (WidgetTester tester) async {
+  testWidgets('RenameDialog renders with PopScope and initial value', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         localizationsDelegates: [
@@ -15,7 +15,8 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AddCategoryDialog(
+          body: RenameDialog(
+            title: 'Rename category',
             initialValue: 'Favorites',
           ),
         ),
@@ -35,7 +36,7 @@ void main() {
     expect(find.text('Favorites'), findsOneWidget);
   });
 
-  testWidgets('AddCategoryDialog unfocuses on back press when focused', (WidgetTester tester) async {
+  testWidgets('RenameDialog unfocuses on back press when focused', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         localizationsDelegates: [
@@ -45,7 +46,8 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AddCategoryDialog(
+          body: RenameDialog(
+            title: 'Rename category',
             initialValue: 'Favorites',
           ),
         ),
@@ -64,6 +66,6 @@ void main() {
     await tester.pump();
 
     // Verify dialog is still present (did not dismiss)
-    expect(find.byType(AddCategoryDialog), findsOneWidget);
+    expect(find.byType(RenameDialog), findsOneWidget);
   });
 }

@@ -58,9 +58,7 @@ class LauncherFunctionsPage extends StatelessWidget {
               FocusableSettingsTile(
                 leading: const Icon(Icons.settings_remote_outlined),
                 title: Text(l.remoteButtonsTitle),
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pushNamed(RemoteButtonsPage.routeName),
+                onPressed: () => RemoteButtonsPage.open(context),
               ),
               FocusableSettingsTile(
                 leading: const Icon(Icons.screenshot_monitor_outlined),

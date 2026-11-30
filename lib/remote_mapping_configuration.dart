@@ -1,4 +1,54 @@
+typedef RemoteActionStep = ({String action, String target, num delaySeconds});
+
+final remotePausePresets = List<num>.unmodifiable([
+  0.1, 0.3, 0.5,
+  for (var seconds = 1; seconds <= 15; seconds++) seconds,
+  for (var seconds = 20; seconds <= 120; seconds += 10) seconds,
+]);
+
 class RemoteMapping {
+  static const maxSteps = 10;
+  final List<RemoteActionStep> following;
+  List<RemoteActionStep> get steps => [
+    (action: action, target: target, delaySeconds: 0),
+    ...following,
+  ];
+  List<RemoteActionStep> get editorSteps => [
+    for (final step in steps) ...[
+      if (step.delaySeconds > 0)
+        (
+          action: 'pause',
+          target: step.delaySeconds.toString(),
+          delaySeconds: 0,
+        ),
+      (action: step.action, target: step.target, delaySeconds: 0),
+    ],
+  ];
+
+  // Older assignments can expand to 19 rows. Keep those pauses on the
+  // following command when saving, so all ten original commands still fit.
+  static List<RemoteActionStep> storageSteps(List<RemoteActionStep> rows) {
+    if (rows.length <= maxSteps) return rows;
+    final result = <RemoteActionStep>[];
+    for (var i = 0; i < rows.length; i++) {
+      final row = rows[i];
+      if (result.isNotEmpty &&
+          row.action == 'pause' &&
+          i + 1 < rows.length &&
+          rows[i + 1].action != 'pause') {
+        final next = rows[++i];
+        result.add((
+          action: next.action,
+          target: next.target,
+          delaySeconds: num.parse(row.target),
+        ));
+      } else {
+        result.add(row);
+      }
+    }
+    return result;
+  }
+
   final int keyCode;
   final bool enabled;
   final String action, target, trigger, name;
@@ -6,6 +56,7 @@ class RemoteMapping {
   const RemoteMapping({
     required this.keyCode,
     this.enabled = true,
+    this.following = const [],
     this.action = 'home',
     this.target = '',
     this.trigger = 'press',
@@ -17,6 +68,14 @@ class RemoteMapping {
     enabled: value['enabled'] as bool,
     action: value['action'] as String,
     target: value['target'] as String,
+    following: [
+      for (final step in value['following'] as List? ?? const [])
+        (
+          action: step['action'] as String,
+          target: step['target'] as String,
+          delaySeconds: step['delaySeconds'] as num,
+        ),
+    ],
     trigger: value['trigger'] as String? ?? 'press',
   );
   Map<String, dynamic> toMap() => {
@@ -26,6 +85,15 @@ class RemoteMapping {
     'action': action,
     'target': target,
     'trigger': trigger,
+    if (following.isNotEmpty)
+      'following': [
+        for (final step in following)
+          {
+            'action': step.action,
+            'target': step.target,
+            'delaySeconds': step.delaySeconds,
+          },
+      ],
   };
   RemoteMapping copyWith({
     bool? enabled,
@@ -34,6 +102,7 @@ class RemoteMapping {
     String? trigger,
   }) => RemoteMapping(
     keyCode: keyCode,
+    following: following,
     name: name,
     enabled: enabled ?? this.enabled,
     action: action ?? this.action,

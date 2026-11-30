@@ -28,6 +28,7 @@ class AppChannelsOrderPage extends StatefulWidget {
 
 class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
   final _nodes = <String, FocusNode>{};
+  final _emptyFocus = FocusNode();
   String? _moving;
   bool _revealingEditorRow = false;
   bool _requestingAccess = false;
@@ -48,6 +49,7 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
     for (final node in _nodes.values) {
       node.dispose();
     }
+    _emptyFocus.dispose();
     super.dispose();
   }
 
@@ -77,34 +79,45 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
   ) {
     final selected = visible.toSet();
     return {...hidden, ...channels.keys}
-        .where(
-          (key) => !selected.contains(key) && channels[key]?.hidden != true,
-        )
+        .where((key) => !selected.contains(key) && channels[key]?.hidden == false)
         .toList();
   }
 
-  Future<void> _openEditor(String key) async {
+  Future<void> _openEditor(String key, int oldIndex) async {
     final settings = context.read<SettingsService>();
     final wasVisible = settings.selectedAppChannels.contains(key);
     await Navigator.of(context).push<void>(
-      SettingsRoute(builder: (_) => AppChannelEditorPage(channelKey: key)),
+      SettingsRoute(
+        settings: RouteSettings(name: AppChannelEditorPage.routeName, arguments: key),
+        builder: (_) => AppChannelEditorPage(channelKey: key),
+      ),
     );
-    if (!mounted || wasVisible == settings.selectedAppChannels.contains(key)) {
-      return;
-    }
+    if (!mounted) return;
+    final saved = settings.appChannelsOrder;
+    final channels = {
+      for (final channel in context.read<AppChannelsService>().channels)
+        channel.key: channel,
+    };
+    final isVisible = saved.visible.contains(key);
+    final hidden = _hiddenOrder(saved.visible, saved.hidden, channels);
+    if (wasVisible == isVisible && (isVisible || hidden.contains(key))) return;
 
     // The row can move beyond the sliver's cache while the editor is open.
+    final order = [...saved.visible, ...hidden];
+    final target = order.contains(key)
+        ? key
+        : order.skip(oldIndex).firstOrNull ?? order.lastOrNull;
     setState(() => _revealingEditorRow = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() => _revealingEditorRow = false);
       if (ModalRoute.isCurrentOf(context) == false) return;
-      _focusRow(key, wasVisible ? 1 : -1);
+      _focusRow(target, wasVisible ? 1 : -1);
     });
   }
 
-  void _focusRow(String key, int direction) {
-    final node = _nodes[key];
+  void _focusRow(String? key, int direction) {
+    final node = key == null ? _emptyFocus : _nodes[key];
     node?.requestFocus();
     final target = node?.context;
     if (target == null) return;
@@ -124,19 +137,20 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
     };
     final saved = settings.appChannelsOrder;
     final visible = saved.visible;
-    final shown = visible
-        .where((key) => channels[key]?.hidden != true)
-        .toList();
     final hidden = _hiddenOrder(visible, saved.hidden, channels);
-    final isVisible = shown.contains(key);
-    final group = isVisible ? shown : hidden;
+    final isVisible = visible.contains(key);
+    final group = isVisible ? visible : hidden;
     final index = group.indexOf(key);
     if (index < 0) return;
     final next = index + delta;
     var hiddenChanged = true;
-    if (isVisible && next == shown.length) {
+    final disappears =
+        isVisible &&
+        next == visible.length &&
+        channels[key]?.hidden != false;
+    if (isVisible && next == visible.length) {
       visible.remove(key);
-      hidden.insert(0, key);
+      if (!disappears) hidden.insert(0, key);
     } else if (!isVisible && next < 0) {
       hidden.removeAt(index);
       visible.add(key);
@@ -155,15 +169,19 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
         hiddenChanged
             ? [
                 ...hidden,
-                ...saved.hidden.where((key) => channels[key]?.hidden == true),
+                ...saved.hidden.where((key) => channels[key]?.hidden != false),
               ]
             : saved.hidden,
       );
       if (!mounted) return;
+      if (disappears && _moving == key) setState(() => _moving = null);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        if (_moving != key && _nodes[key]?.hasFocus != true) return;
-        _focusRow(key, delta);
+        if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+        if (disappears) {
+          _focusRow(hidden.firstOrNull ?? visible.lastOrNull, delta);
+        } else if (_moving == key || _nodes[key]?.hasFocus == true) {
+          _focusRow(key, delta);
+        }
       });
     } catch (_) {
       if (mounted) {
@@ -179,15 +197,14 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final saved = context.watch<SettingsService>().appChannelsOrder;
+    final settings = context.watch<SettingsService>();
+    final saved = settings.appChannelsOrder;
     final service = context.watch<AppChannelsService>();
     final channels = {
       for (final channel in service.channels)
         channel.key: channel,
     };
-    final shown = saved.visible
-        .where((key) => channels[key]?.hidden != true)
-        .toList();
+    final shown = saved.visible;
     final hidden = _hiddenOrder(saved.visible, saved.hidden, channels);
     final order = [...shown, ...hidden];
     return PopScope(
@@ -210,6 +227,7 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
               ),
               FocusableSettingsTile(
                 autofocus: order.isEmpty,
+                focusNode: order.isEmpty ? _emptyFocus : null,
                 leading: const Icon(Icons.security),
                 title: Text(l.appChannelsAccess),
                 busy: _requestingAccess,
@@ -223,7 +241,7 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
               ),
             ] else if (!service.initialized && order.isEmpty)
               const Center(child: CircularProgressIndicator())
-            else if (service.initialized && !channels.values.any((channel) => !channel.hidden))
+            else if (service.initialized && order.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(l.appChannelsEmpty),
@@ -243,9 +261,19 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
                 title: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(channels[key]?.name ?? l.appChannelsMissing),
                     Text(
-                      channels[key]?.appName ?? key,
+                      settings.appChannelName(key) ??
+                          channels[key]?.name ??
+                          l.appChannelsMissing,
+                    ),
+                    Text(
+                      [
+                        channels[key]?.appName ?? key,
+                        if (channels[key]?.hidden == true ||
+                            (channels[key] == null &&
+                                settings.appChannelName(key) != null))
+                          l.appChannelsMissing,
+                      ].join(' · '),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -269,7 +297,7 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
                     : null,
                 onPressed: () => _moving == key
                     ? setState(() => _moving = null)
-                    : _openEditor(key),
+                    : _openEditor(key, order.indexOf(key)),
                 onLongPress: () => setState(() => _moving = key),
                 onKeyEvent: (_, event) {
                   if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -313,7 +341,11 @@ class _AppChannelsOrderPageState extends State<AppChannelsOrderPage> {
               ),
             ],
             if (service.initialized)
-              SettingsHelp(title: l.appChannelsTitle, text: l.appChannelsHelp),
+              SettingsHelp(
+                title: l.appChannelsTitle,
+                text: l.appChannelsHelp,
+                focusNode: service.unavailable ? null : _emptyFocus,
+              ),
           ],
         ),
       ),

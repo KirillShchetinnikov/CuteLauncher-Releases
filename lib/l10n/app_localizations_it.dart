@@ -10,6 +10,32 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return 'L’elenco delle azioni è vuoto. Seleziona «$addAction».';
+  }
+
+  @override
+  String get remoteDpadUp => 'Su';
+
+  @override
+  String get remoteDpadDown => 'Giù';
+
+  @override
+  String get remoteDpadLeft => 'Sinistra';
+
+  @override
+  String get remoteDpadRight => 'Destra';
+
+  @override
+  String get remoteAddAction => 'Aggiungi azione';
+
+  @override
+  String get remoteRemoveAction => 'Rimuovi azione selezionata';
+
+  @override
+  String get remoteActionDelay => 'Pausa prima dell’azione (secondi)';
+
+  @override
   String get screenshotSaveFolder => 'Cartella di destinazione';
 
   @override
@@ -20,8 +46,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile salvare le impostazioni degli screenshot.';
 
   @override
+  String get screenshotCaptureFailed =>
+      'Impossibile salvare lo screenshot. Verifica la connessione ADB locale e la cartella di destinazione.';
+
+  @override
   String get screenshotSettingsHelp =>
-      'Assegna «Acquisisci screenshot» a un pulsante nella rimappatura. È necessaria una connessione ADB locale.';
+      'Acquisisci uno screenshot qui o assegna l’azione a un tasto del telecomando. Entrambe le opzioni richiedono una connessione ADB locale.';
 
   @override
   String get appIconPack => 'Pacchetto icone delle app';
@@ -1039,8 +1069,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get memoryObserveEmpty => 'Nessuna misurazione registrata';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds s';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
   }
 
   @override
@@ -3870,7 +3904,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get remoteMappingChooseAction => 'Scegli un’azione';
 
   @override
-  String get remoteMappingNavigationGroup => 'App e navigazione';
+  String get remoteMappingNavigationGroup => 'Tasti del telecomando (keycode)';
+
+  @override
+  String get remoteMappingPowerTimerGroup => 'Alimentazione e timer';
+
+  @override
+  String get remotePickerNavigate => 'Sposta';
+
+  @override
+  String get remotePickerSelect => 'Seleziona';
 
   @override
   String get remoteMappingScreenSoundGroup => 'Schermo e audio';
@@ -3900,6 +3943,66 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => 'Impostazioni dello schermo';
+
+  @override
+  String get remoteMappingMenu => 'Menu';
+
+  @override
+  String get remoteMappingPageUp => 'Pagina su';
+
+  @override
+  String get remoteMappingPageDown => 'Pagina giù';
+
+  @override
+  String get remoteMappingCopy => 'Copia';
+
+  @override
+  String get remoteMappingPaste => 'Incolla';
+
+  @override
+  String get remoteMappingChannelUp => 'Canale +';
+
+  @override
+  String get remoteMappingChannelDown => 'Canale −';
+
+  @override
+  String get remoteMappingLastChannel => 'Ultimo canale guardato';
+
+  @override
+  String get remoteMappingMediaPlayPause => 'Riproduci / pausa';
+
+  @override
+  String get remoteMappingMediaStop => 'Interrompi';
+
+  @override
+  String get remoteMappingMediaPrevious => 'Traccia precedente';
+
+  @override
+  String get remoteMappingMediaRewind => 'Riavvolgi';
+
+  @override
+  String get remoteMappingMediaFastForward => 'Avanzamento rapido';
+
+  @override
+  String get remoteMappingMediaRecord => 'Registra';
+
+  @override
+  String get remoteMappingMediaAudioTrack => 'Traccia audio';
+
+  @override
+  String get remoteMappingCaptions => 'Sottotitoli';
+
+  @override
+  String get remoteMappingSoundSettings => 'Impostazioni audio';
+
+  @override
+  String get remoteMappingManageAppsSettings => 'Gestisci app';
+
+  @override
+  String get remoteMappingStorageSettings => 'Spazio di archiviazione';
+
+  @override
+  String get remoteMappingCaptioningSettings => 'Impostazioni sottotitoli';
 
   @override
   String get remoteMappingBluetoothSettings => 'Impostazioni Bluetooth';
@@ -4399,6 +4502,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clockItalic => 'Corsivo';
+
+  @override
+  String get settingsWrapNavigation =>
+      'Navigazione circolare nelle impostazioni';
 
   @override
   String get panelWrapNavigation => 'Navigazione circolare del pannello';
@@ -5114,6 +5221,86 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => 'Batteria del telecomando';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return 'Carica attuale: $value%';
+  }
+
+  @override
+  String get remoteBatteryToday => 'Livello rilevato da oggi';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return 'Livello stabile da $duration';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return 'Oggi la carica è scesa del $value%';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days giorni',
+      one: '$days giorno',
+    );
+    return 'Calo del $value% in $_temp0';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return 'Consumo medio: $rate% a settimana';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return 'Autonomia stimata: $duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return 'Ultima lettura: $value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => 'Cronologia della carica';
+
+  @override
+  String remoteBatteryDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n giorni',
+      one: '$n giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n settimane',
+      one: '$n settimana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n mesi',
+      one: '$n mese',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => 'Accesso Bluetooth';
@@ -6634,6 +6821,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appChannelVisible => 'Mostra il feed';
 
   @override
+  String get renameAppChannel => 'Rinomina feed';
+
+  @override
+  String get feedAppNameInTitle => 'Nome dell’app nel titolo del feed';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ — sposta · OK o Indietro — termina. Supera il limite dell’elenco per nascondere o mostrare la sezione.';
 
@@ -6686,4 +6879,58 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get remoteMappingsLimit =>
       'Ci sono già 64 assegnazioni. Rimuovine una per aggiungerne un’altra.';
+
+  @override
+  String get groupTimerChoice => 'Selezione del timer';
+
+  @override
+  String get groupTimerDisplay => 'Visualizzazione del timer';
+
+  @override
+  String get groupServiceStatus => 'Stato del servizio';
+
+  @override
+  String get groupServiceControl => 'Comandi del servizio';
+
+  @override
+  String get groupFeedPosters => 'Locandine dei feed';
+
+  @override
+  String get groupAppImages => 'Immagini delle app';
+
+  @override
+  String get groupDecodedImages => 'Immagini decodificate';
+
+  @override
+  String get groupLandscapeSeasons => 'Paesaggio e stagioni';
+
+  @override
+  String get groupAllFeedScrolling => 'Scorrimento dei titoli in tutti i feed';
+
+  @override
+  String get groupVpnConnection => 'Connessione VPN';
+
+  @override
+  String get groupVpnTiming => 'Quando avviare la VPN';
+
+  @override
+  String get groupLowBattery => 'Batteria scarica';
+
+  @override
+  String get groupCollectData => 'Raccolta dati';
+
+  @override
+  String get groupResultsExport => 'Risultati ed esportazione';
+
+  @override
+  String get groupStorageProtection => 'Archiviazione e protezione';
+
+  @override
+  String get groupAutomation => 'Automazione';
+
+  @override
+  String get groupOnDevice => 'Su questo dispositivo';
+
+  @override
+  String get groupFromList => 'Da un elenco';
 }

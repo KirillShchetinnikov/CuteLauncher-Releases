@@ -1194,9 +1194,9 @@ void main() {
       expect(tester.getRect(navigator), initialRect);
       expect(tester.takeException(), isNull);
     }
-    Future<void> open(String label, Type page) async {
+    Future<void> open(String label, Type page, {double scroll = 160}) async {
       final tile = find.widgetWithText(FocusableSettingsTile, label);
-      await tester.scrollUntilVisible(tile, 160, scrollable: find.byType(Scrollable).last);
+      await tester.scrollUntilVisible(tile, scroll, scrollable: find.byType(Scrollable).last);
       tester.widget<FocusableSettingsTile>(tile).onPressed!();
       await tester.pumpAndSettle();
       expect(find.byType(page), findsOneWidget);
@@ -1219,7 +1219,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expectToolbarSpace();
-    await open('Интервалы таймера', SleepTimerPresetsPage);
+    await open('Интервалы таймера', SleepTimerPresetsPage, scroll: -160);
     await open('Добавить таймер', SleepTimerEditorPage);
     await back();
     await back();

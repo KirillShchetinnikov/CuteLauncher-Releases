@@ -10,6 +10,32 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return 'Список дій порожній. Натисніть «$addAction».';
+  }
+
+  @override
+  String get remoteDpadUp => 'Вгору';
+
+  @override
+  String get remoteDpadDown => 'Вниз';
+
+  @override
+  String get remoteDpadLeft => 'Ліворуч';
+
+  @override
+  String get remoteDpadRight => 'Праворуч';
+
+  @override
+  String get remoteAddAction => 'Додати дію';
+
+  @override
+  String get remoteRemoveAction => 'Видалити вибрану дію';
+
+  @override
+  String get remoteActionDelay => 'Пауза перед дією, с';
+
+  @override
   String get screenshotSaveFolder => 'Папка збереження';
 
   @override
@@ -20,8 +46,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося зберегти налаштування знімків екрана.';
 
   @override
+  String get screenshotCaptureFailed =>
+      'Не вдалося зберегти знімок екрана. Перевірте локальне підключення ADB і папку збереження.';
+
+  @override
   String get screenshotSettingsHelp =>
-      'Призначте «Зробити знімок екрана» на кнопку в перепризначенні кнопок. Потрібне локальне підключення ADB.';
+      'Зробіть знімок тут або призначте цю дію кнопці пульта. В обох випадках потрібне локальне з’єднання ADB.';
 
   @override
   String get appIconPack => 'Набір значків застосунків';
@@ -1030,8 +1060,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get memoryObserveEmpty => 'Вимірювань ще немає';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds с';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString с';
   }
 
   @override
@@ -3835,7 +3869,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get remoteMappingChooseAction => 'Вибрати дію';
 
   @override
-  String get remoteMappingNavigationGroup => 'Застосунки й навігація';
+  String get remoteMappingNavigationGroup => 'Кнопки пульта (keycode)';
+
+  @override
+  String get remoteMappingPowerTimerGroup => 'Живлення й таймер';
+
+  @override
+  String get remotePickerNavigate => 'Переміщення';
+
+  @override
+  String get remotePickerSelect => 'Вибрати';
 
   @override
   String get remoteMappingScreenSoundGroup => 'Екран і звук';
@@ -3865,6 +3908,66 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => 'Налаштування екрана';
+
+  @override
+  String get remoteMappingMenu => 'Меню';
+
+  @override
+  String get remoteMappingPageUp => 'Сторінка вгору';
+
+  @override
+  String get remoteMappingPageDown => 'Сторінка вниз';
+
+  @override
+  String get remoteMappingCopy => 'Копіювати';
+
+  @override
+  String get remoteMappingPaste => 'Вставити';
+
+  @override
+  String get remoteMappingChannelUp => 'Канал +';
+
+  @override
+  String get remoteMappingChannelDown => 'Канал −';
+
+  @override
+  String get remoteMappingLastChannel => 'Останній переглянутий канал';
+
+  @override
+  String get remoteMappingMediaPlayPause => 'Відтворення / пауза';
+
+  @override
+  String get remoteMappingMediaStop => 'Зупинити';
+
+  @override
+  String get remoteMappingMediaPrevious => 'Попередній трек';
+
+  @override
+  String get remoteMappingMediaRewind => 'Перемотати назад';
+
+  @override
+  String get remoteMappingMediaFastForward => 'Перемотати вперед';
+
+  @override
+  String get remoteMappingMediaRecord => 'Запис';
+
+  @override
+  String get remoteMappingMediaAudioTrack => 'Аудіодоріжка';
+
+  @override
+  String get remoteMappingCaptions => 'Субтитри';
+
+  @override
+  String get remoteMappingSoundSettings => 'Налаштування звуку';
+
+  @override
+  String get remoteMappingManageAppsSettings => 'Керування програмами';
+
+  @override
+  String get remoteMappingStorageSettings => 'Сховище';
+
+  @override
+  String get remoteMappingCaptioningSettings => 'Налаштування субтитрів';
 
   @override
   String get remoteMappingBluetoothSettings => 'Налаштування Bluetooth';
@@ -4361,6 +4464,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get clockItalic => 'Курсив';
+
+  @override
+  String get settingsWrapNavigation => 'Кругова навігація в налаштуваннях';
 
   @override
   String get panelWrapNavigation => 'Кругова навігація панеллю';
@@ -5074,6 +5180,78 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => 'Заряд пульта';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return 'Поточний заряд $value%';
+  }
+
+  @override
+  String get remoteBatteryToday => 'Цей рівень спостерігається відсьогодні';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return 'Тримається вже $duration';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return 'Сьогодні заряд знизився на $value%';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'За останні $days дня',
+      many: 'За останні $days днів',
+      few: 'За останні $days дні',
+      one: 'За останній $days день',
+    );
+    return '$_temp0 заряд знизився на $value%';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return 'Середня витрата — $rate% на тиждень';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return 'До розрядження приблизно $duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return 'Останній вимір — $value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => 'Історія заряду';
+
+  @override
+  String remoteBatteryDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n дня',
+      many: '$n днів',
+      few: '$n дні',
+      one: '$n день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    return '$n тиж.';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    return '$n міс.';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => 'Доступ до Bluetooth';
@@ -6580,6 +6758,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appChannelVisible => 'Показувати стрічку';
 
   @override
+  String get renameAppChannel => 'Перейменувати стрічку';
+
+  @override
+  String get feedAppNameInTitle => 'Назва застосунку в заголовку стрічки';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ — перемістити · OK або Назад — завершити. Перенесіть розділ за межу списку, щоб приховати чи показати його.';
 
@@ -6631,4 +6815,58 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get remoteMappingsLimit =>
       'Уже є 64 призначення кнопок. Щоб додати нове, видаліть одне з наявних.';
+
+  @override
+  String get groupTimerChoice => 'Вибір таймера';
+
+  @override
+  String get groupTimerDisplay => 'Відображення таймера';
+
+  @override
+  String get groupServiceStatus => 'Стан служби';
+
+  @override
+  String get groupServiceControl => 'Керування службою';
+
+  @override
+  String get groupFeedPosters => 'Обкладинки стрічок';
+
+  @override
+  String get groupAppImages => 'Зображення застосунків';
+
+  @override
+  String get groupDecodedImages => 'Декодовані зображення';
+
+  @override
+  String get groupLandscapeSeasons => 'Пейзаж і пори року';
+
+  @override
+  String get groupAllFeedScrolling => 'Прокручування підписів у всіх стрічках';
+
+  @override
+  String get groupVpnConnection => 'З’єднання VPN';
+
+  @override
+  String get groupVpnTiming => 'Коли запускати VPN';
+
+  @override
+  String get groupLowBattery => 'Низький заряд';
+
+  @override
+  String get groupCollectData => 'Збір даних';
+
+  @override
+  String get groupResultsExport => 'Результати й експорт';
+
+  @override
+  String get groupStorageProtection => 'Сховище та захист';
+
+  @override
+  String get groupAutomation => 'Автоматична робота';
+
+  @override
+  String get groupOnDevice => 'На цьому пристрої';
+
+  @override
+  String get groupFromList => 'Зі списку';
 }

@@ -13,6 +13,7 @@ import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/settings/settings_page_layout.dart';
+import 'package:flauncher/widgets/settings/settings_section.dart';
 import 'package:flauncher/widgets/settings/settings_slider_tile.dart';
 import 'package:flauncher/widgets/settings/settings_read_only_value.dart';
 import 'package:flauncher/widgets/settings/settings_choice_tile.dart';
@@ -100,6 +101,16 @@ void main() {
           await tester.tap(appearanceRow);
           await tester.pumpAndSettle();
           expect(find.byType(AppChannelsAppearancePage), findsOneWidget);
+          final appearanceList = tester.widget<ListView>(find.descendant(
+            of: find.byType(AppChannelsAppearancePage),
+            matching: find.byType(ListView),
+          ).first);
+          final blocks = (appearanceList.childrenDelegate as SliverChildListDelegate).children;
+          expect(blocks.whereType<SettingsSection>().map((block) => block.title), [
+            l.settingsGroupCards, l.labelsGroup, l.groupAllFeedScrolling, l.settingsGroupLayout,
+            l.settingsGroupHeadings, l.surfaceGroup, '',
+          ]);
+          expect(blocks, everyElement(isA<SettingsSection>()));
           expect(panelOnRight(), visible);
           expect(launcher.sectionPreviewId, visible ? id : null);
 

@@ -14,6 +14,7 @@ import org.json.*;
 
 /** All mapping data, including webhook secrets, is encrypted and excluded from backup. */
 final class RemoteMappingStore {
+    private static final int MAX_BYTES = 24 * 1024 * 1024;
     private static final Object LOCK = new Object();
     private static final String ALIAS = "cutelauncher_remote_mappings";
     private final AtomicFile file;
@@ -38,7 +39,7 @@ final class RemoteMappingStore {
             try (DataInputStream input = new DataInputStream(file.openRead())) {
                 if (input.readInt() != 1) throw new IOException();
                 byte[] nonce = new byte[12]; input.readFully(nonce);
-                int size = input.readInt(); if (size < 16 || size > 1_048_576) throw new IOException();
+                int size = input.readInt(); if (size < 16 || size > MAX_BYTES) throw new IOException();
                 byte[] encrypted = new byte[size]; input.readFully(encrypted);
                 if (input.read() != -1) throw new IOException();
                 Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -61,19 +62,30 @@ final class RemoteMappingStore {
             String action = row.getString("action");
             // Retire old Black Screen assignments without discarding other bindings.
             if ("black_screen".equals(action)) continue;
-            bindings.add(Map.of("keyCode", row.getInt("keyCode"), "enabled", row.getBoolean("enabled"),
+            var decoded = new LinkedHashMap<String, Object>(Map.of("keyCode", row.getInt("keyCode"), "enabled", row.getBoolean("enabled"),
                 "action", action, "target", row.getString("target"), "trigger", row.optString("trigger", "press"),
                 "name", row.optString("name", "")));
+            if (row.has("following")) {
+                var array = row.getJSONArray("following");
+                if (array.length() > 9) throw new IllegalArgumentException();
+                var following = new ArrayList<Map<String, Object>>();
+                for (int j = 0; j < array.length(); j++) {
+                    var step = array.getJSONObject(j);
+                    following.add(Map.of("action", step.get("action"), "target", step.get("target"), "delaySeconds", step.get("delaySeconds")));
+                }
+                decoded.put("following", following);
+            }
+            bindings.add(decoded);
         }
         return RemoteMappingConfiguration.fromMap(Map.of("enabled", root.getBoolean("enabled"), "bindings", bindings,
             "volumeMode", root.has("volumeMode") ? root.get("volumeMode") : "auto",
-            "volumePauseSeconds", root.has("volumePauseSeconds") ? root.get("volumePauseSeconds") : 5));
+            "volumePauseSeconds", root.has("volumePauseSeconds") ? root.get("volumePauseSeconds") : 5), true);
     }
     RemoteMappingConfiguration installPortable(RemoteMappingConfiguration portable) throws Exception {
         synchronized (LOCK) {
             var bindings = new LinkedHashMap<>(portable.bindings);
             for (var local : load().bindings.values()) {
-                if (local.action().equals("adb_shell")) bindings.put(local.slot(), local);
+                if (local.contains("adb_shell")) bindings.put(local.slot(), local);
             }
             if (bindings.size() > 64) throw new IOException("Too many bindings");
             var combined = new RemoteMappingConfiguration(portable.enabled, bindings,
@@ -85,9 +97,20 @@ final class RemoteMappingStore {
 
     static RemoteMappingConfiguration decodePortable(JSONObject root) throws JSONException {
         var configuration = decode(root);
-        if (configuration.bindings.values().stream().anyMatch(binding -> binding.action().equals("adb_shell")))
+        if (configuration.bindings.values().stream().anyMatch(binding -> binding.contains("adb_shell")))
             throw new IllegalArgumentException("Device-local binding");
         return configuration;
+    }
+
+    RemoteMappingConfiguration setEnabled(boolean enabled) throws Exception {
+        synchronized (LOCK) {
+            var current = load();
+            if (current.enabled == enabled) return current;
+            var updated = new RemoteMappingConfiguration(enabled, current.bindings,
+                current.volumeMode, current.volumePauseSeconds);
+            save(updated);
+            return updated;
+        }
     }
 
     void save(RemoteMappingConfiguration configuration) throws Exception {
@@ -97,6 +120,7 @@ final class RemoteMappingStore {
             byte[] encrypted;
             try { cipher.init(Cipher.ENCRYPT_MODE, key(true)); encrypted = cipher.doFinal(data); }
             finally { Arrays.fill(data, (byte)0); }
+            if (encrypted.length > MAX_BYTES) throw new IOException("Mappings too large");
             FileOutputStream stream = file.startWrite();
             try {
                 DataOutputStream output = new DataOutputStream(stream);

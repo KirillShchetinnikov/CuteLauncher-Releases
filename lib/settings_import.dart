@@ -25,6 +25,9 @@ import 'file_browser_options.dart';
 import 'widgets/settings/back_button_actions.dart';
 
 const appChannelsOrderKey = 'app_channels_order';
+const appChannelNamesKey = 'app_channel_names';
+const showAppNameInFeedTitlesKey = 'show_app_name_in_feed_titles';
+const feedTitleAppNameOverridePrefix = 'feed_title_app_name_override.';
 
 Map<String, dynamic> compatibleSettingsForRestore(
   dynamic source,
@@ -64,6 +67,7 @@ Map<String, dynamic> compatibleSettings(dynamic source, Map<String, dynamic> exp
     for (final slot in ['morning', 'day', 'afternoon', 'evening', 'night']) 'brightness_$slot': 0,
     'system_notifications_popup': false,
     'show_now_playing': false,
+    showAppNameInFeedTitlesKey: true,
     'hide_persistent_notifications': false,
     'automatic_update_checks': false,
     'update_prereleases': false,
@@ -277,6 +281,8 @@ bool isDeviceLocalBackupKey(String key) => key == 'native_secret_drive' || key =
     key.startsWith('poster_cache_') || key.startsWith('memory_limit_') ||
     key == 'selected_app_channels' ||
     key == appChannelsOrderKey ||
+    key == appChannelNamesKey ||
+    key.startsWith(feedTitleAppNameOverridePrefix) ||
     (key == 'app_channel_formats' || key == 'app_channel_detected_formats') ||
     key.startsWith('settings_sync_') ||
     key.startsWith('cloud_') ||

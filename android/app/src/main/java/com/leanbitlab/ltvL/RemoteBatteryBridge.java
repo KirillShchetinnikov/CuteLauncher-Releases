@@ -49,8 +49,8 @@ final class RemoteBatteryBridge implements AutoCloseable {
     private static final int DIAGNOSTIC_INPUT_LIMIT = 24;
     private static final UUID BATTERY_SERVICE = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb");
     private static final UUID BATTERY_LEVEL = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb");
-    private static final Pattern HID_CONTROL_SUFFIX = Pattern.compile(
-        "\\s+(?:Consumer Control|System Control)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HID_COLLECTION_SUFFIX = Pattern.compile(
+        "\\s+(?:Consumer Control|System Control|Keyboard)$", Pattern.CASE_INSENSITIVE);
     private final Context context;
     private final ExecutorService worker;
     private final MethodChannel channel;
@@ -291,14 +291,12 @@ final class RemoteBatteryBridge implements AutoCloseable {
 
     private record Probe(Target target, @Nullable Integer level, @Nullable BluetoothDevice device) {}
 
-    private static boolean matchesRemoteName(String bluetoothName, @Nullable String inputName, boolean keyboard) {
+    private static boolean matchesRemoteName(String bluetoothName, @Nullable String inputName) {
         if (inputName == null) return false;
         var name = inputName.trim();
         if (bluetoothName.equalsIgnoreCase(name)) return true;
-        if (keyboard && name.toLowerCase(java.util.Locale.ROOT).endsWith(" keyboard")
-            && bluetoothName.equalsIgnoreCase(name.substring(0, name.length() - " keyboard".length()))) return true;
         // Android can expose a separate input device named after a HID collection.
-        var suffix = HID_CONTROL_SUFFIX.matcher(name);
+        var suffix = HID_COLLECTION_SUFFIX.matcher(name);
         return suffix.find() && bluetoothName.equalsIgnoreCase(name.substring(0, suffix.start()));
     }
 
@@ -344,7 +342,7 @@ final class RemoteBatteryBridge implements AutoCloseable {
                     var matches = new ArrayList<BondedDevice>();
                     if (eligible) {
                         for (var device : bonded.devices()) {
-                            if (matchesRemoteName(device.name(), input.getName(), keyboard)) matches.add(device);
+                            if (matchesRemoteName(device.name(), input.getName())) matches.add(device);
                         }
                     }
                     Integer level = null;
@@ -549,6 +547,18 @@ final class RemoteBatteryBridge implements AutoCloseable {
                         snapshot.put("activeInput", shown.index());
                         snapshot.put("activeName", shown.name());
                     }
+                    String id = shown != null ? shown.id() : (String) snapshot.get("selectedId");
+                    worker.execute(() -> {
+                        var prefs = context.getSharedPreferences("remote_battery_history", Context.MODE_PRIVATE);
+                        String address = shown != null && shown.matches().size() == 1
+                            ? shown.matches().get(0).device().getAddress() : null;
+                        RemoteBatteryHistory.attach(prefs, snapshot, id, address, shown == null ? null : shown.name(),
+                            level, System.currentTimeMillis());
+                        main.post(() -> {
+                            if (!closed) result.success(snapshot);
+                        });
+                    });
+                    return;
                 }
                 result.success(snapshot);
             });

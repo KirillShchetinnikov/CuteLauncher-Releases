@@ -154,6 +154,33 @@ void main() {
           }
 
           await frames();
+          final preview = find.byType(ContentPreviewRow);
+          expect(
+            tester.widget<ContentPreviewRow>(preview).title,
+            'Feed 1 · video.app',
+          );
+          await settings.setAppChannelName('video.app:1', 'My feed');
+          await frames();
+          expect(
+            tester.widget<ContentPreviewRow>(preview).title,
+            'My feed · video.app',
+          );
+          if (replaceId && !tileStyle) {
+            Future<void> expectTitle(String title) async {
+              await frames();
+              expect(tester.widget<ContentPreviewRow>(preview).title, title);
+            }
+
+            await settings.setShowAppNameInFeedTitles(false);
+            await expectTitle('My feed');
+            await settings.setAppNameInFeedTitleOverride('video.app:1', true);
+            await expectTitle('My feed · video.app');
+            await settings.setAppNameInFeedTitleOverride('video.app:1', false);
+            await settings.setShowAppNameInFeedTitles(true);
+            await expectTitle('My feed');
+            await settings.setAppNameInFeedTitleOverride('video.app:1', null);
+            await expectTitle('My feed · video.app');
+          }
           tester
               .widget<InkWell>(find.byType(InkWell))
               .focusNode!

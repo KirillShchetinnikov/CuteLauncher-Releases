@@ -6,16 +6,19 @@ import '../action_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import '../../providers/settings_service.dart';
+import '../../sleep_timer_configuration.dart';
+import '../sleep_timer_label.dart';
 import 'package:provider/provider.dart';
 
 import '../../bridge_result.dart';
-import '../../document_files.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/tv_input.dart';
 import '../../providers/apps_service.dart';
 import '../../providers/tv_inputs_service.dart';
 import '../../remote_mapping_configuration.dart';
-import '../application_list_icon.dart';
+import 'remote_action_parameters.dart';
 import '../launcher_dialog.dart';
 import '../rounded_switch_list_tile.dart';
 import 'access_settings_links.dart';
@@ -24,6 +27,7 @@ import 'settings_information.dart';
 import 'remote_action_picker.dart';
 import 'settings_choice_tile.dart';
 import 'settings_page_layout.dart';
+import 'settings_panel_presentation.dart';
 import 'settings_route.dart';
 import 'settings_text_tile.dart';
 
@@ -52,13 +56,39 @@ String remoteKeyLabel(AppLocalizations l, int code) => switch (code) {
 };
 
 String _actionLabel(AppLocalizations l, String value) => switch (value) {
+  'pause' => l.mediaPause,
+  'dpad_up' => l.remoteDpadUp,
+  'dpad_down' => l.remoteDpadDown,
+  'dpad_left' => l.remoteDpadLeft,
+  'dpad_right' => l.remoteDpadRight,
+  'dpad_center' => l.ok,
   'ignore' => l.remoteMappingIgnore,
   'app' => l.autoLaunchApp,
   'home' => l.homeButtonFix,
   'back' => l.remoteMappingBack,
+  'settings' => l.settings,
+  'menu' => l.remoteMappingMenu,
+  'info' => l.panelInformationGroup,
+  'page_up' => l.remoteMappingPageUp,
+  'page_down' => l.remoteMappingPageDown,
+  'copy' => l.remoteMappingCopy,
+  'paste' => l.remoteMappingPaste,
+  'channel_up' => l.remoteMappingChannelUp,
+  'channel_down' => l.remoteMappingChannelDown,
+  'last_channel' => l.remoteMappingLastChannel,
+  'media_play_pause' => l.remoteMappingMediaPlayPause,
+  'media_stop' => l.remoteMappingMediaStop,
+  'media_next' => l.mediaNext,
+  'media_previous' => l.remoteMappingMediaPrevious,
+  'media_rewind' => l.remoteMappingMediaRewind,
+  'media_fast_forward' => l.remoteMappingMediaFastForward,
+  'media_record' => l.remoteMappingMediaRecord,
+  'media_audio_track' => l.remoteMappingMediaAudioTrack,
+  'captions' => l.remoteMappingCaptions,
   'webhook' => 'Webhook (POST)',
   'panel' => l.remotePanel,
   'recents' => l.remoteMappingRecents,
+  'sleep_timer' => l.sleepTimer,
   'sleep' => l.remotePowerWithConfirmation(l.quickActionsSleep),
   'sleep_immediate' => l.remotePowerWithoutConfirmation(l.quickActionsSleep),
   'shutdown' => l.remotePowerWithConfirmation(l.tvPowerOff),
@@ -75,6 +105,11 @@ String _actionLabel(AppLocalizations l, String value) => switch (value) {
   'display_settings' => l.remoteMappingDisplaySettings,
   'wifi_settings' => l.networkSystemSettings,
   'bluetooth_settings' => l.remoteMappingBluetoothSettings,
+  'sound_settings' => l.remoteMappingSoundSettings,
+  'manage_apps_settings' => l.remoteMappingManageAppsSettings,
+  'storage_settings' => l.remoteMappingStorageSettings,
+  'accessibility_settings' => l.accessibility,
+  'captioning_settings' => l.remoteMappingCaptioningSettings,
   'mute' => l.remoteMappingMute,
   _ => value,
 };
@@ -83,13 +118,36 @@ String _hdmiLabel(AppLocalizations l, List<TvInput> inputs, String id) =>
     inputs.where((input) => input.matchesId(id)).firstOrNull?.label ??
     l.inputsUnavailableStatus;
 
+String _stepLabel(BuildContext context, AppLocalizations l, RemoteActionStep step) {
+  if (step.action == 'pause') return '${l.mediaPause} · ${l.memorySeconds(num.parse(step.target))}';
+  if (step.action == 'app' && step.target.isNotEmpty) {
+    final app = context.watch<AppsService?>()?.applications.where((a) => a.packageName == step.target).firstOrNull;
+    return '${l.autoLaunchApp} · ${app?.name ?? step.target}';
+  }
+  if (step.action == 'hdmi') return _hdmiLabel(l, context.watch<TvInputsService?>()?.inputs ?? [], step.target);
+  if (step.action == 'sleep_timer') {
+    final presets = context.watch<SettingsService?>()?.sleepTimerConfiguration.presets ?? SleepTimerConfiguration.defaults;
+    final preset = presets.where((p) => p.id == step.target).firstOrNull;
+    return '${l.sleepTimer} · ${preset == null ? l.autoLaunchUnavailable : sleepTimerPresetLabel(l, preset.seconds)}';
+  }
+  return _actionLabel(l, step.action);
+}
+
 String _bindingLabel(AppLocalizations l, RemoteMapping item) =>
     '${item.name.isEmpty ? remoteKeyLabel(l, item.keyCode) : item.name}${item.trigger == 'hold' ? ' — ${l.remoteMappingHold}' : ''}';
 
 class RemoteMappingsPage extends StatefulWidget {
-  final bool switchOnly;
   final bool panelShortcut;
-  const RemoteMappingsPage({super.key, this.switchOnly = false, this.panelShortcut = false});
+  final Map<String, dynamic>? initialInfo;
+  final ValueChanged<Map<String, dynamic>>? onChanged;
+  const RemoteMappingsPage({super.key, this.panelShortcut = false, this.initialInfo, this.onChanged});
+
+  static Future<Map<String, dynamic>> request(String method, [Object? arguments]) async {
+    final result = await _bridge.invokeMapMethod<String, dynamic>(method, arguments)
+        .timeout(const Duration(seconds: 10));
+    if (result == null) throw const FormatException('Missing mappings');
+    return result;
+  }
   @override
   State<RemoteMappingsPage> createState() => _RemoteMappingsPageState();
 }
@@ -104,12 +162,18 @@ class _RemoteMappingsPageState extends State<RemoteMappingsPage>
   Set<String> _tvActions = {};
   String _status = 'idle';
   RemoteMapping? _panelBinding;
+  late Map<String, dynamic> _snapshot;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _load();
+    final initial = widget.initialInfo;
+    if (initial == null) {
+      _load();
+    } else {
+      _accept(initial);
+    }
   }
 
   @override
@@ -123,35 +187,39 @@ class _RemoteMappingsPageState extends State<RemoteMappingsPage>
     super.dispose();
   }
 
+  void _accept(Map<String, dynamic> result, {bool reselectPanel = false}) {
+    final config = RemoteMappingConfiguration.fromMap(result);
+    if (widget.panelShortcut && (!_loaded || reselectPanel)) {
+      final matches = config.bindings.where((item) => item.action == 'panel');
+      _panelBinding = matches.where((item) => item.enabled).firstOrNull ?? matches.firstOrNull;
+    }
+    _config = config;
+    _loaded = true;
+    _failed = false;
+    _connected =
+        result['permission'] == true && result['connected'] == true;
+    _tclScreenOff = result['tclScreenOff'] == true;
+    _directHdmi = result['directHdmi'] == true;
+    _tvActions =
+        (result['tvActions'] as List?)?.whereType<String>().toSet() ?? {};
+    _status = result['status'] as String? ?? 'idle';
+    _snapshot = result;
+  }
+
+  void _acceptChild(Map<String, dynamic> result) {
+    if (!mounted) return;
+    setState(() => _accept(result, reselectPanel: true));
+    widget.onChanged?.call(result);
+  }
+
   Future<bool> _load([RemoteMappingConfiguration? save]) async {
     if (_busy || (save != null && !_loaded)) return false;
     setState(() => _busy = true);
     try {
-      final result = await _bridge
-          .invokeMapMethod<String, dynamic>(
-            save == null ? 'info' : 'save',
-            save?.toMap(),
-          )
-          .timeout(const Duration(seconds: 10));
-      if (result == null) throw StateError('Missing mappings');
-      final config = RemoteMappingConfiguration.fromMap(result);
+      final result = await RemoteMappingsPage.request(save == null ? 'info' : 'save', save?.toMap());
       if (mounted) {
-        setState(() {
-          if (!_loaded && widget.panelShortcut) {
-            final matches = config.bindings.where((item) => item.action == 'panel');
-            _panelBinding = matches.where((item) => item.enabled).firstOrNull ?? matches.firstOrNull;
-          }
-          _config = config;
-          _loaded = true;
-          _failed = false;
-          _connected =
-              result['permission'] == true && result['connected'] == true;
-          _tclScreenOff = result['tclScreenOff'] == true;
-          _directHdmi = result['directHdmi'] == true;
-          _tvActions =
-              (result['tvActions'] as List?)?.whereType<String>().toSet() ?? {};
-          _status = result['status'] as String? ?? 'idle';
-        });
+        setState(() => _accept(result));
+        widget.onChanged?.call(result);
       }
     } catch (_) {
       if (mounted) {
@@ -227,21 +295,9 @@ class _RemoteMappingsPageState extends State<RemoteMappingsPage>
       final feedback = _failed
           ? SettingsLoadRetry(busy: _busy, onRetry: () => _load())
           : const LinearProgressIndicator();
-      if (widget.switchOnly) return feedback;
       return SettingsPageLayout(
         title: Text(l.remoteBindings),
         child: ListView(children: [feedback]),
-      );
-    }
-    final master = RoundedSwitchListTile(
-      value: _config.enabled,
-      busy: _busy,
-      title: Text(l.remoteMappingsEnabled),
-      onChanged: (value) => _load(_config.copyWith(enabled: value)),
-    );
-    if (widget.switchOnly) {
-      return Column(
-        children: [master, if (_failed) Text(l.remoteMappingInvalid)],
       );
     }
     if (widget.panelShortcut) {
@@ -253,24 +309,25 @@ class _RemoteMappingsPageState extends State<RemoteMappingsPage>
             FocusableSettingsTile(
               title: Text(l.remoteBindings),
               onPressed: () async {
-                await Navigator.of(context).push(SettingsRoute(builder: (_) => const RemoteMappingsPage()));
-                if (mounted) {
-                  setState(() => _loaded = false);
-                  await _load();
-                }
+                await Navigator.of(context).push(SettingsRoute(builder: (_) => RemoteMappingsPage(
+                  initialInfo: _snapshot, onChanged: _acceptChild,
+                )));
               },
             ),
           ]),
         );
       }
-      return _editor(_panelBinding, master: _config.enabled ? null : master);
+      return _editor(_panelBinding, master: _config.enabled ? null : RoundedSwitchListTile(
+        value: _config.enabled,
+        busy: _busy,
+        title: Text(l.remoteMappingsEnabled),
+        onChanged: (value) => _load(_config.copyWith(enabled: value)),
+      ));
     }
-    final inputs = context.watch<TvInputsService?>()?.inputs ?? [];
     return SettingsPageLayout(
       title: Text(l.remoteBindings),
       child: ListView(
         children: [
-          SettingsSection(title: l.remoteMappingsEnabled, children: [master]),
           SettingsSection(title: l.remoteBindings, children: [
           FocusableSettingsTile(
             title: Text(l.remoteMappingsAdd),
@@ -283,7 +340,7 @@ class _RemoteMappingsPageState extends State<RemoteMappingsPage>
             FocusableSettingsTile(
               title: Text(_bindingLabel(l, item)),
               trailing: Text(
-                '${item.action == 'hdmi' ? _hdmiLabel(l, inputs, item.target) : _actionLabel(l, item.action)} · ${item.enabled ? l.enabled : l.disabled}',
+                '${_stepLabel(context, l, item.steps.first)}${item.following.isEmpty ? '' : ' +${item.following.length}'} · ${item.enabled ? l.enabled : l.disabled}',
               ),
               busy: _busy,
               onPressed: () => _edit(item),
@@ -304,13 +361,6 @@ class _RemoteMappingsPageState extends State<RemoteMappingsPage>
       ),
     );
   }
-}
-
-class RemoteMappingsSwitch extends StatelessWidget {
-  const RemoteMappingsSwitch({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      const RemoteMappingsPage(switchOnly: true);
 }
 
 class _MappingEditor extends StatefulWidget {
@@ -344,22 +394,23 @@ class _MappingEditorState extends State<_MappingEditor>
     with WidgetsBindingObserver {
   late int _key = widget.mapping?.keyCode ?? 0;
   String get _initialAction => widget.mapping?.action ?? (widget.panelShortcut ? 'panel' : 'home');
-  late String _action = _initialAction;
+  late final List<RemoteActionStep> _initialSteps = widget.mapping?.editorSteps ??
+      [(action: _initialAction, target: '', delaySeconds: 0)];
+  late final _steps = [..._initialSteps];
+  bool get _canAddAction => _steps.length < RemoteMapping.maxSteps &&
+      (_steps.isEmpty || _steps.first.action != 'ignore');
   late bool _connected = widget.connected;
   final _assignFocus = FocusNode();
   bool _initialCapture = false;
-  late String _target = widget.mapping?.target ?? '';
   late String _trigger = widget.mapping?.trigger ?? 'press';
   late String _name = widget.mapping?.name ?? '';
   late bool _enabled = widget.mapping?.enabled ?? true;
   bool _saving = false;
-  bool _importing = false;
   bool _allowExit = false;
   bool _confirmingExit = false;
   bool get _dirty =>
       _key != (widget.mapping?.keyCode ?? 0) ||
-      _action != _initialAction ||
-      _target != (widget.mapping?.target ?? '') ||
+      !listEquals(_steps, _initialSteps) ||
       _trigger != (widget.mapping?.trigger ?? 'press') ||
       _name != (widget.mapping?.name ?? '') ||
       _enabled != (widget.mapping?.enabled ?? true);
@@ -404,7 +455,7 @@ class _MappingEditorState extends State<_MappingEditor>
   }
 
   Future<void> _requestExit() async {
-    if (_saving || _importing || _confirmingExit) return;
+    if (_saving || _confirmingExit) return;
     _confirmingExit = true;
     final l = AppLocalizations.of(context)!;
     final discard = await showLauncherDialog<bool>(
@@ -495,52 +546,40 @@ class _MappingEditorState extends State<_MappingEditor>
     }
   }
 
-  Future<void> _importText() async {
-    final l = AppLocalizations.of(context)!;
-    final adb = _action == 'adb_shell';
-    setState(() => _importing = true);
-    try {
-      final source = adb
-          ? await DocumentFiles.pickAdbCommandText(context)
-          : await DocumentFiles.pickWebhookText(context: context);
-      if (!mounted || source == null) return;
-      final value = adb
-          ? normalizeRemoteAdbScript(source)
-          : remoteWebhookFromText(source);
-      if (value == null || adb && !remoteAdbScriptValid(value)) {
-        showActionNotice(
-          context,
-          adb ? l.remoteMappingAdbInvalid : l.remoteMappingImportInvalid,
-          error: true,
-        );
-      } else {
-        setState(() => _target = value);
-      }
-    } catch (_) {
-      if (mounted) {
-        showActionNotice(context, l.remoteMappingImportFailed, error: true);
-      }
-    } finally {
-      if (mounted) setState(() => _importing = false);
-    }
-  }
-
   String? _validationError(AppLocalizations l) {
     if (_key == 0) return l.remoteMappingKeyRequired;
     if (_key == 3 && _trigger != 'hold') return l.remoteMappingHomeHoldRequired;
     if (widget.used.contains('$_key:$_trigger')) return l.remoteMappingConflict;
-    if (_action == 'app' && _target.isEmpty) return l.remoteMappingAppRequired;
-    if (_action == 'adb_shell' && !remoteAdbScriptValid(_target)) {
-      return l.remoteMappingAdbInvalid;
-    }
-    if (_action == 'webhook') {
-      if (_target.isEmpty) return l.remoteMappingUrlRequired;
-      if (!remoteWebhookValid(_target)) return l.remoteMappingUrlInvalid;
+    if (_steps.isEmpty) return l.remoteMappingActionsRequired(l.remoteAddAction);
+    if (RemoteMapping.storageSteps(_steps).length > RemoteMapping.maxSteps) return l.remoteMappingInvalid;
+    for (final step in _steps) {
+      final error = remoteActionTargetError(l, step);
+      if (error != null) return error;
     }
     return null;
   }
 
-  Future<void> _chooseAction() async {
+  Future<void> _editStep(int index) async {
+    final add = index == _steps.length;
+    if (add && !_canAddAction) return;
+    final old = add ? null : _steps[index];
+    final choice = await SettingsPanelPresentation.runHidden(context,
+      () => _pickAction(old?.action ?? '', old?.target ?? '', add: add,
+        onDelete: add ? null : () => setState(() => _steps.removeAt(index))),
+    );
+    if (!mounted || choice == null) return;
+    final step = (action: choice.action, target: choice.target, delaySeconds: 0);
+    setState(() {
+      if (add) {
+        _steps.add(step);
+      } else {
+        _steps[index] = step;
+      }
+    });
+  }
+
+  Future<RemoteActionChoice?> _pickAction(String selectedAction, String selectedTarget, {required bool add, VoidCallback? onDelete}) {
+    final presets = context.read<SettingsService?>()?.sleepTimerConfiguration.presets ?? SleepTimerConfiguration.defaults;
     final l = AppLocalizations.of(context)!;
     final inputs = context.read<TvInputsService?>()?.inputs ?? [];
     RemoteActionChoice choice(
@@ -548,16 +587,18 @@ class _MappingEditorState extends State<_MappingEditor>
       String target = '',
       String? label,
       String? detail,
+      bool requiresAdb = false,
       bool enabled = true,
     }) => (
       action: action,
       target: target,
       label: label ?? _actionLabel(l, action),
       detail: detail,
+      requiresAdb: requiresAdb,
       enabled: enabled,
     );
     bool visible(String action) =>
-        widget.tvActions.contains(action) || _action == action;
+        widget.tvActions.contains(action) || selectedAction == action;
     RemoteActionChoice systemChoice(String action) => choice(
       action,
       enabled: widget.tvActions.contains(action),
@@ -569,18 +610,18 @@ class _MappingEditorState extends State<_MappingEditor>
           if (input.type == TvInputType.hdmi && input.id.isNotEmpty)
             choice(
               'hdmi',
-              target: input.matchesId(_target) && _action == 'hdmi'
-                  ? _target
+              target: input.matchesId(selectedTarget) && selectedAction == 'hdmi'
+                  ? selectedTarget
                   : input.id,
               label: input.label,
             ),
     ];
     final inputChoices = [
       ...hdmi,
-      if (_action == 'hdmi' && !hdmi.any((item) => item.target == _target))
+      if (selectedAction == 'hdmi' && !hdmi.any((item) => item.target == selectedTarget))
         choice(
           'hdmi',
-          target: _target,
+          target: selectedTarget,
           enabled: false,
           detail: l.inputsUnavailableStatus,
         ),
@@ -589,132 +630,146 @@ class _MappingEditorState extends State<_MappingEditor>
         choice(
           'tcl_epg',
           enabled: widget.tvActions.contains('tcl_epg'),
-          detail: widget.tvActions.contains('tcl_epg')
-              ? l.remoteMappingNeedsAdb
-              : l.networkUnavailable,
+          requiresAdb: widget.tvActions.contains('tcl_epg'),
+          detail: widget.tvActions.contains('tcl_epg') ? null : l.networkUnavailable,
         ),
     ];
     final systemChoices = [
-      for (final action in ['wifi_settings', 'bluetooth_settings'])
+      for (final action in [
+        'wifi_settings',
+        'bluetooth_settings',
+        'display_settings',
+        'sound_settings',
+        'manage_apps_settings',
+        'storage_settings',
+        'accessibility_settings',
+        'captioning_settings',
+      ])
         if (visible(action)) systemChoice(action),
     ];
-    final result = await showLauncherDialog<RemoteActionChoice>(
+    final apps = context.read<AppsService?>()?.applications.where((app) => app.isLaunchable).toList() ?? [];
+    apps.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final intervals = [
+      for (final preset in presets)
+        if (preset.visible || selectedAction == 'sleep_timer' && preset.id == selectedTarget)
+          choice('sleep_timer', target: preset.id, label: sleepTimerPresetLabel(l, preset.seconds)),
+      if (selectedAction == 'sleep_timer' && selectedTarget.isNotEmpty && !presets.any((p) => p.id == selectedTarget))
+        choice('sleep_timer', target: selectedTarget, label: l.autoLaunchUnavailable, enabled: false),
+    ];
+    return showLauncherDialog<RemoteActionChoice>(
       context: context,
-      builder: (_) => RemoteActionPicker(
-        action: _action,
-        target: _action == 'hdmi' ? _target : '',
-        ignore: choice('ignore'),
+      styleDialog: false,
+      coverSettings: true,
+      barrierColor: Colors.black54,
+      builder: (dialog) => RemoteActionPicker(
+        bindingLabel: [
+          if (_key != 0) remoteKeyLabel(l, _key),
+          _trigger == 'hold' ? l.remoteMappingHold : l.remoteMappingPress,
+        ].join(' · '),
+        onDelete: onDelete == null ? null : () { Navigator.pop(dialog); onDelete(); },
+        action: add ? '' : selectedAction,
+        target: selectedTarget,
+        submenus: {
+          if (intervals.isNotEmpty) 'sleep_timer': intervals,
+          'pause': [
+            for (final seconds in remotePausePresets)
+              choice('pause', target: seconds.toString(), label: l.memorySeconds(seconds)),
+            if (selectedAction == 'pause' && !remotePausePresets.contains(num.parse(selectedTarget)))
+              choice('pause', target: selectedTarget, label: l.memorySeconds(num.parse(selectedTarget))),
+          ],
+        },
+        ignore: (add ? _steps.isEmpty : _steps.length == 1) ? choice('ignore') : null,
         groups: [
           (
-            label: l.remoteMappingNavigationGroup,
-            icon: Icons.navigation_outlined,
+            label: l.applications, icon: Icons.apps, compact: true,
             choices: [
-              for (final action in ['app', 'home', 'back', 'panel', 'recents'])
-                choice(action),
+              for (final app in apps) choice('app', target: app.packageName, label: app.name),
+              if (selectedAction == 'app' && selectedTarget.isNotEmpty && !apps.any((app) => app.packageName == selectedTarget))
+                choice('app', target: selectedTarget, label: selectedTarget, detail: l.autoLaunchUnavailable, enabled: false),
             ],
           ),
-          if (inputChoices.isNotEmpty) (label: l.inputs, icon: Icons.settings_input_hdmi, choices: inputChoices),
           (
-            label: l.remoteMappingScreenSoundGroup,
-            icon: Icons.display_settings,
+            label: l.remoteMappingNavigationGroup,
+            icon: Icons.settings_remote_outlined, compact: true,
             choices: [
-              if (visible('display_settings')) systemChoice('display_settings'),
-              choice('toggle_night_mode'),
+              for (final action in ['home', 'back', 'dpad_up', 'dpad_down', 'dpad_left', 'dpad_right', 'dpad_center'])
+                choice(action),
+              for (final action in [
+                'settings',
+                'menu',
+                'info',
+                'page_up',
+                'page_down',
+                'copy',
+                'paste',
+                'channel_up',
+                'channel_down',
+                'last_channel',
+              ])
+                choice(action, requiresAdb: true),
+              if (visible('mute')) systemChoice('mute'),
+              for (final action in [
+                'media_play_pause',
+                'media_stop',
+                'media_next',
+                'media_previous',
+                'media_rewind',
+                'media_fast_forward',
+                'media_record',
+              ])
+                choice(action),
+              choice('media_audio_track', requiresAdb: true),
+              choice('captions', requiresAdb: true),
+            ],
+          ),
+          (
+            label: l.inputIconTv, icon: Icons.tv, compact: false,
+            choices: [
+              ...inputChoices,
               choice('black_overlay'),
-              choice('screenshot', detail: l.remoteMappingNeedsAdb),
-              if (widget.tclScreenOff || _action == 'tcl_screen_off')
+              if (widget.tclScreenOff || selectedAction == 'tcl_screen_off')
                 choice(
                   'tcl_screen_off',
                   enabled: widget.tclScreenOff,
                   detail: widget.tclScreenOff ? null : l.networkUnavailable,
                 ),
-              if (visible('mute')) systemChoice('mute'),
-            ],
-          ),
-          (
-            label: l.tvPowerTitle,
-            icon: Icons.power_settings_new,
-            choices: [
-              choice('sleep'),
-              choice('sleep_immediate'),
-              choice('shutdown', detail: l.remoteMappingNeedsAdb),
-              choice('reboot', detail: l.remoteMappingNeedsAdb),
-              choice('reboot_immediate', detail: l.remoteMappingNeedsAdb),
             ],
           ),
           if (systemChoices.isNotEmpty)
-            (label: l.system, icon: Icons.settings_outlined, choices: systemChoices),
+            (label: l.system, icon: Icons.settings_outlined, compact: true, choices: systemChoices),
+          (
+            label: l.remoteMappingPowerTimerGroup, icon: Icons.power_settings_new, compact: false,
+            choices: [
+              if (intervals.isNotEmpty) choice('sleep_timer'),
+              choice('sleep'),
+              choice('sleep_immediate'),
+              choice('shutdown', requiresAdb: true),
+              choice('reboot', requiresAdb: true),
+              choice('reboot_immediate', requiresAdb: true),
+            ],
+          ),
+          (label: l.launcherFunctions, icon: Icons.home_outlined, compact: false, choices: [
+            choice('recents'), choice('panel'), choice('screenshot', requiresAdb: true), choice('toggle_night_mode'),
+          ]),
           (
             label: l.remoteMappingAutomationGroup,
-            icon: Icons.webhook_outlined,
+            icon: Icons.webhook_outlined, compact: false,
             choices: [
+              choice('pause'),
               choice('webhook'),
-              choice('adb_shell', detail: l.remoteMappingNeedsAdb),
+              choice('adb_shell', requiresAdb: true),
             ],
           ),
         ],
       ),
     );
-    if (!mounted ||
-        result == null ||
-        (result.action == _action &&
-            (result.action != 'hdmi' || result.target == _target))) {
-      return;
-    }
-    setState(() {
-      _action = result.action;
-      _target = result.target;
-    });
-  }
-
-  Future<void> _app() async {
-    final l = AppLocalizations.of(context)!;
-    final apps =
-        context
-            .read<AppsService?>()
-            ?.applications
-            .where((app) => app.isLaunchable)
-            .toList() ??
-        [];
-    final value = await showLauncherDialog<String>(
-      context: context,
-      builder: (dialog) => LauncherAlertDialog(
-        title: Text(l.applications),
-        content: SizedBox(
-          width: 420,
-          height: 360,
-          child: ListView(
-            children: [
-              if (apps.isEmpty) Text(l.autoLaunchUnavailable),
-              for (final app in apps)
-                FocusableSettingsTile(
-                  title: Text(app.name),
-                  leading: ApplicationListIcon(packageName: app.packageName),
-                  autofocus:
-                      app.packageName == _target ||
-                      _target.isEmpty && app == apps.first,
-                  onPressed: () => Navigator.pop(dialog, app.packageName),
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          LauncherDialogButton(
-            isCancel: true,
-            onPressed: () => Navigator.pop(dialog),
-            child: Text(l.cancel),
-          ),
-        ],
-      ),
-    );
-    if (mounted && value != null) setState(() => _target = value);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return PopScope(
-      canPop: _allowExit || !_dirty && !_saving && !_importing,
+      canPop: _allowExit || !_dirty && !_saving,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _requestExit();
       },
@@ -733,7 +788,7 @@ class _MappingEditorState extends State<_MappingEditor>
                     title: l.name,
                     value: _name,
                     emptyLabel: l.remoteMappingNamePlaceholder,
-                    busy: _saving || _importing,
+                    busy: _saving,
                     maxLength: 80,
                     onChanged: (value) => setState(() => _name = value.trim()),
                   ),
@@ -745,7 +800,7 @@ class _MappingEditorState extends State<_MappingEditor>
                           ? l.settingsValueNotSet
                           : '${remoteKeyLabel(l, _key)} ($_key)',
                     ),
-                    busy: _saving || _importing,
+                    busy: _saving,
                     onPressed: _assign,
                   ),
                   if (!_connected)
@@ -754,14 +809,14 @@ class _MappingEditorState extends State<_MappingEditor>
                     RoundedSwitchListTile(
                       title: Text(l.remoteMappingsEnabled),
                       value: _enabled,
-                      busy: _saving || _importing,
+                      busy: _saving,
                       onChanged: (value) => setState(() => _enabled = value),
                     ),
                   SettingsChoiceTile<String>(
                     title: l.remoteMappingTrigger,
                     value: _trigger,
                     options: const ['press', 'hold'],
-                    busy: _importing || _saving,
+                    busy: _saving,
                     label: (value) => value == 'hold'
                         ? l.remoteMappingHold
                         : l.remoteMappingPress,
@@ -783,98 +838,33 @@ class _MappingEditorState extends State<_MappingEditor>
                 key: const ValueKey('remoteMappingAction'),
                 title: l.remoteMappingAction,
                 children: [
-                  FocusableSettingsTile(
-                    title: Text(l.remoteMappingAction),
-                    trailing: Text(
-                      _action == 'hdmi'
-                          ? _hdmiLabel(
-                              l,
-                              context.watch<TvInputsService?>()?.inputs ?? [],
-                              _target,
-                            )
-                          : _actionLabel(l, _action),
+                  for (final (index, step) in _steps.indexed)
+                    FocusableSettingsTile(
+                      title: Text(_steps.length == 1 ? l.remoteMappingAction : '${index + 1}. ${_stepLabel(context, l, step)}'),
+                      trailing: _steps.length == 1 ? Text(_stepLabel(context, l, step)) : null,
+                      wideValue: _steps.length == 1,
+                      busy: _saving,
+                      onPressed: () => _editStep(index),
                     ),
-                    wideValue: true,
-                    busy: _importing || _saving,
-                    onPressed: _chooseAction,
+                  FocusableSettingsTile(
+                    title: Text(l.remoteAddAction),
+                    leading: const Icon(Icons.add),
+                    trailing: Text('${_steps.length}/${RemoteMapping.maxSteps}'),
+                    enabled: _canAddAction,
+                    busy: _saving,
+                    onPressed: () => _editStep(_steps.length),
                   ),
-                  if (const {
-                    'sleep',
-                    'sleep_immediate',
-                    'shutdown',
-                    'reboot',
-                    'reboot_immediate',
-                  }.contains(_action))
+                  if (_steps.any((s) => const {'sleep', 'sleep_immediate', 'shutdown', 'reboot', 'reboot_immediate'}.contains(s.action)))
                     SettingsHelp(text: l.tvPowerHelp),
-                  if (_action == 'black_overlay')
+                  if (_steps.any((s) => s.action == 'black_overlay'))
                     SettingsHelp(text: l.remoteMappingBlackOverlayHelp),
-                  if (_action == 'tcl_screen_off')
+                  if (_steps.any((s) => s.action == 'tcl_screen_off'))
                     SettingsHelp(text: l.remoteMappingTclScreenOffHelp),
-                  if (const {
+                  if (_steps.any((s) => s.action.startsWith('dpad_') || const {
                     'adb_shell', 'screenshot', 'sleep', 'sleep_immediate', 'shutdown',
                     'reboot', 'reboot_immediate', 'tcl_screen_off', 'recents',
-                  }.contains(_action))
-                    AdbConnectionLink(busy: _saving || _importing),
-                  if (_action == 'app')
-                    FocusableSettingsTile(
-                      title: Text(l.applications),
-                      trailing: Text(
-                        context
-                                .read<AppsService?>()
-                                ?.applications
-                                .where((app) => app.packageName == _target)
-                                .firstOrNull
-                                ?.name ??
-                            (_target.isEmpty ? l.settingsValueNotSet : _target),
-                      ),
-                      busy: _saving || _importing,
-                      onPressed: _app,
-                    ),
-                  if (_action == 'webhook') ...[
-                    SettingsTextTile(
-                      busy: _saving || _importing,
-                      title: 'Webhook URL',
-                      value: _target,
-                      obscureText: true,
-                      maxLength: 4096,
-                      keyboardType: TextInputType.url,
-                      onChanged: (value) =>
-                          setState(() => _target = value.trim()),
-                    ),
-                    FocusableSettingsTile(
-                      title: Text(l.remoteMappingImport),
-                      leading: const Icon(Icons.file_open_outlined),
-                      busy: _saving || _importing,
-                      onPressed: _importText,
-                    ),
-                    SettingsHelp(
-                      title: l.importAction,
-                      text: l.remoteMappingImportHint,
-                    ),
-                  ],
-                  if (_action == 'adb_shell') ...[
-                    SettingsTextTile(
-                      busy: _saving || _importing,
-                      title: l.remoteMappingAdbCommand,
-                      value: _target,
-                      maxLines: 4,
-                      keyboardType: TextInputType.multiline,
-                      onChanged: (value) {
-                        if (value != _target) {
-                          setState(
-                            () => _target = normalizeRemoteAdbScript(value),
-                          );
-                        }
-                      },
-                    ),
-                    FocusableSettingsTile(
-                      title: Text(l.remoteMappingAdbImport),
-                      leading: const Icon(Icons.file_open_outlined),
-                      busy: _saving || _importing,
-                      onPressed: _importText,
-                    ),
-                    SettingsHelp(text: l.remoteMappingAdbHelp),
-                  ],
+                  }.contains(s.action)))
+                    AdbConnectionLink(busy: _saving),
                 ],
               ),
               if (widget.master != null)
@@ -882,7 +872,7 @@ class _MappingEditorState extends State<_MappingEditor>
               FocusableSettingsTile(
                 title: Text(l.save),
                 leading: const Icon(Icons.save_outlined),
-                busy: _importing || _saving,
+                busy: _saving,
                 onPressed: () async {
                   final error = _validationError(l);
                   if (error != null) {
@@ -890,12 +880,14 @@ class _MappingEditorState extends State<_MappingEditor>
                     return;
                   }
                   setState(() => _saving = true);
+                  final steps = RemoteMapping.storageSteps(_steps);
                   final saved = await widget.onSave(
                     RemoteMapping(
                       name: _name,
                       keyCode: _key,
-                      action: _action,
-                      target: _target,
+                      action: steps.first.action,
+                      target: steps.first.target,
+                      following: steps.skip(1).toList(),
                       trigger: _trigger,
                       enabled: _enabled,
                     ),
@@ -918,7 +910,7 @@ class _MappingEditorState extends State<_MappingEditor>
                 FocusableSettingsTile(
                   title: Text(l.delete),
                   leading: const Icon(Icons.delete_outline),
-                  busy: _saving || _importing,
+                  busy: _saving,
                   onPressed: _delete,
                 ),
                 ]),
@@ -929,6 +921,7 @@ class _MappingEditorState extends State<_MappingEditor>
     );
   }
 }
+
 
 class _ButtonCaptureDialog extends StatefulWidget {
   final int initialKey;

@@ -66,54 +66,47 @@ class SectionStylePage extends StatelessWidget {
             onChanged: (v) => set(k, v),
           ),
         );
+    final help = SettingsHelp(title: l.homeInherited, text: l.homeStylePartial);
+    final separateHelp = categoryId == null || layoutControls.isNotEmpty;
     return [
-      SettingsHelp(title: l.homeInherited, text: l.homeStylePartial),
-      if (categoryId == null || layoutControls.isNotEmpty)
-        SettingsSection(
-          key: const ValueKey('settingsGroupLayout'),
-          title: l.settingsGroupLayout,
-          children: [
-            ...layoutControls,
-            if (categoryId == null) ...[
-              SettingsChoiceTile<String>(
-                title: l.homeScrollMode,
-                value: a.anchored ? 'anchored' : 'free',
-                options: const ['free', 'anchored'],
-                label: (v) => v == 'free' ? l.homeFree : l.homeAnchored,
-                onChanged: (v) => set('sectionScroll', v),
-              ),
-              if (a.anchored)
-                SettingsValueStepper(
-                  title: l.homeSectionPosition,
-                  value: a.sectionPosition,
-                  options: [for (var n = 0; n <= 14; n++) n / 20],
-                  label: (v) => '${((v as num) * 100).round()}%',
-                  onChanged: (v) => set('sectionPosition', v),
-                ),
-            ],
-            if (categoryId != null)
+      if (separateHelp) help,
+      SettingsSection(
+        key: const ValueKey('settingsGroupLayout'),
+        title: l.settingsGroupLayout,
+        children: [
+          if (!separateHelp) help,
+          ...layoutControls,
+          if (categoryId == null) ...[
+            SettingsChoiceTile<String>(
+              title: l.homeScrollMode,
+              value: a.anchored ? 'anchored' : 'free',
+              options: const ['free', 'anchored'],
+              label: (v) => v == 'free' ? l.homeFree : l.homeAnchored,
+              onChanged: (v) => set('sectionScroll', v),
+            ),
+            if (a.anchored)
               SettingsValueStepper(
-                title: l.categoryPadding,
-                value: a.number('sectionPadding') ?? 0,
-                options: [for (var n = 0; n <= 64; n += 4) n],
-                label: (v) => '$v',
-                onChanged: (v) => set('sectionPadding', v),
+                title: l.homeSectionPosition,
+                value: a.sectionPosition,
+                options: [for (var n = 0; n <= 14; n++) n / 20],
+                label: (v) => '${((v as num) * 100).round()}%',
+                onChanged: (v) => set('sectionPosition', v),
               ),
-            if (categoryId == null)
-              number('sectionSpacing', l.homeSectionGap, a.sectionSpacing, [
-                for (var n = 0; n <= 128; n += 4) n,
-              ]),
           ],
-        )
-      else ...[
-        SettingsValueStepper(
-          title: l.categoryPadding,
-          value: a.number('sectionPadding') ?? 0,
-          options: [for (var n = 0; n <= 64; n += 4) n],
-          label: (v) => '$v',
-          onChanged: (v) => set('sectionPadding', v),
-        ),
-      ],
+          if (categoryId != null)
+            SettingsValueStepper(
+              title: l.categoryPadding,
+              value: a.number('sectionPadding') ?? 0,
+              options: [for (var n = 0; n <= 64; n += 4) n],
+              label: (v) => '$v',
+              onChanged: (v) => set('sectionPadding', v),
+            ),
+          if (categoryId == null)
+            number('sectionSpacing', l.homeSectionGap, a.sectionSpacing, [
+              for (var n = 0; n <= 128; n += 4) n,
+            ]),
+        ],
+      ),
       SettingsSection(
         key: const ValueKey('settingsGroupHeadings'),
         title: l.settingsGroupHeadings,

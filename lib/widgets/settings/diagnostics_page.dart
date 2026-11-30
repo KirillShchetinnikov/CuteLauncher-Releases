@@ -302,49 +302,53 @@ class _DiagnosticsReportPanelState extends State<DiagnosticsReportPanel> {
       title: Text(l.diagnosticsReportsAndRecording),
       child: ListView(
         children: [
-          if (recording == DiagnosticRecordingState.recording)
-            SettingsMessage(text: l.diagnosticsRecordingActive),
-          if (recording == DiagnosticRecordingState.stopped && !_creating)
-            SettingsMessage(text: l.diagnosticsRecordingStopped),
-          if (report != null)
-            SettingsMessage(
-              text: report['reportMode'] == 'extended'
-                  ? l.diagnosticsExtendedReady
-                  : l.diagnosticsReady,
-            ),
-
-          FocusableSettingsTile(
-            autofocus: true,
-            leading: const Icon(Icons.note_add_outlined),
-            title: Text(
-              _creating && !_creatingExtended
-                  ? l.diagnosticsCreating
-                  : l.diagnosticsCreate,
-            ),
-            onPressed: _busy ? null : _create,
-          ),
-          FocusableSettingsTile(
-            focusNode: _extendedFocus,
-            leading: Icon(
-              recording == DiagnosticRecordingState.idle
-                  ? Icons.fiber_manual_record_outlined
-                  : Icons.description_outlined,
-            ),
-            title: Text(extendedAction),
-            onPressed: _busy ? null : () => _recordExtended(recording),
-          ),
-          if (recording == DiagnosticRecordingState.recording) ...[
-            FocusableSettingsTile(
-              focusNode: _stopFocus,
-              leading: const Icon(Icons.stop_circle_outlined),
-              title: Text(l.diagnosticsStopRecording),
-              busy: _busy,
-              onPressed: DiagnosticsStore.instance.finishRecording,
-            ),
-
-          ],
           SettingsSection(
+            title: l.groupCollectData,
             children: [
+              if (recording == DiagnosticRecordingState.recording)
+                SettingsMessage(text: l.diagnosticsRecordingActive),
+              if (recording == DiagnosticRecordingState.stopped && !_creating)
+                SettingsMessage(text: l.diagnosticsRecordingStopped),
+              FocusableSettingsTile(
+                autofocus: true,
+                leading: const Icon(Icons.note_add_outlined),
+                title: Text(
+                  _creating && !_creatingExtended
+                      ? l.diagnosticsCreating
+                      : l.diagnosticsCreate,
+                ),
+                onPressed: _busy ? null : _create,
+              ),
+              FocusableSettingsTile(
+                focusNode: _extendedFocus,
+                leading: Icon(
+                  recording == DiagnosticRecordingState.idle
+                      ? Icons.fiber_manual_record_outlined
+                      : Icons.description_outlined,
+                ),
+                title: Text(extendedAction),
+                onPressed: _busy ? null : () => _recordExtended(recording),
+              ),
+              if (recording == DiagnosticRecordingState.recording) ...[
+                FocusableSettingsTile(
+                  focusNode: _stopFocus,
+                  leading: const Icon(Icons.stop_circle_outlined),
+                  title: Text(l.diagnosticsStopRecording),
+                  busy: _busy,
+                  onPressed: DiagnosticsStore.instance.finishRecording,
+                ),
+              ],
+            ],
+          ),
+          SettingsSection(
+            title: l.groupResultsExport,
+            children: [
+              if (report != null)
+                SettingsMessage(
+                  text: report['reportMode'] == 'extended'
+                      ? l.diagnosticsExtendedReady
+                      : l.diagnosticsReady,
+                ),
               FocusableSettingsTile(
                 leading: const Icon(Icons.fact_check_outlined),
                 title: Text(l.tvCompatibilityResults),
@@ -361,13 +365,13 @@ class _DiagnosticsReportPanelState extends State<DiagnosticsReportPanel> {
                 title: Text(l.diagnosticsExport),
                 onPressed: _busy || report == null ? null : _export,
               ),
-              FocusableSettingsTile(
-                leading: const Icon(Icons.delete_outline),
-                title: Text(l.diagnosticsClear),
-                busy: _busy,
-                onPressed: _clear,
-              ),
             ],
+          ),
+          FocusableSettingsTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l.diagnosticsClear),
+            busy: _busy,
+            onPressed: _clear,
           ),
           SettingsHelp(
             text: '${l.diagnosticsHint}\n\n${l.diagnosticsSharingNotice}',

@@ -10,6 +10,32 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return 'The action list is empty. Select “$addAction”.';
+  }
+
+  @override
+  String get remoteDpadUp => 'Up';
+
+  @override
+  String get remoteDpadDown => 'Down';
+
+  @override
+  String get remoteDpadLeft => 'Left';
+
+  @override
+  String get remoteDpadRight => 'Right';
+
+  @override
+  String get remoteAddAction => 'Add action';
+
+  @override
+  String get remoteRemoveAction => 'Remove selected action';
+
+  @override
+  String get remoteActionDelay => 'Pause before action (seconds)';
+
+  @override
   String get screenshotSaveFolder => 'Save folder';
 
   @override
@@ -20,8 +46,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save screenshot settings.';
 
   @override
+  String get screenshotCaptureFailed =>
+      'Could not save the screenshot. Check local ADB and the save folder.';
+
+  @override
   String get screenshotSettingsHelp =>
-      'Assign “Take screenshot” to a button in the button remapper. A local ADB connection is required.';
+      'Capture the screen here or assign the action to a remote button. Both use local ADB.';
 
   @override
   String get appIconPack => 'App icon pack';
@@ -1024,8 +1054,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryObserveEmpty => 'No measurements recorded';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds s';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
   }
 
   @override
@@ -3808,7 +3842,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteMappingChooseAction => 'Choose an action';
 
   @override
-  String get remoteMappingNavigationGroup => 'Apps and navigation';
+  String get remoteMappingNavigationGroup => 'Remote buttons (keycode)';
+
+  @override
+  String get remoteMappingPowerTimerGroup => 'Power and timer';
+
+  @override
+  String get remotePickerNavigate => 'Navigate';
+
+  @override
+  String get remotePickerSelect => 'Select';
 
   @override
   String get remoteMappingScreenSoundGroup => 'Screen and sound';
@@ -3838,6 +3881,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => 'Display settings';
+
+  @override
+  String get remoteMappingMenu => 'Menu';
+
+  @override
+  String get remoteMappingPageUp => 'Page up';
+
+  @override
+  String get remoteMappingPageDown => 'Page down';
+
+  @override
+  String get remoteMappingCopy => 'Copy';
+
+  @override
+  String get remoteMappingPaste => 'Paste';
+
+  @override
+  String get remoteMappingChannelUp => 'Channel +';
+
+  @override
+  String get remoteMappingChannelDown => 'Channel −';
+
+  @override
+  String get remoteMappingLastChannel => 'Last channel';
+
+  @override
+  String get remoteMappingMediaPlayPause => 'Play / pause';
+
+  @override
+  String get remoteMappingMediaStop => 'Stop';
+
+  @override
+  String get remoteMappingMediaPrevious => 'Previous track';
+
+  @override
+  String get remoteMappingMediaRewind => 'Rewind';
+
+  @override
+  String get remoteMappingMediaFastForward => 'Fast-forward';
+
+  @override
+  String get remoteMappingMediaRecord => 'Record';
+
+  @override
+  String get remoteMappingMediaAudioTrack => 'Audio track';
+
+  @override
+  String get remoteMappingCaptions => 'Captions';
+
+  @override
+  String get remoteMappingSoundSettings => 'Sound settings';
+
+  @override
+  String get remoteMappingManageAppsSettings => 'Manage apps';
+
+  @override
+  String get remoteMappingStorageSettings => 'Storage';
+
+  @override
+  String get remoteMappingCaptioningSettings => 'Caption settings';
 
   @override
   String get remoteMappingBluetoothSettings => 'Bluetooth settings';
@@ -4334,6 +4437,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clockItalic => 'Italic';
+
+  @override
+  String get settingsWrapNavigation => 'Wrap settings navigation';
 
   @override
   String get panelWrapNavigation => 'Wrap panel navigation';
@@ -5045,6 +5151,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => 'Remote battery';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return 'Current charge: $value%';
+  }
+
+  @override
+  String get remoteBatteryToday => 'Tracking this level since today';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return 'This level has held for $duration';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return 'Down $value% today';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return 'Down $value% over the last $_temp0';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return 'Average drain: $rate% per week';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return 'About $duration until empty';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return 'Last reading: $value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => 'Charge history';
+
+  @override
+  String remoteBatteryDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '$n day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n weeks',
+      one: '$n week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: '$n month',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => 'Bluetooth access';
@@ -6537,6 +6723,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appChannelVisible => 'Show feed';
 
   @override
+  String get renameAppChannel => 'Rename feed';
+
+  @override
+  String get feedAppNameInTitle => 'App name in feed title';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ — move · OK or Back — finish. Cross the list boundary to hide or show the section.';
 
@@ -6588,4 +6780,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remoteMappingsLimit =>
       'There are already 64 button mappings. Remove one to add another.';
+
+  @override
+  String get groupTimerChoice => 'Timer selection';
+
+  @override
+  String get groupTimerDisplay => 'Timer display';
+
+  @override
+  String get groupServiceStatus => 'Service status';
+
+  @override
+  String get groupServiceControl => 'Service controls';
+
+  @override
+  String get groupFeedPosters => 'Feed posters';
+
+  @override
+  String get groupAppImages => 'App images';
+
+  @override
+  String get groupDecodedImages => 'Decoded images';
+
+  @override
+  String get groupLandscapeSeasons => 'Landscape and seasons';
+
+  @override
+  String get groupAllFeedScrolling => 'Label scrolling in all feeds';
+
+  @override
+  String get groupVpnConnection => 'VPN connection';
+
+  @override
+  String get groupVpnTiming => 'When to start the VPN';
+
+  @override
+  String get groupLowBattery => 'Low battery';
+
+  @override
+  String get groupCollectData => 'Data collection';
+
+  @override
+  String get groupResultsExport => 'Results and export';
+
+  @override
+  String get groupStorageProtection => 'Storage and security';
+
+  @override
+  String get groupAutomation => 'Automation';
+
+  @override
+  String get groupOnDevice => 'On this device';
+
+  @override
+  String get groupFromList => 'From a list';
 }

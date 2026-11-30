@@ -22,7 +22,8 @@ final class RemoteTvActions {
     static final String TCL_EPG_COMMAND = "am start -a android.intent.action.VIEW -d 'app://com.tcl.tv/epg' -n "
         + TCL_EPG.flattenToString();
     private static final List<String> ACTIONS = List.of(
-        "live_tv", "display_settings", "wifi_settings", "bluetooth_settings", "mute");
+        "live_tv", "display_settings", "wifi_settings", "bluetooth_settings", "mute",
+        "sound_settings", "manage_apps_settings", "storage_settings", "accessibility_settings", "captioning_settings");
 
     static List<String> available(Context context) {
         var available = new ArrayList<String>();
@@ -90,6 +91,11 @@ final class RemoteTvActions {
             case "display_settings" -> new Intent(Settings.ACTION_DISPLAY_SETTINGS);
             case "wifi_settings" -> new Intent(Settings.ACTION_WIFI_SETTINGS);
             case "bluetooth_settings" -> new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+            case "sound_settings" -> new Intent(Settings.ACTION_SOUND_SETTINGS);
+            case "manage_apps_settings" -> new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);
+            case "storage_settings" -> new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS);
+            case "accessibility_settings" -> new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            case "captioning_settings" -> new Intent(Settings.ACTION_CAPTIONING_SETTINGS);
             case "live_tv" -> new Intent(Intent.ACTION_VIEW).setType(TvContract.Channels.CONTENT_TYPE);
             default -> null;
         };

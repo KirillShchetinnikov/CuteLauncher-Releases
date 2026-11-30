@@ -17,24 +17,58 @@ import 'settings_page_layout.dart';
 import 'settings_route.dart';
 import 'remote_mappings_page.dart';
 import 'volume_keys_page.dart';
+import '../rounded_switch_list_tile.dart';
 
 /// Remapper menu, access setup and explicit bounded button diagnostics.
 class RemoteButtonsPage extends StatefulWidget {
   static const routeName = 'remote_buttons';
+  static const _methods = BridgeChannel('cutelauncher/remote_buttons');
+  static final _pendingEntry = <ModalRoute<dynamic>>{};
+
+  static Future<Map<String, dynamic>> _request(String method) async {
+    final value = await _methods.invokeMapMethod<String, dynamic>(method)
+        .timeout(const Duration(seconds: 5));
+    if (value == null) throw const FormatException('Missing remote button status');
+    return value;
+  }
+
+  static Future<void> open(BuildContext context) async {
+    final source = ModalRoute.of(context);
+    if (source == null || !source.isCurrent || !_pendingEntry.add(source)) return;
+    Map<String, dynamic>? info;
+    try {
+      info = await RemoteMappingsPage.request('info');
+    } on Exception {
+      // Open with the retry control if the service did not answer.
+    } finally {
+      _pendingEntry.remove(source);
+    }
+    if (!context.mounted || !source.isCurrent) return;
+    await Navigator.of(context).pushNamed(routeName, arguments: _RemapperEntry(info ?? {}));
+  }
+
   final String section;
-  const RemoteButtonsPage({super.key, this.section = 'main'});
+  final Map<String, dynamic>? initialInfo;
+  const RemoteButtonsPage({super.key, this.section = 'main', this.initialInfo});
+  factory RemoteButtonsPage.fromRoute(RouteSettings settings) =>
+      RemoteButtonsPage(initialInfo: (settings.arguments as _RemapperEntry?)?.info);
 
   @override
   State<RemoteButtonsPage> createState() => _RemoteButtonsPageState();
 }
 
+// RouteSettings can appear in diagnostics. Keep private mapping targets out of its text.
+class _RemapperEntry {
+  const _RemapperEntry(this.info);
+  final Map<String, dynamic> info;
+}
+
 class _RemoteButtonsPageState extends State<RemoteButtonsPage>
     with WidgetsBindingObserver {
-  static const _methods = BridgeChannel('cutelauncher/remote_buttons');
   StreamSubscription<dynamic>? _subscription;
   Map<String, dynamic>? _info;
   bool _busy = false, _failed = false;
-  int _revision = 0;
+
 
   @override
   void initState() {
@@ -50,7 +84,14 @@ class _RemoteButtonsPageState extends State<RemoteButtonsPage>
             },
           );
     }
-    _call('info');
+    final initial = widget.initialInfo;
+    if (initial == null) {
+      _call('info');
+    } else if (initial.isEmpty) {
+      _failed = true;
+    } else {
+      _info = initial;
+    }
   }
 
   void _update(dynamic value) {
@@ -61,14 +102,13 @@ class _RemoteButtonsPageState extends State<RemoteButtonsPage>
     });
   }
 
-  Future<void> _call(String method) async {
+  Future<void> _call(String method, [Object? arguments]) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final value = await _methods
-          .invokeMapMethod<String, dynamic>(method)
-          .timeout(const Duration(seconds: 5));
-      if (value == null) throw StateError('Missing button diagnostics');
+      final value = widget.section == 'main'
+          ? await RemoteMappingsPage.request(method, arguments)
+          : await RemoteButtonsPage._request(method);
       _update(value);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -81,7 +121,10 @@ class _RemoteButtonsPageState extends State<RemoteButtonsPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Observation continues for at most 120 seconds when an OEM button opens an app.
     // Re-read the bounded native history on return, including its expired status.
-    if (state == AppLifecycleState.resumed) _call('info');
+    if (state == AppLifecycleState.resumed &&
+        (widget.section != 'main' || ModalRoute.of(context)?.isCurrent != false)) {
+      _call('info');
+    }
   }
 
   @override
@@ -101,22 +144,12 @@ class _RemoteButtonsPageState extends State<RemoteButtonsPage>
     final ready = info?['permission'] == true && info?['connected'] == true;
     final events = (info?['events'] as List? ?? const []).whereType<Map>();
     final reportPath = info?['reportPath']?.toString() ?? '';
-    final access = SettingsSection(title: l.settingsGroupAccess, children: [FocusableSettingsTile(
-              autofocus: !ready,
-              title: Text(l.accessibility),
-              trailing: Text(
-                info == null
-                    ? '—'
-                    : info['permission'] == true
-                    ? l.granted
-                    : l.permissionRequired,
-              ),
-              leading: const Icon(Icons.accessibility),
-              onPressed: () => AccessibilitySettingsLink.open(
-                context,
-                onReturn: () => _call('info'),
-              ),
-            )]);
+    final access = FocusableSettingsTile(
+      title: Text(l.accessibility),
+      trailing: Text(info == null ? '—' : info['permission'] == true ? l.granted : l.permissionRequired),
+      leading: const Icon(Icons.accessibility),
+      onPressed: () => AccessibilitySettingsLink.open(context, onReturn: () => _call('info')),
+    );
     return SettingsPageLayout(
       footer: widget.section == 'diagnostics'
           ? SettingsControlHint(text: l.remoteButtonsControlsHint)
@@ -128,27 +161,35 @@ class _RemoteButtonsPageState extends State<RemoteButtonsPage>
       ),
       child: ListView(
         children: [
-          if (widget.section == 'main') ...[
-            if (!ready) access,
+          if (widget.section == 'main' && (info != null || _failed)) ...[
+            if (_failed) SettingsLoadRetry(busy: _busy, onRetry: () => _call('info')),
             SettingsSection(title: l.remoteBindings, children: [
-            FocusableSettingsTile(
-              title: Text(l.remoteBindings),
-              leading: const Icon(Icons.settings_remote_outlined),
-              onPressed: () async {
-                await Navigator.of(context).push(
-                  SettingsRoute(builder: (_) => const RemoteMappingsPage()),
-                );
-                if (mounted) setState(() => _revision++);
-              },
-            ),
+              RoundedSwitchListTile(
+                title: Text(l.remoteMappingsEnabled),
+                value: info?['enabled'] == true,
+                enabled: info != null,
+                busy: _busy,
+                onChanged: (enabled) => _call('setEnabled', enabled),
+              ),
+              FocusableSettingsTile(
+                title: Text(l.remoteBindings),
+                leading: const Icon(Icons.settings_remote_outlined),
+                enabled: info != null && !_failed,
+                busy: _busy,
+                onPressed: () => Navigator.of(context).push(SettingsRoute(
+                  builder: (_) => RemoteMappingsPage(initialInfo: info, onChanged: _update),
+                )),
+              ),
+              access,
             ]),
-            if (ready) access,
             SettingsSection(title: l.repairsAndDiagnosticsGroup, children: [
             FocusableSettingsTile(
               title: Text(l.volumeKeysTitle),
               leading: const Icon(Icons.volume_up_outlined),
-              onPressed: () => Navigator.of(context)
-                  .push(SettingsRoute(builder: (_) => const VolumeKeysPage())),
+              onPressed: () async {
+                await Navigator.of(context).push(SettingsRoute(builder: (_) => const VolumeKeysPage()));
+                if (mounted) await _call('info');
+              },
             ),
             FocusableSettingsTile(
               title: Text(l.remoteButtonsTest),

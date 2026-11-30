@@ -82,7 +82,8 @@ void main() {
 
   Future<void> tapText(WidgetTester tester, String text) async {
     final finder = find.text(text).last;
-    await tester.ensureVisible(finder);
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }

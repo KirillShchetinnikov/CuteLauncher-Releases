@@ -64,7 +64,8 @@ void main() {
       ),
     ));
     final title = find.widgetWithText(FocusableSettingsTile, 'Section heading icon');
-    await tester.scrollUntilVisible(title, 160);
+    await tester.scrollUntilVisible(title.hitTestable(), 160);
+    await tester.pumpAndSettle();
     await tester.tap(title);
     await tester.pumpAndSettle();
     final dialog = find.byType(SettingsChoiceDialog<SectionIcon?>);

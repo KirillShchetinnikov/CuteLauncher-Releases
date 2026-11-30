@@ -90,9 +90,8 @@ class PosterMemoryLink extends StatelessWidget {
 
 class MemorySettingsPage extends StatelessWidget {
   static const routeName = 'memory_settings';
-  const MemorySettingsPage({super.key, this.section, this.advanced = false});
+  const MemorySettingsPage({super.key, this.section});
   final PosterCacheSection? section;
-  final bool advanced;
 
   @override
   Widget build(BuildContext context) {
@@ -117,13 +116,7 @@ class MemorySettingsPage extends StatelessWidget {
         );
     final group = section;
     return SettingsPageLayout(
-      title: Text(
-        group != null
-            ? _sectionName(l, group)
-            : advanced
-            ? l.advancedSettings
-            : l.memorySettings,
-      ),
+      title: Text(group == null ? l.memorySettings : _sectionName(l, group)),
       child: ListView(
         children: [
           if (locked) SettingsSection(children: [Text(l.memoryLimitsLocked)]),
@@ -134,54 +127,43 @@ class MemorySettingsPage extends StatelessWidget {
                 choice(group.disk, l.posterCacheDisk),
               ],
             )
-          else if (advanced)
-            SettingsSection(
-              children: [
-                choice(
-                  MemoryLimit.decodedApps,
-                  l.memoryDecodedApps,
-                  autofocus: true,
-                ),
-                choice(MemoryLimit.decodedPosters, l.memoryDecodedPosters),
-              ],
-            )
           else ...[
             SettingsSection(
-              title: l.memoryImages,
+              title: l.groupFeedPosters,
               children: [
                 for (final section in PosterCacheSection.values)
                   PosterMemoryLink(section),
-                choice(MemoryLimit.icons, l.memoryAppIcons),
-                choice(MemoryLimit.banners, l.memoryAppBanners),
                 choice(MemoryLimit.preload, l.memoryPreload),
-                FocusableSettingsTile(
-                  title: Text(l.advancedSettings),
-                  onPressed: () => Navigator.of(context).push(
-                    SettingsRoute<void>(
-                      builder: (_) => const MemorySettingsPage(advanced: true),
-                    ),
-                  ),
-                ),
               ],
             ),
             SettingsSection(
+              title: l.groupAppImages,
               children: [
-                RoundedSwitchListTile(
-                  title: Text(l.memoryBackgroundClear),
-                  enabled: !locked,
-                  value: settings.clearCachesOnBackground,
-                  onChanged: (v) => _save(
-                    context,
-                    () => settings.setClearCachesOnBackground(v),
-                  ),
-                ),
-                FocusableSettingsTile(
-                  leading: const Icon(Icons.restore),
-                  title: Text(l.memoryResetLimits),
-                  enabled: !locked,
-                  onPressed: () => _save(context, settings.resetMemoryLimits),
-                ),
+                choice(MemoryLimit.icons, l.memoryAppIcons),
+                choice(MemoryLimit.banners, l.memoryAppBanners),
               ],
+            ),
+            SettingsSection(
+              title: l.groupDecodedImages,
+              children: [
+                choice(MemoryLimit.decodedApps, l.memoryDecodedApps),
+                choice(MemoryLimit.decodedPosters, l.memoryDecodedPosters),
+              ],
+            ),
+            RoundedSwitchListTile(
+              title: Text(l.memoryBackgroundClear),
+              enabled: !locked,
+              value: settings.clearCachesOnBackground,
+              onChanged: (v) => _save(
+                context,
+                () => settings.setClearCachesOnBackground(v),
+              ),
+            ),
+            FocusableSettingsTile(
+              leading: const Icon(Icons.restore),
+              title: Text(l.memoryResetLimits),
+              enabled: !locked,
+              onPressed: () => _save(context, settings.resetMemoryLimits),
             ),
           ],
         ],

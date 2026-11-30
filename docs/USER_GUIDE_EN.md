@@ -80,6 +80,10 @@ the selected item's normal action.
 When moving down with the remote, settings start scrolling as the selected
 item passes slightly below the middle of the window. Moving up uses a point
 slightly above the middle. At either end of the list, focus can reach the edge.
+Enable **Launcher settings → Settings style → Wrap settings navigation** to move
+from the first item to the last with ↑ or from the last to the first with ↓.
+This switch is off by default and applies within the current settings page.
+
 Under **Launcher settings → Settings style → Scrollbar**, choose **Hide completely**,
 **Show while scrolling**, or **Always show** (the default). This applies to
 settings, menus, and dialogs. Scrolling works in all three modes. If you previously
@@ -194,7 +198,10 @@ by default. **Section title size** in the same settings lets you choose a size
 from 12 to 40 (default 24), shared across sections or overridden for an individual
 section, including App feeds and Continue Watching. When
 titles are hidden, the control is disabled and the saved size is kept.
-Under **Headings**, **Space below title** reduces the gap above the tiles from 8 to 0 in steps of one logical pixel. Set it for all sections or for an individual section. Tiles keep the space they need to grow and glow on focus.
+Under **Headings**, **Space below title** brings the tiles closer to the
+section title. At 0, regular sections use the same compact spacing as Continue
+Watching and App feeds. The focused tile's full glow stays visible. Set the
+spacing for all sections or for an individual section.
 Colored category backgrounds
 have Background transparency (0–100%) and Corner radius (0–64) sliders. Adjust them
 for all categories in the home appearance settings or for one category, including
@@ -238,14 +245,24 @@ retries pause while the launcher is in the background.
 Path: **Home screen → Sections and order → App feeds**.
 
 In the editor for an individual feed, **Show feed** changes that feed’s visibility. **Show category** on the parent page controls the entire group.
+To rename a feed, select the pencil next to its name. The text field opens
+with the current name filled in. Enter and save the new name. It appears in
+the feed list and in the heading on the Home screen.
+
+To hide app names in feed headings on the Home screen, open **Section settings**
+and turn off **App name in feed title**. To change a single feed, open its editor
+from **Feeds and order**, then choose **Show**, **Hide**, or **Use global settings**
+under **App name in feed title**.
 
 Select up to 16 feeds published by installed apps. One app may offer several
 feeds, such as new releases and saved items. Selected nonempty feeds appear
 as one standard category. Move the entire group or move it between visible
 and hidden categories. Open **Feeds and order** and press ◄/► on a feed.
 Use ↑/↓ to reorder feeds or move them across the boundary between visible and
-hidden feeds. This also works for unavailable feeds. Press OK or Back to finish
-moving. Press Back again to return. Visibility and order are saved on this TV.
+hidden feeds. Unavailable feeds stay in the list while they are set to show.
+Turning off an unavailable feed removes it from the list until it is available
+again. Press OK or Back to finish moving. Press Back again to return. Names,
+visibility, and order are saved on this TV.
 Press OK on the App feeds row. Under the name, you'll find the Show category switch,
 followed by Feeds and order, Section settings, and Category appearance.
 Appearance controls include preview size, corner radius,
@@ -687,9 +704,16 @@ For USB and network storage, open **Storage devices** in Widget settings. The st
 In **Sound and inputs**, open **Remote battery → Placement** and enable it on the panels
 where you want it to appear. The widget is off by default. Select **Device
 to display** to open the choices. **Auto** looks for a readable battery level
-on a remote first, then on a keyboard. You can also pin a connected device. Press the battery icon to
-see the device name, its Bluetooth address when available, and the device
-picker button. The gear opens the widget settings. An X appears if the pinned device disconnects. The widget shows
+on a remote first, then on a keyboard. You can also pin a connected device.
+Press **OK** on the battery icon to see the charge and a graph of readings
+from the last eight weeks. At first, the menu shows how long the current charge
+has held. After the first drop, it shows the total loss over the observation
+period. After at least two weeks and drops on two different days, it shows
+average weekly drain and estimated time until empty. The TV stores a separate
+history for each remote. A confirmed rise after charging or replacing the
+batteries starts a new estimate. The menu also shows the device name, its
+Bluetooth address when available, and the device picker button.
+The gear opens the widget settings. An X appears if the pinned device disconnects. The widget shows
 “—” when a percentage is unavailable. The icon fills to match the charge.
 Turn off **Show battery percentage** to show only the icon. The icon and
 percentage turn red below the **Low battery threshold**. The default is 10%.
@@ -1265,10 +1289,12 @@ hours, minutes and seconds. Add custom intervals or delete any, including defaul
 **Reset timers** restores the default set and order. Editing the list and resetting
 it do not change a countdown already running.
 
-Set, replace, or cancel a standby deadline. The menu shows remaining time and
+Set, replace, or cancel a standby deadline. The timer cancels when the TV enters
+standby before the countdown ends. The menu shows remaining time and
 the result. Android stores the deadline; exact firing needs exact-alarm access,
-and standby requires a supported system action or configured ADB. Behavior
-depends on the TV. The app does not disconnect electrical power.
+and standby requires a supported system action or configured ADB. On compatible
+TCL TVs with local ADB configured, the timer can also enter standby from Audio
+Only mode. Behavior depends on the TV. The app does not disconnect electrical power.
 
 ## Launcher and device controls
 
@@ -1409,25 +1435,63 @@ remain protected. Disabling the assignment restores the button's normal action.
 
 Path: **Launcher features → Remote button remapper**.
 
+In “Button assignments”, “Enable remapping” is the first control. Open “Button
+assignments” below it to edit your remote actions. The last row, “Accessibility”,
+shows the permission status and opens the access settings.
+
 In button diagnostics, the start/stop instructions and the report path, when known,
 are visible without expanding help. Help explains copying the report and limitations.
 Button diagnostics records events Android sends to the service and saves the
 latest text report. Assignments pause during an active test and while you add
 or edit an assignment. Opening the assignment list or diagnostics screen
 alone does not pause them. Assign an action to a short
-press or hold in the editor. The “Action” row opens the grouped picker.
-Up and Down move within a column,
-and Left and Right switch columns. OK on an action returns to the editor
-with that action selected. Back closes the picker and keeps the previous
-choice. “Ignore button” is below the categories.
+press or hold in the editor. The “Action” row opens a wide picker with sections
+on the left and actions on the right. Under “Applications”, press OK on the app
+you want the button to launch. Use the arrows to move between rows and columns.
+OK marks the action and moves focus to Save beside Cancel in the footer.
+Choose Save to apply the selection to the step, or Cancel to keep the previous
+action. An ADB badge beside a name means the action requires an ADB connection.
+“Ignore button” can only be the sole action for a short press or hold.
+To add more actions, first replace it with another action.
 
-In “Inputs,” select a specific HDMI input or open live TV. The choices
-depend on the device's inputs and system TV app. “Screen and sound” groups
-display actions and the media mute toggle. “System” opens network or
-Bluetooth settings. System screens appear when the firmware provides an
-accessible handler.
+Use “Add action” to append a step. A short press and a hold can each have up to
+10 steps. Select a row to edit it. “Delete” beside “Cancel” removes that step.
+Save the assignment to apply your changes.
 
-On compatible TCL TVs, “TCL TV guide” appears under “Inputs”. Assign it to TV/CH
+For example, choose an app as step 1, select “Automation → Pause” and choose
+“10 s” on the right as step 2, then choose “Remote buttons (keycode) → OK” as step 3.
+The pause durations are 0.1, 0.3 and 0.5 seconds, every whole second from 1 to 15,
+and 20 to 120 seconds in 10-second increments. Back returns to “Pause”.
+The remote buttons
+group includes Up, Down, Left, and Right. On Android 13 and newer the
+accessibility service sends these actions to the active app. Earlier versions
+and devices where the system action is unavailable require a local ADB connection.
+
+For example, select the TCL screen-off action, then add a preset from “Power and timer →
+Sleep timer”. You can also assign a sleep timer on its own. If you change the widget
+preset from 30 to 45 minutes, the button starts a 45-minute timer. If you delete
+the preset, choose another one in the assignment. A failed action stops the sequence.
+
+In “TV”, select a specific HDMI input or open live TV. The choices
+depend on the device's inputs and system TV app.
+
+“Remote buttons (keycode)” includes the media mute toggle, channel controls
+and player controls. “Channel −” switches down one channel. “Last channel”
+returns to the channel you were watching before. “Play / pause” toggles
+playback. Choose “Automation → Pause” to add a delay between steps.
+
+A local ADB connection is required for Settings, Menu, Information, Page up, Page down,
+Copy, Paste, Channel +, Channel −, Last channel, Audio track and Captions.
+Android routes play/pause, stop, track changes, rewind, fast-forward and record
+to its media button recipient without ADB. Whether the delivered command takes
+effect depends on the firmware and app.
+
+“System” opens network, Bluetooth, display or sound settings, app management,
+storage, accessibility or caption appearance settings. A shortcut appears when
+the firmware provides a suitable system screen. To toggle captions during
+playback, choose “Remote buttons (keycode) → Captions”.
+
+On compatible TCL TVs, “TCL TV guide” appears under “TV”. Assign it to TV/CH
 if CuteLauncher can capture that button, or choose another remote button.
 The action opens the full programme guide through your configured local ADB connection.
 
@@ -1441,7 +1505,7 @@ sending the command. The variant without confirmation sends the command immediat
 On a TV box, the command controls the box, and the TV’s response depends on
 HDMI-CEC and firmware. There are global and per-mapping switches and reset.
 
-Under “Screen and sound”, choose “Toggle night mode”. Press the assigned button
+Under “Launcher features”, choose “Toggle night mode”. Press the assigned button
 to flip the main night mode switch, and press it again to flip it back. The
 schedule and filter settings are kept. If scheduling is enabled, the filter
 still follows the schedule.
@@ -1466,16 +1530,19 @@ then “Capture” in the separate dialog and press the remote button. The dialo
 shows the captured button; capture another or select OK to accept. Cancel and
 Back keep the previous selection. Then save the assignment in the editor.
 There is no list of preset buttons.
-For a webhook, enter the URL or import a UTF-8 text file up to 64 KB containing
+Under “Automation → Webhook (POST)”, the parameters appear on the right. Press
+OK on the URL field to edit it, or import a UTF-8 text file up to 64 KB containing
 only the request URL, without commands or explanations. Line breaks are removed.
 HTTPS or local HTTP is required. Import errors and cancellation preserve the
 previous URL; the editor masks the address.
 
-Under “Screen and sound”, assign “Take screenshot” to a short or long press. Screenshots require a configured local ADB connection.
+Under “Launcher features”, assign “Take screenshot” to a short or long press. Screenshots require a configured local ADB connection.
 
-Open “Settings → Launcher features → Take screenshot” to choose a folder in the built-in file browser or enter the absolute path to a folder in shared storage. Screenshots go to Downloads by default. The delay after the assigned press triggers can be 0, 1, 2, 3, 5, 10, 15 or 30 seconds. Choose 0 seconds to capture immediately. A notification shows the full PNG path after saving. The filename includes the local date and time, for example `CuteLauncher_2026-11-24_19-42-08-135.png`.
+Open “Settings → Launcher features → Take screenshot” and press **Take screenshot**. On the same page, choose a folder in the built-in file browser or enter the absolute path to a folder in shared storage. Screenshots go to Downloads by default. The delay for either method can be 0, 1, 2, 3, 5, 10, 15 or 30 seconds. Choose 0 seconds to capture immediately. A notification shows the full PNG path after saving. The filename includes the local date and time, for example `CuteLauncher_2026-11-24_19-42-08-135.png`.
 
-Under “Automation”, choose “ADB command”. Type a command or import a UTF-8
+Under “Automation”, choose “ADB command”. A multiline field appears on the right.
+Save applies the parameters to the draft step. Back returns to the action list.
+Type a command or import a UTF-8
 `.txt` or `.sh` file up to 64 KB. You can paste a line beginning with `adb shell`
 or enter several shell lines without the prefix. Commands are limited to 4,096
 characters and time out after 8 seconds. After saving the assignment, press its
@@ -1903,7 +1970,7 @@ build counter for installing updates.
 
 ## Memory and resource saving
 
-Open **Launcher settings → Memory**. Under **Limits and caches**, adjust separate limits for app feed posters, Continue Watching posters, app icons and banners. **Advanced** contains two limits for decoded images. You can also choose a 16- or 32-card preload window for the active row, clear RAM caches when leaving the launcher, and restore this device’s default limits.
+Open **Launcher settings → Memory**. Under **Limits and caches**, adjust separate limits for app feed posters, Continue Watching posters, app icons and banners. On the same page, **Decoded images** has separate limits for app and interface images and for posters. You can also choose a 16- or 32-card preload window for the active row, clear RAM caches when leaving the launcher, and restore this device’s default limits.
 
 **Memory saving** applies fixed limits. The controls show the active values and are locked until you turn saving off. Turning it off restores your previous choices. Reducing the disk limit evicts the oldest posters. They load again as you browse.
 

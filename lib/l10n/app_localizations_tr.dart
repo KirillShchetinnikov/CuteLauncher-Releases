@@ -10,6 +10,32 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return 'Eylem listesi boş. “$addAction” seçeneğini seçin.';
+  }
+
+  @override
+  String get remoteDpadUp => 'Yukarı';
+
+  @override
+  String get remoteDpadDown => 'Aşağı';
+
+  @override
+  String get remoteDpadLeft => 'Sol';
+
+  @override
+  String get remoteDpadRight => 'Sağ';
+
+  @override
+  String get remoteAddAction => 'Eylem ekle';
+
+  @override
+  String get remoteRemoveAction => 'Seçili eylemi kaldır';
+
+  @override
+  String get remoteActionDelay => 'Eylem öncesi bekleme (saniye)';
+
+  @override
   String get screenshotSaveFolder => 'Kayıt klasörü';
 
   @override
@@ -20,8 +46,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ekran görüntüsü ayarları kaydedilemedi.';
 
   @override
+  String get screenshotCaptureFailed =>
+      'Ekran görüntüsü kaydedilemedi. Yerel ADB bağlantısını ve kayıt klasörünü kontrol edin.';
+
+  @override
   String get screenshotSettingsHelp =>
-      'Düğme eşleyicide bir düğmeye “Ekran görüntüsü al” eylemini atayın. Yerel ADB bağlantısı gerekir.';
+      'Ekran görüntüsünü buradan alın veya bu işlemi bir kumanda düğmesine atayın. Her iki seçenek için yerel ADB bağlantısı gerekir.';
 
   @override
   String get appIconPack => 'Uygulama simge paketi';
@@ -1026,8 +1056,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryObserveEmpty => 'Henüz ölçüm yok';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds sn';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString sn';
   }
 
   @override
@@ -3827,7 +3861,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get remoteMappingChooseAction => 'Eylem seç';
 
   @override
-  String get remoteMappingNavigationGroup => 'Uygulamalar ve gezinme';
+  String get remoteMappingNavigationGroup => 'Kumanda düğmeleri (keycode)';
+
+  @override
+  String get remoteMappingPowerTimerGroup => 'Güç ve zamanlayıcı';
+
+  @override
+  String get remotePickerNavigate => 'Gezin';
+
+  @override
+  String get remotePickerSelect => 'Seç';
 
   @override
   String get remoteMappingScreenSoundGroup => 'Ekran ve ses';
@@ -3857,6 +3900,66 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => 'Ekran ayarları';
+
+  @override
+  String get remoteMappingMenu => 'Menü';
+
+  @override
+  String get remoteMappingPageUp => 'Sayfa yukarı';
+
+  @override
+  String get remoteMappingPageDown => 'Sayfa aşağı';
+
+  @override
+  String get remoteMappingCopy => 'Kopyala';
+
+  @override
+  String get remoteMappingPaste => 'Yapıştır';
+
+  @override
+  String get remoteMappingChannelUp => 'Kanal +';
+
+  @override
+  String get remoteMappingChannelDown => 'Kanal −';
+
+  @override
+  String get remoteMappingLastChannel => 'Son izlenen kanal';
+
+  @override
+  String get remoteMappingMediaPlayPause => 'Oynat / duraklat';
+
+  @override
+  String get remoteMappingMediaStop => 'Durdur';
+
+  @override
+  String get remoteMappingMediaPrevious => 'Önceki parça';
+
+  @override
+  String get remoteMappingMediaRewind => 'Geri sar';
+
+  @override
+  String get remoteMappingMediaFastForward => 'İleri sar';
+
+  @override
+  String get remoteMappingMediaRecord => 'Kaydet';
+
+  @override
+  String get remoteMappingMediaAudioTrack => 'Ses parçası';
+
+  @override
+  String get remoteMappingCaptions => 'Altyazılar';
+
+  @override
+  String get remoteMappingSoundSettings => 'Ses ayarları';
+
+  @override
+  String get remoteMappingManageAppsSettings => 'Uygulamaları yönet';
+
+  @override
+  String get remoteMappingStorageSettings => 'Depolama';
+
+  @override
+  String get remoteMappingCaptioningSettings => 'Altyazı ayarları';
 
   @override
   String get remoteMappingBluetoothSettings => 'Bluetooth ayarları';
@@ -4354,6 +4457,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clockItalic => 'İtalik';
+
+  @override
+  String get settingsWrapNavigation => 'Ayarlarda döngüsel gezinme';
 
   @override
   String get panelWrapNavigation => 'Panelde döngüsel gezinme';
@@ -5062,6 +5168,62 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => 'Kumanda pili';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return 'Mevcut şarj: %$value';
+  }
+
+  @override
+  String get remoteBatteryToday => 'Bu seviye bugünden beri izleniyor';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return '$duration boyunca aynı seviyede';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return 'Şarj bugün %$value azaldı';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    return 'Şarj son $days günde %$value azaldı';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return 'Ortalama tüketim: haftada %$rate';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return 'Tahmini kalan süre: $duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return 'Son ölçüm: %$value · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => 'Şarj geçmişi';
+
+  @override
+  String remoteBatteryDays(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    return '$n hafta';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    return '$n ay';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => 'Bluetooth erişimi';
@@ -6562,6 +6724,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appChannelVisible => 'Akışı göster';
 
   @override
+  String get renameAppChannel => 'Akışı yeniden adlandır';
+
+  @override
+  String get feedAppNameInTitle => 'Akış başlığında uygulama adı';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ — taşı · OK veya Geri — bitir. Bölümü gizlemek veya göstermek için liste sınırını geçin.';
 
@@ -6613,4 +6781,58 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get remoteMappingsLimit =>
       'Zaten 64 düğme ataması var. Yeni bir atama eklemek için birini kaldırın.';
+
+  @override
+  String get groupTimerChoice => 'Zamanlayıcı seçimi';
+
+  @override
+  String get groupTimerDisplay => 'Zamanlayıcı görünümü';
+
+  @override
+  String get groupServiceStatus => 'Hizmet durumu';
+
+  @override
+  String get groupServiceControl => 'Hizmet denetimleri';
+
+  @override
+  String get groupFeedPosters => 'Akış posterleri';
+
+  @override
+  String get groupAppImages => 'Uygulama görselleri';
+
+  @override
+  String get groupDecodedImages => 'Kodu çözülmüş görseller';
+
+  @override
+  String get groupLandscapeSeasons => 'Manzara ve mevsimler';
+
+  @override
+  String get groupAllFeedScrolling => 'Tüm akışlarda başlık kaydırma';
+
+  @override
+  String get groupVpnConnection => 'VPN bağlantısı';
+
+  @override
+  String get groupVpnTiming => 'VPN başlatma zamanı';
+
+  @override
+  String get groupLowBattery => 'Düşük pil';
+
+  @override
+  String get groupCollectData => 'Veri toplama';
+
+  @override
+  String get groupResultsExport => 'Sonuçlar ve dışa aktarma';
+
+  @override
+  String get groupStorageProtection => 'Depolama ve koruma';
+
+  @override
+  String get groupAutomation => 'Otomasyon';
+
+  @override
+  String get groupOnDevice => 'Bu cihazda';
+
+  @override
+  String get groupFromList => 'Listeden';
 }

@@ -36,6 +36,10 @@ final class ScreenshotNotice {
         locale.setLocale(LauncherDateFormat.locale(language));
         String title = service.createConfigurationContext(locale).getString(R.string.screenshot_saved);
         if (NotificationPopupBridge.deliver(Map.of("key", "screenshot:" + path, "title", title, "text", path))) return;
+        if (!(service instanceof android.accessibilityservice.AccessibilityService)) {
+            Toast.makeText(service, title + "\n" + path, Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             var style = service.getSharedPreferences("notification_popup_style", Context.MODE_PRIVATE);
             int foreground = style.getInt("foreground", 0xFFF4F5F8);

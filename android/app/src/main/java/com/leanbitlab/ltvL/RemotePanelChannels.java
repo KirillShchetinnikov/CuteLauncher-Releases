@@ -32,6 +32,7 @@ final class RemotePanelChannels implements AutoCloseable {
     private final VpnBridge vpn;
     private final AudioStatusBridge audioStatus;
     private final RemoteBatteryBridge remoteBattery;
+    private final Runnable releaseTimerListener;
     private final StorageStatusBridge storageStatus;
     private final SystemStatusBridge systemStatus;
     private final NetworkSpeedBridge networkSpeed;
@@ -61,7 +62,7 @@ final class RemotePanelChannels implements AutoCloseable {
         mappings = new RemoteMappingsBridge(context, messenger, worker, LauncherAccessibilityService::connected);
         buttons = new RemoteButtonsBridge(context, messenger, LauncherAccessibilityService::connected);
         recents = new RecentAppsBridge(service, messenger, worker, dismiss);
-        SleepTimerBridge.register(context, messenger, worker);
+        releaseTimerListener = SleepTimerBridge.register(context, messenger, worker);
         NightOverlayService.register(context, messenger, worker);
         TclBlueLight.register(context, messenger, worker);
         new MethodChannel(messenger, "me.efesser.flauncher/method").setMethodCallHandler((call, result) -> {
@@ -176,6 +177,7 @@ final class RemotePanelChannels implements AutoCloseable {
         vpn.close();
         audioStatus.close();
         remoteBattery.close();
+        releaseTimerListener.run();
         storageStatus.close();
         systemStatus.close();
         networkSpeed.close();

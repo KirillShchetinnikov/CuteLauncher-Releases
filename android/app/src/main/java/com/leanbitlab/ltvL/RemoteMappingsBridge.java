@@ -16,16 +16,19 @@ final class RemoteMappingsBridge implements AutoCloseable {
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final BooleanSupplier permission;
-    private boolean closed;
+    private volatile boolean closed;
+    private boolean takingScreenshot;
+    private final ScreenshotNotice screenshotNotice;
     private final Runnable learningTimeout = RemoteButtonLearning::cancel;
     RemoteMappingsBridge(Context context, BinaryMessenger messenger, Executor io, BooleanSupplier permission) {
         this.context = context.getApplicationContext();
+        screenshotNotice = new ScreenshotNotice(this.context);
         this.permission = permission; store = new RemoteMappingStore(context);
         channel = new MethodChannel(messenger, "cutelauncher/remote_mappings");
         channel.setMethodCallHandler((call, result) -> {
             switch (call.method) {
                 case "editing":
-                    RemoteButtonRemapper.editing = Boolean.TRUE.equals(call.arguments);
+                    RemoteButtonRemapper.setEditing(Boolean.TRUE.equals(call.arguments));
                     if (!RemoteButtonRemapper.editing) RemoteButtonLearning.cancel();
                     result.success(null); break;
                 case "learn":
@@ -38,6 +41,8 @@ final class RemoteMappingsBridge implements AutoCloseable {
                     });
                     main.postDelayed(learningTimeout, 30_000); break;
                 case "cancelLearn": RemoteButtonLearning.cancel(); result.success(null); break;
+                case "takeScreenshot":
+                    takeScreenshot(io, result); break;
                 case "screenshotInfo": case "saveScreenshotSettings":
                     io.execute(() -> {
                         try {
@@ -51,9 +56,11 @@ final class RemoteMappingsBridge implements AutoCloseable {
                             main.post(() -> { if (!closed) result.error("unavailable", "Screenshot settings unavailable", null); });
                         }
                     }); break;
-                case "info": case "save":
+                case "info": case "save": case "setEnabled":
                     RemoteMappingConfiguration value;
                     try {
+                        if (call.method.equals("setEnabled") && !(call.arguments instanceof Boolean))
+                            throw new IllegalArgumentException();
                         value = call.method.equals("save")
                             ? RemoteMappingConfiguration.fromMap((Map<?, ?>)call.arguments) : null;
                     } catch (RuntimeException invalid) {
@@ -63,11 +70,12 @@ final class RemoteMappingsBridge implements AutoCloseable {
                         try {
                             RemoteMappingConfiguration loaded;
                             if (value != null) { store.save(value); loaded = value; }
+                            else if (call.method.equals("setEnabled")) loaded = store.setEnabled((Boolean)call.arguments);
                             else loaded = store.load();
                             Map<String, Object> info = info(loaded);
                             main.post(() -> {
                                 if (closed) return;
-                                if (value != null) RemoteButtonRemapper.updated(loaded);
+                                if (value != null || call.method.equals("setEnabled")) RemoteButtonRemapper.updated(loaded);
                                 info.put("permission", permission.getAsBoolean());
                                 info.put("connected", LauncherAccessibilityService.connected());
                                 info.put("status", RemoteButtonRemapper.status);
@@ -81,6 +89,32 @@ final class RemoteMappingsBridge implements AutoCloseable {
             }
         });
     }
+    private void takeScreenshot(Executor io, MethodChannel.Result result) {
+        if (takingScreenshot) {
+            result.error("already_requesting", "Screenshot in progress", null);
+            return;
+        }
+        var settings = RemoteScreenshotSettings.load(context);
+        takingScreenshot = true;
+        main.postDelayed(() -> io.execute(() -> {
+            try {
+                String path = RemoteAdbCommand.captureScreenshot(context, settings.folder(), () -> !closed);
+                main.post(() -> {
+                    if (closed) return;
+                    takingScreenshot = false;
+                    screenshotNotice.show(path);
+                    result.success(null);
+                });
+            } catch (Exception | LinkageError failure) {
+                main.post(() -> {
+                    if (closed) return;
+                    takingScreenshot = false;
+                    result.error("unavailable", "Screenshot failed", null);
+                });
+            }
+        }), settings.delay() * 1000L);
+    }
+
     private Map<String, Object> info(RemoteMappingConfiguration configuration) {
         Map<String, Object> result = new LinkedHashMap<>(configuration.toMap());
         try { result.put("tclScreenOff", TclScreenOff.available(context)); }
@@ -90,7 +124,8 @@ final class RemoteMappingsBridge implements AutoCloseable {
         return result;
     }
     @Override public void close() {
-        RemoteButtonLearning.cancel(); main.removeCallbacks(learningTimeout);
+        RemoteButtonLearning.cancel(); main.removeCallbacksAndMessages(null);
+        screenshotNotice.close();
         closed = true; RemoteButtonRemapper.editing = false; channel.setMethodCallHandler(null);
     }
 }

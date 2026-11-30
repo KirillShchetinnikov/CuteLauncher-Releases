@@ -216,10 +216,10 @@ class FLauncherState extends State<FLauncher> {
     );
   }
 
-  void _revealSectionPreview(int sectionId, TileAppearance appearance) {
-    final key = sectionId == ContinueWatchingSection.sectionId
+  void _revealSectionPreview(int sectionId, TileAppearance appearance, {GlobalKey? feedAnchor}) {
+    final key = feedAnchor ?? (sectionId == ContinueWatchingSection.sectionId
         ? _watchSectionKey
-        : _sectionKeys[sectionId];
+        : _sectionKeys[sectionId]);
     if (key == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
@@ -237,7 +237,7 @@ class FLauncherState extends State<FLauncher> {
           ? top - position.viewportDimension * appearance.sectionPosition
           : position.pixels;
       final offset = preferred.clamp(
-        top + visibleHeight - position.viewportDimension,
+        top - (position.viewportDimension - visibleHeight),
         top,
       );
       revealHomeOffset(context, position, offset);
@@ -409,6 +409,9 @@ class FLauncherState extends State<FLauncher> {
                             previewId: context.select<LauncherState, int?>(
                               (state) => state.sectionPreviewId,
                             ),
+                            previewFeedKey: context.select<LauncherState, String?>(
+                              (state) => state.previewFeedKey,
+                            ),
                           );
                           return SingleChildScrollView(
                             controller: _scrollController,
@@ -453,6 +456,7 @@ class FLauncherState extends State<FLauncher> {
     required double viewportHeight,
     required double viewportWidth,
     required int? previewId,
+    required String? previewFeedKey,
   }) {
     final previousActive = _orderedFocus.where((focus) => focus.hasFocus).firstOrNull;
     _scrollController.startupOffset = null;
@@ -546,6 +550,7 @@ class FLauncherState extends State<FLauncher> {
     final feeds = context.watch<AppChannelsService?>();
     final selectedFeeds = feeds == null ? <String>[] : context.watch<SettingsService>().selectedAppChannels;
     final activeFeedKeys = <String>{};
+    GlobalKey? previewFeedAnchor;
     var needsStartupEntry = loadingTiles &&
         context.read<SettingsService>().cardFocusMode != CardFocusMode.settings;
     bool takeStartupEntry() {
@@ -616,6 +621,10 @@ class FLauncherState extends State<FLauncher> {
         _orderedFocus.add(focus);
       }
       if (rows.isEmpty) return null;
+      if (previewId == category.id) {
+        final key = rows.containsKey(previewFeedKey) ? previewFeedKey : rows.keys.first;
+        previewFeedAnchor = _feedKeys[key];
+      }
       final fadeFeeds = appearance.sectionFadeInactiveFeeds &&
           inactiveOpacity < 1 && rows.length > 1 && previewId != category.id;
       // Keep row paint separate from opacity so switching feeds reuses it.
@@ -762,7 +771,7 @@ class FLauncherState extends State<FLauncher> {
 
     if (showWatchNext && !cwInserted) addWatchNext();
     if (previewId != null) {
-      _revealSectionPreview(previewId, appearance);
+      _revealSectionPreview(previewId, appearance, feedAnchor: previewFeedAnchor);
     } else {
       _restoreSectionPreviewOrigin();
     }

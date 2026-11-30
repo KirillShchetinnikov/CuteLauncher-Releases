@@ -122,6 +122,54 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @remoteMappingActionsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The action list is empty. Select “{addAction}”.'**
+  String remoteMappingActionsRequired(String addAction);
+
+  /// No description provided for @remoteDpadUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get remoteDpadUp;
+
+  /// No description provided for @remoteDpadDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get remoteDpadDown;
+
+  /// No description provided for @remoteDpadLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get remoteDpadLeft;
+
+  /// No description provided for @remoteDpadRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get remoteDpadRight;
+
+  /// No description provided for @remoteAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add action'**
+  String get remoteAddAction;
+
+  /// No description provided for @remoteRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove selected action'**
+  String get remoteRemoveAction;
+
+  /// No description provided for @remoteActionDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause before action (seconds)'**
+  String get remoteActionDelay;
+
   /// No description provided for @screenshotSaveFolder.
   ///
   /// In en, this message translates to:
@@ -140,10 +188,16 @@ abstract class AppLocalizations {
   /// **'Could not save screenshot settings.'**
   String get screenshotSettingsSaveFailed;
 
+  /// No description provided for @screenshotCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the screenshot. Check local ADB and the save folder.'**
+  String get screenshotCaptureFailed;
+
   /// No description provided for @screenshotSettingsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Assign “Take screenshot” to a button in the button remapper. A local ADB connection is required.'**
+  /// **'Capture the screen here or assign the action to a remote button. Both use local ADB.'**
   String get screenshotSettingsHelp;
 
   /// No description provided for @appIconPack.
@@ -2016,7 +2070,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{seconds} s'**
-  String memorySeconds(int seconds);
+  String memorySeconds(num seconds);
 
   /// No description provided for @memoryReadingHelp.
   ///
@@ -7091,8 +7145,26 @@ abstract class AppLocalizations {
   /// No description provided for @remoteMappingNavigationGroup.
   ///
   /// In en, this message translates to:
-  /// **'Apps and navigation'**
+  /// **'Remote buttons (keycode)'**
   String get remoteMappingNavigationGroup;
+
+  /// No description provided for @remoteMappingPowerTimerGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Power and timer'**
+  String get remoteMappingPowerTimerGroup;
+
+  /// No description provided for @remotePickerNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get remotePickerNavigate;
+
+  /// No description provided for @remotePickerSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get remotePickerSelect;
 
   /// No description provided for @remoteMappingScreenSoundGroup.
   ///
@@ -7147,6 +7219,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display settings'**
   String get remoteMappingDisplaySettings;
+
+  /// No description provided for @remoteMappingMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get remoteMappingMenu;
+
+  /// No description provided for @remoteMappingPageUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Page up'**
+  String get remoteMappingPageUp;
+
+  /// No description provided for @remoteMappingPageDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Page down'**
+  String get remoteMappingPageDown;
+
+  /// No description provided for @remoteMappingCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get remoteMappingCopy;
+
+  /// No description provided for @remoteMappingPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get remoteMappingPaste;
+
+  /// No description provided for @remoteMappingChannelUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel +'**
+  String get remoteMappingChannelUp;
+
+  /// No description provided for @remoteMappingChannelDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel −'**
+  String get remoteMappingChannelDown;
+
+  /// No description provided for @remoteMappingLastChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last channel'**
+  String get remoteMappingLastChannel;
+
+  /// No description provided for @remoteMappingMediaPlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Play / pause'**
+  String get remoteMappingMediaPlayPause;
+
+  /// No description provided for @remoteMappingMediaStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get remoteMappingMediaStop;
+
+  /// No description provided for @remoteMappingMediaPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous track'**
+  String get remoteMappingMediaPrevious;
+
+  /// No description provided for @remoteMappingMediaRewind.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewind'**
+  String get remoteMappingMediaRewind;
+
+  /// No description provided for @remoteMappingMediaFastForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast-forward'**
+  String get remoteMappingMediaFastForward;
+
+  /// No description provided for @remoteMappingMediaRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get remoteMappingMediaRecord;
+
+  /// No description provided for @remoteMappingMediaAudioTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio track'**
+  String get remoteMappingMediaAudioTrack;
+
+  /// No description provided for @remoteMappingCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Captions'**
+  String get remoteMappingCaptions;
+
+  /// No description provided for @remoteMappingSoundSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound settings'**
+  String get remoteMappingSoundSettings;
+
+  /// No description provided for @remoteMappingManageAppsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage apps'**
+  String get remoteMappingManageAppsSettings;
+
+  /// No description provided for @remoteMappingStorageSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get remoteMappingStorageSettings;
+
+  /// No description provided for @remoteMappingCaptioningSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption settings'**
+  String get remoteMappingCaptioningSettings;
 
   /// No description provided for @remoteMappingBluetoothSettings.
   ///
@@ -8089,6 +8281,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Italic'**
   String get clockItalic;
+
+  /// No description provided for @settingsWrapNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap settings navigation'**
+  String get settingsWrapNavigation;
 
   /// No description provided for @panelWrapNavigation.
   ///
@@ -9355,6 +9553,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remote battery'**
   String get remoteBatteryTitle;
+
+  /// No description provided for @remoteBatteryCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current charge: {value}%'**
+  String remoteBatteryCurrent(int value);
+
+  /// No description provided for @remoteBatteryToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking this level since today'**
+  String get remoteBatteryToday;
+
+  /// No description provided for @remoteBatteryHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'This level has held for {duration}'**
+  String remoteBatteryHeld(String duration);
+
+  /// No description provided for @remoteBatteryDropToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Down {value}% today'**
+  String remoteBatteryDropToday(int value);
+
+  /// No description provided for @remoteBatteryDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Down {value}% over the last {days, plural, one{{days} day} other{{days} days}}'**
+  String remoteBatteryDrop(int value, int days);
+
+  /// No description provided for @remoteBatteryWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Average drain: {rate}% per week'**
+  String remoteBatteryWeekly(String rate);
+
+  /// No description provided for @remoteBatteryEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'About {duration} until empty'**
+  String remoteBatteryEstimate(String duration);
+
+  /// No description provided for @remoteBatteryLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading: {value}% · {date}'**
+  String remoteBatteryLast(int value, String date);
+
+  /// No description provided for @remoteBatteryHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge history'**
+  String get remoteBatteryHistory;
+
+  /// No description provided for @remoteBatteryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} day} other{{n} days}}'**
+  String remoteBatteryDays(int n);
+
+  /// No description provided for @remoteBatteryWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} week} other{{n} weeks}}'**
+  String remoteBatteryWeeks(int n);
+
+  /// No description provided for @remoteBatteryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} month} other{{n} months}}'**
+  String remoteBatteryMonths(int n);
 
   /// No description provided for @remoteBatteryBluetoothPermission.
   ///
@@ -12068,6 +12338,18 @@ abstract class AppLocalizations {
   /// **'Show feed'**
   String get appChannelVisible;
 
+  /// No description provided for @renameAppChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename feed'**
+  String get renameAppChannel;
+
+  /// No description provided for @feedAppNameInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App name in feed title'**
+  String get feedAppNameInTitle;
+
   /// No description provided for @movingSectionsHint.
   ///
   /// In en, this message translates to:
@@ -12169,6 +12451,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There are already 64 button mappings. Remove one to add another.'**
   String get remoteMappingsLimit;
+
+  /// No description provided for @groupTimerChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer selection'**
+  String get groupTimerChoice;
+
+  /// No description provided for @groupTimerDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer display'**
+  String get groupTimerDisplay;
+
+  /// No description provided for @groupServiceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Service status'**
+  String get groupServiceStatus;
+
+  /// No description provided for @groupServiceControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Service controls'**
+  String get groupServiceControl;
+
+  /// No description provided for @groupFeedPosters.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed posters'**
+  String get groupFeedPosters;
+
+  /// No description provided for @groupAppImages.
+  ///
+  /// In en, this message translates to:
+  /// **'App images'**
+  String get groupAppImages;
+
+  /// No description provided for @groupDecodedImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoded images'**
+  String get groupDecodedImages;
+
+  /// No description provided for @groupLandscapeSeasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape and seasons'**
+  String get groupLandscapeSeasons;
+
+  /// No description provided for @groupAllFeedScrolling.
+  ///
+  /// In en, this message translates to:
+  /// **'Label scrolling in all feeds'**
+  String get groupAllFeedScrolling;
+
+  /// No description provided for @groupVpnConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN connection'**
+  String get groupVpnConnection;
+
+  /// No description provided for @groupVpnTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'When to start the VPN'**
+  String get groupVpnTiming;
+
+  /// No description provided for @groupLowBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Low battery'**
+  String get groupLowBattery;
+
+  /// No description provided for @groupCollectData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data collection'**
+  String get groupCollectData;
+
+  /// No description provided for @groupResultsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Results and export'**
+  String get groupResultsExport;
+
+  /// No description provided for @groupStorageProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage and security'**
+  String get groupStorageProtection;
+
+  /// No description provided for @groupAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation'**
+  String get groupAutomation;
+
+  /// No description provided for @groupOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get groupOnDevice;
+
+  /// No description provided for @groupFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'From a list'**
+  String get groupFromList;
 }
 
 class _AppLocalizationsDelegate

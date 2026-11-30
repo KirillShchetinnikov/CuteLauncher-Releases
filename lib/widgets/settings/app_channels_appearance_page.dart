@@ -15,6 +15,7 @@ import 'color_palette_dialog.dart';
 import 'focusable_settings_tile.dart';
 import 'settings_choice_tile.dart';
 import 'settings_page_layout.dart';
+import 'settings_section.dart';
 import 'settings_value_stepper.dart';
 
 /// Appearance for horizontal rows of content previews.
@@ -64,155 +65,174 @@ class AppChannelsAppearancePage extends StatelessWidget {
       title: Text(l.categoryAppearance + (name == null ? '' : ' · $name')),
       child: ListView(
         children: [
-          SettingsChoiceTile<int>(
-            title: l.contentAppTileStyle,
-            value: selected,
-            options: sources.keys.toList(),
-            label: (value) => sources[value]!,
-            valueBelow: true,
-            autofocus: true,
-            onChanged: (value) => service.setCategoryTile(
-              categoryId,
-              'contentAppTileStyle',
-              value > 0 ? value : value == 0,
-            ),
-          ),
-          if (style.contentAppTileStyle)
-            RoundedSwitchListTile(
-              title: Text(l.contentUseSourceLabels),
-              value: style.contentUseSourceLabels,
-              onChanged: (value) => service.setCategoryTile(
-                categoryId, 'contentUseSourceLabels', value,
-              ),
-            ),
-          if (!style.contentAppTileStyle) ...[
-            value('size', l.tileSize, style.tileSize, [
-              for (var n = 64; n <= 256; n += 8) n,
-            ]),
-            InheritedSetting(
-              categoryId: categoryId,
-              field: 'radius',
-              child: SettingsValueStepper(
-                title: l.tileCornerRadius,
-                value: style.number('radius'),
-                options: const [null, 0, 8, 16, 32, 100],
-                label: (value) => value == null ? l.defaultOption : '$value',
-                onChanged: (value) =>
-                    service.setCategoryTile(categoryId, 'radius', value),
-              ),
-            ),
-            value('horizontalGap', l.tileHorizontalGap, style.horizontalGap, [
-              for (var n = 0; n <= 48; n += 2) n,
-            ]),
-          ],
-          if (ownLabels) ...[
-            SettingsChoiceTile<String>(
-              title: l.labelsGroup,
-              value: style.labels,
-              options: const ['none', 'selected', 'all'],
-              label: (value) => switch (value) {
-                'none' => l.homeLabelNone,
-                'selected' => l.contentLabelSelected,
-                _ => l.contentLabelAll,
-              },
-              onChanged: (value) =>
-                  service.setCategoryTile(categoryId, 'labels', value),
-            ),
-            if (style.labels == 'all')
-              SettingsChoiceTile<String>(
-                title: l.tileLabelPosition,
-                value: style.labelPosition,
-                options: const ['below', 'inside'],
-                label: (value) =>
-                    value == 'below' ? l.tileLabelBelow : l.tileLabelInside,
-                onChanged: (value) =>
-                    service.setCategoryTile(categoryId, 'labelPosition', value),
-              ),
-          ],
-          if (!style.contentAppTileStyle || ownLabels && style.labels != 'none') ...[
-            value('labelSize', l.tileLabelSize, style.labelSize, const [
-              10,
-              12,
-              14,
-              16,
-              20,
-            ]),
-            InheritedSetting(
-              categoryId: categoryId,
-              field: 'labelColor',
-              child: FocusableSettingsTile(
-                title: Text(l.tileLabelColor),
-                trailing: Container(
-                  width: 36,
-                  height: 24,
-                  color: style.color('labelColor') ?? Colors.white,
+          SettingsSection(
+            title: l.settingsGroupCards,
+            children: [
+              SettingsChoiceTile<int>(
+                title: l.contentAppTileStyle,
+                value: selected,
+                options: sources.keys.toList(),
+                label: (value) => sources[value]!,
+                valueBelow: true,
+                autofocus: true,
+                onChanged: (value) => service.setCategoryTile(
+                  categoryId,
+                  'contentAppTileStyle',
+                  value > 0 ? value : value == 0,
                 ),
-                onPressed: () async {
-                  final selected = await showLauncherDialog<(int?,)>(
-                    context: context,
-                    builder: (_) => ColorPaletteDialog(
-                      title: l.tileLabelColor,
-                      current: style.values['labelColor'] as int?,
-                      allowDefault: true,
-                    ),
-                  );
-                  if (selected == null) return;
-                  if (selected.$1 == null) {
-                    await service.inheritField(categoryId, 'labelColor');
-                  } else {
-                    await service.setCategoryTile(
-                      categoryId,
-                      'labelColor',
-                      selected.$1,
-                    );
-                  }
-                },
               ),
-            ),
-          ],
-          RoundedSwitchListTile(
-            title: Text(l.scrollContentLabels),
-            value: common.scrollContentLabels,
-            onChanged: (value) => service.set('scrollContentLabels', value),
+              if (!style.contentAppTileStyle) ...[
+                value('size', l.tileSize, style.tileSize, [
+                  for (var n = 64; n <= 256; n += 8) n,
+                ]),
+                InheritedSetting(
+                  categoryId: categoryId,
+                  field: 'radius',
+                  child: SettingsValueStepper(
+                    title: l.tileCornerRadius,
+                    value: style.number('radius'),
+                    options: const [null, 0, 8, 16, 32, 100],
+                    label: (value) => value == null ? l.defaultOption : '$value',
+                    onChanged: (value) =>
+                        service.setCategoryTile(categoryId, 'radius', value),
+                  ),
+                ),
+                value('horizontalGap', l.tileHorizontalGap, style.horizontalGap, [
+                  for (var n = 0; n <= 48; n += 2) n,
+                ]),
+              ],
+            ],
           ),
-          if (common.scrollContentLabels)
-            SettingsChoiceTile<bool>(
-              title: l.contentLabelScrollMode,
-              value: common.loopContentLabels,
-              options: const [false, true],
-              label: (loop) => loop
-                  ? l.contentLabelScrollLoop
-                  : l.contentLabelScrollRestart,
-              onChanged: (loop) => service.set('loopContentLabels', loop),
-            ),
+          SettingsSection(
+            title: l.labelsGroup,
+            children: [
+              if (style.contentAppTileStyle)
+                RoundedSwitchListTile(
+                  title: Text(l.contentUseSourceLabels),
+                  value: style.contentUseSourceLabels,
+                  onChanged: (value) => service.setCategoryTile(
+                    categoryId, 'contentUseSourceLabels', value,
+                  ),
+                ),
+              if (ownLabels) ...[
+                SettingsChoiceTile<String>(
+                  title: l.labelsGroup,
+                  value: style.labels,
+                  options: const ['none', 'selected', 'all'],
+                  label: (value) => switch (value) {
+                    'none' => l.homeLabelNone,
+                    'selected' => l.contentLabelSelected,
+                    _ => l.contentLabelAll,
+                  },
+                  onChanged: (value) =>
+                      service.setCategoryTile(categoryId, 'labels', value),
+                ),
+                if (style.labels == 'all')
+                  SettingsChoiceTile<String>(
+                    title: l.tileLabelPosition,
+                    value: style.labelPosition,
+                    options: const ['below', 'inside'],
+                    label: (value) =>
+                        value == 'below' ? l.tileLabelBelow : l.tileLabelInside,
+                    onChanged: (value) =>
+                        service.setCategoryTile(categoryId, 'labelPosition', value),
+                  ),
+              ],
+              if (!style.contentAppTileStyle || ownLabels && style.labels != 'none') ...[
+                value('labelSize', l.tileLabelSize, style.labelSize, const [
+                  10,
+                  12,
+                  14,
+                  16,
+                  20,
+                ]),
+                InheritedSetting(
+                  categoryId: categoryId,
+                  field: 'labelColor',
+                  child: FocusableSettingsTile(
+                    title: Text(l.tileLabelColor),
+                    trailing: Container(
+                      width: 36,
+                      height: 24,
+                      color: style.color('labelColor') ?? Colors.white,
+                    ),
+                    onPressed: () async {
+                      final selected = await showLauncherDialog<(int?,)>(
+                        context: context,
+                        builder: (_) => ColorPaletteDialog(
+                          title: l.tileLabelColor,
+                          current: style.values['labelColor'] as int?,
+                          allowDefault: true,
+                        ),
+                      );
+                      if (selected == null) return;
+                      if (selected.$1 == null) {
+                        await service.inheritField(categoryId, 'labelColor');
+                      } else {
+                        await service.setCategoryTile(
+                          categoryId,
+                          'labelColor',
+                          selected.$1,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+          SettingsSection(
+            title: l.groupAllFeedScrolling,
+            children: [
+              RoundedSwitchListTile(
+                title: Text(l.scrollContentLabels),
+                value: common.scrollContentLabels,
+                onChanged: (value) => service.set('scrollContentLabels', value),
+              ),
+              if (common.scrollContentLabels)
+                SettingsChoiceTile<bool>(
+                  title: l.contentLabelScrollMode,
+                  value: common.loopContentLabels,
+                  options: const [false, true],
+                  label: (loop) => loop
+                      ? l.contentLabelScrollLoop
+                      : l.contentLabelScrollRestart,
+                  onChanged: (loop) => service.set('loopContentLabels', loop),
+                ),
+            ],
+          ),
           ...SectionStylePage.controls(
             context,
             categoryId: categoryId,
             includeReset: false,
           ),
-          ResetStyleTile(
-            title: l.resetSectionToGlobal,
-            hint: l.resetSectionToGlobalHint,
-            onReset: () => service.resetFields(const [
-              'size',
-              'contentAppTileStyle',
-              'contentUseSourceLabels',
-              'radius',
-              'horizontalGap',
-              'labels',
-              'labelPosition',
-              'labelSize',
-              'labelColor',
-              'sectionTitles',
-              'sectionTitleSize',
-              'sectionTitleGap',
-              'sectionTitleAligned',
-              'sectionIcons',
-              'sectionPadding',
-              'sectionBackground',
-              'sectionOpacity',
-              'sectionRadius',
-            ], categoryId: categoryId),
+          SettingsSection(
+            children: [
+              ResetStyleTile(
+                title: l.resetSectionToGlobal,
+                hint: l.resetSectionToGlobalHint,
+                onReset: () => service.resetFields(const [
+                  'size',
+                  'contentAppTileStyle',
+                  'contentUseSourceLabels',
+                  'radius',
+                  'horizontalGap',
+                  'labels',
+                  'labelPosition',
+                  'labelSize',
+                  'labelColor',
+                  'sectionTitles',
+                  'sectionTitleSize',
+                  'sectionTitleGap',
+                  'sectionTitleAligned',
+                  'sectionIcons',
+                  'sectionPadding',
+                  'sectionBackground',
+                  'sectionOpacity',
+                  'sectionRadius',
+                ], categoryId: categoryId),
+              ),
+            ],
           ),
         ],
       ),

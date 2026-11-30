@@ -10,6 +10,32 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return '操作列表为空。请选择“$addAction”。';
+  }
+
+  @override
+  String get remoteDpadUp => '向上';
+
+  @override
+  String get remoteDpadDown => '向下';
+
+  @override
+  String get remoteDpadLeft => '向左';
+
+  @override
+  String get remoteDpadRight => '向右';
+
+  @override
+  String get remoteAddAction => '添加操作';
+
+  @override
+  String get remoteRemoveAction => '删除选中的操作';
+
+  @override
+  String get remoteActionDelay => '操作前等待时间（秒）';
+
+  @override
   String get screenshotSaveFolder => '保存文件夹';
 
   @override
@@ -19,7 +45,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get screenshotSettingsSaveFailed => '无法保存截图设置。';
 
   @override
-  String get screenshotSettingsHelp => '在按键重映射中将“截屏”分配给一个按键。需要本地 ADB 连接。';
+  String get screenshotCaptureFailed => '无法保存截图。请检查本地 ADB 连接和保存文件夹。';
+
+  @override
+  String get screenshotSettingsHelp => '在这里截屏，或将此操作分配给遥控器按钮。两种方式都需要本地 ADB 连接。';
 
   @override
   String get appIconPack => '应用图标包';
@@ -994,8 +1023,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryObserveEmpty => '暂无测量记录';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds 秒';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString 秒';
   }
 
   @override
@@ -3640,7 +3673,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteMappingChooseAction => '选择操作';
 
   @override
-  String get remoteMappingNavigationGroup => '应用与导航';
+  String get remoteMappingNavigationGroup => '遥控器按键（keycode）';
+
+  @override
+  String get remoteMappingPowerTimerGroup => '电源和定时器';
+
+  @override
+  String get remotePickerNavigate => '移动';
+
+  @override
+  String get remotePickerSelect => '选择';
 
   @override
   String get remoteMappingScreenSoundGroup => '屏幕和声音';
@@ -3669,6 +3711,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => '显示设置';
+
+  @override
+  String get remoteMappingMenu => '菜单';
+
+  @override
+  String get remoteMappingPageUp => '向上翻页';
+
+  @override
+  String get remoteMappingPageDown => '向下翻页';
+
+  @override
+  String get remoteMappingCopy => '复制';
+
+  @override
+  String get remoteMappingPaste => '粘贴';
+
+  @override
+  String get remoteMappingChannelUp => '频道 +';
+
+  @override
+  String get remoteMappingChannelDown => '频道 −';
+
+  @override
+  String get remoteMappingLastChannel => '上次观看的频道';
+
+  @override
+  String get remoteMappingMediaPlayPause => '播放 / 暂停';
+
+  @override
+  String get remoteMappingMediaStop => '停止';
+
+  @override
+  String get remoteMappingMediaPrevious => '上一曲';
+
+  @override
+  String get remoteMappingMediaRewind => '快退';
+
+  @override
+  String get remoteMappingMediaFastForward => '快进';
+
+  @override
+  String get remoteMappingMediaRecord => '录制';
+
+  @override
+  String get remoteMappingMediaAudioTrack => '音轨';
+
+  @override
+  String get remoteMappingCaptions => '字幕';
+
+  @override
+  String get remoteMappingSoundSettings => '声音设置';
+
+  @override
+  String get remoteMappingManageAppsSettings => '应用管理';
+
+  @override
+  String get remoteMappingStorageSettings => '存储';
+
+  @override
+  String get remoteMappingCaptioningSettings => '字幕设置';
 
   @override
   String get remoteMappingBluetoothSettings => '蓝牙设置';
@@ -4155,6 +4257,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clockItalic => '斜体';
+
+  @override
+  String get settingsWrapNavigation => '设置菜单循环导航';
 
   @override
   String get panelWrapNavigation => '面板循环导航';
@@ -4828,6 +4933,62 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => '遥控器电量';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return '当前电量：$value%';
+  }
+
+  @override
+  String get remoteBatteryToday => '从今天开始记录此电量';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return '此电量已维持$duration';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return '今天电量下降了$value%';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    return '过去$days天电量下降了$value%';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return '平均每周消耗$rate%';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return '预计还能使用$duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return '上次测量：$value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => '电量记录';
+
+  @override
+  String remoteBatteryDays(int n) {
+    return '$n天';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    return '$n周';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    return '$n个月';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => '蓝牙访问权限';
@@ -6271,6 +6432,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appChannelVisible => '显示内容流';
 
   @override
+  String get renameAppChannel => '重命名内容流';
+
+  @override
+  String get feedAppNameInTitle => '在内容流标题中显示应用名称';
+
+  @override
   String get movingSectionsHint => '▲ / ▼ 移动 · OK 或返回结束。将分区移过列表边界可隐藏或显示它。';
 
   @override
@@ -6320,4 +6487,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteMappingsLimit => '已有 64 项按键映射。请先删除一项，再添加新的映射。';
+
+  @override
+  String get groupTimerChoice => '选择定时器';
+
+  @override
+  String get groupTimerDisplay => '定时器显示';
+
+  @override
+  String get groupServiceStatus => '服务状态';
+
+  @override
+  String get groupServiceControl => '服务控制';
+
+  @override
+  String get groupFeedPosters => '内容流海报';
+
+  @override
+  String get groupAppImages => '应用图片';
+
+  @override
+  String get groupDecodedImages => '已解码的图片';
+
+  @override
+  String get groupLandscapeSeasons => '风景与季节';
+
+  @override
+  String get groupAllFeedScrolling => '所有内容流中的标题滚动';
+
+  @override
+  String get groupVpnConnection => 'VPN 连接';
+
+  @override
+  String get groupVpnTiming => 'VPN 启动时机';
+
+  @override
+  String get groupLowBattery => '电量低';
+
+  @override
+  String get groupCollectData => '数据收集';
+
+  @override
+  String get groupResultsExport => '结果与导出';
+
+  @override
+  String get groupStorageProtection => '存储与保护';
+
+  @override
+  String get groupAutomation => '自动运行';
+
+  @override
+  String get groupOnDevice => '在此设备上';
+
+  @override
+  String get groupFromList => '从列表中';
 }

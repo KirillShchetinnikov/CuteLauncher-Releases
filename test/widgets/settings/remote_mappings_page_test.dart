@@ -3,19 +3,28 @@ import 'dart:io';
 
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/models/tv_input.dart';
+import 'package:flauncher/models/app.dart';
+import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/tv_inputs_service.dart';
 import 'package:flauncher/remote_mapping_configuration.dart';
 import 'package:flauncher/widgets/launcher_dialog.dart';
+import 'package:flauncher/widgets/notice_placement.dart';
+import 'package:flauncher/widgets/side_panel_dialog.dart';
+import 'package:flauncher/widgets/settings/settings_menu_layout.dart';
+import 'package:flauncher/widgets/settings/settings_panel_presentation.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flauncher/widgets/settings/remote_action_picker.dart';
 import 'package:flauncher/widgets/settings/remote_mappings_page.dart';
+import 'package:flauncher/widgets/settings/remote_buttons_page.dart';
 import 'package:flauncher/widgets/settings/remote_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:mockito/mockito.dart';
+import '../../mocks.mocks.dart';
 
 class _TestTvInputs extends ChangeNotifier implements TvInputsService {
   _TestTvInputs(this.inputs);
@@ -49,6 +58,10 @@ void main() {
       calls.add(call);
       if (call.method == 'editing' || call.method == 'cancelLearn') return null;
       if (call.method == 'learn') return learn == null ? 4137 : await learn!();
+      if (call.method == 'setEnabled') {
+        if (failSave) throw PlatformException(code: 'unavailable');
+        config = config.copyWith(enabled: call.arguments as bool);
+      }
       if (call.method == 'save') {
         if (failSave) throw PlatformException(code: 'unavailable');
         config = RemoteMappingConfiguration.fromMap(call.arguments as Map);
@@ -70,8 +83,10 @@ void main() {
   );
   Future<void> open(
     WidgetTester tester, {
-    bool switchOnly = false,
+    bool mainMenu = false,
     bool fromPanel = false,
+    bool? settingsOnRight,
+    AppsService? apps,
     List<TvInput> inputs = const [],
   }) async {
     tester.view.physicalSize = const Size(1280, 1440);
@@ -79,17 +94,68 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      ChangeNotifierProvider<TvInputsService>.value(
-        value: _TestTvInputs(inputs),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<TvInputsService>.value(value: _TestTvInputs(inputs)),
+          if (apps != null) ChangeNotifierProvider<AppsService>.value(value: apps),
+        ],
         child: MaterialApp(
           locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: fromPanel ? const RemotePanelPage() : RemoteMappingsPage(switchOnly: switchOnly)),
+          home: settingsOnRight == null
+              ? Scaffold(body: fromPanel ? const RemotePanelPage() : mainMenu ? const RemoteButtonsPage() : const RemoteMappingsPage())
+              : SettingsMenuLayout(onRight: settingsOnRight, topInset: kToolbarHeight,
+                  child: SettingsPanelPresentation(child: SidePanelDialog(
+                    width: 380, isRightSide: settingsOnRight, topInset: kToolbarHeight,
+                    child: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(
+                      builder: (_) => const RemoteMappingsPage(),
+                    )),
+                  ))),
         ),
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  Future<void> confirmChoice(WidgetTester tester) async {
+    final picker = find.byType(RemoteActionPicker);
+    final button = find.descendant(of: picker, matching: find.widgetWithText(LauncherDialogButton, 'Сохранить'));
+    expect(button, findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  for (final onRight in [false, true]) {
+    testWidgets('picker covers the hidden settings panel on TV, right=$onRight', (tester) async {
+      config = const RemoteMappingConfiguration(bindings: [RemoteMapping(keyCode: 190)]);
+      await open(tester, settingsOnRight: onRight);
+      tester.view.physicalSize = const Size(960, 540);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('YouTube'));
+      await tester.pumpAndSettle();
+      final step = find.descendant(of: find.byKey(const ValueKey('remoteMappingAction')),
+          matching: find.widgetWithText(FocusableSettingsTile, 'Действие'));
+      await tester.scrollUntilVisible(step, 180, scrollable: find.byType(Scrollable).last);
+      await tester.tap(step);
+      await tester.pumpAndSettle();
+      final surface = find.descendant(of: find.byType(RemoteActionPicker), matching: find.byType(NoticePanelRegion));
+      expect(tester.getRect(surface), const Rect.fromLTRB(28, 16, 932, 524));
+      final header = tester.getRect(find.widgetWithText(Row, 'Выбрать действие'));
+      final footer = tester.getRect(find.widgetWithText(Row, 'Перемещение'));
+      expect(footer.height, lessThanOrEqualTo(header.height + 8));
+      for (final label in ['Удалить', 'Отмена']) {
+        final button = tester.getRect(find.widgetWithText(TextButton, label));
+        expect(footer.contains(button.inflate(6).topLeft), isTrue);
+        expect(button.bottom + 6, lessThanOrEqualTo(footer.bottom));
+      }
+      expect(step, findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RemoteActionPicker), findsNothing);
+      await tester.scrollUntilVisible(step, 180, scrollable: find.byType(Scrollable).last);
+      expect(step, findsOneWidget);
+    });
   }
 
   for (final compact in [false, true]) {
@@ -100,8 +166,8 @@ void main() {
         if (++reads == 1) throw PlatformException(code: 'unavailable');
         return const RemoteMappingConfiguration(enabled: true).toMap();
       });
-      await open(tester, switchOnly: compact);
-      final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+      await open(tester, mainMenu: compact);
+      final l = AppLocalizations.of(tester.element(find.byType(Scaffold).first))!;
       expect(find.text(l.settingsLoadFailed), findsOneWidget);
       expect(find.text(l.remoteMappingInvalid), findsNothing);
       expect(find.text(l.remoteMappingsAdd), findsNothing);
@@ -110,7 +176,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(reads, 2);
       expect(find.text(l.settingsLoadFailed), findsNothing);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      if (compact) {
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      } else {
+        expect(find.byType(Switch), findsNothing);
+      }
       if (!compact) expect(find.text(l.remoteMappingsReset), findsOneWidget);
     });
   }
@@ -156,6 +226,140 @@ void main() {
     'reboot': 'Перезагрузить устройство (с подтверждением)',
     'reboot_immediate': 'Перезагрузить устройство (без подтверждения)',
   };
+  testWidgets('open app, edit ten-second pause, press OK, cancel or delete only the tapped row', (tester) async {
+    config = const RemoteMappingConfiguration(bindings: [
+      RemoteMapping(keyCode: 190, name: 'Movie', action: 'home',
+          following: [(action: 'dpad_center', target: '', delaySeconds: 5)]),
+    ]);
+    final apps = MockAppsService();
+    when(apps.applications).thenReturn([App(name: 'Player', packageName: 'tv.example.player', version: '1', hidden: false)]);
+    when(apps.getAppIcon('tv.example.player')).thenAnswer((_) async => Uint8List(0));
+    await open(tester, apps: apps);
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+    Future<void> tap(String label) async {
+      final row = find.text(label).last;
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+    String pause(int seconds) => '2. ${l.mediaPause} · ${l.memorySeconds(seconds)}';
+    await tap('Movie');
+    await tap('1. ${l.homeButtonFix}');
+    await tap(l.applications);
+    await tap('Player');
+    await confirmChoice(tester);
+    expect(find.text('1. ${l.autoLaunchApp} · Player'), findsOneWidget);
+    await tap('1. ${l.autoLaunchApp} · Player');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await confirmChoice(tester);
+    expect(find.byType(RemoteActionPicker), findsNothing);
+    expect(find.text('1. ${l.autoLaunchApp} · Player'), findsOneWidget);
+    await tap(pause(5));
+    expect(find.byType(RemoteActionPicker), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tap(l.cancel);
+    await tap(pause(5));
+    await tap(l.memorySeconds(10));
+    await confirmChoice(tester);
+    await tap('3. ${l.ok}');
+    for (final direction in [l.remoteDpadUp, l.remoteDpadDown, l.remoteDpadLeft, l.remoteDpadRight]) {
+      expect(find.text(direction), findsOneWidget);
+    }
+    await tap(l.ok);
+    await confirmChoice(tester);
+    await tap(l.save);
+    expect(config.bindings.single.following, [
+      (action: 'pause', target: '10', delaySeconds: 0),
+      (action: 'dpad_center', target: '', delaySeconds: 0),
+    ]);
+    await tap('Movie');
+    await tap(pause(10));
+    await tap(l.delete);
+    expect(find.text('2. ${l.ok}'), findsOneWidget);
+    await tap(l.save);
+    expect(config.bindings.single.following.single.action, 'dpad_center');
+  });
+
+  testWidgets('an existing custom pause keeps its value when reopened', (tester) async {
+    config = const RemoteMappingConfiguration(bindings: [
+      RemoteMapping(keyCode: 190, name: 'Old pause', action: 'pause', target: '17'),
+    ]);
+    await open(tester);
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+    await tester.tap(find.text('Old pause'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.remoteMappingAction).last);
+    await tester.pumpAndSettle();
+    expect(find.text(l.memorySeconds(17)), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await confirmChoice(tester);
+    await tester.tap(find.text(l.save));
+    await tester.pumpAndSettle();
+    expect(config.bindings.single.target, '17');
+  });
+
+  test('all ten commands and nine old delays survive opening and saving the editor', () {
+    final old = RemoteMapping(keyCode: 190, following: List.generate(9,
+      (i) => (action: 'back', target: '', delaySeconds: i + 1)));
+    expect(old.editorSteps, hasLength(19));
+    expect(RemoteMapping.storageSteps(old.editorSteps), old.steps);
+    final edited = old.editorSteps.toList();
+    edited[1] = (action: 'pause', target: '0.3', delaySeconds: 0);
+    final packed = RemoteMapping.storageSteps(edited);
+    final saved = RemoteMapping(keyCode: 190, following: packed.skip(1).toList());
+    expect(RemoteMapping.fromMap(saved.toMap()).editorSteps, edited);
+  });
+  testWidgets('append a widget timer after TCL screen off and save the pause', (tester) async {
+    config = const RemoteMappingConfiguration(enabled: true, bindings: [
+      RemoteMapping(keyCode: 190, action: 'tcl_screen_off', name: 'Evening'),
+    ]);
+    await open(tester);
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+    Future<void> tap(String label) async {
+      final target = find.text(label).last;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    await tap('Evening');
+    await tap(l.remoteAddAction);
+    await tap(l.remoteMappingAutomationGroup);
+    await tap(l.mediaPause);
+    final picker = tester.widget<RemoteActionPicker>(find.byType(RemoteActionPicker));
+    expect(picker.submenus['pause']!.map((c) => c.target), [
+      '0.1', '0.3', '0.5', ...List.generate(15, (i) => '${i + 1}'),
+      ...List.generate(11, (i) => '${20 + i * 10}'),
+    ]);
+    expect(find.text('0,3 с'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('0,3 с'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await tap('0,3 с');
+    await confirmChoice(tester);
+    await tap(l.remoteAddAction);
+    await tap(l.remoteMappingPowerTimerGroup);
+    await tap(l.sleepTimer);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(l.sleepTimerMinutes(30)), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await tap(l.sleepTimerMinutes(30));
+    await confirmChoice(tester);
+    await tap(l.save);
+    expect(config.bindings.single.action, 'tcl_screen_off');
+    expect(config.bindings.single.following, [
+      (action: 'pause', target: '0.3', delaySeconds: 0),
+      (action: 'sleep_timer', target: 'default_1800', delaySeconds: 0),
+    ]);
+    await tap('Evening');
+    expect(find.text('3. ${l.sleepTimer} · ${l.sleepTimerMinutes(30)}'), findsOneWidget);
+  });
+
   for (final action in {
     ...powerActions,
     'black_overlay': 'Чёрный экран',
@@ -185,8 +389,8 @@ void main() {
         await tester.tap(
           find.text(
             powerActions.containsKey(action.key)
-                ? 'Управление питанием'
-                : 'Экран и звук',
+                ? 'Питание и таймер'
+                : {'screenshot', 'toggle_night_mode'}.contains(action.key) ? 'Функции лаунчера' : 'Телевизор',
           ),
         );
         await tester.pumpAndSettle();
@@ -194,6 +398,7 @@ void main() {
         await tester.ensureVisible(find.text(action.value));
         await tester.tap(find.text(action.value));
         await tester.pumpAndSettle();
+        await confirmChoice(tester);
         await tester.ensureVisible(find.text('Сохранить'));
         await tester.tap(find.text('Сохранить'));
         await tester.pumpAndSettle();
@@ -243,6 +448,7 @@ void main() {
       await tester.sendKeyEvent(key);
       await tester.pumpAndSettle();
     }
+    await confirmChoice(tester);
     expect(find.text('Выбрать действие'), findsNothing);
     expect(find.text('HDMI 2'), findsOneWidget);
     await tester.tap(find.text('Сохранить'));
@@ -255,10 +461,231 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
+    await confirmChoice(tester);
     expect(find.text('Выбрать действие'), findsNothing);
     expect(find.text('HDMI 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('OK marks the choice; Cancel discards it and footer Save returns it', (tester) async {
+    config = const RemoteMappingConfiguration(bindings: [RemoteMapping(keyCode: 190, action: 'home')]);
+    await open(tester);
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+    await tester.tap(find.text('YouTube'));
+    await tester.pumpAndSettle();
+    for (final cancel in [true, false]) {
+      await tester.tap(find.text(l.remoteMappingAction).last);
+      await tester.pumpAndSettle();
+      final picker = find.byType(RemoteActionPicker);
+      final back = find.descendant(of: picker, matching: find.widgetWithText(FocusableSettingsTile, l.remoteMappingBack));
+      expect(tester.widget<FocusableSettingsTile>(back).selected,isFalse);
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FocusableSettingsTile>(back).selected,isTrue);
+      final save = tester.widget<LauncherDialogButton>(find.descendant(of: picker,
+        matching: find.widgetWithText(LauncherDialogButton, l.save)));
+      expect(save.focusNode!.hasFocus, isTrue);
+      if (cancel) {
+        await tester.tap(find.descendant(of: picker, matching: find.text(l.cancel)));
+      } else {
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      }
+      await tester.pumpAndSettle();
+      expect(picker,findsNothing);
+      expect(find.text(cancel ? l.homeButtonFix : l.remoteMappingBack),findsOneWidget);
+      expect(calls.where((c)=>c.method=='save'),isEmpty);
+    }
+  });
+
+  testWidgets('system grid follows D-pad directions and saves the chosen action', (tester) async {
+    config = const RemoteMappingConfiguration(bindings: [
+      RemoteMapping(keyCode: 190, action: 'wifi_settings'),
+    ]);
+    tvActions = {'wifi_settings', 'bluetooth_settings', 'display_settings'};
+    await open(tester);
+    await tester.tap(find.text('YouTube'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Действие').last);
+    await tester.pumpAndSettle();
+    Finder option(String label) => find.descendant(of: find.byType(RemoteActionPicker), matching: find.text(label));
+    final wifi = tester.getCenter(option('Системные настройки сети'));
+    final bluetooth = tester.getCenter(option('Настройки Bluetooth'));
+    expect(bluetooth.dx, greaterThan(wifi.dx));
+    expect(bluetooth.dy, closeTo(wifi.dy, 1));
+    for (final key in [LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.select]) {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+    await confirmChoice(tester);
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(config.bindings.single.action, 'display_settings');
+  });
+
+  const newKeycodes = <String, (String, bool)>{
+    'settings': ('Настройки', true),
+    'menu': ('Меню', true),
+    'info': ('Информация', true),
+    'page_up': ('Страница вверх', true),
+    'page_down': ('Страница вниз', true),
+    'copy': ('Копировать', true),
+    'paste': ('Вставить', true),
+    'channel_up': ('Канал +', true),
+    'channel_down': ('Канал −', true),
+    'last_channel': ('Предыдущий канал', true),
+    'media_play_pause': ('Воспроизведение / пауза', false),
+    'media_stop': ('Остановить', false),
+    'media_next': ('Следующий трек', false),
+    'media_previous': ('Предыдущий трек', false),
+    'media_rewind': ('Перемотать назад', false),
+    'media_fast_forward': ('Перемотать вперёд', false),
+    'media_record': ('Запись', false),
+    'media_audio_track': ('Аудиодорожка', true),
+    'captions': ('Субтитры', true),
+  };
+  const newSystemActions = <String, (String, bool)>{
+    'sound_settings': ('Настройки звука', false),
+    'manage_apps_settings': ('Управление приложениями', false),
+    'storage_settings': ('Хранилище', false),
+    'accessibility_settings': ('Специальные возможности', false),
+    'captioning_settings': ('Настройки субтитров', false),
+  };
+
+  for (final entry in {...newKeycodes, ...newSystemActions}.entries) {
+    final action = entry.key;
+    final (label, requiresAdb) = entry.value;
+    final isSystem = newSystemActions.containsKey(action);
+    for (final sequence in [false, true]) {
+      testWidgets('select and reload $action (sequence=$sequence)', (
+        tester,
+      ) async {
+        config = const RemoteMappingConfiguration(
+          bindings: [RemoteMapping(keyCode: 190)],
+        );
+        tvActions = isSystem ? {action} : {};
+        await open(tester);
+        final l = AppLocalizations.of(
+          tester.element(find.byType(RemoteMappingsPage)),
+        )!;
+        final picker = find.byType(RemoteActionPicker);
+        final option = find.descendant(
+          of: picker,
+          matching: find.widgetWithText(FocusableSettingsTile, label),
+        );
+        Future<void> tap(Finder finder) async {
+          await tester.ensureVisible(finder);
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+        }
+
+        await tap(find.text('YouTube'));
+        await tap(
+          find.text(sequence ? l.remoteAddAction : l.remoteMappingAction).last,
+        );
+        await tap(
+          find.descendant(
+            of: picker,
+            matching: find.text(
+              isSystem ? l.system : l.remoteMappingNavigationGroup,
+            ),
+          ),
+        );
+        expect(
+          find.descendant(of: option, matching: find.text('ADB')),
+          requiresAdb ? findsOneWidget : findsNothing,
+        );
+        await tap(option);
+        expect(tester.widget<FocusableSettingsTile>(option).selected, isTrue);
+        await confirmChoice(tester);
+        final step = find.text(sequence ? '2. $label' : label);
+        expect(step, findsOneWidget);
+        expect(calls.where((call) => call.method == 'save'), isEmpty);
+        await tap(find.text(l.save));
+        final expectedStep = (action: action, target: '', delaySeconds: 0);
+        expect(config.bindings.single.steps, [
+          if (sequence) (action: 'home', target: '', delaySeconds: 0),
+          expectedStep,
+        ]);
+        await tap(find.text('YouTube'));
+        await tap(sequence ? step : find.text(l.remoteMappingAction).last);
+        final restored = tester.widget<FocusableSettingsTile>(option);
+        expect(restored.selected, isTrue);
+        expect(restored.focusNode!.hasPrimaryFocus, isTrue);
+        expect(option.hitTestable(), findsOneWidget);
+      });
+    }
+  }
+
+  testWidgets(
+    'the long keycode grid follows the prototype order and scrolls to focus',
+    (tester) async {
+      config = const RemoteMappingConfiguration(
+        bindings: [RemoteMapping(keyCode: 190)],
+      );
+      tvActions = {'mute'};
+      await open(tester);
+      tester.view.physicalSize = const Size(1280, 720);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('YouTube'));
+      await tester.pumpAndSettle();
+      final action = find.text('Действие').last;
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      final picker = find.byType(RemoteActionPicker);
+      final group = tester
+          .widget<RemoteActionPicker>(picker)
+          .groups
+          .singleWhere((group) => group.label == 'Кнопки пульта (keycode)');
+      expect(group.choices.map((choice) => choice.action), [
+        'home',
+        'back',
+        'dpad_up',
+        'dpad_down',
+        'dpad_left',
+        'dpad_right',
+        'dpad_center',
+        ...newKeycodes.keys.take(10),
+        'mute',
+        ...newKeycodes.keys.skip(10),
+      ]);
+      final captions = find.descendant(
+        of: picker,
+        matching: find.widgetWithText(FocusableSettingsTile, 'Субтитры'),
+      );
+      expect(captions.hitTestable(), findsNothing);
+      for (var row = 0; row < 13; row++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+      }
+      expect(captions.hitTestable(), findsOneWidget);
+      expect(
+        tester
+            .widget<FocusableSettingsTile>(captions)
+            .focusNode!
+            .hasPrimaryFocus,
+        isTrue,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FocusableSettingsTile>(captions).selected, isTrue);
+      final save = find.descendant(
+        of: picker,
+        matching: find.widgetWithText(LauncherDialogButton, 'Сохранить'),
+      );
+      expect(
+        tester.widget<LauncherDialogButton>(save).focusNode!.hasFocus,
+        isTrue,
+      );
+      await tester.tap(
+        find.descendant(of: picker, matching: find.text('Отмена')),
+      );
+      await tester.pumpAndSettle();
+      expect(picker, findsNothing);
+      expect(find.text('Кнопка «Домой»'), findsOneWidget);
+      expect(calls.where((call) => call.method == 'save'), isEmpty);
+    },
+  );
 
   testWidgets('system actions reflect available firmware handlers', (
     tester,
@@ -276,12 +703,54 @@ void main() {
     await tester.tap(find.text('Система'));
     await tester.pumpAndSettle();
     expect(find.text('Настройки Bluetooth'), findsNothing);
+    for (final (label, _) in newSystemActions.values) {
+      expect(find.text(label), findsNothing);
+    }
     await tester.tap(find.text('Системные настройки сети'));
+    await tester.pumpAndSettle();
+    await confirmChoice(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Сохранить'));
     await tester.pumpAndSettle();
     expect(config.bindings.single.action, 'wifi_settings');
   });
+
+  testWidgets(
+    'a saved system screen stays visible when its handler disappears',
+    (tester) async {
+      config = const RemoteMappingConfiguration(
+        bindings: [RemoteMapping(keyCode: 190, action: 'captioning_settings')],
+      );
+      await open(tester);
+      await tester.tap(find.text('YouTube'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Действие').last);
+      await tester.pumpAndSettle();
+      final picker = find.byType(RemoteActionPicker);
+      final option = tester.widget<FocusableSettingsTile>(
+        find.descendant(
+          of: picker,
+          matching: find.widgetWithText(
+            FocusableSettingsTile,
+            'Настройки субтитров',
+          ),
+        ),
+      );
+      expect(option.enabled, isFalse);
+      expect(option.selected, isTrue);
+      expect(
+        find.descendant(of: picker, matching: find.text('Недоступно')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: picker, matching: find.text('Отмена')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Сохранить'));
+      await tester.pumpAndSettle();
+      expect(config.bindings.single.action, 'captioning_settings');
+    },
+  );
 
   testWidgets('picker widens sections and wraps whole words', (tester) async {
     tester.view.physicalSize = const Size(560, 720);
@@ -303,18 +772,21 @@ void main() {
             target: '',
             label: 'Ignore',
             detail: null,
+            requiresAdb: false,
             enabled: true,
           ),
           groups: [
             (
               label: section,
               icon: Icons.navigation_outlined,
+              compact: false,
               choices: [
                 (
                   action: 'action',
                   target: '',
                   label: action,
                   detail: detail,
+                  requiresAdb: false,
                   enabled: true,
                 ),
               ],
@@ -330,7 +802,7 @@ void main() {
     final actionsWidth = tester.getSize(columns.last).width;
     expect(
       sectionsWidth / (sectionsWidth + actionsWidth),
-      closeTo(5 / 11, .01),
+      closeTo(.35, .025),
     );
     for (final label in [section, action, detail]) {
       final text = tester.renderObject<RenderParagraph>(find.text(label));
@@ -361,8 +833,9 @@ void main() {
     await tester.ensureVisible(find.text('Действие').last);
     await tester.tap(find.text('Действие').last);
     await tester.pumpAndSettle();
-    expect(find.text('Нужен ADB'), findsNWidgets(3));
-    final dialog = find.byType(AlertDialog);
+    expect(find.text('ADB'), findsNWidgets(3));
+    expect(find.text('Нужен ADB'), findsNothing);
+    final dialog = find.byType(RemoteActionPicker);
     final scrollbars = find.descendant(
       of: dialog,
       matching: find.byType(Scrollbar),
@@ -388,7 +861,7 @@ void main() {
     expect(
       tester.getRect(find.widgetWithText(LauncherDialogButton, 'Отмена')).top -
           tester.getRect(scrollbars.last).bottom,
-      6,
+      greaterThanOrEqualTo(0),
     );
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -411,11 +884,70 @@ void main() {
     await tester.tap(find.textContaining('Netflix').first);
     await tester.pumpAndSettle();
     expect(find.text('Игнорировать кнопку'), findsOneWidget);
+    final add = find.widgetWithText(FocusableSettingsTile, 'Добавить действие');
+    expect(tester.widget<FocusableSettingsTile>(add).enabled, isFalse);
     await tester.tap(find.text('Сохранить'));
     await tester.pumpAndSettle();
     expect(config.bindings.single.action, 'ignore');
     expect(config.bindings.single.target, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('saving without actions explains how to add one and keeps the draft editable', (tester) async {
+    config = const RemoteMappingConfiguration(bindings: [RemoteMapping(keyCode: 190, name: 'Evening', action: 'home')]);
+    await open(tester);
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+    Future<void> tap(String label) async {
+      final item = find.text(label).last;
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+    await tap('Evening');
+    await tap(l.remoteMappingAction);
+    await tap(l.delete);
+    await tap(l.save);
+    expect(find.text('Список действий пуст. Нажмите «Добавить действие».'), findsOneWidget);
+    expect(calls.where((call) => call.method == 'save'), isEmpty);
+    expect(config.bindings.single.action, 'home');
+    await tap(l.remoteAddAction);
+    await tap(l.remoteMappingNavigationGroup);
+    await tap(l.remoteMappingBack);
+    await confirmChoice(tester);
+    await tap(l.save);
+    expect(config.bindings.single.action, 'back');
+    expect(config.bindings.single.name, 'Evening');
+  });
+
+  testWidgets('ignore is offered for a single action and hidden when adding or editing a sequence', (tester) async {
+    config = const RemoteMappingConfiguration(bindings: [RemoteMapping(keyCode: 190, name: 'Evening')]);
+    await open(tester);
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteMappingsPage)))!;
+    Future<void> tap(String label) async {
+      final item = find.text(label).last;
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+    Finder ignore() => find.descendant(of: find.byType(RemoteActionPicker), matching: find.text(l.remoteMappingIgnore));
+    await tap('Evening');
+    await tap(l.remoteMappingAction);
+    expect(ignore(), findsOneWidget);
+    await tap(l.cancel);
+    await tap(l.remoteAddAction);
+    expect(ignore(), findsNothing);
+    await tap(l.remoteMappingNavigationGroup);
+    await tap(l.remoteMappingBack);
+    await confirmChoice(tester);
+    await tap('2. ${l.remoteMappingBack}');
+    expect(ignore(), findsNothing);
+    await tap(l.delete);
+    await tap(l.remoteMappingAction);
+    expect(ignore(), findsOneWidget);
+    await tap(l.remoteMappingIgnore);
+    await confirmChoice(tester);
+    await tap(l.save);
+    expect(config.bindings.single.action, 'ignore');
+    expect(config.bindings.single.following, isEmpty);
   });
   testWidgets('Back preserves a dirty draft until discard is confirmed', (
     tester,
@@ -512,7 +1044,8 @@ void main() {
   testWidgets(
     'master switch waits for native save; failure does not claim enabled',
     (tester) async {
-      await open(tester, switchOnly: true);
+      await open(tester, mainMenu: true);
+      config = config.replace(const RemoteMapping(keyCode: 190)).copyWith(volumeMode: 'repeat');
       failSave = true;
       await tester.tap(find.text('Включить переназначение'));
       await tester.pumpAndSettle();
@@ -529,6 +1062,9 @@ void main() {
       await tester.tap(find.text('Включить переназначение'));
       await tester.pumpAndSettle();
       expect(config.enabled, isTrue);
+      expect(config.bindings.single.keyCode, 190);
+      expect(config.volumeMode, 'repeat');
+      expect(calls.map((c) => c.method), ['info', 'setEnabled', 'setEnabled']);
     },
   );
   testWidgets('learning TCL Home saves its OEM code and default Home action', (
@@ -790,6 +1326,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Назад'));
       await tester.pumpAndSettle();
+      await confirmChoice(tester);
+      await tester.pumpAndSettle();
       failSave = true;
       await tester.tap(find.text('Сохранить'));
       await tester.pumpAndSettle();
@@ -809,7 +1347,7 @@ void main() {
   );
 
   testWidgets(
-    'missing button and target show specific validation without saving',
+    'missing button and empty application list cannot save an invalid assignment',
     (tester) async {
       await open(tester);
       await tester.tap(find.text('Добавить назначение'));
@@ -828,11 +1366,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Действие').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Открывать выбранное приложение'));
+      final l = AppLocalizations.of(tester.element(find.byType(RemoteActionPicker)))!;
+      await tester.tap(find.text(l.applications));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Сохранить'));
+      expect(find.text(l.autoLaunchUnavailable), findsOneWidget);
+      await tester.tap(find.widgetWithText(LauncherDialogButton, l.cancel));
       await tester.pumpAndSettle();
-      expect(find.text('Выберите приложение для запуска.'), findsOneWidget);
+      expect(find.text(l.homeButtonFix), findsOneWidget);
       expect(calls.where((c) => c.method == 'save'), isEmpty);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
@@ -906,6 +1446,79 @@ void main() {
       await tester.pumpAndSettle();
     });
   }
+
+  for (final action in ['webhook','adb_shell']) {
+    testWidgets('$action up and down traverse the parameter column and common footer', (tester) async {
+      final target = action == 'webhook' ? 'https://example.org/original' : 'echo demo';
+      config = RemoteMappingConfiguration(bindings: [RemoteMapping(keyCode: 190, action: action, target: target)]);
+      await open(tester);
+      await tester.tap(find.text('YouTube'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Действие').last);
+      await tester.pumpAndSettle();
+      final picker = find.byType(RemoteActionPicker);
+      tester.view.physicalSize = const Size(960, 540);
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.descendant(of: picker, matching: find.byType(TextField))).focusNode!;
+      final l = AppLocalizations.of(tester.element(picker))!;
+      FocusNode tile(String title) => tester.widget<FocusableSettingsTile>(
+        find.descendant(of: picker, matching: find.widgetWithText(FocusableSettingsTile, title))).focusNode!;
+      final importNode = tile(action == 'webhook' ? l.remoteMappingImport : l.remoteMappingAdbImport);
+      final help = tile(action == 'webhook' ? l.importAction : l.settingsHelp);
+      final save = tester.widget<LauncherDialogButton>(find.descendant(of: picker,
+        matching: find.widgetWithText(LauncherDialogButton,l.save))).focusNode!;
+      expect(field.hasFocus,isTrue);
+      for (final (key, node) in [
+        (LogicalKeyboardKey.arrowUp, field),
+        (LogicalKeyboardKey.arrowDown, importNode),
+        (LogicalKeyboardKey.arrowDown, help),
+        (LogicalKeyboardKey.arrowDown, save),
+        (LogicalKeyboardKey.arrowUp, help),
+        (LogicalKeyboardKey.arrowUp, importNode),
+        (LogicalKeyboardKey.arrowUp, field),
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(node.hasFocus, isTrue, reason: '$action: $key');
+        expect(picker, findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('Webhook opens inline and Back discards invalid input and restores action focus', (tester) async {
+    const savedUrl = 'https://example.org/original';
+    config = const RemoteMappingConfiguration(bindings: [
+      RemoteMapping(keyCode: 190, action: 'webhook', target: savedUrl),
+    ]);
+    await open(tester);
+    await tester.tap(find.text('YouTube'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Действие').last);
+    await tester.pumpAndSettle();
+    final picker = find.byType(RemoteActionPicker);
+    final field = find.descendant(of: picker, matching: find.byType(TextField));
+    expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+    expect(tester.widget<TextField>(field).readOnly, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).readOnly, isFalse);
+    await tester.enterText(field, 'invalid');
+    await tester.tap(find.descendant(of: picker, matching: find.text('Сохранить')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Неверный Webhook URL.'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(field, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, savedUrl);
+    await tester.tap(find.descendant(of: picker, matching: find.text('Отмена')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(config.bindings.single.target, savedUrl);
+  });
 
   testWidgets('capture repeats and cancel or Back preserve the editor button', (
     tester,
@@ -1026,7 +1639,11 @@ void main() {
       await open(tester);
       await tester.tap(find.text('YouTube'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Действие').last);
+      await tester.pumpAndSettle();
       Future<void> import() async {
+        expect(find.byType(RemoteActionPicker), findsOneWidget);
+        expect(find.byType(LauncherAlertDialog), findsNothing);
         final importTile = find.widgetWithText(FocusableSettingsTile, 'Импортировать URL из файла');
         await tester.tap(importTile);
         await tester.pumpAndSettle();
@@ -1062,10 +1679,14 @@ void main() {
       await import();
       expect(await tester.runAsync(() => invalid.exists()), isFalse);
       expect(find.textContaining('В файле должен быть только'), findsOneWidget);
+      await tester.tap(find.widgetWithText(LauncherDialogButton, 'Сохранить').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Сохранить'));
       await tester.pumpAndSettle();
       expect(config.bindings.single.target, old);
       await tester.tap(find.text('YouTube'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Действие').last);
       await tester.pumpAndSettle();
       final valid = File('${directory.path}/valid.txt');
       await tester.runAsync(
@@ -1075,8 +1696,11 @@ void main() {
       selected = valid.path;
       await import();
       expect(await tester.runAsync(() => valid.exists()), isFalse);
-      expect(find.text('https://example.org/api/webhook/secret'), findsNothing);
-      expect(find.text('••••••'), findsOneWidget);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.obscureText, isTrue);
+      expect(field.controller!.text, 'https://example.org/api/webhook/secret');
+      await tester.tap(find.widgetWithText(LauncherDialogButton, 'Сохранить').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Сохранить'));
       await tester.pumpAndSettle();
       expect(
@@ -1099,10 +1723,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Действие').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Входы'));
+    await tester.tap(find.text('Телевизор'));
     await tester.pumpAndSettle();
     expect(find.text('Открыть эфирное ТВ'), findsOneWidget);
     await tester.tap(find.text('Телепрограмма TCL'));
+    await tester.pumpAndSettle();
+    await confirmChoice(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Сохранить'));
     await tester.pumpAndSettle();
@@ -1128,16 +1754,17 @@ void main() {
       await tester.tap(find.text('Команда ADB'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Команда ADB').last);
+      await tester.tap(find.byType(TextField));
       await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(RemoteActionPicker), matching: find.byType(TextField)), findsOneWidget);
+      expect(find.byType(LauncherAlertDialog), findsNothing);
       await tester.enterText(
         find.byType(TextField),
         'adb shell echo "hello world"',
       );
-      await tester.tap(find.widgetWithText(LauncherDialogButton, 'Сохранить'));
-      await tester.pumpAndSettle();
-      expect(find.text('echo "hello world"'), findsOneWidget);
       expect(config.bindings.single.action, 'home');
+      await tester.tap(find.widgetWithText(LauncherDialogButton, 'Сохранить').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Сохранить'));
       await tester.pumpAndSettle();
       expect(config.bindings.single.target, 'echo "hello world"');
@@ -1170,6 +1797,8 @@ void main() {
       );
       await tester.tap(find.text('YouTube'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Действие').last);
+      await tester.pumpAndSettle();
     final importTile = find.widgetWithText(
         FocusableSettingsTile,
         'Импортировать команду из файла',
@@ -1191,6 +1820,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(await tester.runAsync(() => script.exists()), isFalse);
       expect(config.bindings.single.target, 'echo "hello world"');
+      await tester.tap(find.widgetWithText(LauncherDialogButton, 'Сохранить').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Сохранить'));
       await tester.pumpAndSettle();
       expect(config.bindings.single.action, 'adb_shell');

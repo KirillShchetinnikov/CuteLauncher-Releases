@@ -22,6 +22,9 @@ class SleepTimerService extends ChangeNotifier with WidgetsBindingObserver {
   String error = '';
 
   SleepTimerService({this.elapsedMilliseconds}) {
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'changed' && _foreground) await refresh();
+    });
     _clock.start();
     final binding = WidgetsBinding.instance;
     _foreground =
@@ -154,6 +157,7 @@ class SleepTimerService extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    channel.setMethodCallHandler(null);
     _disposed = true;
     ++_revision;
     _ticker?.cancel();

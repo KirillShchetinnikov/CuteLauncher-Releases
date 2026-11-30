@@ -868,38 +868,48 @@ class _TvCleanerPageState extends State<TvCleanerPage> {
     l.cleanerLists,
     () => ListView(
       children: [
-        _tile(
-          l.cleanerSafe,
-          _safe,
-          leading: const Icon(Icons.app_blocking_outlined),
-          ready: _report.value != null,
+        SettingsSection(
+          title: l.groupOnDevice,
+          children: [
+            _tile(
+              l.cleanerSafe,
+              _safe,
+              leading: const Icon(Icons.app_blocking_outlined),
+              ready: _report.value != null,
+            ),
+            _tile(
+              l.cleanerPreinstalledApps,
+              _preinstalled,
+              leading: const Icon(Icons.apps),
+              ready: _report.value != null,
+              submenu: true,
+            ),
+          ],
         ),
-        _tile(
-          l.cleanerPreinstalledApps,
-          _preinstalled,
-          leading: const Icon(Icons.apps),
-          ready: _report.value != null,
-          submenu: true,
-        ),
-        _tile(
-          l.cleanerLocal,
-          _import,
-          leading: const Icon(Icons.file_open_outlined),
-          ready: _report.value != null,
-        ),
-        _tile(
-          l.cleanerProject,
-          _project,
-          leading: const Icon(Icons.view_list_outlined),
-          ready: _report.value != null,
-          submenu: true,
-        ),
-        _tile(
-          l.cleanerExternal,
-          _external,
-          leading: const Icon(Icons.view_list_outlined),
-          ready: _report.value != null,
-          submenu: true,
+        SettingsSection(
+          title: l.groupFromList,
+          children: [
+            _tile(
+              l.cleanerLocal,
+              _import,
+              leading: const Icon(Icons.file_open_outlined),
+              ready: _report.value != null,
+            ),
+            _tile(
+              l.cleanerProject,
+              _project,
+              leading: const Icon(Icons.view_list_outlined),
+              ready: _report.value != null,
+              submenu: true,
+            ),
+            _tile(
+              l.cleanerExternal,
+              _external,
+              leading: const Icon(Icons.view_list_outlined),
+              ready: _report.value != null,
+              submenu: true,
+            ),
+          ],
         ),
       ],
     ),

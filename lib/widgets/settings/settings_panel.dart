@@ -5,6 +5,7 @@ import 'volume_widget_settings_page.dart';
 import 'widget_placement_page.dart';
 import 'network_speed_settings_page.dart';
 import 'app_channels_order_page.dart';
+import 'app_channels_settings_page.dart';
 import 'system_widget_settings_page.dart';
 import 'vpn_settings_page.dart';
 import 'sleep_timer_settings_page.dart';
@@ -114,8 +115,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
   bool _topPanel = false;
   bool _backgroundEditing = false;
   int? _editedSectionId;
+  String? _editedFeedKey;
   bool _editingSpacer = false;
-  int? _previewSectionId;
+  (int?, String?) _preview = (null, null);
   bool? _informationSide;
   RemotePanelService? _previewService;
   LauncherState? _launcherState;
@@ -184,6 +186,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
     bool remotePreview,
     bool backgroundEditing,
     _SectionSettingsRoute? sectionRoute,
+    String? feedKey,
   ) {
     final topPanel = remotePreview || _isTopPanelRoute(name);
     final sectionId = sectionRoute?.sectionId;
@@ -197,11 +200,13 @@ class _SettingsPanelState extends State<SettingsPanel> {
       if (_topPanel != topPanel ||
           _backgroundEditing != backgroundEditing ||
           _editedSectionId != sectionId ||
+          _editedFeedKey != feedKey ||
           _editingSpacer != editingSpacer) {
         setState(() {
           _topPanel = topPanel;
           _backgroundEditing = backgroundEditing;
           _editedSectionId = sectionId;
+          _editedFeedKey = feedKey;
           _editingSpacer = editingSpacer;
         });
       }
@@ -209,12 +214,14 @@ class _SettingsPanelState extends State<SettingsPanel> {
   }
 
   void _updateSectionPreview(int? sectionId) {
-    if (_previewSectionId == sectionId) return;
-    _previewSectionId = sectionId;
+    final feedKey = sectionId == null ? null : _editedFeedKey;
+    final preview = (sectionId, feedKey);
+    if (_preview == preview) return;
+    _preview = preview;
     _launcherState ??= context.read<LauncherState?>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _previewSectionId == sectionId) {
-        _launcherState?.setSectionPreview(this, sectionId);
+      if (mounted && _preview == preview) {
+        _launcherState?.setSectionPreview(this, sectionId, feedKey: feedKey);
       }
     });
   }
@@ -405,7 +412,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     case BackgroundStartupPage.routeName:
                       return SettingsRoute(settings: settings, builder: (_) => const BackgroundStartupPage());
                     case RemoteButtonsPage.routeName:
-                      return SettingsRoute(settings: settings, builder: (_) => const RemoteButtonsPage());
+                      return SettingsRoute(settings: settings, builder: (_) => RemoteButtonsPage.fromRoute(settings));
                     case CloudBackupPage.routeName:
                       return SettingsRoute(settings: settings, builder: (_) => const CloudBackupPage());
 
@@ -625,13 +632,15 @@ class _SectionSettingsRoute extends SettingsRoute<dynamic> {
 }
 
 class _SettingsRouteObserver extends NavigatorObserver {
-  final void Function(String?, bool, bool, _SectionSettingsRoute?) changed;
+  final void Function(String?, bool, bool, _SectionSettingsRoute?, String?) changed;
   final _routes = <Route<dynamic>>[];
   _SettingsRouteObserver(this.changed);
   void _notify() => changed(_routes.lastOrNull?.settings.name,
       _routes.any((route) => route.settings.name == RemotePanelPage.routeName),
       _routes.any((route) => route.settings.name == BackgroundInformationSettingsPage.routeName),
-      _routes.whereType<_SectionSettingsRoute>().lastOrNull);
+      _routes.whereType<_SectionSettingsRoute>().lastOrNull,
+      _routes.where((route) => route.settings.name == AppChannelEditorPage.routeName)
+          .lastOrNull?.settings.arguments as String?);
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _routes.add(route);

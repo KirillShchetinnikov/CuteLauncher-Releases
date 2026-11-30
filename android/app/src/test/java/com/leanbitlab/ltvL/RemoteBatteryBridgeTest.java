@@ -17,13 +17,16 @@ import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.StandardMethodCodec;
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.junit.Test;
+import org.json.JSONObject;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -37,6 +40,46 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {30, 36})
 public class RemoteBatteryBridgeTest {
+    @Test @Config(sdk = 30)
+    public void historySeparatesDevicesAndConfirmsBatteryReplacement() throws Exception {
+        var prefs = RuntimeEnvironment.getApplication().getSharedPreferences("history", Context.MODE_PRIVATE);
+        long first = java.time.LocalDate.of(2026, 1, 1).atTime(12, 0)
+            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        long day = TimeUnit.DAYS.toMillis(1);
+        var sample = new HashMap<String, Object>();
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 42, first);
+        RemoteBatteryHistory.attach(prefs, sample, "b", null, "Remote", 80, first);
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 42, first + 2 * day);
+        var steady = new JSONObject((String) sample.get("history"));
+        assertEquals(2, steady.getJSONArray("points").getJSONArray(1).getInt(0) - steady.getInt("since"));
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 41, first + 6 * day);
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 40, first + 14 * day);
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 40, first + 14 * day);
+        var falling = new JSONObject((String) sample.get("history"));
+        assertEquals(2, falling.getInt("drops"));
+        assertEquals(4, falling.getJSONArray("points").length());
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 98, first + 15 * day);
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 40, first + 15 * day + 60_000);
+        assertEquals(42, new JSONObject((String) sample.get("history")).getInt("startLevel"));
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 99, first + 16 * day);
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 99, first + 16 * day + 60_000);
+        var fresh = new JSONObject((String) sample.get("history"));
+        assertEquals(0, fresh.getInt("drops"));
+        assertEquals(99, fresh.getInt("startLevel"));
+        var reopened = new HashMap<String, Object>();
+        RemoteBatteryHistory.attach(prefs, reopened, null, null, null, null, first + 17 * day);
+        assertEquals(sample.get("history"), reopened.get("history"));
+        RemoteBatteryHistory.attach(prefs, reopened, "b", null, null, null, first + 17 * day);
+        assertEquals(80, new JSONObject((String) reopened.get("history")).getInt("startLevel"));
+        RemoteBatteryHistory.attach(prefs, sample, "a", null, "Remote", 99, first + 90 * day);
+        assertEquals(1, new JSONObject((String) sample.get("history")).getJSONArray("points").length());
+        RemoteBatteryHistory.attach(prefs, sample, "a", "address-A", "Remote", 98, first + 91 * day);
+        RemoteBatteryHistory.attach(prefs, sample, "a-keyboard", "address-A", "Remote Keyboard", 97, first + 92 * day);
+        assertEquals(99, new JSONObject((String) sample.get("history")).getInt("startLevel"));
+        RemoteBatteryHistory.attach(prefs, sample, "a-keyboard", "address-B", "Remote Keyboard", 22, first + 93 * day);
+        assertEquals(22, new JSONObject((String) sample.get("history")).getInt("startLevel"));
+    }
+
     @Test public void onlyPhysicalRemoteLikeDevicesAreCandidates() {
         var device = ShadowInputDevice.makeInputDeviceNamed("Remote");
         ReflectionHelpers.setField(device, "mId", 1);
@@ -90,6 +133,11 @@ public class RemoteBatteryBridgeTest {
     }
 
     @Test @Config(sdk = 34)
+    public void matchesNonAlphabeticRemoteWithKeyboardSuffix() throws Exception {
+        verifiesPairedBleReading("B21 Keyboard", "B21", "B21 Pro", "ble", false);
+    }
+
+    @Test @Config(sdk = 34)
     public void skipsAmbiguousBluetoothDevices() throws Exception {
         verifiesPairedBleReading("Remote Consumer Control", "Remote", "Remote Consumer Control", "ambiguousBondedRemotes", false);
     }
@@ -124,11 +172,11 @@ public class RemoteBatteryBridgeTest {
         var input = ShadowInputDevice.makeInputDeviceNamed(inputName);
         ReflectionHelpers.setField(input, "mId", 7);
         ReflectionHelpers.setField(input, "mDescriptor", "device-7");
-        ReflectionHelpers.setField(input, "mSources", InputDevice.SOURCE_DPAD | InputDevice.SOURCE_JOYSTICK);
-        if (keyboard) {
-            ReflectionHelpers.setField(input, "mIsExternal", true);
-            ReflectionHelpers.setField(input, "mKeyboardType", InputDevice.KEYBOARD_TYPE_ALPHABETIC);
-        }
+        ReflectionHelpers.setField(input, "mSources",
+            InputDevice.SOURCE_KEYBOARD | InputDevice.SOURCE_DPAD | InputDevice.SOURCE_JOYSTICK);
+        ReflectionHelpers.setField(input, "mIsExternal", true);
+        ReflectionHelpers.setField(input, "mKeyboardType", keyboard
+            ? InputDevice.KEYBOARD_TYPE_ALPHABETIC : InputDevice.KEYBOARD_TYPE_NON_ALPHABETIC);
         shadowOf(app.getSystemService(InputManager.class)).addInputDevice(input);
 
         var worker = Executors.newSingleThreadExecutor();
@@ -137,7 +185,7 @@ public class RemoteBatteryBridgeTest {
             messenger.call("watch", true).get(1, TimeUnit.SECONDS);
             var denied = messenger.call("snapshot", null);
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
-            shadowOf(Looper.getMainLooper()).idle();
+            deliverSnapshot(worker);
             assertSnapshot(denied, "bluetoothPermissionDenied", false, null);
             assertTrue(bluetooth.getBluetoothGatts().isEmpty());
 
@@ -146,7 +194,7 @@ public class RemoteBatteryBridgeTest {
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
             assertTrue(otherBluetooth.getBluetoothGatts().isEmpty());
             if (!expectedOutcome.equals("ble")) {
-                shadowOf(Looper.getMainLooper()).idle();
+                deliverSnapshot(worker);
                 assertSnapshot(reading, expectedOutcome, true, null);
                 assertTrue(bluetooth.getBluetoothGatts().isEmpty());
                 return;
@@ -157,7 +205,7 @@ public class RemoteBatteryBridgeTest {
                 UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb"),
                 BluetoothGattCharacteristic.PROPERTY_READ, BluetoothGattCharacteristic.PERMISSION_READ);
             shadowOf(gatt).getGattCallback().onCharacteristicRead(gatt, level, new byte[]{89}, BluetoothGatt.GATT_SUCCESS);
-            shadowOf(Looper.getMainLooper()).idle();
+            deliverSnapshot(worker);
             assertSnapshot(reading, "ble", true, 89);
             assertEquals(java.util.List.of(Map.of("id", "device-7", "name", inputName,
                 "address", "00:11:22:33:44:55")), ((Map<?, ?>) reading.get()).get("devices"));
@@ -236,7 +284,7 @@ public class RemoteBatteryBridgeTest {
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
             assertEquals(1, shadowOf(keyboard).getBluetoothGatts().size());
             sendLevel(shadowOf(keyboard).getBluetoothGatts().get(0), 66);
-            shadowOf(Looper.getMainLooper()).idle();
+            deliverSnapshot(worker);
             var result = (Map<?, ?>) reading.get(1, TimeUnit.SECONDS);
             assertEquals("auto", result.get("selectionMode"));
             assertEquals(2, result.get("inputCandidates"));
@@ -271,7 +319,7 @@ public class RemoteBatteryBridgeTest {
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
             assertTrue(shadowOf(keyboard).getBluetoothGatts().isEmpty());
             sendLevel(shadowOf(remote).getBluetoothGatts().get(0), 40);
-            shadowOf(Looper.getMainLooper()).idle();
+            deliverSnapshot(worker);
             assertEquals("device-7", ((Map<?, ?>) first.get(1, TimeUnit.SECONDS)).get("activeId"));
 
             var fallback = messenger.call("snapshot", null);
@@ -283,7 +331,7 @@ public class RemoteBatteryBridgeTest {
             sendLevel(timedOut, 41);
             assertFalse(fallback.isDone());
             sendLevel(shadowOf(keyboard).getBluetoothGatts().get(0), 51);
-            shadowOf(Looper.getMainLooper()).idle();
+            deliverSnapshot(worker);
             var result = (Map<?, ?>) fallback.get(1, TimeUnit.SECONDS);
             assertEquals("device-8", result.get("activeId"));
             assertEquals(51, result.get("percent"));
@@ -323,8 +371,14 @@ public class RemoteBatteryBridgeTest {
         throws Exception {
         var result = messenger.call("snapshot", null);
         worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
-        shadowOf(Looper.getMainLooper()).idle();
+        deliverSnapshot(worker);
         return (Map<?, ?>) result.get(1, TimeUnit.SECONDS);
+    }
+
+    private static void deliverSnapshot(ExecutorService worker) throws Exception {
+        shadowOf(Looper.getMainLooper()).idle();
+        worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     @Test @Config(sdk = 34)

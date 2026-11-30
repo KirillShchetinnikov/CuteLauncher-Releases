@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/appearance_service.dart';
 import 'settings_scroll_behavior.dart';
 
 import 'settings_menu_layout.dart';
@@ -49,11 +51,82 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
   );
   bool _scrollbarUpdatePending = false, _hasScrollPosition = false;
   final _viewportKey = GlobalKey();
+  final _bodyFocus = FocusNode(skipTraversal: true);
   final _pageFocus = FocusScopeNode(skipTraversal: true);
-  final _traversal = _SettingsTraversalPolicy();
+  late final _traversal = _SettingsTraversalPolicy(_wrapAtEdge);
   bool _entryFocused = false;
   FocusNode? _lastFocus;
   double? _focusContentY;
+
+  bool _wrapAtEdge(FocusNode current, TraversalDirection direction) {
+    if ((direction != TraversalDirection.up &&
+            direction != TraversalDirection.down) ||
+        current.nearestScope != _pageFocus ||
+        context.read<AppearanceService?>()?.appearance.settingsWrapNavigation !=
+            true) {
+      return false;
+    }
+    final toTop = direction == TraversalDirection.down;
+    void focusEdge({bool seekEdge = true}) {
+      if (!mounted ||
+          !_pageFocus.hasFocus ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      final position = _controller.positions.length == 1
+          ? _controller.position
+          : null;
+      if (seekEdge && position != null) {
+        final edge = toTop
+            ? position.minScrollExtent
+            : position.maxScrollExtent;
+        if (position.pixels != edge && edge.isFinite) {
+          // Lazy lists build the opposite rows during layout and can revise
+          // their estimated extent once those rows have been measured.
+          position.jumpTo(edge);
+          WidgetsBinding.instance.addPostFrameCallback((_) => focusEdge());
+          return;
+        }
+      }
+      final body = _bodyFocus.traversalDescendants.toSet();
+      final controls = _pageFocus.traversalDescendants
+          .where((node) => node.rect.isFinite && !node.rect.isEmpty)
+          .toList();
+      final viewport = _bodyFocus.rect;
+      final fixed = controls.where(
+        (node) =>
+            !body.contains(node) &&
+            (toTop
+                ? node.rect.center.dy < viewport.top
+                : node.rect.center.dy > viewport.bottom),
+      );
+      var candidates = fixed.isNotEmpty ? fixed : controls.where(body.contains);
+      // A lazy list can end in several screens of plain text or disabled rows.
+      // Walk back towards the controls after reaching that end.
+      if (candidates.isEmpty && position != null) {
+        final next =
+            (position.pixels + (toTop ? 1 : -1) * position.viewportDimension)
+                .clamp(position.minScrollExtent, position.maxScrollExtent)
+                .toDouble();
+        if (next != position.pixels) {
+          position.jumpTo(next);
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => focusEdge(seekEdge: false),
+          );
+          return;
+        }
+      }
+      if (candidates.isEmpty) candidates = controls;
+      if (candidates.isEmpty) return;
+      final ordered = _traversal.sortDescendants(candidates, _pageFocus);
+      final target = toTop ? ordered.first : ordered.last;
+      _traversal.invalidateScopeData(_pageFocus);
+      FocusTraversalPolicy.defaultTraversalRequestFocusCallback(target);
+    }
+
+    focusEdge();
+    return true;
+  }
 
   void _updateScrollbar() {
     if (_scrollbarUpdatePending) return;
@@ -127,6 +200,7 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
 
   @override
   void dispose() {
+    _bodyFocus.dispose();
     _pageFocus.dispose();
     _controller.dispose();
     super.dispose();
@@ -203,6 +277,7 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
               controller: _controller,
               automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
               child: Focus(
+                focusNode: _bodyFocus,
                 skipTraversal: true,
                 onKeyEvent: _scrollText,
                 child: SettingsScrollbar(
@@ -236,6 +311,9 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
 }
 
 class _SettingsTraversalPolicy extends ReadingOrderTraversalPolicy {
+  _SettingsTraversalPolicy(this.wrapAtEdge);
+
+  final bool Function(FocusNode, TraversalDirection) wrapAtEdge;
   final _layouts = Expando<Map<FocusNode, Rect>>();
 
   @override
@@ -248,7 +326,8 @@ class _SettingsTraversalPolicy extends ReadingOrderTraversalPolicy {
     // Keep it only while the available controls still occupy the same places.
     if (!mapEquals(_layouts[scope], layout)) invalidateScopeData(scope);
     _layouts[scope] = layout;
-    return super.inDirection(currentNode, direction);
+    return super.inDirection(currentNode, direction) ||
+        wrapAtEdge(currentNode, direction);
   }
 
   Rect _contentRect(FocusNode node) {

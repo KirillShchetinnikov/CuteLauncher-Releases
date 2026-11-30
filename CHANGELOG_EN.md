@@ -2,6 +2,28 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.1 — 2026-11-30
+
+### Remote button mapping
+
+- Short presses and holds can each run a sequence of up to 10 steps. Steps can be edited and removed individually. Ignore Button is available as a single action.
+- Added pauses from 0.1 to 120 seconds, directional buttons and OK, and audio, channel, and player commands. Mappings can open system settings for network, Bluetooth, display, sound, apps, storage, accessibility, and captions. Availability depends on the firmware, and some commands require local ADB.
+- The wide action picker shows categories and commands side by side, with a Save button to confirm the choice. Configure pauses, webhooks, and ADB commands in the same picker. Actions that require ADB are marked in the list.
+- The remapping switch, assignments, and accessibility status are grouped together. The assignments list opens in the intended order with focus already set.
+
+### App channels and settings
+
+- App channels can be renamed. App names in channel titles can be hidden globally or configured per channel. Unavailable channels stay in the ordering list while their visibility is enabled.
+- The preview scrolls to the channel being edited. Appearance settings for App Channels and Continue Watching are grouped, and tile glow stays visible with the gap below titles set to zero.
+- An optional wraparound setting lets you navigate between the first and last items on a settings page with the arrow keys. Image limits are now available on the main Memory settings page.
+- Screenshot settings now include a Take Screenshot button. It uses the selected folder and delay and requires configured local ADB.
+
+### Remote battery and sleep timer
+
+- The battery menu shows eight weeks of remote battery history. Once enough readings are available, it shows the average weekly drain and estimated time until the battery runs out. History is stored separately for each remote.
+- Fixed battery readings for remotes with the Keyboard suffix in their names.
+- A remote button can start the sleep timer using an interval from the widget, including as a step in a sequence. The timer cancels when the TV enters standby. On compatible TCL TVs with local ADB, the timer can also put the TV into standby from Audio Only mode.
+
 ## v1.8.7 — 2026-11-29
 
 ### Adaptive landscape

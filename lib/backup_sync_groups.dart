@@ -223,6 +223,7 @@ BackupSyncGroup? backupSyncPartGroup(String part) {
   }
   if (key == 'category_appearance' ||
       key == 'app_channel_card_limit' ||
+      key == 'show_app_name_in_feed_titles' ||
       key.startsWith('tv_apps_section_')) {
     return BackupSyncGroup.sections;
   }

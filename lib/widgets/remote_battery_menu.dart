@@ -7,6 +7,7 @@ import 'launcher_dialog.dart';
 import 'menu_header.dart';
 import 'menu_header_action.dart';
 import 'remote_battery_widget.dart';
+import 'remote_battery_summary.dart';
 import 'settings/remote_battery_settings_page.dart';
 import 'settings/settings_panel.dart';
 import 'settings/settings_panel_style.dart';
@@ -58,10 +59,8 @@ class _RemoteBatteryMenuState extends State<RemoteBatteryMenu> {
   Widget build(BuildContext context) => SettingsPanelStyle(
     builder: (context) {
       final l = AppLocalizations.of(context)!;
-      final (device, selectedName) = context
-          .select<RemoteBatteryService?, (RemoteBatteryDevice?, String?)>(
-            (battery) => (battery?.activeDevice, battery?.selectedName),
-          );
+      final battery = context.watch<RemoteBatteryService?>();
+      final device = battery?.activeDevice;
       return ExcludeFocus(
         excluding: _settingsOpen,
         child: Offstage(
@@ -101,9 +100,17 @@ class _RemoteBatteryMenuState extends State<RemoteBatteryMenu> {
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
+                            RemoteBatterySummary(
+                              level: battery?.percent,
+                              history: battery?.history,
+                            ),
                             SettingsReadOnlyValue(
                               label: l.name,
-                              value: device?.name ?? selectedName ?? '—',
+                              value:
+                                  device?.name ??
+                                  battery?.selectedName ??
+                                  battery?.history?.name ??
+                                  '—',
                               wrapLines: true,
                             ),
                             SettingsReadOnlyValue(

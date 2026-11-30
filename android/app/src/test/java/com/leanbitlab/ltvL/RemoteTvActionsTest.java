@@ -8,11 +8,14 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.media.tv.TvContract;
+import android.os.Looper;
 import android.provider.Settings;
+import android.view.KeyEvent;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
@@ -79,6 +82,61 @@ public class RemoteTvActionsTest {
             started.getComponent());
         assertEquals(Settings.ACTION_WIFI_SETTINGS, started.getAction());
         assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, started.getFlags());
+    }
+
+    @Test public void newSystemScreensRequireAHandlerAndExecuteFromSavedMappings() throws Exception {
+        var settings = Map.of(
+            "sound_settings", Settings.ACTION_SOUND_SETTINGS,
+            "manage_apps_settings", Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS,
+            "storage_settings", Settings.ACTION_INTERNAL_STORAGE_SETTINGS,
+            "accessibility_settings", Settings.ACTION_ACCESSIBILITY_SETTINGS,
+            "captioning_settings", Settings.ACTION_CAPTIONING_SETTINGS);
+        var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        var packages = Shadows.shadowOf(service.getPackageManager());
+        var activities = Shadows.shadowOf(service);
+        try (var remapper = new RemoteButtonRemapper(service)) {
+            for (var screen : settings.entrySet()) {
+                String action = screen.getKey();
+                String intentAction = screen.getValue();
+                assertEquals(intentAction, RemoteTvActions.request(action).getAction());
+                assertThrows(IllegalArgumentException.class, () -> config(action, "vendor.tv"));
+                var single = RemoteMappingStore.decode(new org.json.JSONObject(config(action, "").toMap()));
+                RemoteButtonRemapper.updated(single);
+                assertFalse(action, RemoteTvActions.available(service).contains(action));
+                press(remapper);
+                assertEquals(action, "unavailable", RemoteButtonRemapper.status);
+                assertNull(activities.getNextStartedActivity());
+
+                var handler = TvCleanerHandlersTest.handler("vendor.settings");
+                handler.activityInfo.applicationInfo.flags = ApplicationInfo.FLAG_SYSTEM;
+                packages.addResolveInfoForIntent(new Intent(intentAction), handler);
+                assertTrue(action, RemoteTvActions.available(service).contains(action));
+                press(remapper);
+                assertStarted(activities.getNextStartedActivity(), intentAction, handler.activityInfo);
+                assertEquals(action, "success", RemoteButtonRemapper.status);
+
+                var sequence = RemoteMappingConfiguration.fromMap(Map.of("enabled", true, "bindings", List.of(
+                    Map.of("keyCode", 190, "enabled", true, "action", "pause", "target", "0.1", "following", List.of(
+                        Map.of("action", action, "target", "", "delaySeconds", 0))))));
+                RemoteButtonRemapper.updated(RemoteMappingStore.decode(new org.json.JSONObject(sequence.toMap())));
+                press(remapper);
+                Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+                assertStarted(activities.getNextStartedActivity(), intentAction, handler.activityInfo);
+                assertEquals(action, "success", RemoteButtonRemapper.status);
+            }
+        }
+    }
+
+    private static void press(RemoteButtonRemapper remapper) {
+        assertTrue(remapper.event(new KeyEvent(KeyEvent.ACTION_DOWN, 190)));
+        assertTrue(remapper.event(new KeyEvent(KeyEvent.ACTION_UP, 190)));
+    }
+
+    private static void assertStarted(Intent launched, String intentAction, ActivityInfo target) {
+        assertNotNull(launched);
+        assertEquals(intentAction, launched.getAction());
+        assertEquals(new ComponentName(target.packageName, target.name), launched.getComponent());
+        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, launched.getFlags());
     }
 
     @Test public void tvUsesChannelListAndHdmiRejectsMissingInput() {

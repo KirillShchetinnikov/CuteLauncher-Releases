@@ -585,6 +585,85 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
     notifyListeners();
   }
 
+  bool get showAppNameInFeedTitles =>
+      _sharedPreferences.get(showAppNameInFeedTitlesKey) != false;
+
+  bool? appNameInFeedTitleOverride(String channelKey) =>
+      _sharedPreferences.getBool('$feedTitleAppNameOverridePrefix$channelKey');
+
+  Future<void> setShowAppNameInFeedTitles(bool show) =>
+      _setFeedTitleAppNameSetting(showAppNameInFeedTitlesKey, show);
+
+  Future<void> setAppNameInFeedTitleOverride(String channelKey, bool? show) =>
+      _setFeedTitleAppNameSetting(
+        '$feedTitleAppNameOverridePrefix$channelKey',
+        show,
+      );
+
+  Future<void> _feedTitleAppNameWrite = Future.value();
+
+  Future<void> _setFeedTitleAppNameSetting(String key, bool? show) {
+    final write = _feedTitleAppNameWrite.then(
+      (_) => _persistFeedTitleAppNameSetting(key, show),
+    );
+    _feedTitleAppNameWrite = write.catchError((Object _) {});
+    return write;
+  }
+
+  Future<void> _persistFeedTitleAppNameSetting(String key, bool? show) async {
+    final previous = _sharedPreferences.getBool(key);
+    if (previous == show) return;
+    try {
+      final saved = show == null
+          ? await _sharedPreferences.remove(key)
+          : await _sharedPreferences.setBool(key, show);
+      if (!saved) throw StateError('Unable to save app name visibility');
+    } catch (_) {
+      if (previous == null) {
+        await _sharedPreferences.remove(key);
+      } else {
+        await _sharedPreferences.setBool(key, previous);
+      }
+      rethrow;
+    }
+    if (!isDisposed) notifyListeners();
+  }
+
+  String? appChannelName(String key) {
+    final prefix = '$key=';
+    final entry = _sharedPreferences
+        .getStringList(appChannelNamesKey)
+        ?.where((value) => value.startsWith(prefix))
+        .firstOrNull;
+    return entry?.substring(prefix.length);
+  }
+
+  Future<void> setAppChannelName(String key, String name) async {
+    final trimmed = name.trim();
+    if (!RegExp(r'^[a-zA-Z0-9_.]+:\d+$').hasMatch(key) || trimmed.isEmpty) {
+      throw const FormatException('Invalid app channel name');
+    }
+    if (appChannelName(key) == trimmed) return;
+    final previous = _sharedPreferences.getStringList(appChannelNamesKey);
+    final names = [
+      ...?previous?.where((value) => !value.startsWith('$key=')),
+      '$key=$trimmed',
+    ];
+    try {
+      if (!await _sharedPreferences.setStringList(appChannelNamesKey, names)) {
+        throw StateError('Unable to save feed name');
+      }
+    } catch (_) {
+      if (previous == null) {
+        await _sharedPreferences.remove(appChannelNamesKey);
+      } else {
+        await _sharedPreferences.setStringList(appChannelNamesKey, previous);
+      }
+      rethrow;
+    }
+    notifyListeners();
+  }
+
   // An empty entry separates the two groups in a single local preference.
   ({List<String> visible, List<String> hidden}) get appChannelsOrder {
     final saved = _sharedPreferences.getStringList(appChannelsOrderKey);

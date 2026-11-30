@@ -23,16 +23,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 
-class AddCategoryDialog extends StatefulWidget {
+class RenameDialog extends StatefulWidget {
   final String initialValue;
+  final String title;
 
-  const AddCategoryDialog({super.key, required this.initialValue});
+  const RenameDialog({
+    super.key,
+    required this.initialValue,
+    required this.title,
+  });
 
   @override
-  State<AddCategoryDialog> createState() => _AddCategoryDialogState();
+  State<RenameDialog> createState() => _RenameDialogState();
 }
 
-class _AddCategoryDialogState extends State<AddCategoryDialog> {
+class _RenameDialogState extends State<RenameDialog> {
   late final FocusNode _focusNode;
   late final TextEditingController _controller;
 
@@ -66,7 +71,7 @@ class _AddCategoryDialogState extends State<AddCategoryDialog> {
         }
       },
       child: LauncherAlertDialog(
-        title: Text(localizations.renameCategory),
+        title: Text(widget.title),
         content: RemoteTextInput(
           child: TextFormField(
             maxLength: 256,

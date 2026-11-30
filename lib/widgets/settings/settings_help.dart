@@ -15,6 +15,7 @@ class SettingsHelp extends StatefulWidget {
 
   /// Header keys not consumed by the built-in expanded-help navigation.
   final FocusOnKeyEventCallback? onKeyEvent;
+  final VoidCallback? onReadEnd;
 
   const SettingsHelp({
     super.key,
@@ -22,6 +23,7 @@ class SettingsHelp extends StatefulWidget {
     this.title,
     this.focusNode,
     this.onKeyEvent,
+    this.onReadEnd,
   });
 
   @override
@@ -76,6 +78,8 @@ class _SettingsHelpState extends State<SettingsHelp>
       _scroll.jumpTo(target);
     } else if (up) {
       _effectiveHeaderFocus.requestFocus();
+    } else if (widget.onReadEnd != null) {
+      widget.onReadEnd!();
     } else {
       _textFocus.focusInDirection(TraversalDirection.down);
     }

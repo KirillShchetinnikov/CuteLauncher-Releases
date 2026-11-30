@@ -195,6 +195,7 @@ void main() {
         if (selected != null) 'selectedName': 'UR02 Keyboard',
         if (connected) 'activeId': 'ur02',
         if (connected) 'percent': 42,
+        'history': '{"startDay":0,"startLevel":43,"drops":1,"since":6,"points":[[0,43],[6,42]]}',
         'batteryRead': connected ? 'inputDevice' : 'selectedDeviceUnavailable',
       };
     });
@@ -225,6 +226,9 @@ void main() {
     await tester.pumpAndSettle();
     final menu = find.byType(RemoteBatteryMenu);
     expect(menu, findsOneWidget);
+    final batteryLabels = AppLocalizations.of(tester.element(menu))!;
+    expect(find.text(batteryLabels.remoteBatteryCurrent(42)), findsOneWidget);
+    expect(find.text(batteryLabels.remoteBatteryDrop(1, 6)), findsOneWidget);
     expect(find.descendant(of: menu, matching: find.text(address)), findsWidgets);
     final chooser = find.byType(LauncherAlertDialog);
     expect(chooser, findsNothing);

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../bridge_result.dart';
 import '../diagnostics_store.dart';
+import '../remote_battery_history.dart';
 import 'foreground_work.dart';
 
 typedef RemoteBatteryDevice = ({String id, String name, String? address});
@@ -25,7 +26,10 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
   List<RemoteBatteryDevice> _devices = const [];
   String? _selectedId, _selectedName, _activeId;
   bool _selectedUnavailable = false;
+  String? _encodedHistory;
+  RemoteBatteryHistory? _history;
 
+  RemoteBatteryHistory? get history => _history;
   int? get percent => _percent;
   bool? get bluetoothPermission => _bluetoothPermission;
   List<RemoteBatteryDevice> get devices => _devices;
@@ -124,6 +128,8 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
         _selectedId = device?.id;
         _selectedName = device?.name;
         _activeId = null;
+        _encodedHistory = null;
+        _history = null;
         _selectedUnavailable = false;
         _generation++;
         _setPercent(null, detailsChanged: true);
@@ -194,7 +200,14 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
     final name = data['selectedName'] as String?;
     final active = data['activeId'] as String?;
     final unavailable = data['batteryRead'] == 'selectedDeviceUnavailable';
+    final encoded = data['history'] as String?;
+    final historyChanged = encoded != _encodedHistory;
+    if (historyChanged) {
+      _encodedHistory = encoded;
+      _history = RemoteBatteryHistory.parse(encoded);
+    }
     final changed =
+        historyChanged ||
         !listEquals(_devices, devices) ||
         _selectedId != selected ||
         _selectedName != name ||

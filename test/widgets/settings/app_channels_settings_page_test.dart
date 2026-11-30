@@ -17,6 +17,7 @@ import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flauncher/widgets/settings/app_channels_settings_page.dart';
 import 'package:flauncher/widgets/settings/app_channels_appearance_page.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
+import 'package:flauncher/widgets/settings/settings_choice_dialog.dart';
 import 'package:flauncher/widgets/settings/settings_read_only_value.dart';
 import 'package:flauncher/widgets/settings/settings_slider_tile.dart';
 import 'package:flauncher/widgets/settings/adb_permission_tile.dart';
@@ -107,6 +108,18 @@ void main() {
     addTearDown(restored.dispose);
     expect(restored.appChannelCardLimit, 50);
 
+    final appName = find.widgetWithText(
+      RoundedSwitchListTile,
+      l.feedAppNameInTitle,
+    );
+    expect(tester.widget<RoundedSwitchListTile>(appName).value, isTrue);
+    await tester.ensureVisible(appName);
+    await tester.tap(appName);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RoundedSwitchListTile>(appName).value, isFalse);
+    await prefs.reload();
+    expect(restored.showAppNameInFeedTitles, isFalse);
+
     final memoryLink = find.text(l.memorySettings);
     await tester.ensureVisible(memoryLink);
     await tester.tap(memoryLink);
@@ -184,6 +197,32 @@ void main() {
     expect(settings.appChannelFormat('video.app:1'), FeedFormat.portrait);
     expect(SettingsService(prefs).appChannelFormat('video.app:1'), FeedFormat.portrait);
     expect(find.text('Portrait'), findsOneWidget);
+
+    final appName = find.text('App name in feed title');
+    final appNameDialog = find.byType(SettingsChoiceDialog<bool?>);
+    expect(find.text('Use global settings'), findsOneWidget);
+    Future<void> selectAppName(String label) async {
+      await tester.ensureVisible(appName);
+      await tester.tap(appName);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: appNameDialog, matching: find.text(label)),
+      );
+      await tester.pumpAndSettle();
+      expect(appNameDialog, findsNothing);
+      expect(Focus.of(tester.element(appName)).hasPrimaryFocus, isTrue);
+    }
+
+    await selectAppName('Hide');
+    await prefs.reload();
+    final restored = SettingsService(prefs);
+    addTearDown(restored.dispose);
+    expect(restored.appNameInFeedTitleOverride('video.app:1'), isFalse);
+    expect(restored.appNameInFeedTitleOverride('video.app:2'), isNull);
+    await selectAppName('Show');
+    expect(restored.appNameInFeedTitleOverride('video.app:1'), isTrue);
+    await selectAppName('Use global settings');
+    expect(restored.appNameInFeedTitleOverride('video.app:1'), isNull);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     service.dispose(); settings.dispose(); await channel.events.close();
@@ -304,15 +343,26 @@ void main() {
       await tester.tap(row);
       await tester.pumpAndSettle();
       expect(settings.selectedAppChannels, isEmpty);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+      final remaining = find.byKey(const ValueKey('video.app:1'));
+      expect(
+        tester.widget<FocusableSettingsTile>(remaining).focusNode!.hasPrimaryFocus,
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
   }
 
-  testWidgets('broken feeds are omitted without clearing the saved selection', (tester) async {
-    SharedPreferences.setMockInitialValues({'selected_app_channels': ['video.app:1']});
+  testWidgets('only selected unavailable feeds stay in the list', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'app_channels_order': ['video.app:1', '', 'video.app:3', 'missing.app:4'],
+    });
     final settings = SettingsService(await SharedPreferences.getInstance());
-    final channel = FeedChannel()..data = [feed(1)..['hidden'] = true, feed(2)];
+    final channel = FeedChannel()
+      ..data = [feed(1)..['hidden'] = true, feed(2), feed(3)..['hidden'] = true];
     final service = AppChannelsService(channel, settings);
     addTearDown(() async { service.dispose(); settings.dispose(); await channel.events.close(); });
     await tester.pumpWidget(MultiProvider(providers: [
@@ -320,13 +370,78 @@ void main() {
     ], child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales, home: const Scaffold(body: AppChannelsOrderPage()))));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('video.app:1')), findsNothing);
+    expect(find.byKey(const ValueKey('video.app:1')), findsOneWidget);
     expect(find.byKey(const ValueKey('video.app:2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('video.app:3')), findsNothing);
+    expect(find.byKey(const ValueKey('missing.app:4')), findsNothing);
+    expect(find.textContaining('Unavailable feed'), findsOneWidget);
     expect(settings.selectedAppChannels, ['video.app:1']);
-    channel.data = [feed(1), feed(2)];
+    channel.data = [feed(1), feed(2), feed(3)];
     await service.refresh();
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('video.app:1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('video.app:3')), findsOneWidget);
+    expect(find.textContaining('Unavailable feed'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('feed pencil opens a prefilled editor and saves a local name', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final settings = SettingsService(prefs);
+    final channel = FeedChannel()..data = [feed(1), feed(2)];
+    final service = AppChannelsService(channel, settings);
+    addTearDown(() async {
+      service.dispose();
+      settings.dispose();
+      await channel.events.close();
+    });
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: service),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (_, child) => Material(child: child!),
+          home: const Scaffold(body: AppChannelsOrderPage()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    final field = find.byType(EditableText);
+    expect(tester.widget<EditableText>(field).controller.text, 'Feed 1');
+    expect(tester.widget<EditableText>(field).focusNode.hasPrimaryFocus, isTrue);
+    await tester.enterText(field, '   ');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(field, findsOneWidget);
+    await tester.enterText(field, '  Weekend = films  ');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('Weekend = films'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(field).controller.text, 'Weekend = films');
+    await tester.enterText(field, 'Discarded');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Weekend = films'), findsOneWidget);
+    expect(find.text('Feed 2'), findsOneWidget);
+    await prefs.reload();
+    final restored = SettingsService(prefs);
+    addTearDown(restored.dispose);
+    expect(restored.appChannelName('video.app:1'), 'Weekend = films');
+    expect(restored.appChannelName('video.app:2'), isNull);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 

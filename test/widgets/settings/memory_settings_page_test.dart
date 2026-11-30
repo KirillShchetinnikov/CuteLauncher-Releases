@@ -59,6 +59,16 @@ void main() {
       await open('Limits and caches');
       await open('Continue Watching');
       expect(find.text('128 MiB'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final decoded = find.text('Decoded app and interface images');
+      await tester.scrollUntilVisible(decoded, 150);
+      await open('Decoded app and interface images');
+      expect(find.byType(Dialog), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Decoded posters'), findsOneWidget);
+      expect(find.text('Advanced'), findsNothing);
     },
   );
 }

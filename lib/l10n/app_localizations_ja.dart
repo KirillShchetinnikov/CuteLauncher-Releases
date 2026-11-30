@@ -10,6 +10,32 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return '操作がありません。「$addAction」を選択してください。';
+  }
+
+  @override
+  String get remoteDpadUp => '上';
+
+  @override
+  String get remoteDpadDown => '下';
+
+  @override
+  String get remoteDpadLeft => '左';
+
+  @override
+  String get remoteDpadRight => '右';
+
+  @override
+  String get remoteAddAction => '操作を追加';
+
+  @override
+  String get remoteRemoveAction => '選択した操作を削除';
+
+  @override
+  String get remoteActionDelay => '操作前の待ち時間（秒）';
+
+  @override
   String get screenshotSaveFolder => '保存先フォルダ';
 
   @override
@@ -19,8 +45,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get screenshotSettingsSaveFailed => 'スクリーンショットの設定を保存できませんでした。';
 
   @override
+  String get screenshotCaptureFailed =>
+      'スクリーンショットを保存できませんでした。ローカル ADB 接続と保存先フォルダを確認してください。';
+
+  @override
   String get screenshotSettingsHelp =>
-      'ボタンの割り当てで「スクリーンショットを撮る」をボタンに割り当てます。ローカル ADB 接続が必要です。';
+      'ここで画面を撮影するか、リモコンのボタンにこの操作を割り当ててください。どちらもローカル ADB 接続が必要です。';
 
   @override
   String get appIconPack => 'アプリアイコンパック';
@@ -1001,8 +1031,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryObserveEmpty => '測定記録はまだありません';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds 秒';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString 秒';
   }
 
   @override
@@ -3707,7 +3741,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get remoteMappingChooseAction => '操作を選択';
 
   @override
-  String get remoteMappingNavigationGroup => 'アプリとナビゲーション';
+  String get remoteMappingNavigationGroup => 'リモコンのボタン（keycode）';
+
+  @override
+  String get remoteMappingPowerTimerGroup => '電源とタイマー';
+
+  @override
+  String get remotePickerNavigate => '移動';
+
+  @override
+  String get remotePickerSelect => '選択';
 
   @override
   String get remoteMappingScreenSoundGroup => '画面と音声';
@@ -3736,6 +3779,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => '画面設定';
+
+  @override
+  String get remoteMappingMenu => 'メニュー';
+
+  @override
+  String get remoteMappingPageUp => '前のページ';
+
+  @override
+  String get remoteMappingPageDown => '次のページ';
+
+  @override
+  String get remoteMappingCopy => 'コピー';
+
+  @override
+  String get remoteMappingPaste => '貼り付け';
+
+  @override
+  String get remoteMappingChannelUp => 'チャンネル＋';
+
+  @override
+  String get remoteMappingChannelDown => 'チャンネル−';
+
+  @override
+  String get remoteMappingLastChannel => '直前に見ていたチャンネル';
+
+  @override
+  String get remoteMappingMediaPlayPause => '再生 / 一時停止';
+
+  @override
+  String get remoteMappingMediaStop => '停止';
+
+  @override
+  String get remoteMappingMediaPrevious => '前のトラック';
+
+  @override
+  String get remoteMappingMediaRewind => '巻き戻し';
+
+  @override
+  String get remoteMappingMediaFastForward => '早送り';
+
+  @override
+  String get remoteMappingMediaRecord => '録画';
+
+  @override
+  String get remoteMappingMediaAudioTrack => '音声トラック';
+
+  @override
+  String get remoteMappingCaptions => '字幕';
+
+  @override
+  String get remoteMappingSoundSettings => '音声設定';
+
+  @override
+  String get remoteMappingManageAppsSettings => 'アプリの管理';
+
+  @override
+  String get remoteMappingStorageSettings => 'ストレージ';
+
+  @override
+  String get remoteMappingCaptioningSettings => '字幕設定';
 
   @override
   String get remoteMappingBluetoothSettings => 'Bluetooth 設定';
@@ -4228,6 +4331,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clockItalic => '斜体';
+
+  @override
+  String get settingsWrapNavigation => '設定内の循環ナビゲーション';
 
   @override
   String get panelWrapNavigation => 'パネルの循環ナビゲーション';
@@ -4911,6 +5017,62 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => 'リモコンの電池残量';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return '現在の残量：$value%';
+  }
+
+  @override
+  String get remoteBatteryToday => '今日からこの残量を記録中';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return '$duration変化なし';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return '今日の減少量：$value%';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    return '過去$days日間で$value%低下';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return '平均消費量：週あたり$rate%';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return '電池切れまで約$duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return '前回の測定：$value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => '電池残量の履歴';
+
+  @override
+  String remoteBatteryDays(int n) {
+    return '$n日';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    return '$n週間';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    return '$nか月';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => 'Bluetooth へのアクセス';
@@ -6375,6 +6537,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appChannelVisible => 'フィードを表示';
 
   @override
+  String get renameAppChannel => 'フィード名を変更';
+
+  @override
+  String get feedAppNameInTitle => 'フィードのタイトルにアプリ名を表示';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ で移動 · OK または戻るで終了。リストの境界を越えるとセクションの表示と非表示を切り替えます。';
 
@@ -6425,4 +6593,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get remoteMappingsLimit => 'すでにボタンの割り当てが64件あります。新しく追加するには1件削除してください。';
+
+  @override
+  String get groupTimerChoice => 'タイマーの選択';
+
+  @override
+  String get groupTimerDisplay => 'タイマーの表示';
+
+  @override
+  String get groupServiceStatus => 'サービスの状態';
+
+  @override
+  String get groupServiceControl => 'サービスの操作';
+
+  @override
+  String get groupFeedPosters => 'フィードのポスター';
+
+  @override
+  String get groupAppImages => 'アプリの画像';
+
+  @override
+  String get groupDecodedImages => 'デコード済みの画像';
+
+  @override
+  String get groupLandscapeSeasons => '風景と季節';
+
+  @override
+  String get groupAllFeedScrolling => 'すべてのフィードでのラベルのスクロール';
+
+  @override
+  String get groupVpnConnection => 'VPN 接続';
+
+  @override
+  String get groupVpnTiming => 'VPN を起動するタイミング';
+
+  @override
+  String get groupLowBattery => 'バッテリー残量低下';
+
+  @override
+  String get groupCollectData => 'データ収集';
+
+  @override
+  String get groupResultsExport => '結果とエクスポート';
+
+  @override
+  String get groupStorageProtection => '保存先と保護';
+
+  @override
+  String get groupAutomation => '自動実行';
+
+  @override
+  String get groupOnDevice => 'このデバイス上';
+
+  @override
+  String get groupFromList => 'リストから';
 }

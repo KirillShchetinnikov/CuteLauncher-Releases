@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flauncher/backup_sync_groups.dart';
 import 'package:flauncher/native_sync.dart';
 import 'package:flauncher/settings_import.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,10 @@ class Consumer {
   );
   test('global channel limits travel; provider IDs and measured history stay local', () {
     expect(isDeviceLocalBackupKey('app_channel_card_limit'), false);
+    expect(
+      backupSyncPartGroup('setting:$showAppNameInFeedTitlesKey'),
+      BackupSyncGroup.sections,
+    );
     for (final key in [
       'memory_limit_icons',
       'memory_limit_preload',
@@ -68,6 +73,7 @@ class Consumer {
       'poster_cache_watch_next_disk',
       'selected_app_channels',
       'app_channels_order',
+      '${feedTitleAppNameOverridePrefix}video.app:1',
       'app_channel_formats',
       'app_channel_detected_formats',
       'slideshow_folder',
@@ -78,5 +84,12 @@ class Consumer {
     expect(compatibleSettings({'future_user_setting': false}, {}), {
       'future_user_setting': false,
     });
+    expect(
+      compatibleSettings({
+        showAppNameInFeedTitlesKey: false,
+        '${feedTitleAppNameOverridePrefix}video.app:1': true,
+      }, {}),
+      {showAppNameInFeedTitlesKey: false},
+    );
   });
 }

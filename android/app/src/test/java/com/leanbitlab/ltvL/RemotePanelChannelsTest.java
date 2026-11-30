@@ -68,6 +68,28 @@ public class RemotePanelChannelsTest {
         }
     }
 
+    @Test public void screenshotButtonUsesSavedDelayWithoutRemappingAndCanRetryAfterFailure() throws Exception {
+        var context = org.robolectric.RuntimeEnvironment.getApplication();
+        RemoteScreenshotSettings.save(context, Map.of("folder", "/sdcard/Download", "delay", 3));
+        var messenger = new Messenger();
+        var main = shadowOf(Looper.getMainLooper());
+        String channel = "cutelauncher/remote_mappings";
+        try (var bridge = new RemoteMappingsBridge(context, messenger, Runnable::run, () -> false)) {
+            var first = messenger.call(channel, "takeScreenshot", null);
+            var duplicate = messenger.call(channel, "takeScreenshot", null);
+            var busy = assertThrows(java.util.concurrent.CompletionException.class, duplicate::join);
+            assertEquals("already_requesting", ((io.flutter.plugin.common.FlutterException) busy.getCause()).code);
+            main.idleFor(java.time.Duration.ofMillis(2999));
+            assertFalse(first.isDone());
+            main.idleFor(java.time.Duration.ofMillis(1));
+            assertTrue(first.isDone());
+            var failed = assertThrows(java.util.concurrent.CompletionException.class, first::join);
+            assertEquals("unavailable", ((io.flutter.plugin.common.FlutterException) failed.getCause()).code);
+            var retry = messenger.call(channel, "takeScreenshot", null);
+            assertFalse(retry.isDone());
+        }
+    }
+
     @Test public void openingNotificationSendsItsContentIntentAndDismissesOverlay() throws Exception {
         var listener = Robolectric.buildService(LauncherNotificationListenerService.class).create();
         try (var activity = Robolectric.buildActivity(Activity.class).setup()) {

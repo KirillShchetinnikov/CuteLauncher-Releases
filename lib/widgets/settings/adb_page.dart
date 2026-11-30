@@ -781,7 +781,10 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
                     l.remoteButtonsTitle,
                     Icons.settings_remote,
                     _accessibility,
-                    () => _openPage(RemoteButtonsPage.routeName),
+                    () async {
+                      await RemoteButtonsPage.open(context);
+                      if (mounted) await _load();
+                    },
                     statusLabel: l.accessibilityPermission,
                   ),
                   _menuTile(l.recentAppsTitle, Icons.filter_none_outlined, null,

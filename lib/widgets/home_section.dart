@@ -129,6 +129,7 @@ class HomeSection extends StatefulWidget {
 class _HomeSectionState extends State<HomeSection> {
   final _scroll = ScrollController();
   double _verticalTileInsets = 0;
+  double _topGlowOutset = 0;
   final _emptyTile = FocusNode();
   final _bounds = GlobalKey();
   CategoryFocusController? _focus;
@@ -351,7 +352,8 @@ class _HomeSectionState extends State<HomeSection> {
       if (index >= 0 && l != null) {
         top += l.cell(index).$1 * l.stepY -
             (l.mode == 'grid' && _scroll.hasClients ? _scroll.offset : 0);
-        height = l.height + l.labelHeight + _verticalTileInsets;
+        top -= _topGlowOutset;
+        height = l.height + l.labelHeight + _verticalTileInsets + _topGlowOutset;
       } else {
         height = bounds.size.height;
       }
@@ -554,17 +556,33 @@ class _HomeSectionState extends State<HomeSection> {
                     final glowExtent = TileGlowPainter.extent * result.focusScale;
                     final topGrowth = labelHeight > 0 ? focusGrowth : focusGrowth / 2;
                     final bottomGrowth = labelHeight > 0 ? -labelHeight : focusGrowth / 2;
-                    final topInset = style.compactSectionInset(
+                    final topPaintReserve =
+                        glow ? topGrowth + lift + glowExtent : 0.0;
+                    var topInset = style.compactSectionInset(
                       l.inset,
                       focusReserve: topGrowth + lift + 2,
-                      paintReserve: glow ? topGrowth + lift + glowExtent : 0,
+                      paintReserve: topPaintReserve,
                     );
+                    const defaultTitleGap = TileAppearance.defaultSectionTitleGap;
+                    if (style.sectionTitles &&
+                        style.sectionTitleGap < defaultTitleGap) {
+                      final compactTopInset = style.contentRowTopInset(
+                        focusGrowth: focusGrowth,
+                        lift: lift,
+                      );
+                      final compactness =
+                          1 - style.sectionTitleGap / defaultTitleGap;
+                      topInset -=
+                          math.max(0.0, topInset - compactTopInset) * compactness;
+                    }
+                    final glowOutset = math.max(0.0, topPaintReserve - topInset);
                     final bottomInset = style.compactSectionInset(
                       l.inset,
                       focusReserve: bottomGrowth + 2,
                       paintReserve: glow ? bottomGrowth - lift + glowExtent : 0,
                     );
                     _verticalTileInsets = topInset + bottomInset;
+                    _topGlowOutset = glowOutset;
                     _horizontalInset = result.horizontalInset;
                     _layout = l;
                     final signature =
@@ -636,6 +654,9 @@ class _HomeSectionState extends State<HomeSection> {
                       key: _bounds,
                       height: height,
                       child: ClipRect(
+                        clipper: glowOutset > 0
+                            ? _SectionTilesClipper(glowOutset)
+                            : null,
                         child: TilePaintLayer(
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(
@@ -669,4 +690,18 @@ class _HomeSectionState extends State<HomeSection> {
       ),
     );
   }
+}
+
+class _SectionTilesClipper extends CustomClipper<Rect> {
+  const _SectionTilesClipper(this.glowOutset);
+
+  final double glowOutset;
+
+  // The focus halo can fade into the heading's space in a compact section.
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -glowOutset, size.width, size.height);
+
+  @override
+  bool shouldReclip(_SectionTilesClipper oldClipper) =>
+      glowOutset != oldClipper.glowOutset;
 }

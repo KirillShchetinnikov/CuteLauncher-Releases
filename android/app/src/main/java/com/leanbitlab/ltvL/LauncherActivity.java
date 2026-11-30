@@ -185,6 +185,7 @@ public class LauncherActivity extends FlutterActivity {
         if (vpnBridge != null) { vpnBridge.close(); vpnBridge = null; }
         if (audioStatus != null) { audioStatus.close(); audioStatus = null; }
         if (remoteBattery != null) { remoteBattery.close(); remoteBattery = null; }
+        if (releaseTimerListener != null) { releaseTimerListener.run(); releaseTimerListener = null; }
         if (storageStatus != null) { storageStatus.close(); storageStatus = null; }
         if (systemStatus != null) { systemStatus.close(); systemStatus = null; }
         if (networkSpeed != null) { networkSpeed.close(); networkSpeed = null; }
@@ -228,6 +229,7 @@ public class LauncherActivity extends FlutterActivity {
     private VpnBridge vpnBridge;
     private AudioStatusBridge audioStatus;
     private RemoteBatteryBridge remoteBattery;
+    private Runnable releaseTimerListener;
     private StorageStatusBridge storageStatus;
     private SystemStatusBridge systemStatus;
     private NetworkSpeedBridge networkSpeed;
@@ -300,7 +302,7 @@ public class LauncherActivity extends FlutterActivity {
         tvImeEditorBridge = new TvImeEditorBridge(this, messenger);
         AdbBridge.register(this, messenger, sIoExecutor);
         AppPermissions.register(this, messenger, sIoExecutor);
-        SleepTimerBridge.register(this, messenger, sIoExecutor);
+        releaseTimerListener = SleepTimerBridge.register(this, messenger, sIoExecutor);
         TvPowerBridge.register(this, messenger, sIoExecutor);
         CloudAccountBridge.register(this, messenger, sIoExecutor);
         WeatherTokenBridge.register(this, messenger);

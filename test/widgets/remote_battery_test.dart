@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/foreground_work.dart';
@@ -6,8 +7,10 @@ import 'package:flauncher/providers/remote_battery_service.dart';
 import 'package:flauncher/providers/remote_panel_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/remote_battery_preferences.dart';
+import 'package:flauncher/remote_battery_history.dart';
 import 'package:flauncher/settings_import.dart';
 import 'package:flauncher/widgets/remote_battery_widget.dart';
+import 'package:flauncher/widgets/remote_battery_summary.dart';
 import 'package:flauncher/widgets/settings/remote_battery_settings_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/settings/settings_slider_tile.dart';
@@ -22,6 +25,86 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('cutelauncher/remote_battery');
   const debounce = Duration(milliseconds: 150);
+
+  testWidgets('battery menu progresses from held level to loss and forecast', (
+    tester,
+  ) async {
+    Future<void> show(
+      int? live,
+      List<List<int>> points, {
+      int drops = 0,
+      int since = 0,
+    }) async {
+      final history = RemoteBatteryHistory.parse(
+        jsonEncode({
+          'startLevel': 42,
+          'startDay': 0,
+          'since': since,
+          'drops': drops,
+          'points': points,
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: RemoteBatterySummary(level: live, history: history),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(42, [
+      [0, 42],
+    ]);
+    expect(find.text('Текущий заряд 42%'), findsOneWidget);
+    expect(find.textContaining('с сегодняшнего дня'), findsOneWidget);
+    await show(42, [
+      [0, 42],
+      [2, 42],
+    ]);
+    expect(find.text('Держится уже 2 дня'), findsOneWidget);
+    await show(
+      41,
+      [
+        [0, 42],
+        [2, 42],
+        [6, 41],
+      ],
+      drops: 1,
+      since: 6,
+    );
+    expect(find.text('За последние 6 дней заряд снизился на 1%'), findsOneWidget);
+    expect(find.textContaining('Средний расход'), findsNothing);
+    await show(
+      38,
+      [
+        [0, 42],
+        [6, 41],
+        [14, 38],
+      ],
+      drops: 2,
+      since: 14,
+    );
+    expect(find.text('Средний расход — 2% в неделю'), findsOneWidget);
+    expect(find.text('До разряда примерно 4 мес.'), findsOneWidget);
+    expect(find.text('История заряда'), findsOneWidget);
+    await show(
+      null,
+      [
+        [0, 42],
+        [6, 41],
+        [14, 38],
+      ],
+      drops: 2,
+      since: 14,
+    );
+    expect(find.textContaining('Последний замер — 38%'), findsOneWidget);
+    expect(find.textContaining('До разряда'), findsNothing);
+  });
 
   Future<void> changed(bool? screenOn) =>
       binding.defaultBinaryMessenger.handlePlatformMessage(
@@ -393,7 +476,8 @@ void main() {
     expect(find.text(l.topPanel), findsNothing);
     expect(find.text(l.remotePanel), findsNothing);
     final placementLink = find.text(l.informationObjectPlacement);
-    await tester.ensureVisible(placementLink);
+    await tester.scrollUntilVisible(placementLink, -150,
+        scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     final placementFocus = Focus.of(tester.element(placementLink));
     await tester.tap(placementLink);

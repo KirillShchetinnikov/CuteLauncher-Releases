@@ -350,7 +350,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final clouds = find.text('Облака');
-    await tester.ensureVisible(clouds);
+    await tester.scrollUntilVisible(clouds, 160);
     await tester.pumpAndSettle();
     await tester.tap(clouds.hitTestable());
     await tester.pumpAndSettle();

@@ -45,6 +45,7 @@ class FileSelection {
     String? selectionKey,
     ValueChanged<String>? onSelectedFolder,
     ValueChanged<String>? onSaved,
+    bool coverSettings = false,
   }) async {
     if (_selecting) return null;
     _selecting = true;
@@ -89,6 +90,7 @@ class FileSelection {
             ? true
             : await showLauncherDialog<bool>(
                 context: context,
+                coverSettings: coverSettings,
                 builder: (dialog) => LauncherAlertDialog(
                   title: Text(l.filePickerChoose),
                   content: Column(
@@ -193,6 +195,7 @@ class FileSelection {
           ? await navigator.push<String>(SettingsRoute(builder: browser))
           : await showLauncherDialog<String>(
               context: context,
+              coverSettings: coverSettings,
               barrierDismissible: false,
               styleDialog: false,
               builder: (_) => SettingsPanelStyle(

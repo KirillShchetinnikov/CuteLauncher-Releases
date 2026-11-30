@@ -35,21 +35,24 @@ class LauncherState extends ChangeNotifier with ServiceLifecycle
   DateTime? _suppressBackUntil;
   Object? _sectionPreviewOwner;
   int? _sectionPreviewId;
+  String? _previewFeedKey;
 
   bool  get isDefaultLauncher => _isDefaultLauncher;
   bool  get launcherVisible => _launcherVisible;
   int? get sectionPreviewId => _sectionPreviewId;
+  String? get previewFeedKey => _previewFeedKey;
 
   LauncherState() : _isDefaultLauncher = false, _launcherVisible = true;
 
   /// Selects the Home section shown behind a settings panel.
-  void setSectionPreview(Object owner, int? sectionId) {
+  void setSectionPreview(Object owner, int? sectionId, {String? feedKey}) {
     if (isDisposed || (sectionId == null && _sectionPreviewOwner != owner)) {
       return;
     }
     _sectionPreviewOwner = sectionId == null ? null : owner;
-    if (_sectionPreviewId == sectionId) return;
+    if (_sectionPreviewId == sectionId && _previewFeedKey == feedKey) return;
     _sectionPreviewId = sectionId;
+    _previewFeedKey = feedKey;
     notifyListeners();
   }
 

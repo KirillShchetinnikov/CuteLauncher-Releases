@@ -5,6 +5,8 @@ import 'package:flauncher/widgets/settings/accessibility_page.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/settings/remote_buttons_page.dart';
+import 'package:flauncher/widgets/settings/settings_destinations.dart';
+import 'package:flauncher/widgets/settings/settings_route.dart';
 import 'package:flauncher/widgets/settings/settings_help.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +16,7 @@ import '../../support/settings_help.dart';
 
 void main() {
   const methods = MethodChannel('cutelauncher/remote_buttons');
+  const mappings = MethodChannel('cutelauncher/remote_mappings');
   const events = MethodChannel('cutelauncher/remote_button_events');
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late Map<String, dynamic> info;
@@ -37,6 +40,10 @@ void main() {
       if (call.method == 'stop') info = {...info, 'active': false};
       return info;
     });
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(mappings, (call) async {
+      calls.add(call.method);
+      return {...info, 'enabled': false, 'bindings': []};
+    });
     binding.defaultBinaryMessenger.setMockMethodCallHandler(events, (
       call,
     ) async {
@@ -47,6 +54,7 @@ void main() {
   tearDown(() {
     binding.defaultBinaryMessenger.setMockMethodCallHandler(methods, null);
     binding.defaultBinaryMessenger.setMockMethodCallHandler(events, null);
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(mappings, null);
   });
 
   Future<void> open(
@@ -71,6 +79,98 @@ void main() {
 
   FocusableSettingsTile capture(WidgetTester tester) =>
       tester.widget(find.byKey(const ValueKey('remote-buttons-capture')));
+
+  testWidgets('assignments open with saved rows on the first frame', (tester) async {
+    var reads = 0;
+    final lateReply = Completer<Map<String, dynamic>>();
+    final saved = {
+      ...info, 'enabled': true, 'bindings': [
+        {'keyCode': 190, 'name': 'Movie', 'action': 'home', 'target': '', 'enabled': true},
+      ],
+    };
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(mappings, (call) {
+      if (call.method == 'save') return Future.value({...info, ...Map<String, dynamic>.from(call.arguments as Map)});
+      reads++;
+      return reads == 1 ? Future.value(saved) : lateReply.future;
+    });
+    addTearDown(() => binding.defaultBinaryMessenger.setMockMethodCallHandler(mappings, null));
+    await open(tester, section: 'main');
+    await tester.tap(find.widgetWithText(FocusableSettingsTile, 'Назначения кнопок'));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('Movie'), findsOneWidget);
+    expect(find.text('Включить переназначение'), findsNothing);
+    expect(reads, 1);
+    lateReply.complete(saved);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сбросить назначения'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сбросить назначения').last);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await tester.tap(find.widgetWithText(FocusableSettingsTile, 'Назначения кнопок'));
+    await tester.pumpAndSettle();
+    expect(find.text('Movie'), findsNothing);
+    expect(reads, 1);
+  });
+
+  for (final connected in [true, false]) {
+    testWidgets('entry shows the final remapper order on the first frame: connected=$connected', (tester) async {
+      final reply = Completer<Map<String, dynamic>>();
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(mappings, (call) {
+        calls.add(call.method);
+        return reply.future;
+      });
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: LauncherFunctionsPage()),
+        onGenerateRoute: (settings) => SettingsRoute(
+          settings: settings, builder: (_) => Scaffold(body: RemoteButtonsPage.fromRoute(settings)),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(tester.element(find.byType(LauncherFunctionsPage)))!;
+      await tester.tap(find.text(l.remoteButtonsTitle));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 48));
+      expect(find.byType(LauncherFunctionsPage), findsOneWidget);
+      expect(find.byType(RemoteButtonsPage), findsNothing);
+      await tester.tap(find.text(l.remoteButtonsTitle));
+      expect(calls, ['info']);
+      reply.complete({...info, 'enabled': true, 'bindings': [], 'connected': connected});
+      await tester.pumpAndSettle();
+      final assignments = find.widgetWithText(FocusableSettingsTile, l.remoteBindings);
+      final access = find.widgetWithText(FocusableSettingsTile, l.accessibility);
+      final master = find.widgetWithText(FocusableSettingsTile, l.remoteMappingsEnabled);
+      expect(tester.getTopLeft(master).dy, lessThan(tester.getTopLeft(assignments).dy));
+      expect(tester.getTopLeft(assignments).dy, lessThan(tester.getTopLeft(access).dy));
+      expect(find.text(l.settingsGroupAccess), findsNothing);
+      expect(Focus.of(tester.element(find.descendant(
+        of: master, matching: find.byType(Text),
+      ).first)).hasFocus, isTrue);
+      expect(calls, ['info']);
+    });
+  }
+
+  testWidgets('failed entry status can be retried without reopening the remapper', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ru'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const Scaffold(body: RemoteButtonsPage(initialInfo: {})),
+    ));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(RemoteButtonsPage)))!;
+    await tester.tap(find.text(l.backgroundStartupRetry));
+    await tester.pumpAndSettle();
+    expect(find.text(l.granted), findsOneWidget);
+    expect(find.text(l.settingsLoadFailed), findsNothing);
+    expect(calls, ['info']);
+  });
 
   for (final language in ['ru', 'en', 'ar']) {
     testWidgets('button controls and report path stay visible: $language', (
@@ -155,7 +255,7 @@ void main() {
       ),
     );
     await open(tester, section: 'main');
-    expect(find.text('Включить переназначение'), findsNothing);
+    expect(find.text('Включить переназначение'), findsOneWidget);
     expect(find.text('Специальные возможности'), findsOneWidget);
     expect(find.text('Предоставлено'), findsOneWidget);
     expect(find.text('Обновить'), findsNothing);

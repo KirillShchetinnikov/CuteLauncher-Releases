@@ -233,7 +233,7 @@ class _AppPermissionsPageState extends State<AppPermissionsPage>
             ),
             ]),
           ],
-          if (_failed)
+          if (_failed && service == null)
             SettingsMessage(
               text: l.appPermissionsError,
               kind: SettingsMessageKind.error,
@@ -269,52 +269,64 @@ class _AppPermissionsPageState extends State<AppPermissionsPage>
             ]),
           ] else ...[
             AdbConnectionLink(busy: _busy, onReturn: _load),
-            SettingsReadOnlyValue(
-              label: l.compatibilityAccessibility,
-              value:
-                  '${service['service']} · ${service['enabled'] == true ? l.enabled : l.disabled}',
-              wrapLines: true,
+            SettingsSection(
+              title: l.groupServiceStatus,
+              children: [
+                SettingsReadOnlyValue(
+                  label: l.compatibilityAccessibility,
+                  value:
+                      '${service['service']} · ${service['enabled'] == true ? l.enabled : l.disabled}',
+                  wrapLines: true,
+                ),
+                SettingsReadOnlyValue(
+                  label: l.accessibilityPermission,
+                  value: _accessMode(l),
+                  wrapLines: true,
+                ),
+                SettingsReadOnlyValue(
+                  label: l.appPermissionsAutoStart,
+                  value: _mode(l, 'AUTO_START'),
+                  wrapLines: true,
+                ),
+                SettingsReadOnlyValue(
+                  label: l.appPermissionsBackground,
+                  value: _mode(l, 'RUN_ANY_IN_BACKGROUND'),
+                  wrapLines: true,
+                ),
+              ],
             ),
-            SettingsReadOnlyValue(
-              label: l.accessibilityPermission,
-              value: _accessMode(l),
-              wrapLines: true,
-            ),
-            SettingsReadOnlyValue(
-              label: l.appPermissionsAutoStart,
-              value: _mode(l, 'AUTO_START'),
-              wrapLines: true,
-            ),
-            SettingsReadOnlyValue(
-              label: l.appPermissionsBackground,
-              value: _mode(l, 'RUN_ANY_IN_BACKGROUND'),
-              wrapLines: true,
-            ),
-            // Keep action keys and focus stops stable after granting/revoking.
-            FocusableSettingsTile(
-              key: const ValueKey('app-permissions-grant'),
-              title: Text(l.appPermissionsGrant),
-              leading: const Icon(Icons.verified_user_outlined),
-              busy: _busy,
-              onPressed: _grant,
-            ),
-            RoundedSwitchListTile(
-              title: Text(l.appPermissionsRestore),
-              value: service['restore'] == true,
-              busy: _busy,
-              onChanged: (value) => _work(() async {
-                await _request('configure', {'restore': value});
-              }),
-            ),
-            SettingsMessage(text: _result(l, service)),
-            FocusableSettingsTile(
-              title: Text(l.appPermissionsReconnect),
-              leading: const Icon(Icons.refresh),
-              busy: _busy,
-              enabled: service['enabled'] == true,
-              onPressed: () => _work(() async {
-                await _request('reconnect');
-              }),
+            SettingsSection(
+              title: l.groupServiceControl,
+              children: [
+                // Keep action keys and focus stops stable after granting/revoking.
+                FocusableSettingsTile(
+                  key: const ValueKey('app-permissions-grant'),
+                  title: Text(l.appPermissionsGrant),
+                  leading: const Icon(Icons.verified_user_outlined),
+                  busy: _busy,
+                  onPressed: _grant,
+                ),
+                RoundedSwitchListTile(
+                  title: Text(l.appPermissionsRestore),
+                  value: service['restore'] == true,
+                  busy: _busy,
+                  onChanged: (value) => _work(() async {
+                    await _request('configure', {'restore': value});
+                  }),
+                ),
+                if (_failed)
+                  SettingsMessage(text: l.appPermissionsError, kind: SettingsMessageKind.error),
+                SettingsMessage(text: _result(l, service)),
+                FocusableSettingsTile(
+                  title: Text(l.appPermissionsReconnect),
+                  leading: const Icon(Icons.refresh),
+                  busy: _busy,
+                  enabled: service['enabled'] == true,
+                  onPressed: () => _work(() async {
+                    await _request('reconnect');
+                  }),
+                ),
+              ],
             ),
             FocusableSettingsTile(
               title: Text(l.appPermissionsDisable),

@@ -130,7 +130,6 @@ void main() {
           SettingsPanelPage(),
           MemoryPage(),
           MemorySettingsPage(),
-          MemorySettingsPage(advanced: true),
           MemorySettingsPage(section: PosterCacheSection.watchNext),
           DiagnosticsPage(),
           GeneralSettingsPage(),

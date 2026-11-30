@@ -156,7 +156,7 @@ class _LandscapePageState extends State<LandscapePage>
             if (screenshotBuild) const ScreenshotSceneControls(),
             SettingsSection(
               key: const ValueKey('settingsGroupScene'),
-              title: l.settingsGroupScene,
+              title: l.groupLandscapeSeasons,
               children: [
                 SettingsChoiceTile<String>(
                   autofocus: true,
@@ -170,6 +170,25 @@ class _LandscapePageState extends State<LandscapePage>
                     settings.landscape.withValue('variant', v),
                   ),
                 ),
+                effect(l.landscapeSeasons, 'seasons'),
+                SettingsChoiceTile<String>(
+                  title: l.landscapeHemisphere,
+                  value: config.hemisphere,
+                  options: const ['auto', 'north', 'south'],
+                  label: (v) => switch (v) {
+                    'north' => l.landscapeNorth,
+                    'south' => l.landscapeSouth,
+                    _ => l.landscapeAuto,
+                  },
+                  onChanged: (v) => settings.setLandscape(
+                    settings.landscape.withValue('hemisphere', v),
+                  ),
+                ),
+              ],
+            ),
+            SettingsSection(
+              title: l.landscapeTimeOfDay,
+              children: [
                 effect(l.landscapeTimeOfDay, 'timeOfDay'),
                 if (config.timeOfDay) ...[
                   SettingsChoiceTile<LandscapeSchedule>(
@@ -210,20 +229,6 @@ class _LandscapePageState extends State<LandscapePage>
                     ),
                   ],
                 ],
-                effect(l.landscapeSeasons, 'seasons'),
-                SettingsChoiceTile<String>(
-                  title: l.landscapeHemisphere,
-                  value: config.hemisphere,
-                  options: const ['auto', 'north', 'south'],
-                  label: (v) => switch (v) {
-                    'north' => l.landscapeNorth,
-                    'south' => l.landscapeSouth,
-                    _ => l.landscapeAuto,
-                  },
-                  onChanged: (v) => settings.setLandscape(
-                    settings.landscape.withValue('hemisphere', v),
-                  ),
-                ),
               ],
             ),
             SettingsSection(

@@ -226,9 +226,9 @@ class _VpnStartupSectionState extends State<VpnStartupSection> {
     final l = AppLocalizations.of(context)!;
     return _VpnSettingsInteraction(
       vpn: vpn,
-      child: SettingsSection(
+      child: Column(
         key: const ValueKey('vpnStartup'),
-        title: l.vpnStartup,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           RoundedSwitchListTile(
             key: const ValueKey('vpn_boot_enabled'),
@@ -238,83 +238,93 @@ class _VpnStartupSectionState extends State<VpnStartupSection> {
             onChanged: (value) => _save(context, 'bootEnabled', value),
           ),
           if (vpn.bootEnabled) ...[
-            SettingsChoiceTile<String>(
-              key: const ValueKey('vpn_boot_mode'),
-              title: l.vpnStartupMethod,
-              value: vpn.bootMode,
-              options: const ['client', 'alwaysOn'],
-              enabled: vpn.initialized,
-              label: (mode) => mode == 'alwaysOn'
-                  ? l.vpnStartupAlwaysOn
-                  : l.vpnStartupClient,
-              onChanged: (mode) => _save(context, 'bootMode', mode),
-            ),
-            SettingsChoiceTile<String>(
-              key: const ValueKey('vpn_boot_app'),
-              title: l.vpnStartup,
-              value: vpn.bootApp,
-              options: [
-                '',
-                ...vpn.clients
-                    .where(
-                      (client) =>
-                          vpn.bootMode != 'alwaysOn' ||
-                          client.alwaysOnSupported,
-                    )
-                    .map((client) => client.app),
-              ],
-              valueLabel: vpn.bootApp.isEmpty
-                  ? l.vpnNone
-                  : vpn.name(vpn.bootApp),
-              enabled: vpn.initialized,
-              label: (app) => app.isEmpty ? l.vpnNone : vpn.name(app),
-              onChanged: (app) => _save(context, 'bootApp', app),
-            ),
-            if (vpn.bootMode == 'client' && vpn.bootApp.isNotEmpty) ...[
-              VpnClientSettings(app: vpn.bootApp),
-              RoundedSwitchListTile(
-                title: Text(l.autoLaunchWake),
-                value: vpn.wake,
-                enabled: vpn.initialized,
-                onChanged: (value) => _save(context, 'wake', value),
-              ),
-              SettingsValueStepper(
-                title: l.autoLaunchDelay,
-                value: vpn.delay,
-                enabled: vpn.initialized,
-                options: const [0, 3, 5, 10, 20, 30, 60],
-                label: (value) => l.autoLaunchSeconds(value as int),
-                onChanged: (value) => _save(context, 'delay', value as int),
-              ),
-              if (vpn.startupStatus != 'idle')
-                SettingsMessage(
-                  text: vpnResultLabel(l, vpn.startupStatus),
-                  kind: switch (vpn.startupStatus) {
-                    'permission' ||
-                    'profile' ||
-                    'unsupported' ||
-                    'other' ||
-                    'alwaysOn' => SettingsMessageKind.warning,
-                    'connected' ||
-                    'disconnected' ||
-                    'pending' ||
-                    'sent' => SettingsMessageKind.info,
-                    _ => SettingsMessageKind.error,
-                  },
+            SettingsSection(
+              title: l.groupVpnConnection,
+              children: [
+                SettingsChoiceTile<String>(
+                  key: const ValueKey('vpn_boot_mode'),
+                  title: l.vpnStartupMethod,
+                  value: vpn.bootMode,
+                  options: const ['client', 'alwaysOn'],
+                  enabled: vpn.initialized,
+                  label: (mode) => mode == 'alwaysOn'
+                      ? l.vpnStartupAlwaysOn
+                      : l.vpnStartupClient,
+                  onChanged: (mode) => _save(context, 'bootMode', mode),
                 ),
-            ],
-            if (vpn.systemApp.isNotEmpty)
-              SettingsReadOnlyValue(
-                label: l.vpnStartupAlwaysOn,
-                value: vpn.name(vpn.systemApp),
-                wrapLines: true,
+                SettingsChoiceTile<String>(
+                  key: const ValueKey('vpn_boot_app'),
+                  title: l.vpnStartup,
+                  value: vpn.bootApp,
+                  options: [
+                    '',
+                    ...vpn.clients
+                        .where(
+                          (client) =>
+                              vpn.bootMode != 'alwaysOn' ||
+                              client.alwaysOnSupported,
+                        )
+                        .map((client) => client.app),
+                  ],
+                  valueLabel: vpn.bootApp.isEmpty
+                      ? l.vpnNone
+                      : vpn.name(vpn.bootApp),
+                  enabled: vpn.initialized,
+                  label: (app) => app.isEmpty ? l.vpnNone : vpn.name(app),
+                  onChanged: (app) => _save(context, 'bootApp', app),
+                ),
+                if (vpn.bootMode == 'client' && vpn.bootApp.isNotEmpty)
+                  VpnClientSettings(app: vpn.bootApp),
+                if (vpn.systemApp.isNotEmpty)
+                  SettingsReadOnlyValue(
+                    label: l.vpnStartupAlwaysOn,
+                    value: vpn.name(vpn.systemApp),
+                    wrapLines: true,
+                  ),
+                if (vpn.bootMode == 'alwaysOn')
+                  SettingsHelp(title: l.vpnStartup, text: l.vpnAlwaysOnHelp),
+                if (vpn.bootMode == 'alwaysOn')
+                  AdbConnectionLink(onReturn: () => vpn.refresh()),
+                if (vpn.bootMode == 'client')
+                  SettingsHelp(title: l.vpnStartup, text: l.vpnStartupHelp),
+              ],
+            ),
+            if (vpn.bootMode == 'client' && vpn.bootApp.isNotEmpty)
+              SettingsSection(
+                title: l.groupVpnTiming,
+                children: [
+                  RoundedSwitchListTile(
+                    title: Text(l.autoLaunchWake),
+                    value: vpn.wake,
+                    enabled: vpn.initialized,
+                    onChanged: (value) => _save(context, 'wake', value),
+                  ),
+                  SettingsValueStepper(
+                    title: l.autoLaunchDelay,
+                    value: vpn.delay,
+                    enabled: vpn.initialized,
+                    options: const [0, 3, 5, 10, 20, 30, 60],
+                    label: (value) => l.autoLaunchSeconds(value as int),
+                    onChanged: (value) => _save(context, 'delay', value as int),
+                  ),
+                  if (vpn.startupStatus != 'idle')
+                    SettingsMessage(
+                      text: vpnResultLabel(l, vpn.startupStatus),
+                      kind: switch (vpn.startupStatus) {
+                        'permission' ||
+                        'profile' ||
+                        'unsupported' ||
+                        'other' ||
+                        'alwaysOn' => SettingsMessageKind.warning,
+                        'connected' ||
+                        'disconnected' ||
+                        'pending' ||
+                        'sent' => SettingsMessageKind.info,
+                        _ => SettingsMessageKind.error,
+                      },
+                    ),
+                ],
               ),
-            if (vpn.bootMode == 'alwaysOn')
-              SettingsHelp(title: l.vpnStartup, text: l.vpnAlwaysOnHelp),
-            if (vpn.bootMode == 'alwaysOn')
-              AdbConnectionLink(onReturn: () => vpn.refresh()),
-            if (vpn.bootMode == 'client')
-              SettingsHelp(title: l.vpnStartup, text: l.vpnStartupHelp),
           ],
           if (vpn.restartRequired)
             SettingsMessage(

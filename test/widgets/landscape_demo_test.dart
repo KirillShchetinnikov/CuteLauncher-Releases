@@ -492,7 +492,7 @@ void main() {
         ),
       );
       final rotation = find.text('Star rotation');
-      await tester.ensureVisible(rotation);
+      await tester.scrollUntilVisible(rotation, 160);
       await tester.pumpAndSettle();
       await tester.tap(rotation);
       await tester.pumpAndSettle();

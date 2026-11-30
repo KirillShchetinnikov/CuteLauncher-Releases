@@ -81,22 +81,7 @@ class SleepTimerSettingsPage extends StatelessWidget {
     return SettingsPageLayout(
       title: Text(l.sleepTimer),
       child: ListView(
-        children: [
-          FocusableSettingsTile(
-            title: Text(l.sleepTimerPresets),
-            leading: const Icon(Icons.timer_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              SettingsRoute(
-                settings: const RouteSettings(
-                  name: SleepTimerPresetsPage.routeName,
-                ),
-                builder: (_) => const SleepTimerPresetsPage(),
-              ),
-            ),
-          ),
-          ...SleepTimerOptionsPage.controls(context, showPlacement: true),
-        ],
+        children: SleepTimerOptionsPage.controls(context, mainPage: true),
       ),
     );
   }
@@ -106,7 +91,7 @@ class SleepTimerOptionsPage extends StatelessWidget {
   static const routeName = 'sleep_timer_options';
   static const displayRouteName = 'sleep_timer_display';
   const SleepTimerOptionsPage({super.key});
-  static List<Widget> controls(BuildContext context, {bool showPlacement = false}) {
+  static List<Widget> controls(BuildContext context, {bool mainPage = false}) {
     final l = AppLocalizations.of(context)!;
     final config = context.watch<SettingsService>().sleepTimerConfiguration;
     final labels = {
@@ -114,29 +99,58 @@ class SleepTimerOptionsPage extends StatelessWidget {
       'end': l.sleepTimerEndTime,
       'both': l.sleepTimerBoth,
     };
+    final closeAfterSelection = RoundedSwitchListTile(
+      title: Text(l.sleepTimerCloseAfterSelection),
+      value: config.closeAfterSelection,
+      onChanged: (value) =>
+          _save(context, config.copyWith(closeAfterSelection: value)),
+    );
     return [
-      SettingsChoiceTile<String>(
-        title: l.sleepTimerDisplay,
-        value: config.display,
-        options: labels.keys.toList(),
-        label: (value) => labels[value]!,
-        onChanged: (value) => _save(context, config.copyWith(display: value)),
-      ),
-      RoundedSwitchListTile(
-        title: Text(l.sleepTimerShowSeconds),
-        value: config.showSeconds,
-        onChanged: (value) =>
-            _save(context, config.copyWith(showSeconds: value)),
-      ),
-      RoundedSwitchListTile(
-        title: Text(l.sleepTimerCloseAfterSelection),
-        value: config.closeAfterSelection,
-        onChanged: (value) =>
-            _save(context, config.copyWith(closeAfterSelection: value)),
+      if (mainPage)
+        SettingsSection(
+          title: l.groupTimerChoice,
+          children: [
+            FocusableSettingsTile(
+              title: Text(l.sleepTimerPresets),
+              leading: const Icon(Icons.timer_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                SettingsRoute(
+                  settings: const RouteSettings(
+                    name: SleepTimerPresetsPage.routeName,
+                  ),
+                  builder: (_) => const SleepTimerPresetsPage(),
+                ),
+              ),
+            ),
+            closeAfterSelection,
+          ],
+        )
+      else
+        closeAfterSelection,
+      SettingsSection(
+        title: l.groupTimerDisplay,
+        children: [
+          if (mainPage)
+            WidgetPlacementLink(id: 'sleepTimer', title: l.sleepTimer),
+          SettingsChoiceTile<String>(
+            title: l.sleepTimerDisplay,
+            value: config.display,
+            options: labels.keys.toList(),
+            label: (value) => labels[value]!,
+            onChanged: (value) =>
+                _save(context, config.copyWith(display: value)),
+          ),
+          RoundedSwitchListTile(
+            title: Text(l.sleepTimerShowSeconds),
+            value: config.showSeconds,
+            onChanged: (value) =>
+                _save(context, config.copyWith(showSeconds: value)),
+          ),
+        ],
       ),
       if (!config.showOverApps) const AccessibilitySettingsLink(),
       const AdbConnectionLink(),
-      if (showPlacement) WidgetPlacementLink(id: 'sleepTimer', title: l.sleepTimer),
       SettingsSection(
         title: l.overAppsGroup,
         children: [

@@ -110,14 +110,14 @@ class DocumentFiles {
 
   static Future<String?> pickWebhookText({BuildContext? context}) async {
     final path = await (context != null
-        ? FileSelection.select<String>(context, 'pickWebhookDocument')
+        ? FileSelection.select<String>(context, 'pickWebhookDocument', coverSettings: true)
         : _channel.invokeMethod<String>('pickWebhookDocument'));
     return _readStagedText(path);
   }
 
   static Future<String?> pickAdbCommandText(BuildContext context) async =>
       _readStagedText(
-        await FileSelection.select<String>(context, 'pickAdbCommandDocument'),
+        await FileSelection.select<String>(context, 'pickAdbCommandDocument', coverSettings: true),
       );
 
   static Future<String?> _readStagedText(String? path) async {

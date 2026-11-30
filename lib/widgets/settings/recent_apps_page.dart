@@ -178,9 +178,7 @@ class _RecentAppsPageState extends State<RecentAppsPage>
                 FocusableSettingsTile(
                   title: Text(l.remoteButtonsTitle),
                   leading: const Icon(Icons.settings_remote),
-                  onPressed: () =>
-                      Navigator.of(context)
-                          .pushNamed(RemoteButtonsPage.routeName),
+                  onPressed: () => RemoteButtonsPage.open(context),
                 ),
                 AdbConnectionLink(busy: _busy, onReturn: _refreshAccess),
                 AccessibilitySettingsLink(busy: _busy, onReturn: _refreshAccess),

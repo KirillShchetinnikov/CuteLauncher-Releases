@@ -10,6 +10,32 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String remoteMappingActionsRequired(String addAction) {
+    return 'कार्रवाई सूची खाली है। “$addAction” चुनें।';
+  }
+
+  @override
+  String get remoteDpadUp => 'ऊपर';
+
+  @override
+  String get remoteDpadDown => 'नीचे';
+
+  @override
+  String get remoteDpadLeft => 'बाएँ';
+
+  @override
+  String get remoteDpadRight => 'दाएँ';
+
+  @override
+  String get remoteAddAction => 'कार्रवाई जोड़ें';
+
+  @override
+  String get remoteRemoveAction => 'चुनी गई कार्रवाई हटाएँ';
+
+  @override
+  String get remoteActionDelay => 'कार्रवाई से पहले विराम (सेकंड)';
+
+  @override
   String get screenshotSaveFolder => 'सहेजने का फ़ोल्डर';
 
   @override
@@ -20,8 +46,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्क्रीनशॉट की सेटिंग सहेजी नहीं जा सकीं।';
 
   @override
+  String get screenshotCaptureFailed =>
+      'स्क्रीनशॉट सहेजा नहीं जा सका। स्थानीय ADB कनेक्शन और फ़ोल्डर की जाँच करें।';
+
+  @override
   String get screenshotSettingsHelp =>
-      'बटन रीमैपर में किसी बटन को «स्क्रीनशॉट लें» क्रिया असाइन करें। इसके लिए स्थानीय ADB कनेक्शन चाहिए।';
+      'यहाँ स्क्रीनशॉट लें या रिमोट के किसी बटन को यह काम सौंपें। दोनों के लिए स्थानीय ADB कनेक्शन चाहिए।';
 
   @override
   String get appIconPack => 'ऐप आइकन पैक';
@@ -1021,8 +1051,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryObserveEmpty => 'अभी कोई माप नहीं है';
 
   @override
-  String memorySeconds(int seconds) {
-    return '$seconds सेकंड';
+  String memorySeconds(num seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString सेकंड';
   }
 
   @override
@@ -3812,7 +3846,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get remoteMappingChooseAction => 'कार्रवाई चुनें';
 
   @override
-  String get remoteMappingNavigationGroup => 'ऐप और नेविगेशन';
+  String get remoteMappingNavigationGroup => 'रिमोट बटन (keycode)';
+
+  @override
+  String get remoteMappingPowerTimerGroup => 'पावर और टाइमर';
+
+  @override
+  String get remotePickerNavigate => 'नेविगेट करें';
+
+  @override
+  String get remotePickerSelect => 'चुनें';
 
   @override
   String get remoteMappingScreenSoundGroup => 'स्क्रीन और आवाज़';
@@ -3841,6 +3884,66 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get remoteMappingDisplaySettings => 'डिस्प्ले सेटिंग';
+
+  @override
+  String get remoteMappingMenu => 'मेनू';
+
+  @override
+  String get remoteMappingPageUp => 'पेज ऊपर';
+
+  @override
+  String get remoteMappingPageDown => 'पेज नीचे';
+
+  @override
+  String get remoteMappingCopy => 'कॉपी करें';
+
+  @override
+  String get remoteMappingPaste => 'पेस्ट करें';
+
+  @override
+  String get remoteMappingChannelUp => 'चैनल +';
+
+  @override
+  String get remoteMappingChannelDown => 'चैनल −';
+
+  @override
+  String get remoteMappingLastChannel => 'पिछली बार देखा गया चैनल';
+
+  @override
+  String get remoteMappingMediaPlayPause => 'चलाएँ / रोकें';
+
+  @override
+  String get remoteMappingMediaStop => 'बंद करें';
+
+  @override
+  String get remoteMappingMediaPrevious => 'पिछला ट्रैक';
+
+  @override
+  String get remoteMappingMediaRewind => 'पीछे करें';
+
+  @override
+  String get remoteMappingMediaFastForward => 'तेज़ी से आगे करें';
+
+  @override
+  String get remoteMappingMediaRecord => 'रिकॉर्ड करें';
+
+  @override
+  String get remoteMappingMediaAudioTrack => 'ऑडियो ट्रैक';
+
+  @override
+  String get remoteMappingCaptions => 'सबटाइटल';
+
+  @override
+  String get remoteMappingSoundSettings => 'ध्वनि सेटिंग';
+
+  @override
+  String get remoteMappingManageAppsSettings => 'ऐप प्रबंधित करें';
+
+  @override
+  String get remoteMappingStorageSettings => 'स्टोरेज';
+
+  @override
+  String get remoteMappingCaptioningSettings => 'सबटाइटल सेटिंग';
 
   @override
   String get remoteMappingBluetoothSettings => 'ब्लूटूथ सेटिंग';
@@ -4338,6 +4441,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get clockItalic => 'तिरछा';
+
+  @override
+  String get settingsWrapNavigation => 'सेटिंग में चक्रीय नेविगेशन';
 
   @override
   String get panelWrapNavigation => 'पैनल में चक्रीय नेविगेशन';
@@ -5047,6 +5153,74 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get remoteBatteryTitle => 'रिमोट की बैटरी';
+
+  @override
+  String remoteBatteryCurrent(int value) {
+    return 'मौजूदा चार्ज: $value%';
+  }
+
+  @override
+  String get remoteBatteryToday => 'आज से यह स्तर दर्ज हो रहा है';
+
+  @override
+  String remoteBatteryHeld(String duration) {
+    return '$duration से चार्ज स्थिर है';
+  }
+
+  @override
+  String remoteBatteryDropToday(int value) {
+    return 'आज चार्ज $value% घटा';
+  }
+
+  @override
+  String remoteBatteryDrop(int value, int days) {
+    return 'पिछले $days दिनों में चार्ज $value% घटा';
+  }
+
+  @override
+  String remoteBatteryWeekly(String rate) {
+    return 'औसत खपत: प्रति सप्ताह $rate%';
+  }
+
+  @override
+  String remoteBatteryEstimate(String duration) {
+    return 'चार्ज समाप्त होने में लगभग $duration';
+  }
+
+  @override
+  String remoteBatteryLast(int value, String date) {
+    return 'पिछला माप: $value% · $date';
+  }
+
+  @override
+  String get remoteBatteryHistory => 'चार्ज का इतिहास';
+
+  @override
+  String remoteBatteryDays(int n) {
+    return '$n दिन';
+  }
+
+  @override
+  String remoteBatteryWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n सप्ताह',
+      one: '$n सप्ताह',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remoteBatteryMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n महीने',
+      one: '$n महीना',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remoteBatteryBluetoothPermission => 'ब्लूटूथ की अनुमति';
@@ -6542,6 +6716,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appChannelVisible => 'फ़ीड दिखाएँ';
 
   @override
+  String get renameAppChannel => 'फ़ीड का नाम बदलें';
+
+  @override
+  String get feedAppNameInTitle => 'फ़ीड के शीर्षक में ऐप का नाम';
+
+  @override
   String get movingSectionsHint =>
       '▲ / ▼ — स्थान बदलें · OK या वापस — पूरा करें। अनुभाग को छिपाने या दिखाने के लिए उसे सूची की सीमा के पार ले जाएँ।';
 
@@ -6593,4 +6773,58 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get remoteMappingsLimit =>
       'बटन के लिए पहले से 64 असाइनमेंट हैं। नया जोड़ने के लिए कोई एक हटाएँ।';
+
+  @override
+  String get groupTimerChoice => 'टाइमर चुनना';
+
+  @override
+  String get groupTimerDisplay => 'टाइमर का प्रदर्शन';
+
+  @override
+  String get groupServiceStatus => 'सेवा की स्थिति';
+
+  @override
+  String get groupServiceControl => 'सेवा नियंत्रण';
+
+  @override
+  String get groupFeedPosters => 'फ़ीड के पोस्टर';
+
+  @override
+  String get groupAppImages => 'ऐप की इमेज';
+
+  @override
+  String get groupDecodedImages => 'डिकोड की गई इमेज';
+
+  @override
+  String get groupLandscapeSeasons => 'परिदृश्य और ऋतुएँ';
+
+  @override
+  String get groupAllFeedScrolling => 'सभी फ़ीड में लेबल स्क्रॉल करना';
+
+  @override
+  String get groupVpnConnection => 'VPN कनेक्शन';
+
+  @override
+  String get groupVpnTiming => 'VPN कब शुरू करें';
+
+  @override
+  String get groupLowBattery => 'कम बैटरी';
+
+  @override
+  String get groupCollectData => 'डेटा संग्रह';
+
+  @override
+  String get groupResultsExport => 'परिणाम और निर्यात';
+
+  @override
+  String get groupStorageProtection => 'स्टोरेज और सुरक्षा';
+
+  @override
+  String get groupAutomation => 'स्वचालन';
+
+  @override
+  String get groupOnDevice => 'इस डिवाइस पर';
+
+  @override
+  String get groupFromList => 'सूची से';
 }

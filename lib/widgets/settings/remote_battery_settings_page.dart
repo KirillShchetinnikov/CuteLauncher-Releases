@@ -1,3 +1,5 @@
+import 'settings_section.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,29 +28,34 @@ class RemoteBatterySettingsPage extends StatelessWidget {
         children: [
           WidgetPlacementLink(id: 'remoteBattery', title: l.remoteBatteryTitle),
           const RemoteBatteryDeviceButton(),
+          const _RemoteBatteryPermission(),
           RoundedSwitchListTile(
             title: Text(l.remoteBatteryShowPercent),
             value: settings.showRemoteBatteryPercent,
             onChanged: settings.setShowRemoteBatteryPercent,
           ),
-          RoundedSwitchListTile(
-            title: Text(l.remoteBatteryColorLowCharge),
-            value: settings.remoteBatteryLowColorEnabled,
-            onChanged: settings.setRemoteBatteryLowColorEnabled,
+          SettingsSection(
+            title: l.groupLowBattery,
+            children: [
+              RoundedSwitchListTile(
+                title: Text(l.remoteBatteryColorLowCharge),
+                value: settings.remoteBatteryLowColorEnabled,
+                onChanged: settings.setRemoteBatteryLowColorEnabled,
+              ),
+              SettingsValueStepper(
+                title: l.remoteBatteryLowThreshold,
+                options: List<int>.generate(
+                  remoteBatteryMaxLowThreshold,
+                  (index) => index + 1,
+                ),
+                enabled: settings.remoteBatteryLowColorEnabled,
+                value: settings.remoteBatteryLowThreshold,
+                label: (value) => '$value%',
+                onChanged: (value) =>
+                    settings.setRemoteBatteryLowThreshold(value as int),
+              ),
+            ],
           ),
-          SettingsValueStepper(
-            title: l.remoteBatteryLowThreshold,
-            options: List<int>.generate(
-              remoteBatteryMaxLowThreshold,
-              (index) => index + 1,
-            ),
-            enabled: settings.remoteBatteryLowColorEnabled,
-            value: settings.remoteBatteryLowThreshold,
-            label: (value) => '$value%',
-            onChanged: (value) =>
-                settings.setRemoteBatteryLowThreshold(value as int),
-          ),
-          const _RemoteBatteryPermission(),
         ],
       ),
     );
