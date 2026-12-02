@@ -40,7 +40,10 @@ public class MainActivity extends Activity {
         });
     }
     private void launch() {
-        Intent next = new Intent(getIntent()).setClass(this, LauncherActivity.class);
+        Intent incoming = getIntent();
+        Intent next = Intent.ACTION_ALL_APPS.equals(incoming.getAction())
+                ? new Intent(Intent.ACTION_ALL_APPS) : new Intent(incoming);
+        next.setClass(this, LauncherActivity.class);
         next.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(next); finish();
     }

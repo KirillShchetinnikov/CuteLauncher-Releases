@@ -204,7 +204,10 @@ void main() {
       expect(service.failure, WeatherFailure.rateLimit);
       expect(service.weatherData?.forecasts, hasLength(3));
       expect(service.stale, isTrue);
-      expect(prefs.getString('weather_cache'), cached);
+      expect(service.hideHomeWeather, isTrue);
+      expect(jsonDecode(prefs.getString('weather_cache')!), {
+        ...jsonDecode(cached!), 'refreshFailed': true,
+      });
       expect(transport.requests, hasLength(3));
     },
   );

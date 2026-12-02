@@ -84,6 +84,54 @@ void main() {
       expect(calls.contains('replaceApp'), confirm);
     });
   }
+
+  testWidgets('replace in section appears beside removal and selects an installed app', (tester) async {
+    final apps = MockAppsService();
+    final old = fakeApp(packageName: 'example.old', name: 'Old');
+    final target = fakeApp(packageName: 'example.new', name: 'New');
+    final hidden = fakeApp(packageName: 'example.hidden', name: 'Hidden', hidden: true);
+    final section = fakeCategory()..applications.add(old);
+    when(apps.categories).thenReturn([section]);
+    when(apps.applications).thenReturn([old, target, hidden]);
+    when(apps.isTileHidden(any)).thenReturn(false);
+    when(apps.getAppIcon(target.packageName)).thenAnswer((_) async => Uint8List(0));
+    when(apps.replaceAppInCategory(old, target, section)).thenAnswer((_) async => true);
+    await _pumpWidgetWithProviders(tester, apps, section, old, asDialog: true, locale: const Locale('ru'));
+
+    final replace = find.widgetWithText(FocusableSettingsTile, 'Заменить в разделе');
+    final remove = find.byKey(const ValueKey(ApplicationInfoAction.removeFromSection));
+    await tester.ensureVisible(replace);
+    expect(tester.getTopLeft(replace).dy, greaterThan(tester.getTopLeft(remove).dy));
+    await tester.tap(replace);
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsOneWidget);
+    expect(find.text('Hidden'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    verifyNever(apps.replaceAppInCategory(any, any, any));
+    expect(Focus.of(tester.element(find.text('Заменить в разделе'))).hasFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(find.text('New'))).hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    verify(apps.replaceAppInCategory(old, target, section)).called(1);
+    verifyNever(apps.replaceApp(any, any, any));
+    expect(find.byType(ApplicationInfoPanel), findsNothing);
+  });
+
+  test('legacy app actions keep their order and add section replacement beside removal', () {
+    const stored = '{"order":["replace","removeFromSection","open"],"hidden":["replace"]}';
+    final configuration = ApplicationInfoConfiguration.decode(stored);
+    expect(configuration.order.take(4), [
+      ApplicationInfoAction.replace,
+      ApplicationInfoAction.removeFromSection,
+      ApplicationInfoAction.replaceInSection,
+      ApplicationInfoAction.open,
+    ]);
+    expect(configuration.hidden, {ApplicationInfoAction.replace});
+  });
   for (final (active, launchable, status) in [
     (false, true, 'success'),
     (true, true, 'success'),
@@ -454,7 +502,12 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.byType(ApplicationInfoSettingsPage), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(ApplicationInfoAction.open)));
+    final open = find.byKey(const ValueKey(ApplicationInfoAction.open));
+    await tester.scrollUntilVisible(open, 80, scrollable: find.descendant(
+      of: find.byType(ApplicationInfoSettingsPage),
+      matching: find.byType(Scrollable),
+    ));
+    await tester.tap(open);
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

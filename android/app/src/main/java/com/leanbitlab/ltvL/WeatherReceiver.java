@@ -50,6 +50,7 @@ public class WeatherReceiver extends BroadcastReceiver {
                 if (forecast != null && !integers(forecast, "conditionCode", "humidity", "precipProbability")) return null;
             }
             // JSONTokener accepts some non-JSON syntax; serialize to strict JSON for Dart.
+            data.put("receivedAt", System.currentTimeMillis());
             return data.toString();
         } catch (org.json.JSONException | RuntimeException invalid) { return null; }
     }

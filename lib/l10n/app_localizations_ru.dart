@@ -14,7 +14,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Приложение установлено. Лаунчер восстановит его места при следующем обновлении списка приложений.';
 
   @override
-  String get replaceApp => 'Заменить';
+  String get replaceApp => 'Заменить из APK';
+
+  @override
+  String get replaceInSection => 'Заменить в разделе';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

@@ -25,7 +25,9 @@
     "internal/diagnostics/inventories/slimbox-tanix-w2-android11-20261122-adb.json",
     "internal/diagnostics/inventories/tcl-beyondtv4-ar11-20261125.json",
     "internal/diagnostics/inventories/vontar-x5-android14-20261128.json",
-    "internal/diagnostics/inventories/tox1-android9-20261130-ur02.json"
+    "internal/diagnostics/inventories/tox1-android9-20261130-ur02.json",
+    "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-input.json",
+    "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-release.json"
   ],
   "packages": {
     "android": {
@@ -62,7 +64,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "android.auto_generated_rro__": {
@@ -237,7 +241,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -246,7 +252,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -255,7 +263,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -264,7 +274,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -303,7 +315,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -327,7 +341,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -390,7 +406,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -399,7 +417,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -443,7 +463,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -457,7 +479,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.messaging": {
@@ -510,7 +534,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.smspush": {
@@ -523,7 +549,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.systemui.auto_generated_rro_product__": {
@@ -550,7 +578,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.tv.overlay.framework.kirkwood": {
@@ -612,7 +642,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -654,7 +686,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -663,7 +697,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -672,7 +708,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -713,7 +751,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.droidlogic.droidtvsettingsoverlay": {
@@ -739,7 +779,9 @@
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.esminis.server.php": {
@@ -747,7 +789,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -810,7 +854,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -819,7 +865,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1238,7 +1286,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1252,7 +1302,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.systemui.gtvoverlayx": {
@@ -1275,7 +1327,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1424,7 +1478,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1433,7 +1489,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1451,7 +1509,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1460,7 +1520,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1469,7 +1531,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1478,7 +1542,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1630,7 +1696,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1694,7 +1762,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1733,7 +1803,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -1853,7 +1925,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.bluetoothmidiservice": {
@@ -1885,7 +1959,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.cameraextensions": {
@@ -1940,7 +2016,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.certinstaller": {
@@ -1977,7 +2055,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.companiondevicemanager": {
@@ -2014,7 +2094,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.connectivity.resources": {
@@ -2074,7 +2156,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.cts.priv.ctsshim": {
@@ -2160,7 +2244,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.dreams.basic": {
@@ -2197,7 +2283,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.dynsystem": {
@@ -2268,7 +2356,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.federatedcompute.services": {
@@ -2310,7 +2400,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.health.connect.backuprestore": {
@@ -2412,7 +2504,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.inputdevices": {
@@ -2449,7 +2543,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.inputmethod.latin": {
@@ -2466,7 +2562,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.intentresolver": {
@@ -2524,7 +2622,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.launcher3": {
@@ -2613,7 +2713,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.managedprovisioning": {
@@ -2892,7 +2994,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.pacprocessor": {
@@ -2929,7 +3033,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.permissioncontroller": {
@@ -3011,7 +3117,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.providers.contacts": {
@@ -3047,7 +3155,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.providers.contacts.auto_generated_rro_product__": {
@@ -3099,7 +3209,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.providers.downloads.ui": {
@@ -3155,7 +3267,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.providers.media.module": {
@@ -3221,7 +3335,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.providers.settings.auto_generated_rro_product__": {
@@ -3293,7 +3409,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.providers.userdictionary": {
@@ -3365,7 +3483,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.rkpdapp": {
@@ -3438,7 +3558,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.settings": {
@@ -3455,7 +3577,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.settings.intelligence": {
@@ -3492,7 +3616,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.sharedstoragebackup": {
@@ -3565,7 +3691,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.soundpicker": {
@@ -3623,7 +3751,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.systemui": {
@@ -3660,7 +3790,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.systemui.auto_generated_rro_vendor__": {
@@ -3951,7 +4083,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.tv.settings.gms.resoverlay": {
@@ -4091,7 +4225,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.virtualmachine.res": {
@@ -4149,7 +4285,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.wallpaper.livepicker": {
@@ -4170,7 +4308,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.wallpaperbackup": {
@@ -4206,7 +4346,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.wallpapercropper": {
@@ -4223,7 +4365,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.android.webview": {
@@ -4358,7 +4502,9 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -4448,7 +4594,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.droidlogic.mediacenter": {
@@ -4465,7 +4613,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.droidlogic.miracast": {
@@ -4482,7 +4632,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.droidlogic.overlay": {
@@ -4727,7 +4879,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.backdrop": {
@@ -4750,7 +4904,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.backuptransport": {
@@ -4798,7 +4954,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.ext.services": {
@@ -4835,7 +4993,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.ext.shared": {
@@ -4872,7 +5032,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.feedback": {
@@ -4939,7 +5101,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.gsf": {
@@ -4975,7 +5139,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.inputmethod.latin": {
@@ -5007,7 +5173,9 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.katniss": {
@@ -5043,7 +5211,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.landscape": {
@@ -5060,7 +5230,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.leanbacklauncher": {
@@ -5091,7 +5263,9 @@
         "google-tanix-w2-android11-20261101",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.marvin.talkback": {
@@ -5531,7 +5705,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.syncadapters.calendar": {
@@ -5566,7 +5742,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.syncadapters.contacts": {
@@ -5585,7 +5763,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.theme.color": {
@@ -5599,7 +5779,9 @@
       "observedOn": [
         "droidlogic-x98q-android11-20261026",
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.tts": {
@@ -5631,7 +5813,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.tungsten.setupwraith": {
@@ -5664,7 +5848,9 @@
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.tv.axel": {
@@ -5774,7 +5960,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.tv.settings.energymodes.resoverlay": {
@@ -5817,7 +6005,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.tvrecommendations": {
@@ -5840,7 +6030,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.tvsetup.partnercustomizer": {
@@ -5906,7 +6098,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.google.android.youtube.tv": {
@@ -5934,7 +6128,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "preinstalled"
     },
@@ -6059,7 +6255,9 @@
         "google-tanix-w2-android11-20261101",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "slimbox-x3-android9-20261122-adb",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -6241,7 +6439,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.nes.blerc": {
@@ -6408,7 +6608,9 @@
       "source": "catalog/inventories/google-tanix-w2-android11-20261101.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "google-tanix-w2-android11-20261101",
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.oranth.ledstatus": {
@@ -6784,7 +6986,9 @@
       "observedOn": [
         "google-tanix-w2-android11-20261101",
         "slimbox-x3-android9-20261122-adb",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -6795,7 +6999,9 @@
       "observedOn": [
         "google-tanix-w2-android11-20261101",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -6839,7 +7045,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.softmedia.receiver": {
@@ -6884,7 +7092,9 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -6901,7 +7111,9 @@
         "google-tanix-w2-android11-20261101",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.spycorp.tvmemorycleaner": {
@@ -7835,7 +8047,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -7845,7 +8059,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -7859,7 +8075,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.ugoos.suggestions": {
@@ -7875,7 +8093,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.uma.musicvk": {
@@ -7883,7 +8103,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -7910,7 +8132,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -7931,7 +8155,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -7954,7 +8180,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -7968,7 +8196,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.waterdaaan.cpufloat": {
@@ -8023,7 +8253,9 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "slimbox-x3-android9-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.wuliang.xapkinstaller": {
@@ -8031,7 +8263,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8135,7 +8369,9 @@
         "google-tanix-w2-android11-20261101",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.zaneschepke.wireguardautotunnel": {
@@ -8144,7 +8380,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8238,7 +8476,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8293,7 +8533,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8311,7 +8553,9 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8324,7 +8568,9 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8350,7 +8596,9 @@
         "google-tanix-w2-android11-20261101",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "james.dsp": {
@@ -8392,7 +8640,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8482,7 +8732,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "net.filmix.filmix": {
@@ -8527,7 +8779,9 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "preinstalled"
     },
@@ -8670,7 +8924,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "org.myklos.adbhelper": {
@@ -8690,7 +8946,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8699,7 +8957,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8733,7 +8993,9 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "preinstalled"
     },
@@ -8742,7 +9004,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8782,7 +9046,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8791,7 +9057,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8828,7 +9096,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8856,7 +9126,9 @@
       "source": "catalog/inventories/google-tanix-w2-android11-20261101.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "google-tanix-w2-android11-20261101",
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8972,7 +9244,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -8981,7 +9255,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9014,7 +9290,9 @@
         "kp1-yyz",
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "preinstalled"
     },
@@ -9095,7 +9373,9 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9126,7 +9406,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9138,7 +9420,9 @@
         "google-tanix-w2-android11-20261101",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "slimbox-x3-android9-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9153,7 +9437,9 @@
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9167,7 +9453,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "slim.box.tv.customizer": {
@@ -9182,7 +9470,9 @@
         "droidlogic-x98q-android11-20261026",
         "google-tanix-w2-android11-20261101",
         "slimbox-x3-android9-20261122-adb",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "slim.box.tv.project": {
@@ -9199,7 +9489,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "studio.scillarium.ottnavigator": {
@@ -9208,7 +9500,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9246,7 +9540,9 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "tv.formuler.helpcenter": {
@@ -9438,7 +9734,9 @@
       "source": "catalog/inventories/xiaomi-mibox4-oneday-20261116-aerialviews.json",
       "observedOn": [
         "xiaomi-mibox4-oneday-20261116-aerialviews",
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "tv.samba.ssm.ui": {
@@ -9482,7 +9780,9 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "slimbox-x3-android9-20261122-adb"
+        "slimbox-x3-android9-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ],
       "category": "user"
     },
@@ -9496,7 +9796,9 @@
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261122-adb.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "uz.i_tv.player.tv": {
@@ -9692,7 +9994,9 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-x3-android9-20261122-adb",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.example.getstvwebview": {
@@ -9740,7 +10044,9 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.realtek.dongledetect": {
@@ -9897,7 +10203,9 @@
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
         "slimbox-x3-android9-20261122-adb",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
       ]
     },
     "com.mi.bluetooth": {
@@ -10696,6 +11004,16 @@
         "tox1-android9-20261130-ur02"
       ],
       "category": "user"
+    },
+    "com.nb4a.throne": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "observedOn": [
+        "slimbox-x3-android9-20261202-ur02-input",
+        "slimbox-x3-android9-20261202-ur02-release"
+      ],
+      "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-input.json (user diagnostic metadata; presence only)"
     }
   }
 }

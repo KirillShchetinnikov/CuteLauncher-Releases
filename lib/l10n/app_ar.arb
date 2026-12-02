@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "تم تثبيت التطبيق. ستُستعاد مواضعه في الأقسام عند تحديث قائمة التطبيقات في المرة القادمة.",
-  "replaceApp": "استبدال",
+  "replaceApp": "استبدال من ملف APK",
+  "replaceInSection": "استبدال في القسم",
   "replaceAppConfirm": "سيزيل ADB التطبيق {oldApp} وبياناته، ثم يثبّت {newApp}. سيأخذ التطبيق الجديد مكان القديم في أقسامك.",
   "replaceAppInvalid": "اختر ملف APK مستقلًا متوافقًا مع هذا التلفزيون.",
   "replaceAppInstalled": "التطبيق المحدد مثبّت بالفعل. اختر ملف APK آخر.",

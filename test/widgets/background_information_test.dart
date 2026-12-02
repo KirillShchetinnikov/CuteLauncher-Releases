@@ -46,6 +46,7 @@ void main() {
     appearance = AppearanceService(prefs);
     settings = SettingsService(prefs);
     weather = MockWeatherService();
+    when(weather.hideHomeWeather).thenReturn(false);
     weatherChanges = ChangeNotifier();
     when(weather.addListener(any)).thenAnswer((call) =>
         weatherChanges.addListener(call.positionalArguments.first as VoidCallback));
@@ -597,6 +598,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('20°C'), findsOneWidget);
       expect(text, findsNothing);
+      when(weather.hideHomeWeather).thenReturn(true);
+      weatherChanges.notifyListeners();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('background_weather')), findsNothing);
+      expect(find.byKey(const Key('background_clock')), findsOneWidget);
+      when(weather.hideHomeWeather).thenReturn(false);
       await settings.setShowWeatherWarnings(true);
       when(weather.stale).thenReturn(true);
       weatherChanges.notifyListeners();

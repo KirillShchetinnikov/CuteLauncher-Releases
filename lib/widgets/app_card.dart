@@ -743,12 +743,18 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
           application: application,
         ),
       );
+      if (result?.replacementPackage case final package?) {
+        WidgetsBinding.instance.ensureVisualUpdate();
+        await WidgetsBinding.instance.endOfFrame;
+        await controller?.restoreAfterEdit(package, index);
+        return;
+      }
       if (!mounted) {
         await controller?.restoreAfterEdit(application.packageName, index);
         return;
       }
       _focusNode.requestFocus();
-      if (result == ApplicationInfoPanelResult.reorderApp) {
+      if (result?.startReorder == true) {
         setState(() => _moving = true);
       }
     } catch (e, stackTrace) {

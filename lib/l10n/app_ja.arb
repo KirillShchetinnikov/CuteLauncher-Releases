@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "アプリをインストールしました。次回アプリ一覧を更新すると、各セクションの位置が復元されます。",
-  "replaceApp": "置き換える",
+  "replaceApp": "APK から置き換える",
+  "replaceInSection": "セクション内で置き換える",
   "replaceAppConfirm": "ADB が {oldApp} とそのデータを削除してから、{newApp} をインストールします。新しいアプリは各セクションの元の位置に入ります。",
   "replaceAppInvalid": "このテレビに対応する単体でインストール可能な APK を選んでください。",
   "replaceAppInstalled": "選択したアプリはすでにインストールされています。別の APK を選んでください。",

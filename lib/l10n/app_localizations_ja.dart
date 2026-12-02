@@ -14,7 +14,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'アプリをインストールしました。次回アプリ一覧を更新すると、各セクションの位置が復元されます。';
 
   @override
-  String get replaceApp => '置き換える';
+  String get replaceApp => 'APK から置き換える';
+
+  @override
+  String get replaceInSection => 'セクション内で置き換える';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+String formatSettingsNumber(num value) {
+  final text = value.toString();
+  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+}
+
 /// Value labels wrap between words and shrink only when a whole word cannot fit.
 /// Explicit single-line ellipsis keeps the normal font size.
 class SettingsValueText extends StatelessWidget {

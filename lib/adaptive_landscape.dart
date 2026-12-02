@@ -162,10 +162,11 @@ extension LandscapeWeatherAppearance on LandscapeWeatherDetail {
       code == 520;
   bool get downpour =>
       storm || const {502, 503, 504, 521, 522, 531}.contains(code);
+  static const maxRainCount = 145;
   int get rainCount => lightRain
       ? 44
       : downpour
-      ? 145
+      ? maxRainCount
       : 115;
   int get snowCount => code == 600 || code == 620
       ? 36

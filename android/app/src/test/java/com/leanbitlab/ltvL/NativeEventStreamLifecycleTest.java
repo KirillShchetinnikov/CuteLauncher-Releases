@@ -100,7 +100,7 @@ public class NativeEventStreamLifecycleTest {
         } finally { bridge.close(); }
     }
 
-    @Test public void weatherCloseDropsQueuedEventsAndCannotClearNewHostsListener() {
+    @Test public void weatherCloseDropsQueuedEventsAndCannotClearNewHostsListener() throws Exception {
         var context = RuntimeEnvironment.getApplication();
         context.getSharedPreferences(WeatherReceiver.PREFS_NAME, 0).edit().clear().commit();
         var oldHost = new WeatherEventStreamHandler(context);
@@ -114,7 +114,8 @@ public class NativeEventStreamLifecycleTest {
             oldHost.close(); // Must not clear the newer owner's listener.
             shadowOf(Looper.getMainLooper()).idle();
             assertTrue(first.events.isEmpty());
-            assertEquals(List.of("{\"currentTemp\":280}"), second.events);
+            assertEquals(1, second.events.size());
+            assertEquals(280, new org.json.JSONObject((String) second.events.get(0)).getInt("currentTemp"));
             new WeatherReceiver().onReceive(context, new Intent(WeatherReceiver.ACTION_GENERIC_WEATHER)
                 .putExtra("WeatherJson", "{\"currentTemp\":281}"));
             newHost.close();
@@ -122,7 +123,8 @@ public class NativeEventStreamLifecycleTest {
             assertEquals(1, second.events.size());
             newHost.onListen(null, reconnected);
             shadowOf(Looper.getMainLooper()).idle();
-            assertEquals(List.of("{\"currentTemp\":281}"), reconnected.events);
+            assertEquals(1, reconnected.events.size());
+            assertEquals(281, new org.json.JSONObject((String) reconnected.events.get(0)).getInt("currentTemp"));
             newHost.onCancel(null);
             new WeatherReceiver().onReceive(context, new Intent(WeatherReceiver.ACTION_GENERIC_WEATHER)
                 .putExtra("WeatherJson", "{\"currentTemp\":282}"));

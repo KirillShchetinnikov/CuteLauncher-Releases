@@ -1,4 +1,5 @@
 import '../application_info_configuration.dart';
+import 'application_list_icon.dart';
 import 'menu_header_action.dart';
 import 'settings/application_info_settings_page.dart';
 import 'settings/settings_route.dart';
@@ -87,6 +88,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel> {
   bool _editingName = false;
   bool _editingSettings = false;
   bool _replacing = false;
+  bool _replacingInSection = false;
   int _processRequest = 0;
 
   Future<void> _replaceApp() async {
@@ -513,6 +515,87 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel> {
     }
   }
 
+  Future<void> _replaceInSection(Category section) async {
+    if (_replacingInSection) return;
+    final apps = context.read<AppsService>();
+    final l = AppLocalizations.of(context)!;
+    final candidates = apps.applications.where((app) =>
+        app.packageName != widget.application.packageName &&
+        app.isLaunchable && !app.hidden && !apps.isTileHidden(app),
+    ).toList()
+      ..sort((a, b) => a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
+    if (candidates.isEmpty) {
+      showActionNotice(context, l.noApplicationsFound);
+      return;
+    }
+
+    final route = ModalRoute.of(context);
+    setState(() => _replacingInSection = true);
+    try {
+      final replacement = await showLauncherDialog<App>(
+        context: context,
+        parentPanelWidth: LauncherStyle.of(context).settingsWidth,
+        onRight: context.read<SettingsService?>()?.settingsMenuOnRight ?? false,
+        builder: (_) => SettingsPanelStyle(
+          builder: (context) => SidePanelDialog(
+            width: 300,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.replaceInSection,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: candidates.length,
+                    itemBuilder: (context, index) {
+                      final app = candidates[index];
+                      return FocusableSettingsTile(
+                        autofocus: index == 0,
+                        leading: ApplicationListIcon(packageName: app.packageName),
+                        title: Text(app.displayName),
+                        onPressed: () => Navigator.pop(context, app),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      if (replacement == null || !mounted || route?.isCurrent == false) return;
+      final replaced = await apps.replaceAppInCategory(
+        widget.application,
+        replacement,
+        section,
+      );
+      if (!mounted || route?.isCurrent == false) return;
+      if (replaced) {
+        Navigator.of(context).pop(
+          ApplicationInfoPanelResult.replaced(replacement.packageName),
+        );
+      } else {
+        showActionNotice(context, l.appError, error: true);
+      }
+    } catch (_) {
+      if (mounted && route?.isCurrent != false) {
+        showActionNotice(context, l.appError, error: true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _replacingInSection = false);
+        if (route?.isCurrent != false) {
+          _actionNodes[ApplicationInfoAction.replaceInSection]!.requestFocus();
+        }
+      }
+    }
+  }
+
   Widget _buildPanel(BuildContext context) => FutureBuilder<bool>(
     future: _hasCustomBannerFuture,
     builder: (context, snapshot) =>
@@ -691,6 +774,11 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel> {
               ? l.removeFrom(localizedSectionName(category.name, l))
               : null,
         );
+      case ApplicationInfoAction.replaceInSection:
+        if (category == null || category.isAutomatic || category.isAppChannels) {
+          return null;
+        }
+        return tile(() => _replaceInSection(category), busy: _replacingInSection);
       case ApplicationInfoAction.sections:
         return _appSections(l, apps, focusNode);
       case ApplicationInfoAction.open:
@@ -853,4 +941,16 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel> {
   }
 }
 
-enum ApplicationInfoPanelResult { none, reorderApp }
+class ApplicationInfoPanelResult {
+  const ApplicationInfoPanelResult._({
+    this.startReorder = false,
+    this.replacementPackage,
+  });
+  const ApplicationInfoPanelResult.replaced(String packageName)
+    : this._(replacementPackage: packageName);
+
+  static const none = ApplicationInfoPanelResult._();
+  static const reorderApp = ApplicationInfoPanelResult._(startReorder: true);
+  final bool startReorder;
+  final String? replacementPackage;
+}

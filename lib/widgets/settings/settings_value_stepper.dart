@@ -1,27 +1,32 @@
+import 'dart:async';
+
 import 'settings_adjustment_semantics.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'focusable_settings_tile.dart';
 import 'settings_choice_tile.dart';
+import 'settings_arrow_draft.dart';
 import 'settings_slider_tile.dart';
 import 'settings_value_text.dart';
 
 /// One remote focus target; horizontal keys change the value in place.
-class SettingsValueStepper extends StatelessWidget {
+class SettingsValueStepper extends StatefulWidget {
   final String title;
   final Widget? leading;
   final List<dynamic> options;
   final dynamic value;
   final String Function(dynamic) label;
-  final ValueChanged<dynamic> onChanged;
+  final FutureOr<void> Function(dynamic) onChanged;
   final bool autofocus;
   final bool valueBelow;
   final bool enabled;
   final bool useSlider;
   final bool inlineChoices;
   final bool busy;
+  final bool applyOnKeyUp;
   const SettingsValueStepper({
     super.key,
     required this.title,
@@ -36,10 +41,50 @@ class SettingsValueStepper extends StatelessWidget {
     this.busy = false,
     this.useSlider = true,
     this.inlineChoices = false,
+    this.applyOnKeyUp = false,
   });
 
   @override
+  State<SettingsValueStepper> createState() => _SettingsValueStepperState();
+}
+
+class _SettingsValueStepperState extends State<SettingsValueStepper> {
+  final _arrow = SettingsArrowDraft();
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didUpdateWidget(SettingsValueStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.applyOnKeyUp ||
+        !listEquals(oldWidget.options, widget.options)) {
+      _arrow.reset();
+    } else if (!widget.enabled || widget.busy) {
+      _arrow.cancel();
+    } else if (oldWidget.value != widget.value) {
+      _arrow.valueChanged(widget.value, widget.options);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final SettingsValueStepper(
+      :title,
+      :leading,
+      :options,
+      :value,
+      :label,
+      :onChanged,
+      :autofocus,
+      :valueBelow,
+      :enabled,
+      :useSlider,
+      :inlineChoices,
+      :busy,
+      :applyOnKeyUp,
+    ) = widget;
     if (options.isEmpty) return const SizedBox.shrink();
     if (!inlineChoices &&
         !options.every((option) => option == null || option is num)) {
@@ -67,6 +112,7 @@ class SettingsValueStepper extends StatelessWidget {
         enabled: enabled,
         busy: busy,
         autofocus: autofocus,
+        applyOnKeyUp: applyOnKeyUp,
       );
     }
     var index = options.indexOf(value);
@@ -74,19 +120,28 @@ class SettingsValueStepper extends StatelessWidget {
       index = options.indexWhere((option) => option is num);
       for (var i = 1; i < options.length; i++) {
         if (options[i] is! num) continue;
-        if (((options[i] as num) - (value as num)).abs() <
-            ((options[index] as num) - (value as num)).abs()) {
+        if (((options[i] as num) - value).abs() <
+            ((options[index] as num) - value).abs()) {
           index = i;
         }
       }
     }
     index = index.clamp(0, options.length - 1);
-    final canDecrease = enabled && !busy && index > 0;
-    final canIncrease = enabled && !busy && index < options.length - 1;
+    final draftIndex = _arrow.index;
+    final shownIndex = draftIndex ?? index;
+    final shownValue = draftIndex == null ? value : options[draftIndex];
+    final canDecrease = enabled && !busy && shownIndex > 0;
+    final canIncrease = enabled && !busy && shownIndex < options.length - 1;
+    FutureOr<void> apply(int next) => onChanged(options[next]);
     void change(int direction) {
       if (!enabled || busy) return;
-      final next = index + direction;
-      if (next >= 0 && next < options.length) onChanged(options[next]);
+      final next = shownIndex + direction;
+      if (next < 0 || next >= options.length) return;
+      if (applyOnKeyUp) {
+        _arrow.commit(next, refresh: _refresh, apply: apply);
+      } else {
+        apply(next);
+      }
     }
 
     Widget arrow(bool enabled, IconData icon, int direction) => GestureDetector(
@@ -108,13 +163,22 @@ class SettingsValueStepper extends StatelessWidget {
     return SettingsAdjustmentSemantics(
       enabled: enabled && !busy,
       label: title,
-      value: label(value),
-      increasedValue: canIncrease ? label(options[index + 1]) : null,
-      decreasedValue: canDecrease ? label(options[index - 1]) : null,
+      value: label(shownValue),
+      increasedValue: canIncrease ? label(options[shownIndex + 1]) : null,
+      decreasedValue: canDecrease ? label(options[shownIndex - 1]) : null,
       onDecrease: canDecrease ? () => change(-1) : null,
       onIncrease: canIncrease ? () => change(1) : null,
       child: FocusableSettingsTile(
         onKeyEvent: (_, event) {
+          if (applyOnKeyUp) {
+            return _arrow.handle(
+              event,
+              currentIndex: index,
+              optionCount: options.length,
+              refresh: _refresh,
+              apply: apply,
+            );
+          }
           if (enabled &&
               !busy &&
               (event is KeyDownEvent || event is KeyRepeatEvent)) {
@@ -129,8 +193,13 @@ class SettingsValueStepper extends StatelessWidget {
           }
           return KeyEventResult.ignored;
         },
+        onFocusChange: applyOnKeyUp
+            ? (focused) {
+                if (!focused && _arrow.cancel()) _refresh();
+              }
+            : null,
         semanticContainer: false,
-        leading: leading == null ? null : ExcludeSemantics(child: leading!),
+        leading: leading == null ? null : ExcludeSemantics(child: leading),
         autofocus: autofocus,
         enabled: enabled,
         busy: busy,
@@ -145,7 +214,7 @@ class SettingsValueStepper extends StatelessWidget {
                         arrow(canDecrease, Icons.chevron_left, -1),
                         Expanded(
                           child: SettingsValueText(
-                            text: Text(label(value)),
+                            text: Text(label(shownValue)),
                             alignment: TextAlign.start,
                           ),
                         ),
@@ -165,7 +234,7 @@ class SettingsValueStepper extends StatelessWidget {
                     arrow(canDecrease, Icons.chevron_left, -1),
                     Flexible(
                       child: SettingsValueText(
-                        text: Text(label(value)),
+                        text: Text(label(shownValue)),
                         alignment: TextAlign.end,
                       ),
                     ),

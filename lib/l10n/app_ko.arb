@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "앱이 설치되었습니다. 다음에 앱 목록을 새로 고칠 때 각 섹션에서의 위치가 복원됩니다.",
-  "replaceApp": "교체",
+  "replaceApp": "APK로 교체",
+  "replaceInSection": "섹션에서 교체",
   "replaceAppConfirm": "ADB가 {oldApp} 및 해당 데이터를 삭제한 후 {newApp} 앱을 설치합니다. 새 앱은 각 섹션에서 이전 앱의 자리를 차지합니다.",
   "replaceAppInvalid": "이 TV와 호환되며 단독 설치가 가능한 APK를 선택하세요.",
   "replaceAppInstalled": "선택한 앱이 이미 설치되어 있습니다. 다른 APK를 선택하세요.",

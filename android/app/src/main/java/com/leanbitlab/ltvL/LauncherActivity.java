@@ -49,6 +49,11 @@ import java.util.concurrent.Executors;
 
 public class LauncherActivity extends FlutterActivity {
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (RemoteKeyRepeatGuard.INSTANCE.isRepeatAfterRelease(event)) {
+            RemoteInputDiagnostics.observe("discardedRepeat", event, true);
+            return true;
+        }
+        RemoteInputDiagnostics.observe("activity", event, null);
         if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP
                 || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
             // Let ViewRoot's native fallback handle the original DOWN/repeats/UP.
@@ -106,7 +111,8 @@ public class LauncherActivity extends FlutterActivity {
     private WeatherLocationBridge weatherLocationBridge;
     static final String OPEN_ADB_SETTINGS = "open_adb_settings";
     static final String OPEN_ACCESSIBILITY_SETTINGS = "open_accessibility_settings";
-    private String pendingAccessSettings;
+    static final String OPEN_ALL_APPS = "open_all_apps";
+    private Object pendingHomeEvent;
 
     private String takeAccessSettings(Intent intent) {
         for (String destination : new String[] {OPEN_ADB_SETTINGS, OPEN_ACCESSIBILITY_SETTINGS}) {
@@ -118,6 +124,26 @@ public class LauncherActivity extends FlutterActivity {
         return null;
     }
     private EventChannel.EventSink homeSink;
+
+    private void sendHomeEvent(Object event) {
+        if (homeSink != null) homeSink.success(event);
+        else pendingHomeEvent = event;
+    }
+
+    void registerHomeEvents(BinaryMessenger messenger) {
+        if (Intent.ACTION_ALL_APPS.equals(getIntent().getAction())) pendingHomeEvent = OPEN_ALL_APPS;
+        new EventChannel(messenger, "me.efesser.flauncher/event_home").setStreamHandler(new EventChannel.StreamHandler() {
+            public void onListen(Object arguments, EventChannel.EventSink events) {
+                homeSink = events;
+                adbRootWarning();
+                String accessSettings = takeAccessSettings(getIntent());
+                Object event = accessSettings != null ? accessSettings : pendingHomeEvent;
+                pendingHomeEvent = null;
+                if (event != null) events.success(event);
+            }
+            public void onCancel(Object arguments) { homeSink = null; }
+        });
+    }
     private static java.lang.ref.WeakReference<LauncherActivity> panelHost = new java.lang.ref.WeakReference<>(null);
     static void panelClosed() {
         LauncherActivity host = panelHost.get();
@@ -144,7 +170,6 @@ public class LauncherActivity extends FlutterActivity {
         OverlayWidgetAnchors.persist(this);
         super.onStop();
     }
-    private boolean pendingHome;
     private ApplicationCatalog applicationCatalog;
     private LauncherAppsEventStreamHandler appsEvents;
     private NetworkEventStreamHandler networkEvents;
@@ -212,18 +237,18 @@ public class LauncherActivity extends FlutterActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (autoLaunch != null) autoLaunch.onEntry(intent);
+        if (Intent.ACTION_ALL_APPS.equals(intent.getAction())) {
+            sendHomeEvent(OPEN_ALL_APPS);
+            return;
+        }
         String accessSettings = takeAccessSettings(intent);
         if (accessSettings != null) {
-            pendingHome = false;
-            if (homeSink != null) homeSink.success(accessSettings);
-            else pendingAccessSettings = accessSettings;
+            sendHomeEvent(accessSettings);
             return;
         }
         if ((Intent.ACTION_MAIN.equals(intent.getAction()) && intent.hasCategory(Intent.CATEGORY_HOME))
                 || intent.getBooleanExtra("return_home", false)) {
-            pendingAccessSettings = null;
-            if (homeSink != null) homeSink.success(true);
-            else pendingHome = true;
+            sendHomeEvent(true);
         }
     }
     private VpnBridge vpnBridge;
@@ -326,20 +351,7 @@ public class LauncherActivity extends FlutterActivity {
         documentFiles = new DocumentFiles(this, sIoExecutor, legacyStorageAccess);
         wallpaperFolder = new WallpaperFolder(this, sIoExecutor);
         backupFolder = new BackupFolder(this, sIoExecutor, legacyStorageAccess);
-        new EventChannel(messenger, "me.efesser.flauncher/event_home").setStreamHandler(new EventChannel.StreamHandler() {
-            public void onListen(Object arguments, EventChannel.EventSink events) {
-                homeSink = events;
-                adbRootWarning();
-                String accessSettings = takeAccessSettings(getIntent());
-                if (accessSettings == null) accessSettings = pendingAccessSettings;
-                if (accessSettings != null) {
-                    pendingAccessSettings = null;
-                    pendingHome = false;
-                    events.success(accessSettings);
-                } else if (pendingHome) { pendingHome = false; events.success(true); }
-            }
-            public void onCancel(Object arguments) { homeSink = null; }
-        });
+        registerHomeEvents(messenger);
 
         new MethodChannel(messenger, METHOD_CHANNEL).setMethodCallHandler((call, result) -> {
             try {
@@ -348,8 +360,20 @@ public class LauncherActivity extends FlutterActivity {
                 case "getNativeShellDiagnostics" -> result.success(NativeShellDiagnostics.snapshot());
                 case "getQuickPanelWidgetDiagnostics" -> result.success(RemotePanelWindow.lastWidgetDiagnostics());
                 case "clearQuickPanelWidgetDiagnostics" -> { RemotePanelWindow.clearWidgetDiagnostics(); result.success(null); }
-                case "startNativeShellDiagnostics" -> { NativeShellDiagnostics.start(); result.success(true); }
-                case "stopNativeShellDiagnostics" -> { NativeShellDiagnostics.stop(); result.success(true); }
+                case "startNativeShellDiagnostics" -> {
+                    NativeShellDiagnostics.start();
+                    RemoteInputDiagnostics.start(call.arguments());
+                    result.success(true);
+                }
+                case "stopNativeShellDiagnostics" -> {
+                    RemoteInputDiagnostics.stop();
+                    NativeShellDiagnostics.stop();
+                    result.success(true);
+                }
+                case "getRemoteInputDiagnostics" -> result.success(RemoteInputDiagnostics.snapshot());
+                case "getRemoteInputAdbLog" -> ApplicationLoader.load(sIoExecutor, this::runOnUiThread,
+                    () -> RemoteInputDiagnostics.adbLog(getApplicationContext()), result::success,
+                    error -> result.success(Map.of("status", "unavailable")));
                 case "enableBackgroundVideoCompatibility" -> result.success(VideoSurfaceCompatibility.enableAfterFailure(this));
                 case "getVideoPlaybackLog" -> ApplicationLoader.load(sIoExecutor,
                         task -> new Handler(Looper.getMainLooper()).post(task),
@@ -377,7 +401,11 @@ public class LauncherActivity extends FlutterActivity {
                         }
                     });
                 }
-                case "clearNativeShellDiagnostics" -> { NativeShellDiagnostics.clear(); result.success(true); }
+                case "clearNativeShellDiagnostics" -> {
+                    RemoteInputDiagnostics.clear();
+                    NativeShellDiagnostics.clear();
+                    result.success(true);
+                }
                 case "getTvCompatibilityDiagnostics" -> ApplicationLoader.load(sIoExecutor,
                         task -> new Handler(Looper.getMainLooper()).post(task),
                         () -> TvCompatibilityDiagnostics.collect(this, this::isAccessibilityServiceEnabled), result::success,

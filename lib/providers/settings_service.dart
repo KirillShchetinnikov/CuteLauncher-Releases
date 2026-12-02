@@ -255,7 +255,12 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
     await _sharedPreferences.setString('app_icon_pack', package);
     notifyListeners();
   }
-  double get wallpaperBrightness => _sharedPreferences.getDouble('wallpaper_brightness') ?? 1;
+  double get wallpaperBrightnessMax =>
+      backgroundSource == 'landscape' && landscape.motion ? 1.0 : 2.0;
+  double get _storedWallpaperBrightness =>
+      _sharedPreferences.getDouble('wallpaper_brightness') ?? 1.0;
+  double get wallpaperBrightness =>
+      _storedWallpaperBrightness.clamp(0.0, wallpaperBrightnessMax);
   double get wallpaperSaturation => _sharedPreferences.getDouble('wallpaper_saturation') ?? 1;
   double get wallpaperDimming => _sharedPreferences.getDouble('wallpaper_dimming') ?? 1;
 
@@ -267,7 +272,8 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
 
   Future<void> setWallpaperAdjustment(String key, double value) async {
     if (!['wallpaper_brightness', 'wallpaper_saturation', 'wallpaper_dimming'].contains(key) ||
-        !value.isFinite || value < 0 || value > 2) {
+        !value.isFinite || value < 0 || value > 2 ||
+        (key == 'wallpaper_brightness' && value > wallpaperBrightnessMax)) {
       return;
     }
     await _sharedPreferences.setDouble(key, value);
@@ -1063,7 +1069,7 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
       landscapeSettingsKey: landscape.encode(),
       'wallpaper_fit': wallpaperFit,
       'app_icon_pack': appIconPack ?? '',
-      'wallpaper_brightness': wallpaperBrightness,
+      'wallpaper_brightness': _storedWallpaperBrightness,
       'wallpaper_saturation': wallpaperSaturation,
       'wallpaper_dimming': wallpaperDimming,
       _hideHighlightOutlineOnHomescreenKey: _hideHighlightOutlineOnHomescreen,

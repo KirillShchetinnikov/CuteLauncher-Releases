@@ -2,6 +2,25 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.3 — 2026-12-02
+
+### Home screen and apps
+
+- In Favorites and custom sections, use “Replace in section” to swap a tile for another installed app. Both apps stay installed. In manually ordered sections, the new tile takes the previous tile’s place. Replacing an installed app with a file is now called “Replace from APK”.
+- Android’s system “All apps” action opens the corresponding section in CuteLauncher and focuses its first tile. If the section is hidden, it stays visible until you leave it.
+- The selected card stays visible when scrolling feeds quickly with the arrow buttons.
+
+### Settings and remote control
+
+- The Updates page groups the installed version, check status, and actions for an available update in one block.
+- A short arrow press changes a numeric appearance setting by one step, and a short OK press toggles a setting once. Holding an arrow updates the number in the row, and the appearance changes when you release it. The selected number stays visible while saving, and whole numbers no longer display an extra `.0`.
+
+### Wallpapers and weather
+
+- When the TV wakes up, it shows the last weather reading if it was received within the past 12 hours. If the refresh fails, the previous reading is hidden until a refresh succeeds.
+- Clouds and precipitation move more smoothly in the animated realistic landscape. Brightness for this landscape is capped at 100% while animation is enabled.
+- Light and moderate rain in the realistic landscape uses rounded drops with highlights. In downpours and thunderstorms, drops fall faster and straight down, while the wind still moves the clouds.
+
 ## v1.9.0-test.2 — 2026-12-02
 
 ### App replacement

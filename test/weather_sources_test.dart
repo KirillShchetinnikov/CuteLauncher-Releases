@@ -246,13 +246,50 @@ void main() {
     cache['fetchedAt'] = DateTime.now().subtract(const Duration(hours: 2)).toIso8601String();
     await prefs.setString('weather_cache', jsonEncode(cache));
     final offline = WeatherService(channel, preferences: prefs, transport: FakeTransport(() async => throw const WeatherException(WeatherFailure.unavailable)));
+    expect(offline.weatherData?.currentTemp, -4, reason: 'available on the first Home build');
+    expect(offline.hideHomeWeather, isFalse);
     while (!offline.initialized) { await Future<void>.delayed(Duration.zero); }
     expect(offline.weatherData!.location, 'Москва');
     expect(offline.weatherData!.feelsLikeTemp, -9);
     expect(offline.failure, WeatherFailure.unavailable);
     expect(offline.stale, isTrue);
+    expect(offline.hideHomeWeather, isTrue);
     offline.dispose();
+    final retry = Completer<Map<String, dynamic>>();
+    final restarted = WeatherService(channel, preferences: prefs, transport: FakeTransport(() => retry.future));
+    expect(restarted.hideHomeWeather, isTrue, reason: 'restarting must not redisplay a failed observation');
+    retry.complete(payload());
+    while (!restarted.initialized) { await Future<void>.delayed(Duration.zero); }
+    expect(restarted.hideHomeWeather, isFalse);
+    expect(restarted.weatherData?.currentTemp, -4);
+    restarted.dispose();
     await events.close();
+  });
+  test('Home uses receipt time and hides cache from 12 hours until the response arrives', () async {
+    final events = StreamController<dynamic>.broadcast();
+    addTearDown(events.close);
+    final channel = MockFLauncherChannel();
+    when(channel.addWeatherChangedListener(any)).thenAnswer((call) => events.stream.listen(call.positionalArguments[0]));
+    for (final age in [const Duration(hours: 11, minutes: 59), const Duration(hours: 12), const Duration(hours: 25)]) {
+      final configuration = jsonEncode(config.toJson());
+      SharedPreferences.setMockInitialValues({
+        weatherConfigurationKey: configuration,
+        'weather_cache': jsonEncode({
+          'configuration': configuration, 'fetchedAt': DateTime.now().subtract(age).toIso8601String(),
+          'data': {'currentTemp': 9, 'timestamp': 1690000000},
+        }),
+      });
+      final reply = Completer<Map<String, dynamic>>();
+      final service = WeatherService(channel, preferences: await SharedPreferences.getInstance(), transport: FakeTransport(() => reply.future));
+      expect(service.hideHomeWeather, age >= const Duration(hours: 12));
+      await Future<void>.delayed(Duration.zero);
+      expect(service.loading, isTrue);
+      expect(service.hideHomeWeather, age >= const Duration(hours: 12));
+      reply.complete(payload());
+      while (!service.initialized) { await Future<void>.delayed(Duration.zero); }
+      expect(service.hideHomeWeather, isFalse);
+      service.dispose();
+    }
   });
   test('manual refresh bypasses fresh cache and failure backoff but automatic refresh does not', () async {
     final old = DateTime.now().subtract(const Duration(minutes: 10));

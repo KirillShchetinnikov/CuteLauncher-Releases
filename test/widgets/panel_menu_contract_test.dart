@@ -109,6 +109,7 @@ void main() {
         final notifications = MockNotificationsService();
         final apps = MockAppsService();
         final weather = MockWeatherService();
+        when(weather.hideHomeWeather).thenReturn(false);
         when(weather.configuration).thenReturn(const WeatherConfiguration());
         when(weather.loading).thenReturn(false);
         when(weather.stale).thenReturn(false);

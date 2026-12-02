@@ -23,10 +23,12 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
   final ForegroundWork? work;
   StreamSubscription<dynamic>? _subscription;
   Timer? _refreshTimer;
+  Timer? _homeExpiryTimer;
   DateTime? _lastResumeCheck;
   String? _lastJson;
   final SharedPreferences? _preferences;
   final DirectWeatherProvider _direct;
+  final DateTime Function() _now;
   WeatherConfiguration _configuration;
   WeatherFailure? _failure;
   bool _directBusy = false;
@@ -105,12 +107,76 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
   }
 
   DateTime? _fetchedAt;
+  static const _homeCacheAge = Duration(hours: 12);
+  bool _refreshFailed = false;
+  bool get hideHomeWeather {
+    final fetched = _fetchedAt;
+    if (_refreshFailed) return true;
+    if (fetched == null) return _weatherData != null;
+    final age = _now().difference(fetched);
+    return age.isNegative || age >= _homeCacheAge;
+  }
+
+  void _scheduleHomeExpiry() {
+    _homeExpiryTimer?.cancel();
+    final fetched = _fetchedAt;
+    if (!_foreground || fetched == null || hideHomeWeather) return;
+    _homeExpiryTimer = Timer(fetched.add(_homeCacheAge).difference(_now()), notifyListeners);
+  }
+
+  Map<String, dynamic> _readCache() {
+    try {
+      final entry = jsonDecode(_preferences?.getString('weather_cache') ?? '{}');
+      if (entry is Map<String, dynamic> && entry['configuration'] == jsonEncode(_configuration.toJson())) return entry;
+    } catch (_) { /* A damaged cache is replaced by the next success. */ }
+    return {};
+  }
+
+  void _restoreCache() {
+    final cache = _readCache();
+    _refreshFailed = cache['refreshFailed'] == true;
+    final fetched = DateTime.tryParse(cache['fetchedAt']?.toString() ?? '');
+    _fetchedAt = fetched;
+    if (fetched == null) return;
+    final age = _now().difference(fetched);
+    if (age.isNegative || age >= const Duration(hours: 24)) return;
+    try {
+      final data = cache['data'] as Map<String, dynamic>;
+      _weatherData = WeatherData.fromJson(data, referenceTime: fetched);
+      _updatedAt = _requiresForegroundResult || _configuration.source == WeatherSource.breezy
+          ? _observationUpdatedAt(data, fetched) : fetched;
+      if (_configuration.source == WeatherSource.breezy) _lastJson = jsonEncode(data);
+    } catch (_) {
+      _weatherData = null;
+      _fetchedAt = null;
+    }
+    _scheduleHomeExpiry();
+  }
+
+  Future<void> _saveObservation(Map<String, dynamic> data) async {
+    _refreshFailed = false;
+    _scheduleHomeExpiry();
+    await _preferences?.setString('weather_cache', jsonEncode({
+      'configuration': jsonEncode(_configuration.toJson()),
+      'fetchedAt': _fetchedAt?.toIso8601String(), 'data': data,
+    }));
+  }
+
+  Future<void> _hideAfterFailure() async {
+    if (_refreshFailed) return;
+    _refreshFailed = true;
+    _homeExpiryTimer?.cancel();
+    final cache = _readCache();
+    cache['configuration'] = jsonEncode(_configuration.toJson());
+    cache['refreshFailed'] = true;
+    await _preferences?.setString('weather_cache', jsonEncode(cache));
+  }
   WeatherConfiguration get configuration => _configuration;
   WeatherFailure? get failure => _failure;
   bool get loading => _directBusy;
   DateTime? get updatedAt => _updatedAt;
   bool get stale => _updatedAt != null &&
-    (DateTime.now().difference(_updatedAt!) > Duration(minutes: _configuration.intervalMinutes) ||
+    (_now().difference(_updatedAt!) > Duration(minutes: _configuration.intervalMinutes) ||
       (_configuration.source == WeatherSource.customOpenMeteo && _failure == WeatherFailure.unavailable) ||
       (_usesQueuedRefresh && _failure != null));
 
@@ -185,6 +251,8 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     _updatedAt = null;
     _fetchedAt = null;
     _failure = null;
+    _homeExpiryTimer?.cancel();
+    _restoreCache();
     await _readKeyPresence();
     if (value.source != WeatherSource.breezy && !canRefresh) {
       _failure = _configurationFailure(value);
@@ -213,14 +281,23 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
       ? const WeatherConfiguration()
       : WeatherConfiguration.load(preferences.getString(weatherConfigurationKey));
 
-  WeatherService(this._channel, {SharedPreferences? preferences, WeatherTransport? transport, CitySearch? citySearch, this.work})
+  WeatherService(this._channel, {SharedPreferences? preferences, WeatherTransport? transport, CitySearch? citySearch,
+      DateTime Function()? clock, this.work})
       : _preferences = preferences,
+        _now = clock ?? DateTime.now,
         _configuration = _loadConfiguration(preferences),
         _direct = DirectWeatherProvider(transport ?? HttpWeatherTransport(), citySearch: citySearch) {
+    _restoreCache();
     if (!_isTest) {
       WidgetsBinding.instance.addObserver(this);
     }
-    (work?.schedule(this, _init, delay: const Duration(seconds: 1)) ?? _init());
+    // Breezy may have delivered a newer broadcast while the launcher was stopped.
+    // Reading it is local. Network providers stay behind the Home startup queue.
+    if (_configuration.source == WeatherSource.breezy) {
+      unawaited(_init());
+    } else {
+      (work?.schedule(this, _init, delay: const Duration(seconds: 1)) ?? _init());
+    }
   }
 
   WeatherData? get weatherData => _weatherData;
@@ -245,7 +322,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
 
       _subscription = _channel.addWeatherChangedListener((event) {
         if (_configuration.source == WeatherSource.breezy && event is String && event.isNotEmpty) {
-          _processWeatherJson(event);
+          unawaited(_processWeatherJson(event));
         }
       });
       _startPeriodicTimer();
@@ -288,10 +365,13 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
         _lastAttempt = null;
       }
       _foreground = false;
+      _homeExpiryTimer?.cancel();
       _refreshTimer?.cancel();
       _refreshTimer = null;
     } else if (state == AppLifecycleState.resumed) {
       _foreground = true;
+      _scheduleHomeExpiry();
+      if (hideHomeWeather) notifyListeners();
       if (_initialized) {
         (work?.schedule(this, _checkWeatherOnResume, delay: const Duration(seconds: 1), maxAge: const Duration(minutes: 1)) ?? _checkWeatherOnResume());
       }
@@ -300,7 +380,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
   }
 
   Future<void> _checkWeatherOnResume() async {
-    final now = DateTime.now();
+    final now = _now();
     if (_lastResumeCheck != null && now.difference(_lastResumeCheck!).inSeconds < 60) {
       return;
     }
@@ -315,16 +395,22 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
       return;
     }
     final generation = ++_fetchGeneration;
+    final previousJson = _lastJson;
     try {
       final installed = await _channel.isBreezyWeatherInstalled();
       if (isDisposed || generation != _fetchGeneration) return;
       _isBreezyInstalled = installed;
       final latestJson = await _channel.getLatestWeatherData();
-      if (isDisposed || generation != _fetchGeneration) return;
-      if (latestJson != null && latestJson.isNotEmpty) {
-        _processWeatherJson(latestJson);
+      if (isDisposed || generation != _fetchGeneration || _lastJson != previousJson) return;
+      final valid = latestJson != null && latestJson.isNotEmpty && await _processWeatherJson(latestJson);
+      if (!valid && !isDisposed && generation == _fetchGeneration) {
+        await _hideAfterFailure();
+        if (!isDisposed) notifyListeners();
       }
     } catch (e, stack) {
+      if (isDisposed || generation != _fetchGeneration || _lastJson != previousJson) return;
+      await _hideAfterFailure();
+      if (!isDisposed) notifyListeners();
       DiagnosticsStore.instance.recordException('weatherFetch', e, stack);
       developer.log("Failed to fetch latest weather data", error: e, stackTrace: stack);
     }
@@ -337,33 +423,21 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     final requiresForeground = _requiresForegroundResult;
     if (!canRefresh) {
       if (custom) _failure = _configurationFailure(config);
+      if (_weatherData != null) await _hideAfterFailure();
       return;
     }
-    final identity = jsonEncode(config.toJson());
-    if (_weatherData == null) {
-      try {
-        final cache = jsonDecode(_preferences?.getString('weather_cache') ?? '{}') as Map;
-        final date = DateTime.tryParse(cache['fetchedAt'] as String? ?? '');
-        if (cache['configuration'] == identity && date != null && !date.isAfter(DateTime.now()) && DateTime.now().difference(date).inHours < 24) {
-          final data = Map<String, dynamic>.from(cache['data'] as Map);
-          _weatherData = WeatherData.fromJson(data, referenceTime: date);
-          _fetchedAt = date;
-          _updatedAt = requiresForeground ? _observationUpdatedAt(data, date) : date;
-        }
-      } catch (_) {}
-    }
-    if (_fetchedAt != null && DateTime.now().difference(_fetchedAt!).inHours >= 24) {
+    final now = _now();
+    if (_fetchedAt != null && now.difference(_fetchedAt!).inHours >= 24) {
       _weatherData = null;
       _updatedAt = null;
-      _fetchedAt = null;
     }
-    if (!force && _lastAttempt != null && DateTime.now().difference(_lastAttempt!) < const Duration(minutes: 5)) return;
-    if (!force && _fetchedAt != null && DateTime.now().difference(_fetchedAt!) < Duration(minutes: config.intervalMinutes)) return;
+    if (!force && _lastAttempt != null && now.difference(_lastAttempt!) < const Duration(minutes: 5)) return;
+    if (!force && !hideHomeWeather && _fetchedAt != null && now.difference(_fetchedAt!) < Duration(minutes: config.intervalMinutes)) return;
     final generation = ++_fetchGeneration;
     bool isCurrent() => !isDisposed && generation == _fetchGeneration &&
         (!requiresForeground || _foreground);
     _directBusy = true;
-    _lastAttempt = DateTime.now();
+    _lastAttempt = now;
     notifyListeners();
     try {
       String? key;
@@ -377,20 +451,22 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
         forecastDays: custom ? TileAppearance.decode(_preferences?.getString(tileAppearanceKey)).forecastDays : 5,
         isCurrent: config.source == WeatherSource.auto || config.source == WeatherSource.wttrIn ? isCurrent : null);
       if (!isCurrent()) return;
-      final fetched = DateTime.now();
+      final fetched = _now();
       _acceptObservation(WeatherData.fromJson(data, referenceTime: fetched),
           requiresForeground ? _observationUpdatedAt(data, fetched) : fetched);
       _fetchedAt = fetched;
       _failure = null;
-      await _preferences?.setString('weather_cache', jsonEncode({'configuration': identity, 'fetchedAt': fetched.toIso8601String(), 'data': data}));
+      await _saveObservation(data);
     } on WeatherException catch (error, stack) {
       if (!isCurrent()) return;
       DiagnosticsStore.instance.recordException('weatherFetch', error, stack, reason: 'weather_${error.failure.name}');
       _failure = error.failure;
+      await _hideAfterFailure();
     } catch (error, stack) {
       if (!isCurrent()) return;
       DiagnosticsStore.instance.recordException('weatherFetch', custom ? const WeatherException(WeatherFailure.unavailable) : error, stack);
       _failure = WeatherFailure.unavailable;
+      await _hideAfterFailure();
     } finally {
       _directBusy = false;
       final force = _forceNextServerFetch && _configuration.source == WeatherSource.customOpenMeteo;
@@ -408,21 +484,31 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
       (timestamp is int ? DateTime.fromMillisecondsSinceEpoch(timestamp * 1000, isUtc: true) : fetched);
   }
 
-  void _processWeatherJson(String jsonString) {
-    if (isDisposed) return;
+  Future<bool> _processWeatherJson(String jsonString) async {
+    if (isDisposed) return false;
     if (jsonString == _lastJson && _weatherData != null) {
-      return;
+      return true;
     }
     try {
-      final next = WeatherData.fromJsonString(jsonString);
-      final timestamp = next.timestamp;
-      _acceptObservation(next, timestamp == null ? DateTime.now()
+      final data = jsonDecode(jsonString) as Map<String, dynamic>;
+      final timestamp = data['timestamp'] as int?;
+      final receivedAt = data['receivedAt'] as int?;
+      final fetched = receivedAt != null ? DateTime.fromMillisecondsSinceEpoch(receivedAt)
+          : timestamp == null ? null : DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+      if (_refreshFailed && _fetchedAt != null && (fetched == null || !fetched.isAfter(_fetchedAt!))) return true;
+      final next = WeatherData.fromJson(data, referenceTime: fetched);
+      _fetchedAt = fetched;
+      _acceptObservation(next, timestamp == null ? (fetched ?? _now())
           : DateTime.fromMillisecondsSinceEpoch(timestamp * 1000));
       _lastJson = jsonString;
+      final saved = _saveObservation(data);
       notifyListeners();
+      await saved;
+      return true;
     } catch (e, stack) {
       DiagnosticsStore.instance.recordException('weatherParse', e, stack);
       developer.log("Failed to parse weather JSON", error: e, stackTrace: stack);
+      return false;
     }
   }
 
@@ -458,6 +544,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
       WidgetsBinding.instance.removeObserver(this);
     }
     _refreshTimer?.cancel();
+    _homeExpiryTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
   }

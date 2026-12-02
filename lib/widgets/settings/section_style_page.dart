@@ -12,6 +12,7 @@ import '../rounded_switch_list_tile.dart';
 import '../section_heading_icon.dart';
 import 'settings_page_layout.dart';
 import 'settings_value_stepper.dart';
+import 'settings_value_text.dart';
 import 'settings_choice_tile.dart';
 import 'settings_choice_dialog.dart';
 import 'home_style_setting.dart';
@@ -33,13 +34,9 @@ class SectionStylePage extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final s = context.watch<AppearanceService>();
     final a = categoryId == null ? s.appearance : s.tilesFor(categoryId);
-    void set(String k, dynamic v) {
-      if (categoryId == null) {
-        s.set(k, v);
-      } else {
-        s.setCategoryTile(categoryId, k, v);
-      }
-    }
+    Future<void> set(String k, dynamic v) => categoryId == null
+        ? s.set(k, v)
+        : s.setCategoryTile(categoryId, k, v);
 
     Widget inherited(String k, Widget Function(bool) builder) =>
         HomeStyleSetting(categoryId: categoryId, field: k, builder: builder);
@@ -56,13 +53,14 @@ class SectionStylePage extends StatelessWidget {
         inherited(
           k,
           (enabled) => SettingsValueStepper(
+            applyOnKeyUp: true,
             enabled: enabled,
             title: title,
             value: value,
             options: options,
             label: (v) => k == 'inactiveOpacity' || k == 'sectionOpacity'
                 ? '${((1 - (v as num)) * 100).round()}%'
-                : '$v',
+                : formatSettingsNumber(v as num),
             onChanged: (v) => set(k, v),
           ),
         );
@@ -86,6 +84,7 @@ class SectionStylePage extends StatelessWidget {
             ),
             if (a.anchored)
               SettingsValueStepper(
+                applyOnKeyUp: true,
                 title: l.homeSectionPosition,
                 value: a.sectionPosition,
                 options: [for (var n = 0; n <= 14; n++) n / 20],
@@ -95,10 +94,11 @@ class SectionStylePage extends StatelessWidget {
           ],
           if (categoryId != null)
             SettingsValueStepper(
+              applyOnKeyUp: true,
               title: l.categoryPadding,
               value: a.number('sectionPadding') ?? 0,
               options: [for (var n = 0; n <= 64; n += 4) n],
-              label: (v) => '$v',
+              label: (v) => formatSettingsNumber(v as num),
               onChanged: (v) => set('sectionPadding', v),
             ),
           if (categoryId == null)

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flauncher/models/weather_data.dart';
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flutter/widgets.dart';
@@ -50,6 +51,41 @@ void main() {
   });
 
   group('WeatherService', () {
+    test('Breezy receipt expires during sleep and replay cannot undo a failed refresh', () async {
+      var now = DateTime.utc(2026, 12, 2);
+      String receipt(int temperature) => jsonEncode({
+        'currentTemp': temperature, 'receivedAt': now.millisecondsSinceEpoch,
+      });
+      final initial = receipt(8);
+      when(mockChannel.getLatestWeatherData()).thenAnswer((_) async => initial);
+      final service = WeatherService(mockChannel, clock: () => now);
+      addTearDown(service.dispose);
+      await pumpEventQueue();
+      expect(service.hideHomeWeather, isFalse);
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
+      now = now.add(const Duration(hours: 12));
+      final pending = Completer<String?>();
+      when(mockChannel.getLatestWeatherData()).thenAnswer((_) => pending.future);
+      service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      expect(service.hideHomeWeather, isTrue);
+      pending.complete(receipt(9));
+      await pumpEventQueue();
+      expect(service.hideHomeWeather, isFalse);
+      expect(service.weatherData?.currentTemp, 9);
+
+      final last = receipt(9);
+      when(mockChannel.getLatestWeatherData()).thenAnswer((_) async => null);
+      await service.refresh();
+      expect(service.hideHomeWeather, isTrue);
+      weatherStreamController.add(last);
+      await pumpEventQueue();
+      expect(service.hideHomeWeather, isTrue);
+      now = now.add(const Duration(minutes: 1));
+      weatherStreamController.add(receipt(11));
+      await pumpEventQueue();
+      expect(service.hideHomeWeather, isFalse);
+      expect(service.weatherData?.currentTemp, 11);
+    });
     test('only a nearby rain-to-clearing observation starts a rainbow', () async {
       final service = WeatherService(mockChannel);
       addTearDown(service.dispose);

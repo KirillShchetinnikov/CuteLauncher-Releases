@@ -107,4 +107,25 @@ void main() {
     expect(streak.dy, greaterThan(0));
     expect(motion.dx * streak.dy - motion.dy * streak.dx, closeTo(0, .00001));
   });
+
+  test('rain starts at irregular intervals and falls at different speeds', () {
+    const size = Size(1920, 1080);
+    final starts = [
+      for (var i = 0; i < 44; i++) landscapeRainPosition(i, 0, size),
+    ];
+    final heights = starts.map((p) => p.dy).toList()..sort();
+    final gaps = {
+      for (var i = 1; i < heights.length; i++)
+        (heights[i] - heights[i - 1]).round(),
+    };
+    final speeds = {
+      for (var i = 0; i < starts.length; i++)
+        ((landscapeRainPosition(i, .1, size).dy - starts[i].dy) %
+                size.height *
+                10)
+            .round(),
+    };
+    expect(gaps.length, greaterThan(8));
+    expect(speeds.length, greaterThan(8));
+  });
 }

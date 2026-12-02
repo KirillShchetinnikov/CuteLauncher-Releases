@@ -101,7 +101,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
       'networkSpeed': _networkSpeedFocusNode, 'remoteBattery': _remoteBatteryFocusNode, 'system': _systemFocusNode, 'traffic': _trafficFocusNode, 'vpn': _vpnFocusNode, 'sleepTimer': _sleepTimerFocusNode, 'nightMode': _nightModeFocusNode, 'weather': _weatherFocusNode, 'date': _dateFocusNode, 'time': _clockFocusNode, PanelLayout.informationGroup: _dateFocusNode};
     final layout = widget.remotePanel?.layout ??
         (context.read<AppearanceService?>()?.appearance ?? const TileAppearance()).panelLayout;
-    final composition = InformationPanelComposition(context.read<AppearanceService?>()?.appearance ?? const TileAppearance(), context.read<SettingsService>(), remote: widget.remotePanel);
+    final composition = _informationComposition();
     final (left, right) = layout.displayOrders(composition.combined, excluded: composition.excluded);
     for (final id in [...left, ...right]) {
       final node = nodes[id];
@@ -256,7 +256,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
           anchor: anchor,
           initialAction: action,
           resolveAction: () {
-            final composition = InformationPanelComposition(context.read<AppearanceService?>()?.appearance ?? const TileAppearance(), context.read<SettingsService>(), remote: widget.remotePanel);
+            final composition = _informationComposition();
             final id = node == _weatherFocusNode ? 'weather' : node == _clockFocusNode ? 'time' : 'date';
             if (composition.combined) return composition.action;
             if (!composition.members.contains(id)) return null;
@@ -444,12 +444,23 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
     }
   }
 
+  InformationPanelComposition _informationComposition({bool listen = false}) {
+    final appearance = context.read<AppearanceService?>()?.appearance ?? const TileAppearance();
+    final composition = InformationPanelComposition(appearance, context.read<SettingsService>(), remote: widget.remotePanel);
+    if (widget.remotePanel == null && composition.members.contains('weather')) {
+      final hidden = listen ? context.select<WeatherService, bool>((s) => s.hideHomeWeather)
+          : context.read<WeatherService>().hideHomeWeather;
+      if (hidden) composition.members.remove('weather');
+    }
+    return composition;
+  }
+
   @override
   Widget build(BuildContext context) {
     final homeAppearance = context.watch<AppearanceService?>()?.appearance ?? const TileAppearance();
     final appearance = widget.remotePanel?.appearanceFor(homeAppearance) ?? homeAppearance;
     final settings = context.watch<SettingsService>();
-    final composition = InformationPanelComposition(homeAppearance, settings, remote: widget.remotePanel);
+    final composition = _informationComposition(listen: true);
     final informationText = homeAppearance.informationStyle.textStyle(appearance.panelTextStyleFor(Localizations.localeOf(context)), locale: Localizations.localeOf(context));
     final showInputs = widget.remotePanel?.visible('inputs') ?? settings.showInputsWidgetInStatusBar;
     final inputsVisible = showInputs && (_activeWidget == 'inputs' ||

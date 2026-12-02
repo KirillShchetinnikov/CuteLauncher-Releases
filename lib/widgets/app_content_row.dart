@@ -29,7 +29,6 @@ import 'app_card_keys.dart';
 import 'category_focus.dart';
 import 'content_card_label.dart';
 import 'focus_keyboard_listener.dart';
-import 'home_scroll_motion.dart';
 import 'tile_paint_layer.dart';
 import 'tile_artwork.dart';
 import 'tile_theme_outline.dart';
@@ -310,35 +309,35 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
     return _select(widget.programs[index].id.toString());
   }
 
-  double _offsetToReveal(ScrollPosition position, int index) {
+  void _revealCard(int index) {
+    final scroll = _focus!.scrollController;
+    if (!scroll.hasClients || !scroll.position.hasContentDimensions) return;
+    final position = scroll.position;
     final start = index * _extent;
     final end = start + _extent - widget.style.horizontalGap;
-    final offset = position.pixels;
-    if (start < offset) return start;
-    if (end > offset + position.viewportDimension) {
-      return end - position.viewportDimension;
+    var offset = position.pixels;
+    if (start < offset) {
+      offset = start;
+    } else if (end > offset + position.viewportDimension) {
+      offset = end - position.viewportDimension;
     }
-    return offset;
+    offset = offset.clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (offset != position.pixels || position.isScrollingNotifier.value) {
+      position.jumpTo(offset);
+    }
   }
 
   void _revealSelection() {
     _schedulePreload();
     final focus = _focus!;
-    final scroll = focus.scrollController;
-    if (!scroll.hasClients || ModalRoute.of(context)?.isCurrent == false) {
-      return;
-    }
-    final position = scroll.position;
-    if (!position.hasContentDimensions) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     final index = widget.programs.indexWhere(
       (program) => program.id.toString() == focus.selected.value,
     );
-    if (index >= 0) {
-      revealHomeOffset(context, position, _offsetToReveal(position, index));
-    }
+    if (index >= 0) _revealCard(index);
   }
 
-  Future<bool> _select(String id, {bool byArrow = false}) async {
+  Future<bool> _select(String id) async {
     final request = ++_request;
     if (widget.focusLoading && id == ContentPreviewRow.loadingFocusKey) {
       return _focus?.focusMounted(id) ?? false;
@@ -349,20 +348,9 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
     if (index < 0 || focus == null) return false;
     final materializing = !focus.hasMountedPackage(id);
     if (materializing) setState(() => _pending = id);
-    final scroll = focus.scrollController;
-    // Home and section entry can restore a distant card immediately. An arrow
-    // lets the requested card mount first, then the focus change scrolls to it.
-    if (!byArrow && scroll.hasClients && scroll.position.hasContentDimensions) {
-      final position = scroll.position;
-      final offset = _offsetToReveal(
-        position,
-        index,
-      ).clamp(position.minScrollExtent, position.maxScrollExtent);
-      if ((offset - position.pixels).abs() > .5 ||
-          position.isScrollingNotifier.value) {
-        position.jumpTo(offset);
-      }
-    }
+    // Reveal before transferring focus so even consecutive D-pad repeats paint
+    // the selected card at the visible edge in their first frame.
+    _revealCard(index);
     if (!materializing) {
       if (_pending != null) setState(() => _pending = null);
       final alreadyFocused = focus.hasFocus && focus.lastPackage == id;
@@ -403,7 +391,7 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
         (Directionality.of(context) == TextDirection.rtl);
     final target = index + (forward ? 1 : -1);
     if (target >= 0 && target < widget.programs.length) {
-      _select(widget.programs[target].id.toString(), byArrow: true);
+      _select(widget.programs[target].id.toString());
     }
     return true;
   }

@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "应用已安装。下次刷新应用列表时将恢复它在各分区中的位置。",
-  "replaceApp": "替换",
+  "replaceApp": "通过 APK 替换",
+  "replaceInSection": "在此分区替换",
   "replaceAppConfirm": "ADB 将移除 {oldApp} 及其数据，然后安装 {newApp}。新应用将占据旧应用在各分区中的位置。",
   "replaceAppInvalid": "请选择与此电视兼容的独立 APK。",
   "replaceAppInstalled": "所选应用已安装。请选择其他 APK。",

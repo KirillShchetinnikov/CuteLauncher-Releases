@@ -1333,7 +1333,7 @@ void main() {
   });
 
   for (final locale in [const Locale('en'), const Locale('ar')]) {
-    testWidgets('feed arrows scroll smoothly and follow repeats ${locale.languageCode}', (tester) async {
+    testWidgets('feed arrows keep the focused card visible on every repeat ${locale.languageCode}', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final appearance = AppearanceService(prefs);
@@ -1370,57 +1370,41 @@ void main() {
       final rtl = locale.languageCode == 'ar';
       final forward = rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
       final backward = rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
-      final start = scroll.pixels;
-      var index = 0;
-      for (; index < 5 && !scroll.isScrollingNotifier.value; index++) {
-        await tester.sendKeyEvent(forward);
-        await tester.pump();
-        expect(scroll.pixels, start);
-      }
-      expect(scroll.isScrollingNotifier.value, isTrue);
-      expect(focus.lastPackage, (100 + index).toString());
-
-      await tester.pump(const Duration(milliseconds: 80));
-      final intermediate = scroll.pixels;
-      expect(intermediate, greaterThan(start));
-      await tester.sendKeyEvent(backward);
-      await tester.pumpAndSettle();
-      expect(scroll.pixels, closeTo(intermediate, .5));
-      index--;
-      expect(focus.lastPackage, (100 + index).toString());
-
-      await tester.sendKeyDownEvent(forward);
-      await tester.pump();
-      for (var repeat = 0; repeat < 4; repeat++) {
-        await tester.sendKeyRepeatEvent(forward);
-        await tester.pump(const Duration(milliseconds: 30));
-      }
-      await tester.sendKeyUpEvent(forward);
-      await tester.pumpAndSettle();
-      expect(focus.lastPackage, (105 + index).toString());
-      expect(scroll.pixels, greaterThan(intermediate));
-      final selected = find.descendant(
-        of: row,
-        matching: find.byWidgetPredicate((w) =>
-            w is InkWell && w.focusNode?.hasPrimaryFocus == true),
-      );
       final viewport = tester.getRect(find.descendant(
-        of: row,
-        matching: find.byType(Scrollable),
+        of: row, matching: find.byType(Scrollable),
       ));
-      expect(tester.getRect(selected).left, greaterThanOrEqualTo(viewport.left - .01));
-      expect(tester.getRect(selected).right, lessThanOrEqualTo(viewport.right + .01));
-
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await tester.pumpAndSettle();
-      final before = scroll.pixels;
-      await tester.sendKeyEvent(forward);
-      await tester.pump();
-      expect(focus.lastPackage, (106 + index).toString());
-      expect(scroll.pixels, greaterThan(before));
-      expect(scroll.isScrollingNotifier.value, isFalse);
+      var index = 0;
+      for (final key in [forward, backward]) {
+        final step = key == forward ? 1 : -1;
+        var edgeSteps = 0;
+        for (var press = 0; press < 13; press++) {
+          final before = scroll.pixels;
+          if (press == 0) {
+            await tester.sendKeyDownEvent(key);
+          } else {
+            await tester.sendKeyRepeatEvent(key);
+          }
+          index = (index + step).clamp(0, 11);
+          await tester.pump(const Duration(milliseconds: 16));
+          final id = (100 + index).toString();
+          expect(focus.nodeFor(id)?.hasPrimaryFocus, isTrue);
+          final card = tester.getRect(find.byWidgetPredicate(
+            (w) => w is ContentPreviewCard && w.program.id.toString() == id,
+          ));
+          expect(card.left, greaterThanOrEqualTo(viewport.left - .01));
+          expect(card.right, lessThanOrEqualTo(viewport.right + .01));
+          if ((scroll.pixels - before).abs() > .5) {
+            edgeSteps++;
+            if (key == LogicalKeyboardKey.arrowRight) {
+              expect(card.right, closeTo(viewport.right, .01));
+            } else {
+              expect(card.left, closeTo(viewport.left, .01));
+            }
+          }
+        }
+        expect(edgeSteps, greaterThan(1));
+        await tester.sendKeyUpEvent(key);
+      }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -1470,6 +1454,83 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       feeds.dispose(); settings.dispose(); appearance.dispose();
       await channel.events.close();
+    });
+  }
+
+  for (final (hidden, loading) in [(false, false), (true, true)]) {
+    testWidgets('ALL_APPS focuses the renamed section (hidden=$hidden, loading=$loading)', (tester) async {
+      const channel = 'me.efesser.flauncher/event_home';
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(const MethodChannel(channel), (_) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(const MethodChannel(channel), null));
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final settings = SettingsService(prefs);
+      final appearance = AppearanceService(prefs);
+      addTearDown(settings.dispose);
+      addTearDown(appearance.dispose);
+      await appearance.set('focusPulse', false);
+      await settings.setBackButtonAction(BACK_BUTTON_ACTION_CLOCK);
+
+      final favorites = Category(id: 80, name: 'Favorites', type: CategoryType.row)
+        ..applications.add(fakeApp(packageName: 'favorite.app'));
+      final allApps = Category(id: 81, name: 'Renamed apps', visible: !hidden)
+        ..systemKey = 'all_apps'
+        ..applications.addAll([fakeApp(packageName: 'all.first'), fakeApp(packageName: 'all.second')]);
+      final apps = mkAppService() as MockAppsService;
+      final listeners = <VoidCallback>{};
+      when(apps.addListener(any)).thenAnswer((call) {
+        listeners.add(call.positionalArguments.single as VoidCallback);
+      });
+      when(apps.isDefaultLauncher()).thenAnswer((_) async => true);
+      when(apps.initialized).thenReturn(!loading);
+      when(apps.launcherSections).thenReturn([favorites, allApps]);
+      await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings,
+        appearance: appearance, pixelRatio: 2, useLauncherApp: true, initialPump: Duration.zero);
+
+      Future<void> sendHomeEvent(Object event) async {
+        await messenger.handlePlatformMessage(channel,
+          const StandardMethodCodec().encodeSuccessEnvelope(event), (_) {});
+        await tester.pumpAndSettle();
+      }
+
+      await sendHomeEvent('open_all_apps');
+      if (loading) {
+        expect(getFocusNodeForApp(tester, 'all.first'), isNull);
+        when(apps.initialized).thenReturn(true);
+        for (final listener in listeners.toList()) { listener(); }
+        await tester.pumpAndSettle();
+      }
+      expect(isAppCardFocused(tester, 'all.first'), isTrue);
+      final viewport = tester.getRect(find.byType(SingleChildScrollView).first);
+      expect(viewport.contains(getFocusNodeForApp(tester, 'all.first')!.rect.center), isTrue);
+      expect(allApps.visible, !hidden);
+      if (hidden) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(getFocusNodeForApp(tester, 'all.first'), isNull);
+        expect(isAppCardFocused(tester, 'favorite.app'), isTrue);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(FocusAwareAppBar), findsNothing);
+        await sendHomeEvent('open_all_apps');
+        expect(isAppCardFocused(tester, 'all.first'), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(getFocusNodeForApp(tester, 'all.first'), isNull);
+        expect(find.byType(FocusAwareAppBar), findsOneWidget);
+
+        await sendHomeEvent('open_all_apps');
+        expect(isAppCardFocused(tester, 'all.first'), isTrue);
+      }
+      await sendHomeEvent(true);
+      expect(isAppCardFocused(tester, 'all.first'), isFalse);
+      expect(getFocusNodeForApp(tester, 'all.first') == null, hidden);
+      expect(allApps.visible, !hidden);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     });
   }
 
@@ -4421,6 +4482,9 @@ void main() {
 
 SettingsService mkSettingsService() {
   final settingsService = MockSettingsService();
+  when(settingsService.appChannelName(any)).thenReturn(null);
+  when(settingsService.appNameInFeedTitleOverride(any)).thenReturn(null);
+  when(settingsService.showAppNameInFeedTitles).thenReturn(true);
   when(settingsService.appIconPack).thenReturn(null);
   when(settingsService.storedApplicationInfoConfiguration).thenReturn(null);
   when(settingsService.screenshotScene).thenReturn(null);
@@ -4514,6 +4578,7 @@ WatchNextService mkWatchNextService() {
 
 WeatherService mkWeatherService() {
   final weatherService = MockWeatherService();
+  when(weatherService.hideHomeWeather).thenReturn(false);
   when(weatherService.initialized).thenReturn(true);
   when(weatherService.loading).thenReturn(false);
   when(weatherService.stale).thenReturn(false);

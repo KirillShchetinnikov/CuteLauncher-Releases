@@ -737,10 +737,11 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
     }
     List<LauncherSpacer> spacers = await spacersFuture;
 
-    // The database snapshot can predate a rename or launch during a catalog read.
+    // The database snapshot can predate an app or membership edit.
     while (appDataRevision != _appDataRevision && !isDisposed) {
       appDataRevision = _appDataRevision;
       appsFromDatabase = await _database.getApplications();
+      appsCategories = await _database.getAppsCategories();
     }
 
     if (isDisposed) return;
@@ -1242,6 +1243,62 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
 
       notifyListeners();
     }
+  }
+
+  Future<bool> replaceAppInCategory(
+    App source,
+    App replacement,
+    Category category,
+  ) async {
+    final actual = _categoriesById[category.id];
+    final target = _applications[replacement.packageName];
+    if (actual == null ||
+        actual.isAutomatic ||
+        actual.isAppChannels ||
+        target == null ||
+        target.packageName == source.packageName ||
+        !target.isLaunchable ||
+        target.hidden ||
+        !_showTile(target)) {
+      return false;
+    }
+
+    final order = await _database.transaction(() async {
+      final links = _database.appsCategories;
+      final oldLink = await (_database.select(links)..where((row) =>
+        row.categoryId.equals(category.id) &
+        row.appPackageName.equals(source.packageName),
+      )).getSingleOrNull();
+      if (oldLink == null) return null;
+      await _database.replaceAppsCategories([
+        AppsCategoriesCompanion.insert(
+          categoryId: category.id,
+          appPackageName: target.packageName,
+          order: oldLink.order,
+        ),
+      ]);
+      await _database.deleteAppCategory(category.id, source.packageName);
+      return oldLink.order;
+    });
+    if (order == null) return false;
+
+    _appDataRevision++;
+    final current = _categoriesById[category.id];
+    final currentTarget = _applications[target.packageName];
+    source.categoryOrders.remove(category.id);
+    _applications[source.packageName]?.categoryOrders.remove(category.id);
+    if (current != null && !isDisposed) {
+      current.applications.removeWhere((app) =>
+        app.packageName == source.packageName || app.packageName == target.packageName,
+      );
+      if (currentTarget != null) {
+        currentTarget.categoryOrders[category.id] = order;
+        current.applications.add(currentTarget);
+      }
+      sortCategory(current);
+      notifyListeners();
+    }
+    return true;
   }
 
   /// Refresh a computed category without changing manual memberships.

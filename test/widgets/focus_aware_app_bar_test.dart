@@ -97,6 +97,7 @@ void main() {
     mockTvInputsService = MockTvInputsService();
     mockNotificationsService = MockNotificationsService();
     mockWeatherService = MockWeatherService();
+    when(mockWeatherService.hideHomeWeather).thenReturn(false);
     when(mockWeatherService.stale).thenReturn(false);
     when(mockWeatherService.initialized).thenReturn(true);
 
@@ -383,6 +384,12 @@ void main() {
       expect(find.text('17°C'), expected);
       expect(find.text('Daily: 1.00 KB', findRichText: true), expected);
       expect(bar.dateFocusNode.hasPrimaryFocus, isTrue);
+      when(mockWeatherService.hideHomeWeather).thenReturn(true);
+      for (final listener in listeners.toList()) { listener(); }
+      await tester.pumpAndSettle();
+      expect(find.byType(WeatherGlyph), findsNothing);
+      expect(find.text('17°C'), findsNothing);
+      expect(bar.dateFocusNode.hasPrimaryFocus, isTrue);
     });
   }
 
@@ -588,6 +595,12 @@ void main() {
 
   testWidgets('combined information replaces existing slots and switching back restores them', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    when(mockSettingsService.showWeatherInStatusBar).thenReturn(true);
+    final hidden = ValueNotifier(false);
+    addTearDown(hidden.dispose);
+    when(mockWeatherService.hideHomeWeather).thenAnswer((_) => hidden.value);
+    when(mockWeatherService.addListener(any)).thenAnswer((call) => hidden.addListener(call.positionalArguments.single as VoidCallback));
+    when(mockWeatherService.removeListener(any)).thenAnswer((call) => hidden.removeListener(call.positionalArguments.single as VoidCallback));
     final appearance = AppearanceService(await SharedPreferences.getInstance());
     addTearDown(appearance.dispose);
     await appearance.setPanelOrder(['settings', 'date'], ['time', 'weather']);
@@ -601,8 +614,15 @@ void main() {
     ], child: createWidgetUnderTest()));
     await tester.pumpAndSettle();
     expect(find.byType(CombinedInformation), findsOneWidget);
+    expect(tester.widget<CombinedInformation>(find.byType(CombinedInformation)).showWeather, isTrue);
+    hidden.value = true;
+    await tester.pumpAndSettle();
+    expect(tester.widget<CombinedInformation>(find.byType(CombinedInformation)).showWeather, isFalse);
     expect(find.byKey(const Key('statusbar_date')), findsOneWidget);
     expect(find.byKey(const Key('statusbar_clock')), findsOneWidget);
+    hidden.value = false;
+    await tester.pumpAndSettle();
+    expect(tester.widget<CombinedInformation>(find.byType(CombinedInformation)).showWeather, isTrue);
     expect(appearance.appearance.panelLayout.left, contains('date'));
     await appearance.set('panelInformationPlacement', 'background');
     await tester.pumpAndSettle();

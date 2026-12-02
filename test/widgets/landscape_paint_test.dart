@@ -69,6 +69,75 @@ void main() {
       }
     }
   });
+  testWidgets(
+    'downpour uses smaller pointed drops and falls vertically at 195 dp/s before per-drop variation',
+    (tester) async {
+      const size = Size(960, 540);
+      final frame = ValueNotifier<double>(0);
+      addTearDown(frame.dispose);
+      ({ui.Image image, Float32List transforms}) sample(int code, double time) {
+        frame.value = time;
+        final canvas = TestRecordingCanvas();
+        LandscapeEffectsPainter(
+          const LandscapeConfiguration(motion: true, clouds: false),
+          LandscapeWeather.rain,
+          LandscapePhase.day,
+          frame,
+          detail: (code: code, wind: 18),
+        ).paint(canvas, size);
+        final args = canvas.invocations
+            .map((c) => c.invocation)
+            .singleWhere((c) => c.memberName == #drawRawAtlas)
+            .positionalArguments;
+        return (image: args[0] as ui.Image, transforms: args[1] as Float32List);
+      }
+
+      final light = sample(500, 0), heavy = sample(502, 0);
+      final nextLight = sample(500, .1), nextHeavy = sample(502, .1);
+      expect(light.transforms.length, 44 * 4);
+      expect(heavy.transforms.length, 145 * 4);
+      for (var i = 0; i < light.transforms.length; i += 4) {
+        final c = light.transforms[i], s = light.transforms[i + 1];
+        expect(
+          heavy.transforms[i] / math.sqrt(c * c + s * s),
+          closeTo(14 / 18, .00001),
+        );
+        expect(heavy.transforms[i + 1], 0);
+        expect(nextHeavy.transforms[i + 2], heavy.transforms[i + 2]);
+        final dy =
+            (nextHeavy.transforms[i + 3] - heavy.transforms[i + 3]) %
+            size.height;
+        final lightDy =
+            (nextLight.transforms[i + 3] - light.transforms[i + 3]) %
+            size.height;
+        expect(dy / lightDy, closeTo(195 / 70, .0001));
+      }
+      final pearl = (await tester.runAsync(() => pixels(light.image)))!;
+      final pointed = (await tester.runAsync(() => pixels(heavy.image)))!;
+      int alpha(Uint8List rgba, int x, int y) => rgba[(y * 32 + x) * 4 + 3];
+      expect(alpha(pearl, 16, 7), 0);
+      expect(alpha(pointed, 16, 7), greaterThan(0));
+      expect(alpha(pearl, 16, 16), greaterThan(100));
+    },
+  );
+  test('maximum dimming keeps TV rain in one atlas draw without a fullscreen layer', () {
+    final frame = ValueNotifier<double>(1);
+    addTearDown(frame.dispose);
+    for (final code in [500, 502]) {
+      final canvas = TestRecordingCanvas();
+      LandscapeEffectsPainter(
+        const LandscapeConfiguration(motion: true, clouds: false),
+        LandscapeWeather.rain,
+        LandscapePhase.day,
+        frame,
+        detail: (code: code, wind: 18),
+        colors: const LandscapeEffectsColors(brightness: 1, saturation: 1, dimming: 2),
+      ).paint(canvas, const Size(960, 540));
+      final calls = canvas.invocations.map((call) => call.invocation.memberName);
+      expect(calls.where((method) => method == #drawRawAtlas), hasLength(1));
+      expect(calls, isNot(contains(#saveLayer)));
+    }
+  });
   test('snow and sleet particles keep their own positions and fall speeds', () {
     const size = Size(960, 540);
     final frame = ValueNotifier<double>(0);
@@ -560,7 +629,7 @@ void main() {
   );
 
   testWidgets(
-    'normal rain has visible light streaks and dark edges, and obeys the precipitation switch',
+    'normal rain has visible drops on light and dark backgrounds, and obeys the precipitation switch',
     (tester) async {
       final frame = ValueNotifier<double>(0);
       addTearDown(frame.dispose);
@@ -584,7 +653,7 @@ void main() {
             if (data[i] - base > 20) light++;
             if (base - data[i] > 20) dark++;
           }
-          expect(changed, inExclusiveRange(1000, 2500));
+          expect(changed, inExclusiveRange(3000, 8000));
           if (base > 200) {
             expect(dark, greaterThan(150));
           } else {

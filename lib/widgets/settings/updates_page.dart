@@ -1,19 +1,18 @@
-import 'support_developer_tile.dart';
-import 'settings_section.dart';
-import 'package:flauncher/widgets/action_notice.dart';
-
-import 'settings_page_layout.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers/update_service.dart';
+import '../action_notice.dart';
 import '../launcher_dialog.dart';
 import '../rounded_switch_list_tile.dart';
 import 'focusable_settings_tile.dart';
+import 'settings_information.dart';
+import 'settings_page_layout.dart';
 import 'settings_scroll_behavior.dart';
+import 'settings_section.dart';
+import 'support_developer_tile.dart';
 
 class UpdatesPage extends StatelessWidget {
   static const routeName = 'app_updates';
@@ -29,169 +28,187 @@ class UpdatesPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SettingsSection(title: l.supportProjectGroup, children: const [SupportDeveloperTile()]),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
-                '${l.updateInstalled}: ${displayAppVersion(service.installedVersion)}',
-              ),
+            SettingsSection(
+              title: l.supportProjectGroup,
+              children: const [SupportDeveloperTile()],
             ),
-            SizedBox(
-              child: !service.initialized
-                  ? const LinearProgressIndicator()
-                  : null,
-            ),
-            if (service.fromPlay)
-              Text(l.updatePlayOnly)
-            else ...[
-              FocusableSettingsTile(
-                autofocus: true,
-                title: Text(l.updateCheck),
-                leading: const Icon(Icons.refresh),
-                onPressed: service.busy || !service.initialized
-                    ? null
-                    : () async {
-                        try {
-                          await service.check(force: true, notify: false);
-                          if (!context.mounted) return;
-                          showActionNotice(
-                            context,
-                            service.failed
-                                ? l.updateCheckFailed
-                                : service.release == null
-                                ? l.updateNoRelease
-                                : '${l.updateAvailable}: ${displayAppVersion(service.release!.version)}',
-                            error: service.failed,
-                          );
-                        } catch (_) {
-                          if (context.mounted) {
-                            showActionNotice(
-                              context,
-                              l.updateCheckFailed,
-                              error: true,
-                            );
-                          }
-                        }
-                      },
-              ),
-              if (release != null) ...[
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    '${l.updateAvailable}: ${displayAppVersion(release.version)}',
-                  ),
-                ),
-                FocusableSettingsTile(
-                  title: Text(l.updateWhatsNew),
-                  leading: const Icon(Icons.notes_rounded),
-                  onPressed: () => showLauncherDialog<void>(
-                    context: context,
-                    builder: (_) =>
-                        _ReleaseNotesDialog(release: release, service: service),
-                  ),
-                ),
-                FocusableSettingsTile(
-                  title: Text(
-                    service.ready ? l.updateInstall : l.updateDownloadInstall,
-                  ),
-                  leading: const Icon(Icons.system_update_alt),
-                  onPressed: service.busy
-                      ? null
-                      : () async {
-                          final task = service.downloadAndInstall();
-                          if (service.progress != null) {
-                            final close = showActionNotice(
-                              context,
-                              l.updateDownloadInstall,
-                              persistent: true,
-                              content: ListenableBuilder(
-                                listenable: service,
-                                builder: (context, _) => Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${l.appUpdates}: ${((service.progress ?? 1) * 100).round()}%',
-                                    ),
-                                    const SizedBox(height: 8),
-                                    LinearProgressIndicator(
-                                      value: service.progress ?? 1,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                            void onProgress() {
-                              if (service.progress == null) {
-                                service.removeListener(onProgress);
-                                close();
-                              }
-                            }
-
-                            service.addListener(onProgress);
-                            try {
-                              await task;
-                            } finally {
-                              service.removeListener(onProgress);
-                              close();
-                            }
-                          } else {
-                            await task;
-                          }
-                          if (context.mounted &&
-                              (service.failed ||
-                                  service.installStatus == 'permission')) {
-                            showActionNotice(
-                              context,
-                              service.installStatus == 'permission'
-                                  ? l.updatePermission
-                                  : updateFailureMessage(l, service),
-                              error: service.failed,
-                            );
-                          }
-                        },
-                ),
-              ] else if (!service.busy && !service.failed && service.checked)
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(l.updateNoRelease),
-                ),
-              if (service.busy)
-                LinearProgressIndicator(value: service.progress),
-              if (service.failed)
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(updateFailureMessage(l, service)),
-                ),
-              if (service.installStatus == 'permission')
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    l.updatePermission,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+            SettingsSection(
+              title: l.settingsGroupUpdate,
+              children: [
+                if (service.installedVersion.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      '${l.updateInstalled}: ${displayAppVersion(service.installedVersion)}',
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
-                ),
-              SettingsSection(title: l.settings, children: [
-              RoundedSwitchListTile(
-                title: Text(l.updatePrereleases),
-                value: service.prereleases,
-                busy: service.busy,
-                onChanged: service.setPrereleases,
+                if (!service.initialized) const LinearProgressIndicator(),
+                if (service.fromPlay)
+                  SettingsMessage(
+                    text: l.updatePlayOnly,
+                    icon: Icons.shop_outlined,
+                  )
+                else ...[
+                  if (release != null)
+                    SettingsMessage(
+                      text:
+                          '${l.updateAvailable}: ${displayAppVersion(release.version)}',
+                      icon: Icons.system_update_alt,
+                    ),
+                  FocusableSettingsTile(
+                    autofocus: true,
+                    title: Text(l.updateCheck),
+                    leading: const Icon(Icons.refresh),
+                    onPressed: service.busy || !service.initialized
+                        ? null
+                        : () async {
+                            try {
+                              await service.check(force: true, notify: false);
+                              if (!context.mounted) return;
+                              showActionNotice(
+                                context,
+                                service.failed
+                                    ? l.updateCheckFailed
+                                    : service.release == null
+                                    ? l.updateNoRelease
+                                    : '${l.updateAvailable}: ${displayAppVersion(service.release!.version)}',
+                                error: service.failed,
+                              );
+                            } catch (_) {
+                              if (context.mounted) {
+                                showActionNotice(
+                                  context,
+                                  l.updateCheckFailed,
+                                  error: true,
+                                );
+                              }
+                            }
+                          },
+                  ),
+                  if (release != null) ...[
+                    FocusableSettingsTile(
+                      title: Text(l.updateWhatsNew),
+                      leading: const Icon(Icons.notes_rounded),
+                      onPressed: () => showLauncherDialog<void>(
+                        context: context,
+                        builder: (_) => _ReleaseNotesDialog(
+                          release: release,
+                          service: service,
+                        ),
+                      ),
+                    ),
+                    FocusableSettingsTile(
+                      title: Text(
+                        service.ready
+                            ? l.updateInstall
+                            : l.updateDownloadInstall,
+                      ),
+                      leading: const Icon(Icons.system_update_alt),
+                      onPressed: service.busy
+                          ? null
+                          : () async {
+                              final task = service.downloadAndInstall();
+                              if (service.progress != null) {
+                                final close = showActionNotice(
+                                  context,
+                                  l.updateDownloadInstall,
+                                  persistent: true,
+                                  content: ListenableBuilder(
+                                    listenable: service,
+                                    builder: (context, _) => Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${l.appUpdates}: ${((service.progress ?? 1) * 100).round()}%',
+                                        ),
+                                        const SizedBox(height: 8),
+                                        LinearProgressIndicator(
+                                          value: service.progress ?? 1,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                                void onProgress() {
+                                  if (service.progress == null) {
+                                    service.removeListener(onProgress);
+                                    close();
+                                  }
+                                }
+
+                                service.addListener(onProgress);
+                                try {
+                                  await task;
+                                } finally {
+                                  service.removeListener(onProgress);
+                                  close();
+                                }
+                              } else {
+                                await task;
+                              }
+                              if (context.mounted &&
+                                  (service.failed ||
+                                      service.installStatus == 'permission')) {
+                                showActionNotice(
+                                  context,
+                                  service.installStatus == 'permission'
+                                      ? l.updatePermission
+                                      : updateFailureMessage(l, service),
+                                  error: service.failed,
+                                );
+                              }
+                            },
+                    ),
+                  ] else if (!service.busy &&
+                      !service.failed &&
+                      service.checked)
+                    SettingsMessage(
+                      text: l.updateNoRelease,
+                      icon: Icons.check_circle_outline_rounded,
+                    ),
+                  if (service.busy)
+                    LinearProgressIndicator(value: service.progress),
+                  if (service.failed)
+                    SettingsMessage(
+                      text: updateFailureMessage(l, service),
+                      kind: SettingsMessageKind.error,
+                    ),
+                  if (service.installStatus == 'permission')
+                    SettingsMessage(
+                      text: l.updatePermission,
+                      kind: SettingsMessageKind.warning,
+                    ),
+                ],
+              ],
+            ),
+            if (!service.fromPlay)
+              SettingsSection(
+                title: l.settings,
+                children: [
+                  RoundedSwitchListTile(
+                    title: Text(l.updatePrereleases),
+                    value: service.prereleases,
+                    busy: service.busy,
+                    onChanged: service.setPrereleases,
+                  ),
+                  RoundedSwitchListTile(
+                    title: Text(l.updateAutomatic),
+                    value: service.automatic,
+                    onChanged: service.setAutomatic,
+                  ),
+                  RoundedSwitchListTile(
+                    title: Text(l.updateNotifications),
+                    value: service.notificationsEnabled,
+                    onChanged: service.setNotificationsEnabled,
+                  ),
+                ],
               ),
-              RoundedSwitchListTile(
-                title: Text(l.updateAutomatic),
-                value: service.automatic,
-                onChanged: service.setAutomatic,
-              ),
-              RoundedSwitchListTile(
-                title: Text(l.updateNotifications),
-                value: service.notificationsEnabled,
-                onChanged: service.setNotificationsEnabled,
-              ),
-              ]),
-            ],
           ],
         ),
       ),

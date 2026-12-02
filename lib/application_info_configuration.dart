@@ -14,6 +14,7 @@ enum ApplicationInfoAction {
   reorderTile(ApplicationInfoGroup.home),
   visibility(ApplicationInfoGroup.home),
   removeFromSection(ApplicationInfoGroup.home),
+  replaceInSection(ApplicationInfoGroup.home),
   sections(ApplicationInfoGroup.home),
   open(ApplicationInfoGroup.launch),
   backgroundStartup(ApplicationInfoGroup.launch),
@@ -36,6 +37,7 @@ enum ApplicationInfoAction {
     reorderTile => l.reorder,
     visibility => '${l.show} / ${l.hide}',
     removeFromSection => l.removeFromCategory,
+    replaceInSection => l.replaceInSection,
     sections => l.appSections,
     open => l.open,
     backgroundStartup => l.backgroundStartupToggle,
@@ -55,6 +57,7 @@ enum ApplicationInfoAction {
     reorderTile => Icons.open_with,
     visibility => Icons.visibility_outlined,
     removeFromSection => Icons.remove_circle_outline,
+    replaceInSection => Icons.swap_horiz,
     sections => Icons.category_outlined,
     open => Icons.open_in_new,
     backgroundStartup => Icons.play_circle_outline,
@@ -121,8 +124,14 @@ class ApplicationInfoConfiguration {
           (checkOnOpen != null && checkOnOpen is! bool)) {
         return null;
       }
+      final actions = _actions(order).toList();
+      final remove = actions.indexOf(ApplicationInfoAction.removeFromSection);
+      if (remove != -1 &&
+          !actions.contains(ApplicationInfoAction.replaceInSection)) {
+        actions.insert(remove + 1, ApplicationInfoAction.replaceInSection);
+      }
       return ApplicationInfoConfiguration(
-        order: _actions(order),
+        order: actions,
         hidden: _actions(hidden),
         checkOnOpen: checkOnOpen == true,
       );

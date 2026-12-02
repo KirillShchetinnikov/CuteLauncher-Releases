@@ -14,7 +14,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama yüklendi. Uygulama listesi yeniden güncellendiğinde bölümlerdeki konumları geri yüklenecek.';
 
   @override
-  String get replaceApp => 'Değiştir';
+  String get replaceApp => 'APK ile değiştir';
+
+  @override
+  String get replaceInSection => 'Bölümde değiştir';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

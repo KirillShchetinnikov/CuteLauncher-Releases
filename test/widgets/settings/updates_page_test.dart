@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/update_service.dart';
 import 'package:flauncher/widgets/launcher_dialog.dart';
+import 'package:flauncher/widgets/settings/settings_section.dart';
 import 'package:flauncher/widgets/settings/updates_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -235,11 +236,22 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(Focus.of(tester.element(find.text('Поддержать разработчика'))).hasFocus, isTrue);
-    Focus.of(tester.element(find.text('Проверить сейчас'))).requestFocus();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(find.text('Проверить сейчас'))).hasFocus, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(requests, 1);
+    final updateSection = find.widgetWithText(SettingsSection, 'Обновление');
+    for (final label in [
+      'Установлено: 1.0.0',
+      'Доступно обновление: v1.1.0',
+      'Проверить сейчас',
+      'Что нового',
+      'Скачать и установить',
+    ]) {
+      expect(find.descendant(of: updateSection, matching: find.text(label)), findsOneWidget);
+    }
     expect(find.textContaining('v1.1.0'), findsWidgets);
     expect(find.textContaining('v1.1.0+3'), findsNothing);
     await tester.ensureVisible(find.text('Показывать уведомления об обновлении'));

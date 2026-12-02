@@ -209,6 +209,13 @@ public class LauncherAccessibilityService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        RemoteKeyRepeatGuard.INSTANCE.observeRelease(event);
+        boolean handled = handleLauncherKey(event);
+        RemoteInputDiagnostics.observe("accessibility", event, handled);
+        return handled;
+    }
+
+    private boolean handleLauncherKey(KeyEvent event) {
         if (volumeRepeater != null && volumeRepeater.event(event)) return true;
         if (volumePause != null && volumePause.paused()) return false;
         RemoteButtonsBridge.observe(event);

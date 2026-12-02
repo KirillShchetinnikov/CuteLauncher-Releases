@@ -64,6 +64,9 @@ class _FLauncherAppState extends State<FLauncherApp> {
   void _focusFirstSectionCard(bool moveUp) =>
       _launcherKey.currentState?.focusFirstSectionCard(moveUp: moveUp);
 
+  bool _dismissTemporaryAllApps() =>
+      _launcherKey.currentState?.dismissTemporaryAllApps() ?? false;
+
   @override
   void initState() {
     super.initState();
@@ -133,11 +136,19 @@ class _FLauncherAppState extends State<FLauncherApp> {
         unawaited(context.read<WeatherService>().reloadConfiguration());
         return;
       }
-      if (event != true || !mounted) return;
-      _settingsRequest++;
+      if (event != true && event != 'open_all_apps') return;
+      final request = ++_settingsRequest;
       context.read<SettingsService>().landscapeDemo.value = null;
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-      _launcherKey.currentState?.returnHome();
+      if (event == true) {
+        _launcherKey.currentState?.returnHome();
+        return;
+      }
+      WidgetsBinding.instance.ensureVisualUpdate();
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted && request == _settingsRequest) {
+        await _launcherKey.currentState?.openAllApps();
+      }
     }, onError: (Object error) => debugPrint('Home event unavailable: $error'));
   }
 
@@ -209,7 +220,8 @@ class _FLauncherAppState extends State<FLauncherApp> {
                 _navigatorKey.currentState?.maybePop();
                 return null;
               })
-            : BackAction(context, onFirstSectionCard: _focusFirstSectionCard),
+            : BackAction(context, onFirstSectionCard: _focusFirstSectionCard,
+                dismissTemporaryView: _dismissTemporaryAllApps),
         DirectionalFocusIntent: SoundFeedbackDirectionalFocusAction(context)
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -298,6 +310,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
           canPop: false,
           child: FLauncher(key: _launcherKey),
           onPopInvokedWithResult: (didPop, result) {
+            if (_dismissTemporaryAllApps()) return;
             LauncherState launcherState = context.read<LauncherState>();
             launcherState.handleBackNavigation(context, onFirstSectionCard: _focusFirstSectionCard);
           }

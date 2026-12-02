@@ -10,8 +10,58 @@ import 'package:flauncher/providers/appearance_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/settings/appearance_page.dart';
 import 'package:flauncher/widgets/settings/reset_style_tile.dart';
+import 'package:flauncher/widgets/settings/settings_value_stepper.dart';
 
 void main() {
+  testWidgets('label size keeps the same number format before and after saving', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appearance = AppearanceService(prefs);
+    final settings = SettingsService(prefs);
+    addTearDown(appearance.dispose);
+    addTearDown(settings.dispose);
+    await appearance.set('labels', 'all');
+    await appearance.set('labelSize', 12.0);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: appearance),
+          ChangeNotifierProvider.value(value: settings),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: AppearancePage()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final title = find.text('Размер подписи');
+    await tester.scrollUntilVisible(title, 200);
+    await tester.ensureVisible(title);
+    Focus.of(tester.element(title)).requestFocus();
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: title,
+      matching: find.byType(SettingsValueStepper),
+    );
+    Finder shown(String value) =>
+        find.descendant(of: row, matching: find.text(value));
+
+    expect(shown('12'), findsOneWidget);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(shown('14'), findsOneWidget);
+    expect(appearance.appearance.labelSize, 12.0);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(shown('14'), findsOneWidget);
+    expect(appearance.appearance.labelSize, 14.0);
+  });
+
   for (final categoryId in [null, 1]) {
     testWidgets('separate image modes inherit and reset in narrow Russian settings (category: $categoryId)', (tester) async {
       SharedPreferences.setMockInitialValues({'settings_menu_on_right': true});

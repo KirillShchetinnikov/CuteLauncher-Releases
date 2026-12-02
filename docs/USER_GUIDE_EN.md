@@ -161,12 +161,19 @@ When you create an app section, choose its name, visibility, sort order, and lay
 you scroll. To rename it, press OK on the pencil beside the name and choose a
 preset or enter your own name.
 Turn off Show category to create a hidden section. Choose Save to add the section.
-Changes to an existing section apply immediately. Open Category appearance to adjust
-tile sizes, spacing, and the number of rows.
+Open Category appearance to adjust tile sizes, spacing, and the number of rows.
+Left and Right update the number in the settings row immediately. When you
+release the arrow, CuteLauncher applies the selected value to the home screen.
 Automatic app lists are built from installed apps. Enable and move Continue
 Watching in the same editor.
 Moving a category across the list boundary places it first among hidden categories;
 restoring it places it last among visible ones. Other categories keep their order.
+
+The App menu button in FastInstaller and other apps that use Android's standard
+app list action can open All apps in CuteLauncher. A hidden section appears
+temporarily with its saved sort order and appearance. Press Back to restore the
+usual layout. When multiple apps handle the action, Android decides which app
+receives it.
 
 Each standard category has its own icon. To change it for a standard or custom
 category, open **Category appearance → Headings → Section heading icon**.
@@ -357,7 +364,14 @@ request uninstall where Android allows it, hide or restore it, add it to a
 category, and change its tile. Actions are grouped by purpose by default.
 Set a custom tile banner or restore the default.
 
-To replace an app, hold **OK** on its tile, choose **Replace** and select an APK
+In Favorites and custom sections, hold **OK** on a tile, choose **Replace in
+section** next to the removal action, and select an installed app. Both apps
+stay on the device. In manual order, the selected tile takes the previous
+tile's position. Other sort modes follow the section's usual order. If the
+selected tile is already in the section, it appears only once.
+
+To replace an installed app with a file, hold **OK** on its tile, choose
+**Replace from APK** and select an APK
 in the file browser. Check both app names and package IDs before confirming.
 Local ADB then removes the old app and its data and installs the selected APK.
 The new app takes the old positions in manually ordered sections. Other sections
@@ -568,6 +582,9 @@ minutes. Enable **Time of day** and **Rain and snow** to see it.
 
 Wallpaper placement, brightness, saturation, and dimming depend on the source
 and memory-saving mode.
+With **Animate weather** enabled for the adaptive landscape, wallpaper brightness
+is limited to 100%. If you previously chose a higher value, turning the animation
+off or switching wallpapers restores it unless you changed the brightness yourself.
 
 In online wallpaper settings, select **Wallhaven** and a theme: **Mixed**, **Nature**,
 **Space**, **Cities**, or **Minimalism**. No account or API key is needed.
@@ -1013,6 +1030,11 @@ traffic needs usage access, and inputs need support for the relevant TV API.
 
 Path: **Widgets and panels → Widget settings → Clock, date and weather → Weather settings**.
 
+After wake or restart, Home immediately shows the last weather the launcher received
+if it is less than 12 hours old. It stays visible during the refresh. Once it is
+12 hours old, or if a refresh fails, Home hides weather from the panel and wallpaper
+until the next successful update.
+
 **Auto** is the default source. Choose a city or get the coordinates.
 The launcher requests the forecast from MET Norway, falling back to Open-Meteo
 and then Gismeteo. This mode needs no API key or server address. The forecast
@@ -1064,7 +1086,7 @@ source. File reading, UTF-8 encoding, size, format, and value-saving errors are
 reported separately from weather server access errors.
 The token is tied to the address you entered. Transfer it through protected
 synchronization with a data encryption password or enter it on another TV manually.
-During a temporary outage, the launcher shows
+During a temporary outage, the open forecast shows
 the last available data from that server and when it was updated.
 
 Press OK or click the weather to open **Weather forecast**. **Widget settings** offer

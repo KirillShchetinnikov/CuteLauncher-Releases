@@ -293,6 +293,40 @@ void main() {
     });
   }
 
+  testWidgets('closing the replacement menu focuses the new package', (tester) async {
+    final target = fakeApp(packageName: 'test.replacement', name: 'New app');
+    final requestedFocus = <String>[];
+    final controller = CategoryFocusController()
+      ..configure([mockApp.packageName])
+      ..materialize = (package) async {
+        requestedFocus.add(package);
+        return true;
+      };
+    addTearDown(controller.dispose);
+    when(mockSettingsService.settingsMenuOnRight).thenReturn(false);
+    when(mockAppsService.applications).thenReturn([mockApp, target]);
+    when(mockAppsService.replaceAppInCategory(mockApp, target, mockCategory))
+        .thenAnswer((_) async {
+          controller.configure([target.packageName]);
+          return true;
+        });
+    await tester.pumpWidget(CategoryFocus(
+      controller: controller,
+      child: createWidgetUnderTest(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.info);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace in section'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New app'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ApplicationInfoPanel), findsNothing);
+    expect(requestedFocus, [target.packageName]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final banner in [true, false]) {
     testWidgets('dynamic outline uses loaded ${banner ? 'banner' : 'square icon'} color', (tester) async {
       const color = Color(0xff2288cc);

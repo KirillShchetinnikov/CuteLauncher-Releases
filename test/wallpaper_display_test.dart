@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/adaptive_landscape.dart';
+import 'package:flauncher/widgets/settings/settings_value_stepper.dart';
 import 'package:flauncher/settings_import.dart';
 import 'package:flauncher/widgets/wallpaper_background.dart';
 import 'package:flauncher/widgets/settings/wallpaper_display_page.dart';
@@ -69,6 +71,40 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     settings.dispose();
+  });
+  testWidgets('animated landscape caps only brightness and preserves the saved value', (tester) async {
+    SharedPreferences.setMockInitialValues({'wallpaper_brightness': 1.2});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    await settings.setLandscape(const LandscapeConfiguration(motion: true));
+    expect(settings.wallpaperBrightness, 1.2);
+    await settings.setBackgroundSource('landscape');
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: settings,
+      child: const MaterialApp(locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: WallpaperDisplayPage()))));
+    await tester.pumpAndSettle();
+    SettingsValueStepper brightness() => tester.widget<SettingsValueStepper>(
+      find.byWidgetPredicate((w) => w is SettingsValueStepper && w.title == 'Яркость обоев'),
+    );
+    expect(brightness().value, 1.0);
+    expect(brightness().options.last, 1.0);
+    await settings.setWallpaperAdjustment('wallpaper_brightness', 1.8);
+    expect(settings.exportSettingsMap()['wallpaper_brightness'], 1.2);
+    await settings.setWallpaperAdjustment('wallpaper_saturation', 1.5);
+    expect(settings.wallpaperSaturation, 1.5);
+    await settings.setLandscape(const LandscapeConfiguration(motion: false));
+    await tester.pump();
+    expect(brightness().options.last, 2.0);
+    expect(brightness().value, 1.2);
+    await settings.setLandscape(const LandscapeConfiguration(motion: true));
+    await settings.setBackgroundSource('picture');
+    expect(settings.wallpaperBrightness, 1.2);
+    await settings.setBackgroundSource('landscape');
+    await settings.setWallpaperAdjustment('wallpaper_brightness', .8);
+    expect(settings.wallpaperBrightness, .8);
+    await tester.pumpWidget(const SizedBox());
   });
   test('wallpaper settings persist, reject invalid backup and reset', () async {
     SharedPreferences.setMockInitialValues({});

@@ -169,8 +169,10 @@ Future<void> main() async {
           'Weather did not finish with network error',
         );
         require(
-          weather.hasWeather &&
-              preferences.getString('weather_cache') == cachedWeather,
+          weather.hasWeather && weather.hideHomeWeather &&
+              preferences.getString('weather_cache') == jsonEncode({
+                ...jsonDecode(cachedWeather), 'refreshFailed': true,
+              }),
           'Weather history replaced',
         );
       },

@@ -161,7 +161,7 @@ void main() {
     },
   );
   testWidgets(
-    'weather uses 30 Hz on the optimized path, 10 Hz on fallback, and pauses in background',
+    'weather follows display frames, paces combined filters and pauses in background',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService(await SharedPreferences.getInstance());
@@ -173,9 +173,10 @@ void main() {
       when(weather.stale).thenReturn(false);
       when(weather.weatherData)
           .thenReturn(const WeatherData(currentConditionCode: 500));
-      for (final brightness in [.8, 1.2]) {
+      for (final saturation in [.8, 1.2]) {
         await tester.pumpWidget(
           MultiProvider(
+            key: ValueKey(saturation),
             providers: [
               ChangeNotifierProvider.value(value: settings),
               ChangeNotifierProvider<WeatherService>.value(value: weather),
@@ -187,7 +188,7 @@ void main() {
                   devicePixelRatio: 1,
                 ),
                 child: LandscapeWallpaper(
-                  brightness: brightness,
+                  saturation: saturation,
                   gradient: const LinearGradient(
                     colors: [Colors.black, Colors.white],
                   ),
@@ -213,13 +214,20 @@ void main() {
         var ticks = 0;
         void count() => ticks++;
         painter.frame.addListener(count);
+        await tester.pump(const Duration(seconds: 1));
+        ticks = 0;
         for (var i = 0; i < 20; i++) {
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(
-          ticks,
-          brightness < 1 ? inInclusiveRange(9, 10) : inInclusiveRange(3, 4),
-        );
+        final combined = saturation > 1;
+        expect(ticks, combined ? inInclusiveRange(3, 4) : 20);
+        final lastFrame = painter.frame.value;
+        final beforeSkip = ticks;
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(ticks, beforeSkip + 1);
+        if (!combined) {
+          expect(painter.frame.value - lastFrame, closeTo(.1, .000001));
+        }
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
         expect(painter.cloudCache?.bytes, 0);
         final before = ticks;
@@ -258,7 +266,7 @@ void main() {
     },
   );
   testWidgets(
-    'demo preserves its original composition then restores independent weather',
+    'demo caps brightness and restores the static wallpaper afterwards',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService(await SharedPreferences.getInstance());
@@ -269,6 +277,7 @@ void main() {
             home: MediaQuery(
               data: MediaQueryData(size: Size(800, 600), devicePixelRatio: 1),
               child: LandscapeWallpaper(
+                brightness: 1.2,
                 gradient: LinearGradient(colors: [Colors.black, Colors.white]),
               ),
             ),
@@ -283,7 +292,7 @@ void main() {
               find.byType(AdaptiveLandscapeBackground),
             )
             .effectsColors,
-        isNotNull,
+        isNull,
       );
       settings.landscapeDemo.value = LandscapeDemoFrame(
         Duration.zero,
@@ -296,8 +305,8 @@ void main() {
             .widget<AdaptiveLandscapeBackground>(
               find.byType(AdaptiveLandscapeBackground),
             )
-            .effectsColors,
-        isNull,
+            .effectsColors?.brightness,
+        1.0,
       );
       settings.landscapeDemo.value = null;
       await tester.pump();
@@ -308,7 +317,7 @@ void main() {
               find.byType(AdaptiveLandscapeBackground),
             )
             .effectsColors,
-        isNotNull,
+        isNull,
       );
       await tester.pumpWidget(const SizedBox());
       settings.dispose();

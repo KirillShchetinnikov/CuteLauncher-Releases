@@ -14,7 +14,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '앱이 설치되었습니다. 다음에 앱 목록을 새로 고칠 때 각 섹션에서의 위치가 복원됩니다.';
 
   @override
-  String get replaceApp => '교체';
+  String get replaceApp => 'APK로 교체';
+
+  @override
+  String get replaceInSection => '섹션에서 교체';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

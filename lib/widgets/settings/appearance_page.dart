@@ -1,11 +1,13 @@
 import 'settings_choice_dialog.dart';
 import 'language_font_choice.dart';
 import '../../providers/remote_panel_service.dart';
+import '../../remote_input_diagnostics.dart';
 import '../../tile_appearance.dart';
 import 'settings_help.dart';
 import 'home_style_setting.dart';
 import 'settings_choice_tile.dart';
 import 'reset_style_tile.dart';
+import 'settings_value_text.dart';
 
 import 'package:flauncher/widgets/launcher_dialog.dart';
 
@@ -78,12 +80,31 @@ class _AppearancePageState extends State<AppearancePage> {
     super.dispose();
   }
 
-  Future<void> _set(AppearanceService service, String key, dynamic value) =>
-      widget.remotePanel
-      ? context.read<RemotePanelService>().setAppearance(key, value)
-      : categoryId == null
-      ? service.set(key, value)
-      : service.setCategoryTile(categoryId!, key, value);
+  Future<void> _set(AppearanceService service, String key, dynamic value) {
+    if (widget.remotePanel) {
+      return context.read<RemotePanelService>().setAppearance(key, value);
+    }
+    Future<void> write() => categoryId == null
+        ? service.set(key, value)
+        : service.setCategoryTile(categoryId!, key, value);
+    if (!RemoteInputDiagnostics.traces(key)) return write();
+    Object? current() {
+      final appearance = _appearance(service);
+      return key == 'focusScale' ? appearance.focusScale : appearance.homeFieldValue(key);
+    }
+    final before = current();
+    final section = categoryId != null;
+    RemoteInputDiagnostics.setting(
+      'settingRequested', key, before, value, section: section,
+    );
+    return write().then((_) {
+      if (!mounted) return;
+      RemoteInputDiagnostics.setting(
+        'settingSaved', key, before, current(),
+        section: section,
+      );
+    });
+  }
 
   TileAppearance _appearance(AppearanceService service) => widget.remotePanel
       ? context.read<RemotePanelService>().ownAppearance
@@ -306,6 +327,7 @@ class _AppearancePageState extends State<AppearancePage> {
                 _scoped(
                   'opacity',
                   (enabled) => SettingsValueStepper(
+                    applyOnKeyUp: true,
                     title: l.styleTransparency,
                     value: appearance.opacity,
                     options: const [1, 0.75, 0.5, 0.25, 0],
@@ -481,10 +503,12 @@ class _AppearancePageState extends State<AppearancePage> {
                   autofocus: !widget.remotePanel,
                 ),
                 SettingsPercentageSlider(
+                  applyOnKeyUp: true,
                   key: const Key('panel-transparency'),
                   title: l.styleTransparency,
                   value: 1 - (appearance.number('panelOpacity') ?? 0),
-                  onChanged: (v) => _set(service, 'panelOpacity', 1 - v),
+                  onChanged: (v) => panel?.setAppearance('panelOpacity', 1 - v) ??
+                      _set(service, 'panelOpacity', 1 - v),
                 ),
               ]),
               ..._section(l.panelTextBackground, [
@@ -513,10 +537,12 @@ class _AppearancePageState extends State<AppearancePage> {
                   ),
                 if (appearance.values['panelTextBackground'] != false)
                   SettingsPercentageSlider(
+                    applyOnKeyUp: true,
                     key: const Key('panel-text-transparency'),
                     title: l.panelTextBackgroundTransparency,
                     value: 1 - appearance.panelTextBackgroundOpacity,
                     onChanged: (v) =>
+                        panel?.setAppearance('panelTextBackgroundOpacity', 1 - v) ??
                         _set(service, 'panelTextBackgroundOpacity', 1 - v),
                   ),
               ]),
@@ -702,11 +728,12 @@ class _AppearancePageState extends State<AppearancePage> {
         }[key];
     String label(dynamic value) =>
         labels[value] ??
-        (value == null
-            ? l.defaultOption
-            : percentage
-            ? '${((value as num) * 100).round()}%'
-            : '$value');
+        switch (value) {
+          null => l.defaultOption,
+          num n when percentage => '${(n * 100).round()}%',
+          num n => formatSettingsNumber(n),
+          _ => '$value',
+        };
     Widget valueWidget(dynamic value) => color && value is int
         ? Container(
             width: 36,
@@ -721,16 +748,19 @@ class _AppearancePageState extends State<AppearancePage> {
           )
         : Text(label(value));
     if (!color && options.every((value) => value == null || value is num)) {
+      final panel = widget.remotePanel ? context.read<RemotePanelService>() : null;
       return _scoped(
         key,
         (applicable) => SettingsValueStepper(
+          applyOnKeyUp: true,
           title: title,
           options: options,
           value: current,
           label: label,
           autofocus: autofocus,
           enabled: enabled && applicable,
-          onChanged: (value) => _set(service, key, value),
+          onChanged: (value) => panel?.setAppearance(key, value) ??
+              _set(service, key, value),
         ),
       );
     }

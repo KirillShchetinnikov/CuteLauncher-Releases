@@ -179,6 +179,7 @@ void main() {
         final inputs = MockTvInputsService();
         final notifications = MockNotificationsService();
         final weather = MockWeatherService();
+        when(weather.hideHomeWeather).thenReturn(false);
         when(inputs.hasInputs).thenReturn(false);
         when(inputs.initialized).thenReturn(true);
         when(notifications.hasPermission).thenReturn(false);

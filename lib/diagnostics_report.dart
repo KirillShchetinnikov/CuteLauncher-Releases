@@ -11,6 +11,7 @@ import 'landscape_schedule.dart';
 import 'location_coordinates.dart';
 import 'document_files.dart';
 import 'diagnostics_store.dart';
+import 'remote_input_diagnostics.dart';
 import 'tv_compatibility_report.dart';
 import 'permission_recovery_diagnostics.dart';
 import 'diagnostic_catalog.dart';
@@ -36,9 +37,12 @@ Future<void> _startRecording() async {
   final store = DiagnosticsStore.instance;
   if (store.recording.value != DiagnosticRecordingState.idle) return;
   final generation = store.generation;
+  final remoteSession = RemoteInputDiagnostics.enabled
+      ? DateTime.now().millisecondsSinceEpoch
+      : null;
   try {
     final started = await _channel
-        .invokeMethod<bool>('startNativeShellDiagnostics')
+        .invokeMethod<bool>('startNativeShellDiagnostics', remoteSession)
         .timeout(_metadataTimeout);
     if (started != true || generation != store.generation) {
       throw StateError('Could not start native diagnostics');
@@ -47,8 +51,10 @@ Future<void> _startRecording() async {
     await _controlNativeShell('clearNativeShellDiagnostics');
     rethrow;
   }
+  if (RemoteInputDiagnostics.enabled) RemoteInputDiagnostics.start();
   store.startRecording(
     onStop: () {
+      if (RemoteInputDiagnostics.enabled) RemoteInputDiagnostics.stop();
       unawaited(_controlNativeShell('stopNativeShellDiagnostics'));
     },
   );
@@ -134,6 +140,26 @@ Future<Map<String, Object>> collectDiagnostics({
       ..['reportType'] = 'diagnostics'
       ..['capturedAt'] = capturedAt.toUtc().toIso8601String();
     return diagnostics;
+  }
+  if (RemoteInputDiagnostics.enabled) {
+    final input = <String, Object>{
+      'flutter': RemoteInputDiagnostics.snapshot(),
+    };
+    diagnostics['remoteInput'] = input;
+    try {
+      final native = await _channel
+          .invokeMapMethod<String, Object>('getRemoteInputDiagnostics')
+          .timeout(_metadataTimeout);
+      if (native != null) input['android'] = native;
+    } catch (_) {}
+    try {
+      final adb = await _channel
+          .invokeMapMethod<String, Object>('getRemoteInputAdbLog')
+          .timeout(const Duration(seconds: 8));
+      input['adbLogcat'] = adb ?? const {'status': 'unavailable'};
+    } catch (_) {
+      input['adbLogcat'] = const {'status': 'unavailable'};
+    }
   }
   diagnostics['flutterImageCache'] = store.decodedCacheSnapshot();
 
@@ -331,11 +357,13 @@ Map<String, Object> locationSetupDiagnostics(
 
 Future<void> discardDiagnosticsRecording() {
   DiagnosticsStore.instance.discardRecording();
+  if (RemoteInputDiagnostics.enabled) RemoteInputDiagnostics.clear();
   return _controlNativeShell('clearNativeShellDiagnostics');
 }
 
 Future<void> clearDiagnostics() async {
   DiagnosticsStore.instance.clear();
+  if (RemoteInputDiagnostics.enabled) RemoteInputDiagnostics.clear();
   await Future.wait([
     _controlNativeShell('clearNativeShellDiagnostics'),
     _controlNativeShell('clearQuickPanelWidgetDiagnostics'),

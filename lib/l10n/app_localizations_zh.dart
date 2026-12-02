@@ -13,7 +13,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get replaceAppLayoutPending => '应用已安装。下次刷新应用列表时将恢复它在各分区中的位置。';
 
   @override
-  String get replaceApp => '替换';
+  String get replaceApp => '通过 APK 替换';
+
+  @override
+  String get replaceInSection => '在此分区替换';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

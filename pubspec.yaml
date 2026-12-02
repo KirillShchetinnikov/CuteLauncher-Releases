@@ -1,7 +1,7 @@
 name: flauncher
 description: CuteLauncher, a personal Android TV launcher based on LTvLauncher.
 
-version: 1.9.0-test.2+314
+version: 1.9.0-test.3+322
 
 environment:
   sdk: ">=3.13.7 <4.0.0"

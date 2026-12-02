@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "The app is installed. Its section positions will be restored the next time the app list refreshes.",
-  "replaceApp": "Replace",
+  "replaceApp": "Replace from APK",
+  "replaceInSection": "Replace in section",
   "replaceAppConfirm": "ADB will remove {oldApp} and its data, then install {newApp}. The new app will take its place in your sections.",
   "replaceAppInvalid": "Choose a valid standalone APK compatible with this TV.",
   "replaceAppInstalled": "The selected app is already installed. Choose another APK.",

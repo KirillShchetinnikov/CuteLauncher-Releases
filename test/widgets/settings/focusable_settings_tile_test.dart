@@ -1,4 +1,6 @@
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
+import 'package:flauncher/widgets/settings/settings_checkbox_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
@@ -9,6 +11,74 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flauncher/theme/interface_style.dart';
 
 void main() {
+  for (final checkbox in [true, false]) {
+    testWidgets('OK repeat skips a focused ${checkbox ? 'checkbox' : 'action'}', (
+      tester,
+    ) async {
+      var actions = 0;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: checkbox
+              ? SettingsCheckboxTile(
+                  title: const Text('Выбор'),
+                  autofocus: true,
+                  value: false,
+                  onChanged: (_) => actions++,
+                )
+              : FocusableSettingsTile(
+                  title: const Text('Выбор'),
+                  autofocus: true,
+                  onPressed: () => actions++,
+                ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final ok = LogicalKeyboardKey.enter;
+      await tester.sendKeyDownEvent(ok);
+      await tester.pump();
+      await tester.sendKeyRepeatEvent(ok);
+      await tester.sendKeyUpEvent(ok);
+      await tester.pumpAndSettle();
+      expect(actions, 1);
+      await tester.sendKeyEvent(ok);
+      await tester.pumpAndSettle();
+      expect(actions, 2);
+    });
+  }
+
+  testWidgets('one OK press flips a focused setting once even with repeats', (
+    tester,
+  ) async {
+    var blur = true;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (_, setState) => RoundedSwitchListTile(
+            title: const Text('Размытие за плитками'),
+            autofocus: true,
+            value: blur,
+            onChanged: (value) => setState(() => blur = value),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final ok = LogicalKeyboardKey.select;
+    await tester.sendKeyDownEvent(ok);
+    await tester.pumpAndSettle();
+    expect(blur, isFalse);
+    await tester.sendKeyRepeatEvent(ok);
+    await tester.pumpAndSettle();
+    expect(blur, isFalse);
+    await tester.sendKeyUpEvent(ok);
+
+    await tester.sendKeyEvent(ok);
+    await tester.pumpAndSettle();
+    expect(blur, isTrue);
+  });
+
   testWidgets('glass rows allow native Manrope metrics for wrapped values', (tester) async {
     final loader = FontLoader('Manrope')..addFont(rootBundle.load('assets/fonts/manrope.ttf'));
     await loader.load();

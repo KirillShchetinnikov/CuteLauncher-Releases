@@ -17,6 +17,7 @@ import 'settings_choice_tile.dart';
 import 'settings_page_layout.dart';
 import 'settings_section.dart';
 import 'settings_value_stepper.dart';
+import 'settings_value_text.dart';
 
 /// Appearance for horizontal rows of content previews.
 class AppChannelsAppearancePage extends StatelessWidget {
@@ -53,10 +54,11 @@ class AppChannelsAppearancePage extends StatelessWidget {
           categoryId: categoryId,
           field: key,
           child: SettingsValueStepper(
+            applyOnKeyUp: true,
             title: title,
             value: current,
             options: options,
-            label: (value) => '$value',
+            label: (value) => formatSettingsNumber(value as num),
             onChanged: (value) =>
                 service.setCategoryTile(categoryId, key, value),
           ),
@@ -89,10 +91,13 @@ class AppChannelsAppearancePage extends StatelessWidget {
                   categoryId: categoryId,
                   field: 'radius',
                   child: SettingsValueStepper(
+                    applyOnKeyUp: true,
                     title: l.tileCornerRadius,
                     value: style.number('radius'),
                     options: const [null, 0, 8, 16, 32, 100],
-                    label: (value) => value == null ? l.defaultOption : '$value',
+                    label: (value) => value == null
+                        ? l.defaultOption
+                        : formatSettingsNumber(value as num),
                     onChanged: (value) =>
                         service.setCategoryTile(categoryId, 'radius', value),
                   ),

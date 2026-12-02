@@ -146,6 +146,11 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final service = AppearanceService(await SharedPreferences.getInstance());
       addTearDown(service.dispose);
+      if (categoryId == null) {
+        await service.set('sectionTitleSize', 15.5);
+      } else {
+        await service.setCategoryTile(categoryId, 'sectionTitleSize', 15.5);
+      }
       await tester.pumpWidget(ChangeNotifierProvider.value(value: service,
         child: MaterialApp(locale: const Locale('ru'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -170,9 +175,21 @@ void main() {
       await tester.ensureVisible(title);
       Focus.of(tester.element(title)).requestFocus();
       await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      final titleRow = find.ancestor(
+        of: title,
+        matching: find.byType(SettingsValueStepper),
+      );
+      Finder headingValue(String value) =>
+          find.descendant(of: titleRow, matching: find.text(value));
+      expect(headingValue('15.5'), findsOneWidget);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(headingValue('16'), findsOneWidget);
+      expect(style().sectionTitleSize, 15.5);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      expect((categoryId == null ? service.appearance : service.tilesFor(categoryId)).sectionTitleSize, 25);
+      expect(style().sectionTitleSize, 16);
+      expect(headingValue('16'), findsOneWidget);
       if (categoryId != null) {
         expect(service.appearance.sectionTitleSize, 24);
         await service.setCategoryTile(categoryId, 'sectionTitles', false);

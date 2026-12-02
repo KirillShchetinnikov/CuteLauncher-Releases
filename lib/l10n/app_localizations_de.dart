@@ -14,7 +14,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die App ist installiert. Ihre Positionen werden beim nächsten Aktualisieren der App-Liste wiederhergestellt.';
 
   @override
-  String get replaceApp => 'Ersetzen';
+  String get replaceApp => 'Aus APK ersetzen';
+
+  @override
+  String get replaceInSection => 'Im Bereich ersetzen';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

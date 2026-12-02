@@ -171,7 +171,8 @@ final class AutoLaunchBridge {
     void onEntry(Intent intent) {
         if (intent == null) return;
         // Android also sends CATEGORY_HOME when it restores Home after waking.
-        if (intent.getBooleanExtra("return_home", false) || Intent.ACTION_MAIN.equals(intent.getAction())
+        if (Intent.ACTION_ALL_APPS.equals(intent.getAction()) || intent.getBooleanExtra("return_home", false)
+                || Intent.ACTION_MAIN.equals(intent.getAction())
                 && (intent.hasCategory(Intent.CATEGORY_LAUNCHER)
                     || intent.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
                     || intent.hasCategory(Intent.CATEGORY_HOME) && intent.getBooleanExtra(FROM_HOME_KEY, false))) {

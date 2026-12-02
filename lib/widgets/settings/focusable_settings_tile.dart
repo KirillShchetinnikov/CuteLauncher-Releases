@@ -284,6 +284,7 @@ class _FocusableSettingsTileState extends State<FocusableSettingsTile>
                 ? (node, event) {
                     if (active &&
                         AppCardKeys.validationKeys.contains(event.logicalKey)) {
+                      if (event is KeyRepeatEvent) return KeyEventResult.handled;
                       setState(() => _pressed = event is! KeyUpEvent);
                     }
                     return widget.onKeyEvent?.call(node, event) ??

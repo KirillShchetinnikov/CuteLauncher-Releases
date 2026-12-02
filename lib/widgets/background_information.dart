@@ -34,7 +34,8 @@ class BackgroundInformation extends StatelessWidget {
     );
     final timeVisible = placements['time'] == 'background';
     final dateVisible = placements['date'] == 'background';
-    final weatherVisible = placements['weather'] == 'background';
+    final weatherVisible = placements['weather'] == 'background' &&
+        !context.select<WeatherService, bool>((service) => service.hideHomeWeather);
     if (!timeVisible && !dateVisible && !weatherVisible) {
       return const SizedBox.shrink();
     }

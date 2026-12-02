@@ -14,7 +14,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app is installed. Its section positions will be restored the next time the app list refreshes.';
 
   @override
-  String get replaceApp => 'Replace';
+  String get replaceApp => 'Replace from APK';
+
+  @override
+  String get replaceInSection => 'Replace in section';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

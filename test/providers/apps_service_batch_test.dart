@@ -5,6 +5,7 @@ import 'package:mockito/mockito.dart';
 import 'package:flauncher/models/app.dart';
 import 'package:flauncher/models/category.dart';
 import 'package:drift/drift.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../mocks.mocks.dart';
 
@@ -16,6 +17,7 @@ void main() {
   late AppsService appsService;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     database = FLauncherDatabase.inMemory();
     addTearDown(database.close);
     mockChannel = MockFLauncherChannel();
@@ -87,6 +89,45 @@ void main() {
     final dbAppsCategories = await database.getAppsCategories();
     expect(dbAppsCategories.length, numApps);
   });
+
+  for (final existingTarget in [false, true]) {
+    test('section replacement preserves order and other sections, existing target: $existingTarget', () async {
+      when(mockChannel.getApplications()).thenAnswer((_) async => [
+        for (final package in ['test.old', 'test.neighbor', 'test.new'])
+          {'packageName': package, 'name': package, 'version': '1', 'sideloaded': false},
+      ]);
+      await appsService.refreshState();
+      final byPackage = {for (final app in appsService.applications) app.packageName: app};
+      final old = byPackage['test.old']!;
+      final neighbor = byPackage['test.neighbor']!;
+      final target = byPackage['test.new']!;
+      final sectionId = await appsService.addCategory('Replace here');
+      final otherId = await appsService.addCategory('Keep');
+      Category section(int id) => appsService.categories.firstWhere((item) => item.id == id);
+      List<String> packages(int id) => section(id).applications.map((app) => app.packageName).toList();
+
+      await appsService.addAllToCategory([old, neighbor, if (existingTarget) target], section(sectionId));
+      await appsService.addAllToCategory([old, target], section(otherId));
+      final automatic = appsService.categories.firstWhere((item) => item.isAutomatic);
+      expect(await appsService.replaceAppInCategory(old, target, automatic), isFalse);
+
+      await database.customStatement("CREATE TRIGGER reject_replace BEFORE DELETE ON apps_categories BEGIN SELECT RAISE(ABORT, 'test'); END;");
+      await expectLater(appsService.replaceAppInCategory(old, target, section(sectionId)), throwsA(anything));
+      expect(packages(sectionId), [old.packageName, neighbor.packageName, if (existingTarget) target.packageName]);
+      expect((await database.getAppsCategories()).where((link) => link.categoryId == sectionId), hasLength(existingTarget ? 3 : 2));
+      await database.customStatement('DROP TRIGGER reject_replace');
+
+      expect(await appsService.replaceAppInCategory(old, target, section(sectionId)), isTrue);
+      expect(packages(sectionId), [target.packageName, neighbor.packageName]);
+      expect(packages(otherId), [old.packageName, target.packageName]);
+      expect(target.categoryOrders[sectionId], 0);
+      expect(old.categoryOrders, isNot(contains(sectionId)));
+
+      await appsService.refreshState();
+      expect(packages(sectionId), [target.packageName, neighbor.packageName]);
+      expect(packages(otherId), [old.packageName, target.packageName]);
+    });
+  }
 
   test('refreshState repairs missing AppsCategories rows in database',
       () async {

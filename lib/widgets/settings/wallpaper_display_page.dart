@@ -43,17 +43,19 @@ class WallpaperDisplayPage extends StatelessWidget {
               'wallpaper_brightness',
               l.wallpaperBrightness,
               s.wallpaperBrightness,
+              (s.wallpaperBrightnessMax * 10).round(),
             ),
             (
               'wallpaper_saturation',
               l.wallpaperSaturation,
               s.wallpaperSaturation,
+              20,
             ),
-            ('wallpaper_dimming', l.wallpaperDimming, s.wallpaperDimming),
+            ('wallpaper_dimming', l.wallpaperDimming, s.wallpaperDimming, 20),
           ])
             SettingsValueStepper(
               title: item.$2,
-              options: [for (var i = 0; i <= 20; i++) i / 10],
+              options: [for (var i = 0; i <= item.$4; i++) i / 10],
               value: item.$3,
               label: (v) => '${((v as num) * 100).round()}%',
               onChanged: (v) =>

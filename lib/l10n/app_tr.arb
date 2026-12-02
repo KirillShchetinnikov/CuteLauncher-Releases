@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "Uygulama yüklendi. Uygulama listesi yeniden güncellendiğinde bölümlerdeki konumları geri yüklenecek.",
-  "replaceApp": "Değiştir",
+  "replaceApp": "APK ile değiştir",
+  "replaceInSection": "Bölümde değiştir",
   "replaceAppConfirm": "ADB, {oldApp} uygulamasını verileriyle birlikte kaldırıp {newApp} uygulamasını yükleyecek. Yeni uygulama bölümlerinizde eskisinin yerini alacak.",
   "replaceAppInvalid": "Bu TV ile uyumlu, tek başına kurulabilen bir APK seçin.",
   "replaceAppInstalled": "Seçilen uygulama zaten yüklü. Başka bir APK seçin.",

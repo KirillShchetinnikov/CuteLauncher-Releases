@@ -334,6 +334,7 @@ void main() {
           final background = mode == 'background';
           final combined = mode == 'combined';
           final snapshot = MockWeatherService();
+          when(snapshot.hideHomeWeather).thenReturn(false);
           const current = WeatherData(currentTemp: 6, currentConditionCode: 803);
           when(snapshot.weatherData).thenReturn(current);
           when(snapshot.stale).thenReturn(false);
@@ -543,6 +544,7 @@ void main() {
   for (final template in [false, true]) {
   testWidgets('standalone panel, combined panel and background use the saved format: template=$template', (tester) async {
     final snapshot = MockWeatherService();
+    when(snapshot.hideHomeWeather).thenReturn(false);
     const current = WeatherData(currentTemp: 6, feelsLikeTemp: 2, currentConditionCode: 803);
     when(snapshot.weatherData).thenReturn(current);
     when(snapshot.stale).thenReturn(false);

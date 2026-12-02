@@ -14,7 +14,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تثبيت التطبيق. ستُستعاد مواضعه في الأقسام عند تحديث قائمة التطبيقات في المرة القادمة.';
 
   @override
-  String get replaceApp => 'استبدال';
+  String get replaceApp => 'استبدال من ملف APK';
+
+  @override
+  String get replaceInSection => 'استبدال في القسم';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

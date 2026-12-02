@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "L’app è installata. Le sue posizioni verranno ripristinate al prossimo aggiornamento dell’elenco delle app.",
-  "replaceApp": "Sostituisci",
+  "replaceApp": "Sostituisci da APK",
+  "replaceInSection": "Sostituisci nella sezione",
   "replaceAppConfirm": "ADB rimuoverà {oldApp} e i suoi dati, poi installerà {newApp}. La nuova app prenderà il suo posto nelle sezioni.",
   "replaceAppInvalid": "Scegli un APK autonomo compatibile con questo televisore.",
   "replaceAppInstalled": "L’app selezionata è già installata. Scegli un altro APK.",

@@ -14,7 +14,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Застосунок встановлено. Його місця буде відновлено під час наступного оновлення списку застосунків.';
 
   @override
-  String get replaceApp => 'Замінити';
+  String get replaceApp => 'Замінити з APK';
+
+  @override
+  String get replaceInSection => 'Замінити в розділі';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {

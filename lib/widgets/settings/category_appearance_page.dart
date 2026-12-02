@@ -91,6 +91,7 @@ class CategoryAppearancePage extends StatelessWidget {
                 onChanged: (v) => service.setCategory(categoryId, 'layout', v),
               ),
               SettingsValueStepper(
+                applyOnKeyUp: true,
                 useSlider: false,
                 title: l.homeCardCount,
                 value: columns,
@@ -111,6 +112,7 @@ class CategoryAppearancePage extends StatelessWidget {
                 SettingsMessage(text: l.homeGapLimited(geometry.gapX.round())),
               if (mode != 'grid')
                 SettingsValueStepper(
+                  applyOnKeyUp: true,
                   title: l.tileRowCount,
                   value: mode == 'row' ? 1 : style.rows.clamp(1, 6),
                   options: const [1, 2, 3, 4, 5, 6],
@@ -120,6 +122,7 @@ class CategoryAppearancePage extends StatelessWidget {
                 ),
               if (mode == 'grid')
                 SettingsValueStepper(
+                  applyOnKeyUp: true,
                   title: l.categoryMaxRows,
                   value: style.maxRows.clamp(0, 6),
                   options: const [0, 1, 2, 3, 4, 5, 6],

@@ -131,8 +131,14 @@ abstract class AppLocalizations {
   /// No description provided for @replaceApp.
   ///
   /// In en, this message translates to:
-  /// **'Replace'**
+  /// **'Replace from APK'**
   String get replaceApp;
+
+  /// No description provided for @replaceInSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace in section'**
+  String get replaceInSection;
 
   /// No description provided for @replaceAppConfirm.
   ///

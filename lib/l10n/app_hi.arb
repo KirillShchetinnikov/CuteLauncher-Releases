@@ -1,6 +1,7 @@
 {
   "replaceAppLayoutPending": "ऐप इंस्टॉल हो गया है। अगली बार ऐप सूची रीफ़्रेश होने पर सेक्शन में उसकी जगह बहाल हो जाएगी।",
-  "replaceApp": "बदलें",
+  "replaceApp": "APK से बदलें",
+  "replaceInSection": "सेक्शन में बदलें",
   "replaceAppConfirm": "ADB पहले {oldApp} और उसका डेटा हटाएगा, फिर {newApp} इंस्टॉल करेगा। नया ऐप आपके सेक्शन में उसकी जगह लेगा।",
   "replaceAppInvalid": "ऐसा APK चुनें जो इस टीवी पर अकेले इंस्टॉल हो सके।",
   "replaceAppInstalled": "चुना हुआ ऐप पहले से इंस्टॉल है। कोई दूसरा APK चुनें।",

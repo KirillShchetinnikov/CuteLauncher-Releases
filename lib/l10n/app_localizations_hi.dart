@@ -14,7 +14,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप इंस्टॉल हो गया है। अगली बार ऐप सूची रीफ़्रेश होने पर सेक्शन में उसकी जगह बहाल हो जाएगी।';
 
   @override
-  String get replaceApp => 'बदलें';
+  String get replaceApp => 'APK से बदलें';
+
+  @override
+  String get replaceInSection => 'सेक्शन में बदलें';
 
   @override
   String replaceAppConfirm(String oldApp, String newApp) {
