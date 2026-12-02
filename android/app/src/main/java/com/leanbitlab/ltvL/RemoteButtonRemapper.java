@@ -42,7 +42,8 @@ final class RemoteButtonRemapper implements AutoCloseable {
     static boolean editing;
     static volatile String status = "idle";
     private final LauncherAccessibilityService service;
-    private final AdbSession adbSession;
+    private final AdbSession fastSession;
+    private final AdbSession manualSession;
     private final BlackScreenWindow blackScreen;
     private final TvPowerConfirmation powerConfirmation;
     private final ScreenshotNotice screenshotNotice;
@@ -51,6 +52,13 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private final ExecutorService storage = Executors.newSingleThreadExecutor();
     private final ThreadPoolExecutor power = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS,
         new SynchronousQueue<>(), new ThreadPoolExecutor.AbortPolicy());
+    private final ThreadPoolExecutor adbKeys = adbWorker();
+    private final ThreadPoolExecutor adbCommands = adbWorker();
+    private static ThreadPoolExecutor adbWorker() {
+        var worker = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(2));
+        worker.allowCoreThreadTimeOut(true);
+        return worker;
+    }
     private final ThreadPoolExecutor network = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(2), new ThreadPoolExecutor.AbortPolicy());
     private final RemoteMappingPolicy policy = new RemoteMappingPolicy();
@@ -83,15 +91,32 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private record HeldKey(int device, int code) {}
     private final java.util.Map<HeldKey, Runnable> holdTimers = new java.util.HashMap<>();
 
-    interface AdbSession { String run(AdbBridge.Session<String> operation) throws Exception; }
+    interface AdbSession {
+        String run(AdbBridge.Session<String> operation) throws Exception;
+        default void setKeepOpen(boolean required) {}
+    }
 
     RemoteButtonRemapper(LauncherAccessibilityService service) {
-        this(service, operation -> AdbBridge.recentSession(service, operation));
+        this(service, new AdbSession() {
+            public String run(AdbBridge.Session<String> action) throws Exception {
+                return LocalAdbSessions.get(service).fast.run(action);
+            }
+            public void setKeepOpen(boolean required) {
+                LocalAdbSessions.get(service).fast.setKeepOpen(required);
+            }
+        }, action -> {
+            synchronized (AdbBridge.LOCK) { return LocalAdbSessions.Caller.MAPPED_MANUAL.run(service, action); }
+        });
     }
 
     RemoteButtonRemapper(LauncherAccessibilityService service, AdbSession adbSession) {
+        this(service, adbSession, adbSession);
+    }
+
+    RemoteButtonRemapper(LauncherAccessibilityService service, AdbSession fast, AdbSession manual) {
         this.service = service; current = this;
-        this.adbSession = adbSession;
+        fastSession = fast;
+        manualSession = manual;
         blackScreen = new BlackScreenWindow(service, service::blackScreenVisibilityChanged);
         powerConfirmation = new TvPowerConfirmation(service);
         screenshotNotice = new ScreenshotNotice(service);
@@ -102,23 +127,41 @@ final class RemoteButtonRemapper implements AutoCloseable {
             try {
                 RemoteScreenshotSettings.load(service);
                 RemoteMappingConfiguration loaded = new RemoteMappingStore(service).load();
-                main.post(() -> { if (!closed && generation == expected) { configuration = loaded; LauncherAccessibilityService.volumeConfigured(loaded); } });
+                main.post(() -> { if (!closed && current == this && generation == expected) applyConfiguration(loaded); });
             } catch (Exception ignored) { if (!closed) status = "storage_error"; }
         });
         storage.shutdown();
     }
+
+    private void applyConfiguration(RemoteMappingConfiguration config) {
+        configuration = config;
+        boolean keepOpen = config.enabled && config.bindings.values().stream()
+            .filter(RemoteMappingConfiguration.Binding::enabled)
+            .flatMap(binding -> binding.steps().stream())
+            .anyMatch(step -> requiresAdb(step.action()));
+        fastSession.setKeepOpen(keepOpen);
+        LauncherAccessibilityService.volumeConfigured(config);
+    }
+
+    private static boolean requiresAdb(String action) {
+        if (adbKeyCode(action) != null) return true;
+        return switch (action) {
+            case "adb_shell", "screenshot", "tcl_epg", "shutdown", "reboot", "reboot_immediate" -> true;
+            default -> android.os.Build.VERSION.SDK_INT < 33 && action.startsWith("dpad_");
+        };
+    }
+
     static void updated(RemoteMappingConfiguration configuration) {
         if (current != null) {
             current.generation++;
             current.cancelSequences();
-            current.configuration = configuration;
+            current.applyConfiguration(configuration);
             current.recentsRequest = null;
             current.cancelPowerConfirmation();
             if (!configuration.enabled || configuration.bindings.values().stream()
                     .noneMatch(binding -> binding.enabled() && binding.contains("black_overlay"))) {
                 current.blackScreen.close();
             }
-            LauncherAccessibilityService.volumeConfigured(configuration);
         }
         status = "idle";
     }
@@ -263,7 +306,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
                 if (binding.action().equals("tcl_epg")) service.dismissPanel();
                 status = "busy";
                 boolean epg = binding.action().equals("tcl_epg");
-                power.execute(() -> {
+                adbCommands.execute(() -> {
                     if (epg && !RemoteTvActions.tclEpgAvailable(service)) {
                         main.post(() -> complete(binding, "unavailable"));
                         return;
@@ -310,7 +353,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
 
     private void requestPower(Execution binding, TvPowerBridge.Operation operation) {
         status = "busy";
-        TvPowerBridge.request(service, operation, power, result -> complete(binding, result));
+        TvPowerBridge.request(service, operation, power, LocalAdbSessions.Caller.MAPPED_MANUAL, result -> complete(binding, result));
     }
 
     private void requestRecents(Execution binding) {
@@ -320,7 +363,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
         }
         recentsRequest = binding;
         try {
-            RecentAppsBridge.open(service, network, main,
+            RecentAppsBridge.open(service, network, main, LocalAdbSessions.Caller.MAPPED_MANUAL,
                 () -> !closed && recentsRequest == binding && current(binding) && !assignmentsPaused()
                     && service.getSystemService(PowerManager.class).isInteractive(),
                 result -> {
@@ -378,7 +421,8 @@ final class RemoteButtonRemapper implements AutoCloseable {
         power.execute(() -> {
             if (closed) return;
             try {
-                String path = RemoteAdbCommand.captureScreenshot(service, folder, () -> current(binding));
+                String path = RemoteAdbCommand.captureScreenshot(service, folder,
+                    LocalAdbSessions.Caller.MAPPED_MANUAL, () -> current(binding));
                 main.post(() -> {
                     if (closed) return;
                     complete(binding, path == null ? "idle" : "success");
@@ -395,8 +439,13 @@ final class RemoteButtonRemapper implements AutoCloseable {
         return pressAdbKey(binding, keyCode);
     }
 
+    private static Integer adbKeyCode(String action) {
+        if (action.endsWith("_adb")) return MEDIA_KEY_CODES.get(action.substring(0, action.length() - 4));
+        return ADB_KEY_CODES.get(action);
+    }
+
     private String pressRemoteKey(Execution binding) {
-        Integer adbKey = ADB_KEY_CODES.get(binding.action());
+        Integer adbKey = adbKeyCode(binding.action());
         if (adbKey != null) return pressAdbKey(binding, adbKey);
         Integer mediaKey = MEDIA_KEY_CODES.get(binding.action());
         if (mediaKey == null) return "unavailable";
@@ -411,22 +460,22 @@ final class RemoteButtonRemapper implements AutoCloseable {
 
     private String pressAdbKey(Execution binding, int keyCode) {
         status = "busy";
-        power.execute(() -> runAdbAction(binding, "input keyevent " + keyCode, keyCode));
+        adbKeys.execute(() -> runAdbAction(binding, "input keyevent " + keyCode, keyCode));
         return null;
     }
 
     private void runAdbAction(Execution binding, String command, int keyCode) {
         if (!current(binding)) return;
         try {
-            String result = adbSession.run(shell -> {
-                if (!AdbShellIdentity.supported(shell.execute("id -u").trim())) return "unavailable";
+            boolean key = keyCode != KeyEvent.KEYCODE_UNKNOWN;
+            String result = (key ? fastSession : manualSession).run(shell -> {
                 if (!current(binding))
                     return "idle";
-                injectingKeyCode = keyCode;
+                if (key) injectingKeyCode = keyCode;
                 try {
                     shell.execute(RemoteAdbCommand.bounded(command));
                 } finally {
-                    injectingKeyCode = KeyEvent.KEYCODE_UNKNOWN;
+                    if (key) injectingKeyCode = KeyEvent.KEYCODE_UNKNOWN;
                 }
                 return "success";
             });
@@ -463,7 +512,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
                 case "tcl_epg", "adb_shell", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "dpad_center" -> R.string.remap_error_adb_command;
                 case "screenshot" -> R.string.screenshot_failed;
                 case "sleep", "sleep_immediate", "reboot", "reboot_immediate", "shutdown" -> R.string.remap_error_power;
-                default -> ADB_KEY_CODES.containsKey(binding.action())
+                default -> adbKeyCode(binding.action()) != null
                     ? R.string.remap_error_adb_command : R.string.remap_error_unavailable;
             };
         };
@@ -510,6 +559,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
         policy.clear(); // UP may pass outside the service while filtering is disabled.
     }
     @Override public void close() {
+        closed = true;
         cancelSequences();
         if (errorToast != null) errorToast.cancel();
         if (pendingScreenshot != null) main.removeCallbacks(pendingScreenshot);
@@ -519,7 +569,14 @@ final class RemoteButtonRemapper implements AutoCloseable {
         cancelPowerConfirmation();
         // Allow an accepted bounded power request to finish and release the shared busy guard.
         power.shutdown();
-        closed = true; policy.clear(); holdTimers.values().forEach(main::removeCallbacks); holdTimers.clear(); storage.shutdownNow(); network.shutdownNow();
-        if (current == this) current = null;
+        adbKeys.getQueue().clear();
+        adbKeys.shutdown();
+        adbCommands.getQueue().clear();
+        adbCommands.shutdown();
+        policy.clear(); holdTimers.values().forEach(main::removeCallbacks); holdTimers.clear(); storage.shutdownNow(); network.shutdownNow();
+        if (current == this) {
+            fastSession.setKeepOpen(false);
+            current = null;
+        }
     }
 }

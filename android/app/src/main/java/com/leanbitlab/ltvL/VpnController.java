@@ -18,14 +18,23 @@ final class VpnController {
     static final String PREFS = "vpn_widget";
     final Context context;
     final SharedPreferences prefs;
+    private final LocalAdbSessions.Caller caller;
     private final java.util.function.Supplier<VpnPolicy.Active> ownerReader;
     private final java.util.function.BooleanSupplier activeReader;
     VpnController(Context context) {
-        this(context, null, null);
+        this(context, LocalAdbSessions.Caller.MANUAL);
+    }
+    VpnController(Context context, LocalAdbSessions.Caller caller) {
+        this(context, caller, null, null);
     }
     VpnController(Context context, java.util.function.Supplier<VpnPolicy.Active> ownerReader,
             java.util.function.BooleanSupplier activeReader) {
+        this(context, LocalAdbSessions.Caller.MANUAL, ownerReader, activeReader);
+    }
+    private VpnController(Context context, LocalAdbSessions.Caller caller, java.util.function.Supplier<VpnPolicy.Active> ownerReader,
+            java.util.function.BooleanSupplier activeReader) {
         this.context = context;
+        this.caller = caller;
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         this.ownerReader = ownerReader == null ? this::readOwner : ownerReader;
         this.activeReader = activeReader == null ? this::readActive : activeReader;
@@ -67,7 +76,7 @@ final class VpnController {
     }
     private VpnPolicy.Active readOwner() {
         try {
-            return AdbBridge.recentSession(context, shell -> VpnPolicy.parse(
+            return caller.run(context, shell -> VpnPolicy.parse(
                 shell.execute("dumpsys vpn_management"), Process.myUid() / 100000));
         } catch (Exception unavailable) { return new VpnPolicy.Active("", ""); }
     }
@@ -77,7 +86,7 @@ final class VpnController {
     Map<String, Object> snapshot(boolean identify) {
         boolean systemKnown = false;
         if (identify) {
-            try { VpnAlwaysOn.refresh(context); systemKnown = true; }
+            try { VpnAlwaysOn.refresh(context, caller); systemKnown = true; }
             catch (Exception unavailable) { /* Cached configuration keeps first-frame/ADB failure paths local. */ }
         }
         var clients = clients();

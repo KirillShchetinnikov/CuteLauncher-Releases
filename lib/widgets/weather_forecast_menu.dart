@@ -201,6 +201,7 @@ class WeatherForecastContent extends StatelessWidget {
       WeatherSource.metNorway => 'MET Norway',
       WeatherSource.openWeather => 'OpenWeather',
       WeatherSource.gismeteo => 'Gismeteo',
+      WeatherSource.wttrIn => 'wttr.in',
       WeatherSource.yandex => l.yandexWeather,
     };
     final updated = service.updatedAt;

@@ -180,6 +180,13 @@ class _RemoteButtonsPageState extends State<RemoteButtonsPage>
                   builder: (_) => RemoteMappingsPage(initialInfo: info, onChanged: _update),
                 )),
               ),
+              RoundedSwitchListTile(
+                title: Text(l.remoteSeparateAdbSession),
+                value: info?['separateAdbSession'] == true,
+                enabled: info != null && !_failed,
+                busy: _busy,
+                onChanged: (enabled) => _call('setSeparateAdbSession', enabled),
+              ),
               access,
             ]),
             SettingsSection(title: l.repairsAndDiagnosticsGroup, children: [

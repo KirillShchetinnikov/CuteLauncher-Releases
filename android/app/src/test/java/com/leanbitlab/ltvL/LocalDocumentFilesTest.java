@@ -123,7 +123,7 @@ public class LocalDocumentFilesTest {
                 Files.write(source.toPath(), new byte[]{1, 2, 3});
                 var local = new LocalDocumentFiles(activity, executor, new LocalWallpaperFiles(activity, executor));
                 var replies = new java.util.ArrayList<Reply>();
-                for (String operation : List.of("pickBackupDocument", "pickWebhookDocument", "pickCleanerDocument", "pickCleanerListDocument", "pickImageDocument")) {
+                for (String operation : List.of("pickBackupDocument", "pickWebhookDocument", "pickCleanerDocument", "pickCleanerListDocument", "pickImageDocument", "pickReplacementApk")) {
                     var reply = new Reply();
                     replies.add(reply);
                     local.operate(operation, source.getPath(), null, null, reply);
@@ -137,6 +137,19 @@ public class LocalDocumentFilesTest {
                 assertEquals(0, activity.getCacheDir().listFiles((dir, name) -> name.startsWith("selected-document-")).length);
             } finally { executor.shutdownNow(); }
         }
+    }
+
+    @Test public void apkSelectionChecksNativeLibrariesBeforeRemoval() throws Exception {
+        var archive = File.createTempFile("abi-test", ".apk");
+        try {
+            try (var zip = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(archive))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("lib/armeabi-v7a/libapp.so"));
+                zip.closeEntry();
+            }
+            assertTrue(AppReplacement.compatibleLibraries(archive, new String[]{"arm64-v8a", "armeabi-v7a"}));
+            assertFalse(AppReplacement.compatibleLibraries(archive, new String[]{"x86_64"}));
+            assertTrue(LocalWallpaperFiles.matches(new File("replacement.APK"), LocalDocumentFiles.kind("pickReplacementApk")));
+        } finally { archive.delete(); }
     }
 
     @Test public void importsAreStagedBoundedAndNeverDeleteOriginal() throws Exception {

@@ -10,6 +10,30 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'تم تثبيت التطبيق. ستُستعاد مواضعه في الأقسام عند تحديث قائمة التطبيقات في المرة القادمة.';
+
+  @override
+  String get replaceApp => 'استبدال';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'سيزيل ADB التطبيق $oldApp وبياناته، ثم يثبّت $newApp. سيأخذ التطبيق الجديد مكان القديم في أقسامك.';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'اختر ملف APK مستقلًا متوافقًا مع هذا التلفزيون.';
+
+  @override
+  String get replaceAppInstalled =>
+      'التطبيق المحدد مثبّت بالفعل. اختر ملف APK آخر.';
+
+  @override
+  String get replaceAppPartial =>
+      'أُزيل التطبيق القديم وتعذّر تأكيد التثبيت. تحقّق من التطبيقات المثبّتة وثبّت ملف APK المحدد عند الحاجة.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'قائمة الإجراءات فارغة. اضغط على «$addAction».';
   }
@@ -1927,6 +1951,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'الاستعادة غير متاحة: لم يتم العثور على مشغل آخر أو حالة خدمة محفوظة.';
+
+  @override
+  String get remoteSeparateAdbSession => 'اتصال ADB منفصل لكل إجراء';
+
+  @override
+  String get adbPersistentBackgroundSession => 'جلسة دائمة لأوامر الخلفية';
+
+  @override
+  String get adbPersistentManualSession => 'جلسة دائمة للإجراءات اليدوية';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'لأوامر الخلفية والإجراءات اليدوية اتصالان مستقلان عبر ADB. عند تفعيل الجلسة الدائمة لأحدهما، يبقى اتصاله مفتوحًا بعد أول طلب ناجح. وعند إيقافها، يُفتح اتصال جديد لكل عملية.';
 
   @override
   String get adbPort => 'منفذ تي سي بي ADB';
@@ -6813,4 +6850,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupFromList => 'من قائمة';
+
+  @override
+  String get wallpaperFreeze => 'تجميد الخلفية';
+
+  @override
+  String get wallpaperUnfreeze => 'إلغاء تجميد الخلفية';
+
+  @override
+  String get wallpaperDownload => 'تنزيل الخلفية';
+
+  @override
+  String get wallpaperDownloaded => 'تم حفظ الخلفية في مجلد التنزيلات.';
+
+  @override
+  String get wallpaperDownloadFailed => 'تعذّر حفظ الخلفية في مجلد التنزيلات.';
+
+  @override
+  String get wallpaperFreezeFailed => 'تعذّر تغيير وضع تبديل الخلفية.';
 }

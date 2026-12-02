@@ -32,6 +32,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../document_files.dart';
+import '../bridge_result.dart';
+import 'file_selection.dart';
 import '../tv_cleaner.dart';
 import 'settings/adb_notice.dart';
 
@@ -84,7 +86,73 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel> {
   bool _sectionsExpanded = false;
   bool _editingName = false;
   bool _editingSettings = false;
+  bool _replacing = false;
   int _processRequest = 0;
+
+  Future<void> _replaceApp() async {
+    if (_replacing) return;
+    setState(() => _replacing = true);
+    final apps = context.read<AppsService>();
+    final l = AppLocalizations.of(context) ?? AppLocalizationsEn();
+    final app = widget.application;
+    const channel = BridgeChannel('me.efesser.flauncher/method');
+    final route = ModalRoute.of(context);
+    String? path;
+    try {
+      path = await FileSelection.select<String>(context, 'pickReplacementApk');
+      if (path == null || !mounted || route?.isCurrent == false) return;
+      final args = {'oldPackage': app.packageName, 'path': path};
+      final info = await channel.invokeMapMethod<String, String>('inspectReplacementApk', args);
+      if (!mounted || route?.isCurrent == false) return;
+      final target = info?['package'];
+      String status = info?['status'] ?? 'invalidApk';
+      if (status == 'ready' && target != null) {
+        String identity(String name, String id) => name == id ? id : '$name ($id)';
+        final confirmed = await showLauncherDialog<bool>(
+          context: context,
+          builder: (dialog) => LauncherAlertDialog(
+            title: Text(l.replaceApp),
+            content: Text(l.replaceAppConfirm(identity(app.displayName, app.packageName),
+                identity(info?['name'] ?? target, target))),
+            actions: [
+              LauncherDialogButton(autofocus: true, isCancel: true,
+                onPressed: () => Navigator.pop(dialog, false), child: Text(l.cancel)),
+              LauncherDialogButton(danger: true, primary: true,
+                onPressed: () => Navigator.pop(dialog, true), child: Text(l.replaceApp)),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted || route?.isCurrent == false) return;
+        status = await apps.replaceApp(app, target, () async {
+          final result = await channel.invokeMapMethod<String, String>('replaceApp', {...args, 'newPackage': target});
+          return result?['status'] ?? 'operation_failed';
+        });
+        if (!mounted || route?.isCurrent == false) return;
+      }
+      final message = switch (status) {
+        'invalidApk' => l.replaceAppInvalid,
+        'alreadyInstalled' => l.replaceAppInstalled,
+        'partial' => l.replaceAppPartial,
+        'layoutPending' => l.replaceAppLayoutPending,
+        _ => null,
+      };
+      if (message == null) {
+        showAdbNotice(context, status);
+      } else {
+        showActionNotice(context, message, error: true);
+      }
+      if (status == 'success' || status == 'partial' || status == 'layoutPending') {
+        Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+      }
+    } catch (_) {
+      if (mounted && route?.isCurrent != false) showActionNotice(context, l.appError, error: true);
+    } finally {
+      if (mounted) setState(() => _replacing = false);
+      if (path != null) {
+        try { await File(path).delete(); } on FileSystemException { /* The cache may already be gone. */ }
+      }
+    }
+  }
 
   Future<void> _editAppName(BuildContext context) async {
     if (_editingName) return;
@@ -684,6 +752,9 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel> {
             Navigator.of(context).pop(ApplicationInfoPanelResult.none);
           }
         });
+      case ApplicationInfoAction.replace:
+        if (app.isSystem) return null;
+        return tile(_replaceApp, busy: _replacing);
     }
   }
 

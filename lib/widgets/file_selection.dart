@@ -133,6 +133,7 @@ class FileSelection {
               'pickImageDocument' => FileBrowserKind.image,
               'pickWallpaperDocument' => FileBrowserKind.media,
               'pickAdbCommandDocument' => FileBrowserKind.script,
+              'pickReplacementApk' => FileBrowserKind.apk,
               'pickWeatherTokenDocument' ||
               'pickWeatherServerDocument' ||
               'pickWebhookDocument' ||
@@ -158,6 +159,7 @@ class FileSelection {
           )!.diagnosticsExport,
           'pickDriveClientDocument' => AppLocalizations.of(context)!.backupDriveClientImport,
           'pickBackupDocument' => AppLocalizations.of(context)!.importBackup,
+          'pickReplacementApk' => AppLocalizations.of(context)!.replaceApp,
           'pickImageDocument' => AppLocalizations.of(context)!.openImage,
           'pickWallpaperDocument' => AppLocalizations.of(context)!.wallpaper,
           'pickWeatherTokenDocument' => AppLocalizations.of(context)!.weatherServerTokenImport,
@@ -179,6 +181,7 @@ class FileSelection {
           'pickDriveClientDocument' => 'JSON',
           'pickWeatherTokenDocument' || 'pickWeatherServerDocument' => 'TXT',
           'pickAdbCommandDocument' => 'TXT · SH',
+          'pickReplacementApk' => 'APK',
           'pickWebhookDocument' ||
           'pickCleanerDocument' ||
           'pickCleanerListDocument' => 'TXT · JSON',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../remote_mapping_configuration.dart';
 import '../application_list_icon.dart';
 import '../launcher_dialog.dart';
 import '../side_panel_dialog.dart';
@@ -347,6 +348,7 @@ class _RemoteActionPickerState extends State<RemoteActionPicker> {
 
   Widget _option(int index, int columns) {
     final c = _choices[index];
+    final baseMediaAction = remoteAdbMediaKeyBase(c.action);
     final opensSubmenu = _submenu == null && _hasSubmenu(c.action);
     return FocusableSettingsTile(
       key: ValueKey(c),
@@ -357,8 +359,8 @@ class _RemoteActionPickerState extends State<RemoteActionPicker> {
       showActionChevron: false,
       leading: c.action == 'app' && c.enabled
           ? ApplicationListIcon(packageName: c.target, size: 24)
-          : Icon(_icons[c.action] ?? _group.icon),
-      title: c.requiresAdb && c.action != 'adb_shell'
+          : Icon(_icons[baseMediaAction ?? c.action] ?? _group.icon),
+      title: c.requiresAdb && c.action != 'adb_shell' && baseMediaAction == null
           ? Wrap(
               spacing: 8,
               runSpacing: 2,

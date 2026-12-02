@@ -33,8 +33,8 @@ final class AppPermissions {
     AppPermissions(Context context, AdbBridge.Shell testShell) {
         this.context = context.getApplicationContext(); this.testShell = testShell;
     }
-    private <T> T session(AdbBridge.Session<T> action) throws Exception {
-        return testShell == null ? AdbBridge.recentSession(context, action) : action.run(testShell);
+    private <T> T session(LocalAdbSessions.Caller caller, AdbBridge.Session<T> action) throws Exception {
+        return testShell == null ? caller.run(context, action) : action.run(testShell);
     }
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("app_permissions", 0); }
     private JSONObject state(String component) throws Exception {
@@ -145,7 +145,7 @@ final class AppPermissions {
             // Cancel recovery before trying ADB, including when ADB is unavailable.
             if (method.equals("disable")) save(component, s.put("restore", false).put("managed", false)
                 .put("result", "paused").put("attempts", 0).put("next", 0));
-            return session(shell -> {
+            return session(LocalAdbSessions.Caller.MANUAL, shell -> {
                 AppPermissionOps.checkUser(shell);
                 // Recheck identity after connecting and before mutations.
                 if (!target.signature.equals(target(component).signature)) throw new IllegalStateException("identity_changed");
@@ -203,7 +203,7 @@ final class AppPermissions {
                     JSONObject s = manager.checkedState(target);
                     if (!s.optBoolean("managed") || !s.optBoolean("restore", true) || s.optLong("next") > now) continue;
                     try {
-                        manager.session(shell -> {
+                        manager.session(LocalAdbSessions.Caller.BACKGROUND, shell -> {
                             AppPermissionOps.checkUser(shell);
                             if (!target.signature.equals(manager.target(target.component).signature)) throw new IllegalStateException("identity_changed");
                             Map<String, String> modes = AppPermissionOps.modes(target.pkg, shell);

@@ -23,30 +23,13 @@ final class AdbBridge {
     interface Session<T> { T run(Shell shell) throws Exception; }
     /** Reuse existing authorization without generating keys or enabling ADB. */
     static <T> T recentSession(android.content.Context context, Session<T> operation) throws Exception {
-        synchronized (LOCK) {
-            var saved = context.getSharedPreferences("adb_connection", 0);
-            int port = saved.getInt("port", 5555);
-            File privateKey = new File(context.getNoBackupFilesDir(), "adb/private-key");
-            File publicKey = new File(context.getNoBackupFilesDir(), "adb/public-key");
-            if (saved.getBoolean("tls", false) || port < 1024 || port > 65535 || !privateKey.isFile() || !publicKey.isFile())
-                throw new IllegalStateException("ADB unavailable");
-            try (Dadb adb = Dadb.create("127.0.0.1", port, AdbKeyPair.read(privateKey, publicKey), 5000, 10000)) {
-                return operation.run(new Shell() {
-                    public String execute(String command) throws Exception {
-                        // Task dumps contain other apps' intents; do not copy them into diagnostics.
-                        var response = adb.shell(command);
-                        if (response.getExitCode() != 0) throw new IllegalStateException("Command rejected");
-                        String output = response.getOutput();
-                        if (command.equals("id -u")) AdbShellIdentity.observe(context, output.trim());
-                        return output;
-                    }
-                    public void close() { }
-                });
-            }
-        }
+        return LocalAdbSessions.Caller.MANUAL.run(context, operation);
     }
     static final Object LOCK = new Object();
-    interface Shell extends java.io.Closeable { String execute(String command) throws Exception; }
+    interface Shell extends java.io.Closeable {
+        String execute(String command) throws Exception;
+        @Override default void close() throws java.io.IOException {}
+    }
     static Dadb connectForCheck(int port, AdbKeyPair keys) throws Exception {
         for (int attempt = 0; ; attempt++) {
             Dadb adb = Dadb.create("127.0.0.1", port, keys, 5000, 60000);
@@ -64,6 +47,18 @@ final class AdbBridge {
             // Give local adbd time to recover from a refused or dropped connection.
             Thread.sleep(750);
         }
+    }
+    private static LocalAdbSession.ShellConnection managementConnection(Activity activity, int port, boolean check,
+            File privateKey, File publicKey) throws Exception {
+        if (!check && port == tcpSettings(activity).getInt("port", 5555))
+            return LocalAdbSessions.get(activity).manual.open(5000, 60000, port);
+        // Setup must test the actual handshake, including a port not yet saved by the user.
+        var keys = AdbKeyPair.read(privateKey, publicKey);
+        Dadb adb = check ? connectForCheck(port, keys) : Dadb.create("127.0.0.1", port, keys, 5000, 60000);
+        return new LocalAdbSession.ShellConnection() {
+            public dadb.AdbShellResponse shell(String command) throws Exception { return adb.shell(command); }
+            public void close() throws Exception { adb.close(); }
+        };
     }
     private static SharedPreferences tcpSettings(Activity activity) {
         SharedPreferences saved = activity.getSharedPreferences("adb_connection", Activity.MODE_PRIVATE);
@@ -92,6 +87,21 @@ final class AdbBridge {
                 result.success(tcpSettings(activity).edit().putInt("port",value).remove("connection_snapshot").commit());
                 return;
             }
+            if (call.method.equals("persistentBackgroundSession") || call.method.equals("persistentManualSession")) {
+                Boolean enabled = call.argument("enabled");
+                if (enabled == null) { result.success(false); return; }
+                var caller = call.method.equals("persistentManualSession") ? LocalAdbSessions.Caller.MANUAL : LocalAdbSessions.Caller.BACKGROUND;
+                executor.execute(() -> {
+                    try {
+                        boolean saved = caller.setPersistent(
+                            activity.getSharedPreferences("adb_connection", 0), enabled);
+                        new Handler(Looper.getMainLooper()).post(() -> result.success(saved));
+                    } catch (RuntimeException failure) {
+                        new Handler(Looper.getMainLooper()).post(() -> result.success(false));
+                    }
+                });
+                return;
+            }
             if (call.method.equals("homeOverride")) {
                 Boolean enabled = call.argument("enabled");
                 if (enabled == null) { result.success(false); return; }
@@ -102,7 +112,12 @@ final class AdbBridge {
             }
             if (call.method.equals("info")) {
                 SharedPreferences saved = tcpSettings(activity);
-                result.success(Map.of("tls", false, "port", saved.getInt("port", 5555), "compatibility", AdbCapabilities.info(activity), "launcherStatus", launcherStatus(activity), "connectionSnapshot", saved.getString("connection_snapshot", ""), "homeOverride", activity.getSharedPreferences("launcher_control",0).getBoolean("override_home",true)));
+                result.success(Map.of("tls", false, "port", saved.getInt("port", 5555),
+                    "persistentBackgroundSession", LocalAdbSessions.Caller.BACKGROUND.persistent(saved),
+                    "persistentManualSession", LocalAdbSessions.Caller.MANUAL.persistent(saved),
+                    "compatibility", AdbCapabilities.info(activity), "launcherStatus", launcherStatus(activity),
+                    "connectionSnapshot", saved.getString("connection_snapshot", ""),
+                    "homeOverride", activity.getSharedPreferences("launcher_control",0).getBoolean("override_home",true)));
                 return;
             }
             if (Boolean.TRUE.equals(call.argument("tls"))) {
@@ -130,9 +145,7 @@ final class AdbBridge {
                         File privateKey = new File(activity.getNoBackupFilesDir(), "adb/private-key");
                         File publicKey = new File(activity.getNoBackupFilesDir(), "adb/public-key");
                         if (!privateKey.exists() || !publicKey.exists()) AdbKeyPair.generate(privateKey, publicKey);
-                        AdbKeyPair keys = AdbKeyPair.read(privateKey, publicKey);
-                        try (Dadb adb = action.equals("check") ? connectForCheck(port, keys)
-                                : Dadb.create("127.0.0.1", port, keys, 5000, 60000)) {
+                        try (var adb = managementConnection(activity, port, action.equals("check"), privateKey, publicKey)) {
                             Shell shell = new Shell() {
                                 public String execute(String command) throws Exception {
                                     AdbOperationDiagnostics.command(command);
@@ -166,6 +179,7 @@ final class AdbBridge {
                         if (response.get("status").equals("ready") || response.get("status").equals("success"))
                             activity.getSharedPreferences("adb_connection", Activity.MODE_PRIVATE).edit().putBoolean("tls", false).putInt("port", port).apply();
                     } catch (dadb.AdbAuthException e) { response = Map.of("status", "authorization"); }
+                    catch (LocalAdbSession.UnsupportedIdentity e) { response = Map.of("status", "denied"); }
                     catch (Exception | LinkageError e) {
                         AdbOperationDiagnostics.failure(e);
                         android.util.Log.w("CuteLauncherADB", "ADB operation failed: " + e.getClass().getSimpleName());

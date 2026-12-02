@@ -1,6 +1,8 @@
 import '../weather_sources.dart';
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +19,7 @@ import '../providers/settings_service.dart';
 import '../providers/weather_service.dart';
 import '../image_limits.dart';
 import 'landscape_horizon.dart';
+import 'landscape_photo_clouds.dart';
 
 /// Bounded procedural scene and one decoded photo. Hidden Home does no work.
 class AdaptiveLandscapeBackground extends StatefulWidget {
@@ -319,7 +322,11 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
                     ))
                 .sunProgress,
     );
-    final shade = config.clouds ? detail.skyShade : 0.0;
+    final photographic = config.variant == 'realistic';
+    final photoClouds = photographic && config.clouds
+        ? detail.photoClouds(condition)
+        : null;
+    final shade = config.clouds && !photographic ? detail.skyShade : 0.0;
     final staticScene = RepaintBoundary(
       child: config.variant == 'realistic'
           ? _PhotoScene(
@@ -405,6 +412,25 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
                       ),
                     ),
                   ),
+                  if (photoClouds != null)
+                    LandscapePhotoClouds(
+                      asset: photoClouds,
+                      season: season,
+                      phase: phase,
+                      frame: _frame,
+                      speed:
+                          config.motion &&
+                              !settings.memorySaverEnabled &&
+                              !MediaQuery.disableAnimationsOf(context)
+                          ? detail.cloudSpeed * (_cloudsMoveLeft ? .001 : -.001)
+                          : 0,
+                      sampleSeconds: demo?.sampleSeconds,
+                      brightness: widget.effectsColors?.brightness ?? 1,
+                      saturation: widget.effectsColors?.saturation ?? 1,
+                      dimming: widget.effectsColors?.dimming ?? 0,
+                      memorySaver:
+                          settings.memorySaverEnabled || _cloudCachePressure,
+                    ),
                   RepaintBoundary(
                     child: CustomPaint(
                       painter: LandscapeEffectsPainter(
@@ -1221,6 +1247,124 @@ Offset landscapeRainStreak(
   double length = .0215,
 }) => Offset(slope, 1) * (size.height * length);
 
+/// Keep each particle's motion continuous across repaints and painter rebuilds.
+class _SnowParticle {
+  static final all = _generate();
+
+  static List<_SnowParticle> _generate() {
+    final random = math.Random(617);
+    return List.generate(
+      LandscapeWeatherAppearance.maxSnowCount,
+      (_) => _SnowParticle(random),
+      growable: false,
+    );
+  }
+
+  final double x, y, radius, drift, sway, frequency, phase;
+  final double fall;
+  late final double crystalCos = math.cos(phase) * radius * 2.35 / 14;
+  late final double crystalSin = math.sin(phase) * radius * 2.35 / 14;
+
+  _SnowParticle(math.Random random)
+    : x = random.nextDouble(),
+      y = random.nextDouble(),
+      radius = 1 + random.nextDouble() * 2,
+      drift = .75 + random.nextDouble() * .5,
+      sway = 3 + random.nextDouble() * 11,
+      frequency = .25 + random.nextDouble() * .65,
+      phase = random.nextDouble() * 2 * math.pi,
+      fall = .35 + random.nextDouble() * .55;
+
+  Offset flakePosition(
+    Size size,
+    double t,
+    double windDrift,
+    double fallSpeed,
+  ) => Offset(
+    (x * size.width +
+            windDrift * drift * t +
+            sway * math.sin(phase + t * frequency)) %
+        size.width,
+    (y * size.height + fallSpeed * (fall + radius * .23) * t) % size.height,
+  );
+
+  Offset dropPosition(Size size, double t, double slope, double fallSpeed) {
+    final distance = t * fallSpeed * (.45 + fall);
+    return Offset(
+      (x * size.width + distance * slope) % size.width,
+      (y * size.height + distance) % size.height,
+    );
+  }
+}
+
+/// One immutable 32 × 32 crystal shared by all snowfall scenes (4 KiB).
+class _SnowAtlas {
+  static final image = _makeImage();
+  final Float32List transforms, rects;
+  final Int32List colors;
+  final paint = Paint()..filterQuality = FilterQuality.low;
+  _SnowAtlas(int count)
+    : transforms = Float32List(count * 4),
+      rects = Float32List(count * 4),
+      colors = Int32List(count) {
+    for (var i = 0; i < count; i++) {
+      rects[i * 4 + 2] = rects[i * 4 + 3] = 32;
+    }
+  }
+
+  static ui.Image _makeImage() {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..translate(16, 16);
+    final branches = Path();
+    for (var ray = 0; ray < 6; ray++) {
+      final a = ray * math.pi / 3;
+      final tip = Offset(math.cos(a), math.sin(a)) * 14;
+      branches.moveTo(0, 0);
+      branches.lineTo(tip.dx, tip.dy);
+      final fork = tip * .57;
+      for (final delta in [-.91, .91]) {
+        branches.moveTo(fork.dx, fork.dy);
+        branches.relativeLineTo(
+          math.cos(a + delta) * 4.76,
+          math.sin(a + delta) * 4.76,
+        );
+      }
+    }
+    canvas.drawPath(
+      branches,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.65
+        ..color = const Color(0xC9FFFFFF),
+    );
+    final picture = recorder.endRecording();
+    try {
+      return picture.toImageSync(32, 32);
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  void place(int index, _SnowParticle flake, Offset centre, int gray) {
+    final c = flake.crystalCos, s = flake.crystalSin, i = index * 4;
+    transforms[i] = c;
+    transforms[i + 1] = s;
+    transforms[i + 2] = centre.dx - 16 * (c - s);
+    transforms[i + 3] = centre.dy - 16 * (s + c);
+    colors[index] = 0xff000000 | (gray << 16) | (gray << 8) | gray;
+  }
+
+  void draw(Canvas canvas) => canvas.drawRawAtlas(
+    image,
+    transforms,
+    rects,
+    colors,
+    BlendMode.modulate,
+    null,
+    paint,
+  );
+}
+
 /// Linear wallpaper adjustments baked into particle paints, avoiding a
 /// fullscreen ShaderMask pass for every weather update.
 class LandscapeEffectsColors {
@@ -1294,7 +1438,7 @@ class LandscapeWeatherSkyPainter extends CustomPainter {
     if (shade > 0) {
       final color = const Color(0xFF364356).withValues(alpha: shade);
       canvas.drawPaint(colors?.paint(color, size) ?? (Paint()..color = color));
-      if (shade >= .3) {
+      if (!photographic && shade >= .3) {
         // Continuous cloud deck, thinning towards the mountains.
         final top = Path()
           ..moveTo(0, 0)
@@ -1376,6 +1520,8 @@ class LandscapeEffectsPainter extends CustomPainter {
   final double pixelRatio;
   Size? _cloudSize;
   List<Path> _cloudPaths = const [];
+  _SnowAtlas? _snowAtlas;
+  Float32List? _rainLines;
   final LandscapeEffectsColors? colors;
   final LandscapeConfiguration config;
   final LandscapeWeather weather;
@@ -1403,7 +1549,8 @@ class LandscapeEffectsPainter extends CustomPainter {
     final t = moving ? (previewSeconds ?? frame.value) : 0.0;
     final wind = detail.windStrength;
     final direction = cloudsMoveLeft ? -1.0 : 1.0;
-    if (config.clouds &&
+    if (config.variant != 'realistic' &&
+        config.clouds &&
         weather != LandscapeWeather.clear &&
         weather != LandscapeWeather.fog) {
       final color =
@@ -1478,25 +1625,69 @@ class LandscapeEffectsPainter extends CustomPainter {
       );
       final drift = (wind ?? 0) * 90 * direction;
       final snowFall = 14 + (wind ?? 0) * 20;
+      final treatment = colors;
+      final brightness = (treatment?.brightness ?? 1).clamp(0.0, 1.0);
+      final dimming = treatment?.dimming ?? 0.0;
+      // On small previews even one crystal spans several gradient levels.
+      // Shade the batch per pixel if its centre tint would vary by > 2/255.
+      final maskSnow = snow && 7.1 * .6 * dimming * brightness * 201 / h > 2;
+      var snowIndex = 0;
+      if (snow) {
+        final count = detail.sleet
+            ? (detail.snowCount + 1) ~/ 2
+            : detail.snowCount;
+        _snowAtlas ??= _SnowAtlas(count);
+      } else {
+        _rainLines ??= Float32List(detail.rainCount * 4);
+      }
       for (var i = 0; i < (snow ? detail.snowCount : detail.rainCount); i++) {
-        if (snow && (!detail.sleet || i.isEven)) {
-          final flake = Offset(
-            (i * 113.3 + drift * t + math.sin(t * .3 + i) * 10) % w,
-            (i * 71.7 + t * snowFall) % h,
+        final particle = snow ? _SnowParticle.all[i] : null;
+        if (particle != null && (!detail.sleet || i.isEven)) {
+          final centre = particle.flakePosition(size, t, drift, snowFall);
+          final y = (centre.dy / h).clamp(0.0, 1.0);
+          final amount = y < .5 ? .35 - .4 * y : .15 + .6 * (y - .5);
+          final dim = (amount * dimming).clamp(0.0, 1.0);
+          _snowAtlas!.place(
+            snowIndex++,
+            particle,
+            centre,
+            maskSnow ? 255 : (255 * brightness * (1 - dim)).round(),
           );
-          canvas.drawCircle(flake, i % 3 + 1.0, paint);
         } else {
-          final from = landscapeRainPosition(
-            i,
-            t,
-            size,
-            slope: slope,
-            fall: fall,
-          );
+          final from =
+              particle?.dropPosition(size, t, slope, fall) ??
+              landscapeRainPosition(i, t, size, slope: slope, fall: fall);
           final to = from + streak;
-          canvas.drawLine(from, to, rainEdge);
-          canvas.drawLine(from, to, paint);
+          if (snow) {
+            canvas.drawLine(from, to, rainEdge);
+            canvas.drawLine(from, to, paint);
+          } else {
+            final n = i * 4, points = _rainLines!;
+            points[n] = from.dx;
+            points[n + 1] = from.dy;
+            points[n + 2] = to.dx;
+            points[n + 3] = to.dy;
+          }
         }
+      }
+      if (snow) {
+        if (maskSnow) canvas.saveLayer(Offset.zero & size, Paint());
+        _snowAtlas!.draw(canvas);
+        if (maskSnow) {
+          canvas.drawRect(
+            Offset.zero & size,
+            Paint()
+              ..blendMode = BlendMode.modulate
+              ..shader = treatment!.dimmingShader(
+                size,
+                treatment.tone(Colors.white),
+              ),
+          );
+          canvas.restore();
+        }
+      } else {
+        canvas.drawRawPoints(ui.PointMode.lines, _rainLines!, rainEdge);
+        canvas.drawRawPoints(ui.PointMode.lines, _rainLines!, paint);
       }
       if (detail.storm && moving) _lightning(canvas, size, t);
     }

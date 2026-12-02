@@ -4,8 +4,6 @@ import android.content.Context;
 import android.os.Looper;
 import android.os.SystemClock;
 import androidx.annotation.Nullable;
-import dadb.AdbKeyPair;
-import dadb.Dadb;
 import java.io.File;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONObject;
@@ -41,8 +39,9 @@ final class SystemCpuAdb {
         if (!READING.compareAndSet(false, true)) return UNAVAILABLE;
         long[] counters = null;
         Double temperature = null;
-        // A separate read-only connection never waits behind long ADB management operations.
-        try (Dadb adb = Dadb.create("127.0.0.1", port, AdbKeyPair.read(privateKey, publicKey), 750, 750)) {
+        // Skip a sample when another background operation owns the socket.
+        try (var adb = LocalAdbSessions.get(context).background.tryOpen(750, 750, port)) {
+            if (adb == null) return UNAVAILABLE;
             if (readCounters) {
                 String line = readLine(adb, CPU_COMMAND, "systemCpu", 1024);
                 counters = SystemStatusController.readCpu(() -> line);
@@ -64,7 +63,7 @@ final class SystemCpuAdb {
         return new Readings(counters, temperature);
     }
 
-    @Nullable private static String readLine(Dadb adb, String command, String source, int limit) throws Exception {
+    @Nullable private static String readLine(LocalAdbSession.Lease adb, String command, String source, int limit) throws Exception {
         var response = NativeShellDiagnostics.execute(adb, command, source);
         String output = response.getOutput();
         return response.getExitCode() == 0 && output.length() <= limit ? output.trim() : null;

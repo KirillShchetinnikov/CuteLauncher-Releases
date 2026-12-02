@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "O aplicativo está instalado. Suas posições serão restauradas na próxima atualização da lista de aplicativos.",
+  "replaceApp": "Substituir",
+  "replaceAppConfirm": "O ADB removerá {oldApp} e seus dados e instalará {newApp}. O novo aplicativo ocupará o lugar do anterior nas suas seções.",
+  "replaceAppInvalid": "Escolha um APK independente compatível com esta TV.",
+  "replaceAppInstalled": "O aplicativo escolhido já está instalado. Escolha outro APK.",
+  "replaceAppPartial": "O aplicativo anterior foi removido. Não foi possível confirmar a instalação. Verifique os aplicativos instalados e instale o APK escolhido se necessário.",
   "remoteMappingActionsRequired": "A lista de ações está vazia. Selecione “{addAction}”.",
   "remoteDpadUp": "Para cima",
   "remoteDpadDown": "Para baixo",
@@ -705,6 +711,10 @@
   "adbHome": "Faça do CuteLauncher o aplicativo Home",
   "adbInvalid": "Insira uma porta entre 1024 e 65535.",
   "adbNoRecovery": "A restauração não está disponível: nenhum outro iniciador ou estado de serviço salvo foi encontrado.",
+  "remoteSeparateAdbSession": "Sessão ADB separada para cada ação",
+  "adbPersistentBackgroundSession": "Sessão persistente para comandos em segundo plano",
+  "adbPersistentManualSession": "Sessão persistente para ações manuais",
+  "adbGeneralSessionHelp": "Os comandos em segundo plano e as ações manuais usam conexões ADB separadas. Ative a opção correspondente para manter a conexão aberta após a primeira solicitação bem-sucedida. Desative-a para abrir uma nova conexão a cada operação.",
   "adbPort": "Porta TCP ADB",
   "adbReady": "Acesso ADB confirmado.",
   "adbRootWarning": "O CuteLauncher conectou-se ao ADB como root. Manter a depuração ADB como root ativada não é seguro.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "Armazenamento e proteção",
   "groupAutomation": "Automação",
   "groupOnDevice": "Neste dispositivo",
-  "groupFromList": "A partir de uma lista"
+  "groupFromList": "A partir de uma lista",
+  "wallpaperFreeze": "Fixar papel de parede",
+  "wallpaperUnfreeze": "Desfixar papel de parede",
+  "wallpaperDownload": "Baixar papel de parede",
+  "wallpaperDownloaded": "Papel de parede salvo na pasta Downloads.",
+  "wallpaperDownloadFailed": "Não foi possível salvar o papel de parede na pasta Downloads.",
+  "wallpaperFreezeFailed": "Não foi possível alterar a rotação do papel de parede."
 }

@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "Uygulama yüklendi. Uygulama listesi yeniden güncellendiğinde bölümlerdeki konumları geri yüklenecek.",
+  "replaceApp": "Değiştir",
+  "replaceAppConfirm": "ADB, {oldApp} uygulamasını verileriyle birlikte kaldırıp {newApp} uygulamasını yükleyecek. Yeni uygulama bölümlerinizde eskisinin yerini alacak.",
+  "replaceAppInvalid": "Bu TV ile uyumlu, tek başına kurulabilen bir APK seçin.",
+  "replaceAppInstalled": "Seçilen uygulama zaten yüklü. Başka bir APK seçin.",
+  "replaceAppPartial": "Eski uygulama kaldırıldı. Yükleme doğrulanamadı. Yüklü uygulamaları kontrol edin ve gerekirse seçilen APK’yı yükleyin.",
   "remoteMappingActionsRequired": "Eylem listesi boş. “{addAction}” seçeneğini seçin.",
   "remoteDpadUp": "Yukarı",
   "remoteDpadDown": "Aşağı",
@@ -705,6 +711,10 @@
   "adbHome": "CuteLauncher'yi Ev uygulaması yapın",
   "adbInvalid": "1024 ile 65535 arasında bir bağlantı noktası girin.",
   "adbNoRecovery": "Geri yükleme kullanılamıyor: Başka başlatıcı veya kayıtlı hizmet durumu bulunamadı.",
+  "remoteSeparateAdbSession": "Her işlem için ayrı ADB oturumu",
+  "adbPersistentBackgroundSession": "Arka plan komutları için kalıcı oturum",
+  "adbPersistentManualSession": "Elle başlatılan işlemler için kalıcı oturum",
+  "adbGeneralSessionHelp": "Arka plan komutları ve elle başlatılan işlemler ayrı ADB bağlantıları kullanır. İlk başarılı istekten sonra bağlantıyı açık tutmak için ilgili seçeneği açın. Her işlem için yeni bir bağlantı açmak için seçeneği kapatın.",
   "adbPort": "TCP ADB bağlantı noktası",
   "adbReady": "ADB erişimi onaylandı.",
   "adbRootWarning": "CuteLauncher, ADB’ye root yetkileriyle bağlandı. Root yetkili ADB hata ayıklamasını açık bırakmak güvenli değildir.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "Depolama ve koruma",
   "groupAutomation": "Otomasyon",
   "groupOnDevice": "Bu cihazda",
-  "groupFromList": "Listeden"
+  "groupFromList": "Listeden",
+  "wallpaperFreeze": "Duvar kâğıdını sabitle",
+  "wallpaperUnfreeze": "Duvar kâğıdını serbest bırak",
+  "wallpaperDownload": "Duvar kâğıdını indir",
+  "wallpaperDownloaded": "Duvar kâğıdı İndirilenler klasörüne kaydedildi.",
+  "wallpaperDownloadFailed": "Duvar kâğıdı İndirilenler klasörüne kaydedilemedi.",
+  "wallpaperFreezeFailed": "Duvar kâğıdı değiştirme modu güncellenemedi."
 }

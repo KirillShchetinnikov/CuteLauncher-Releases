@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "La aplicación está instalada. Sus posiciones se restaurarán cuando se actualice la lista de aplicaciones.",
+  "replaceApp": "Reemplazar",
+  "replaceAppConfirm": "ADB eliminará {oldApp} y sus datos y luego instalará {newApp}. La nueva aplicación ocupará su lugar en tus secciones.",
+  "replaceAppInvalid": "Elige un APK independiente compatible con este televisor.",
+  "replaceAppInstalled": "La aplicación elegida ya está instalada. Elige otro APK.",
+  "replaceAppPartial": "Se eliminó la aplicación anterior. No se pudo confirmar la instalación. Comprueba las aplicaciones instaladas e instala el APK elegido si hace falta.",
   "remoteMappingActionsRequired": "La lista de acciones está vacía. Selecciona «{addAction}».",
   "remoteDpadUp": "Arriba",
   "remoteDpadDown": "Abajo",
@@ -705,6 +711,10 @@
   "adbHome": "Haga de CuteLauncher la aplicación de inicio",
   "adbInvalid": "Ingrese un puerto entre 1024 y 65535.",
   "adbNoRecovery": "La restauración no está disponible: no se encontró ningún otro iniciador ni estado de servicio guardado.",
+  "remoteSeparateAdbSession": "Sesión ADB independiente para cada acción",
+  "adbPersistentBackgroundSession": "Sesión persistente para comandos en segundo plano",
+  "adbPersistentManualSession": "Sesión persistente para acciones manuales",
+  "adbGeneralSessionHelp": "Los comandos en segundo plano y las acciones manuales usan conexiones ADB distintas. Activa la opción correspondiente para mantener esa conexión abierta tras la primera solicitud correcta. Desactívala para abrir una conexión nueva en cada operación.",
   "adbPort": "Puerto TCP ADB",
   "adbReady": "ADB acceso confirmado.",
   "adbRootWarning": "CuteLauncher se conectó a ADB con permisos de root. No es seguro dejar activada la depuración ADB con estos permisos.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "Almacenamiento y protección",
   "groupAutomation": "Automatización",
   "groupOnDevice": "En este dispositivo",
-  "groupFromList": "Desde una lista"
+  "groupFromList": "Desde una lista",
+  "wallpaperFreeze": "Congelar fondo de pantalla",
+  "wallpaperUnfreeze": "Descongelar fondo de pantalla",
+  "wallpaperDownload": "Descargar fondo de pantalla",
+  "wallpaperDownloaded": "El fondo se guardó en Descargas.",
+  "wallpaperDownloadFailed": "No se pudo guardar el fondo en Descargas.",
+  "wallpaperFreezeFailed": "No se pudo cambiar el modo de rotación del fondo."
 }

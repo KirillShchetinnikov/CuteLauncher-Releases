@@ -3,6 +3,12 @@ package com.leanbitlab.ltvL;
 /** Eager WorkManager initialization is disabled; recovery schedules work from IO. */
 public final class LauncherApplication extends android.app.Application implements androidx.work.Configuration.Provider {
     final AutoLaunchBridge.WakeEvents autoLaunchWake = new AutoLaunchBridge.WakeEvents();
+    final LocalAdbSessions adbSessions = new LocalAdbSessions(this);
+
+    @Override public void onTerminate() {
+        adbSessions.close();
+        super.onTerminate();
+    }
 
     @Override public void onCreate() {
         super.onCreate();

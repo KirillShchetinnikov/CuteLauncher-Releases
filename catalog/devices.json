@@ -774,6 +774,14 @@
           "appBuild": "1.8.0+277",
           "summary": "В двух расширенных отчётах локальное TCP-подключение на 5555 дошло до shell. Android user равен 0, и id -u возвращает UID 0. CuteLauncher требует UID 2000 и возвращает denied. Позднее владелец выполнил adb unroot, после перезапуска adbd команда adb shell id -u с ПК вернула 2000. Результат встроенной проверки с UID 2000 пока не подтверждён.",
           "evidenceSection": "Slimbox Model-X3: проверка ADB с UID 0 — 22 ноября 2026"
+        },
+        {
+          "feature": "remote-battery-ur02-gatt",
+          "status": "failed",
+          "date": "2026-11-30",
+          "appBuild": "1.8.7+301",
+          "summary": "На TOX1 по сообщению владельца, с метаданными Model-X3, выбран UR02 и найден один сопряжённый BLE-пульт. Разрешение есть. Два опроса вернули gattConnectionFailed без процента. Точный статус GATT и результат на предыдущей сборке отсутствуют.",
+          "evidenceSection": "TOX1 (Model-X3): чтение заряда UR-02 по BLE — 30 ноября 2026"
         }
       ]
     },

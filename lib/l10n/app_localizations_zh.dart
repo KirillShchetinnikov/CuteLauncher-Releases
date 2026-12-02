@@ -10,6 +10,26 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending => '应用已安装。下次刷新应用列表时将恢复它在各分区中的位置。';
+
+  @override
+  String get replaceApp => '替换';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB 将移除 $oldApp 及其数据，然后安装 $newApp。新应用将占据旧应用在各分区中的位置。';
+  }
+
+  @override
+  String get replaceAppInvalid => '请选择与此电视兼容的独立 APK。';
+
+  @override
+  String get replaceAppInstalled => '所选应用已安装。请选择其他 APK。';
+
+  @override
+  String get replaceAppPartial => '旧应用已移除。无法确认安装结果。请检查已安装的应用，必要时安装所选 APK。';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return '操作列表为空。请选择“$addAction”。';
   }
@@ -1877,6 +1897,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get adbNoRecovery => '恢复不可用：未找到其他启动器或保存的服务状态。';
+
+  @override
+  String get remoteSeparateAdbSession => '每次操作使用独立的 ADB 会话';
+
+  @override
+  String get adbPersistentBackgroundSession => '为后台命令保持连接';
+
+  @override
+  String get adbPersistentManualSession => '为手动操作保持连接';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      '后台命令和手动操作分别使用独立的 ADB 连接。启用相应选项后，该连接会在首次请求成功后保持打开。关闭该选项后，每次操作都会建立新连接。';
 
   @override
   String get adbPort => 'TCP ADB 端口';
@@ -6541,4 +6574,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groupFromList => '从列表中';
+
+  @override
+  String get wallpaperFreeze => '冻结壁纸';
+
+  @override
+  String get wallpaperUnfreeze => '解冻壁纸';
+
+  @override
+  String get wallpaperDownload => '下载壁纸';
+
+  @override
+  String get wallpaperDownloaded => '壁纸已保存到“下载”文件夹。';
+
+  @override
+  String get wallpaperDownloadFailed => '无法将壁纸保存到“下载”文件夹。';
+
+  @override
+  String get wallpaperFreezeFailed => '无法更改壁纸轮换设置。';
 }

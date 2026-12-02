@@ -19,13 +19,19 @@ final class VpnAlwaysOn {
         return new State(app, lockdown.equals("1"));
     }
     static State refresh(Context context) throws Exception {
-        var state = AdbBridge.recentSession(context, shell -> read(shell::execute, user(context)));
+        return refresh(context, LocalAdbSessions.Caller.MANUAL);
+    }
+    // Keep an older poll from overwriting the cached selection after a manual configuration change.
+    static synchronized State refresh(Context context, LocalAdbSessions.Caller caller) throws Exception {
+        var state = caller.run(context, shell -> read(shell::execute, user(context)));
         context.getSharedPreferences(VpnController.PREFS, 0).edit().putString("systemApp", state.app()).apply();
         return state;
     }
-    static boolean configure(Context context, String app) throws Exception {
-        return AdbBridge.recentSession(context, shell -> configure(
-            context.getSharedPreferences(VpnController.PREFS, 0), shell::execute, user(context), app));
+    static synchronized boolean configure(Context context, String app) throws Exception {
+        synchronized (AdbBridge.LOCK) {
+            return AdbBridge.recentSession(context, shell -> configure(
+                context.getSharedPreferences(VpnController.PREFS, 0), shell::execute, user(context), app));
+        }
     }
     static boolean configure(SharedPreferences prefs, Shell shell, int user, String app) throws Exception {
         if (!app.isEmpty() && !VpnPolicy.packageName(app)) return false;

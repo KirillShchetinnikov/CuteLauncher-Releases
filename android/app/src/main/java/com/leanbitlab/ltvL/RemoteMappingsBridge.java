@@ -56,10 +56,11 @@ final class RemoteMappingsBridge implements AutoCloseable {
                             main.post(() -> { if (!closed) result.error("unavailable", "Screenshot settings unavailable", null); });
                         }
                     }); break;
-                case "info": case "save": case "setEnabled":
+                case "info": case "save": case "setEnabled": case "setSeparateAdbSession":
                     RemoteMappingConfiguration value;
                     try {
-                        if (call.method.equals("setEnabled") && !(call.arguments instanceof Boolean))
+                        if ((call.method.equals("setEnabled") || call.method.equals("setSeparateAdbSession"))
+                                && !(call.arguments instanceof Boolean))
                             throw new IllegalArgumentException();
                         value = call.method.equals("save")
                             ? RemoteMappingConfiguration.fromMap((Map<?, ?>)call.arguments) : null;
@@ -72,6 +73,9 @@ final class RemoteMappingsBridge implements AutoCloseable {
                             if (value != null) { store.save(value); loaded = value; }
                             else if (call.method.equals("setEnabled")) loaded = store.setEnabled((Boolean)call.arguments);
                             else loaded = store.load();
+                            if (call.method.equals("setSeparateAdbSession")
+                                    && !LocalAdbSessions.get(this.context).setSeparateRemapper((Boolean) call.arguments))
+                                throw new java.io.IOException("ADB session setting was not saved");
                             Map<String, Object> info = info(loaded);
                             main.post(() -> {
                                 if (closed) return;
@@ -98,7 +102,8 @@ final class RemoteMappingsBridge implements AutoCloseable {
         takingScreenshot = true;
         main.postDelayed(() -> io.execute(() -> {
             try {
-                String path = RemoteAdbCommand.captureScreenshot(context, settings.folder(), () -> !closed);
+                String path = RemoteAdbCommand.captureScreenshot(context, settings.folder(),
+                    LocalAdbSessions.Caller.MANUAL, () -> !closed);
                 main.post(() -> {
                     if (closed) return;
                     takingScreenshot = false;
@@ -117,6 +122,7 @@ final class RemoteMappingsBridge implements AutoCloseable {
 
     private Map<String, Object> info(RemoteMappingConfiguration configuration) {
         Map<String, Object> result = new LinkedHashMap<>(configuration.toMap());
+        result.put("separateAdbSession", LocalAdbSessions.get(context).separateRemapper());
         try { result.put("tclScreenOff", TclScreenOff.available(context)); }
         catch (RuntimeException unavailable) { result.put("tclScreenOff", false); }
         result.put("directHdmi", TvInputLaunch.supportsDirectHdmi());

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -25,6 +26,123 @@ Future<Uint8List> pixels(ui.Image image) async =>
         .asUint8List();
 
 void main() {
+  testWidgets('the snow sprite has six distinct tips and forked rays', (
+    tester,
+  ) async {
+    final frame = ValueNotifier<double>(0);
+    addTearDown(frame.dispose);
+    final canvas = TestRecordingCanvas();
+    LandscapeEffectsPainter(
+      const LandscapeConfiguration(clouds: false),
+      LandscapeWeather.snow,
+      LandscapePhase.day,
+      frame,
+    ).paint(canvas, const Size(320, 180));
+    final atlas =
+        canvas.invocations
+                .map((call) => call.invocation)
+                .singleWhere((call) => call.memberName == #drawRawAtlas)
+                .positionalArguments[0]
+            as ui.Image;
+    final rgba = (await tester.runAsync(() => pixels(atlas)))!;
+    int alpha(double x, double y) =>
+        rgba[(y.floor() * atlas.width + x.floor()) * 4 + 3];
+    for (var ray = 0; ray < 6; ray++) {
+      final a = ray * math.pi / 3;
+      final dx = math.cos(a), dy = math.sin(a);
+      expect(alpha(16 + 12.5 * dx, 16 + 12.5 * dy), greaterThan(60));
+      expect(
+        alpha(
+          16 + 13 * math.cos(a + math.pi / 6),
+          16 + 13 * math.sin(a + math.pi / 6),
+        ),
+        0,
+      );
+      for (final fork in [-.91, .91]) {
+        expect(
+          alpha(
+            16 + 8 * dx + 3.6 * math.cos(a + fork),
+            16 + 8 * dy + 3.6 * math.sin(a + fork),
+          ),
+          greaterThan(60),
+        );
+      }
+    }
+  });
+  test('snow and sleet particles keep their own positions and fall speeds', () {
+    const size = Size(960, 540);
+    final frame = ValueNotifier<double>(0);
+    addTearDown(frame.dispose);
+
+    List<Offset> positions(
+      int code,
+      Symbol shape,
+      double time, {
+      bool motion = true,
+    }) {
+      frame.value = time;
+      final canvas = TestRecordingCanvas();
+      LandscapeEffectsPainter(
+        LandscapeConfiguration(motion: motion, clouds: false),
+        LandscapeWeather.snow,
+        LandscapePhase.day,
+        frame,
+        detail: (code: code, wind: 0),
+      ).paint(canvas, size);
+      // Sleet draws each drop twice, with an edge and a center.
+      final calls = canvas.invocations
+          .map((call) => call.invocation)
+          .where((call) => call.memberName == shape);
+      if (shape == #drawRawAtlas) {
+        final call = calls.single;
+        final atlas = call.positionalArguments.first as ui.Image;
+        expect(atlas.width, 32);
+        final transforms = call.positionalArguments[1] as Float32List;
+        return [
+          for (var i = 0; i < transforms.length; i += 4)
+            Offset(
+              transforms[i + 2] + 16 * (transforms[i] - transforms[i + 1]),
+              transforms[i + 3] + 16 * (transforms[i + 1] + transforms[i]),
+            ),
+        ];
+      }
+      return calls
+          .map((call) => call.positionalArguments.first as Offset)
+          .toSet()
+          .toList();
+    }
+
+    for (final (code, shape, count) in [
+      (600, #drawRawAtlas, 36),
+      (601, #drawRawAtlas, 70),
+      (602, #drawRawAtlas, 100),
+      (611, #drawRawAtlas, 35),
+      (611, #drawLine, 35),
+      (620, #drawRawAtlas, 36),
+      (621, #drawRawAtlas, 70),
+      (622, #drawRawAtlas, 100),
+    ]) {
+      final start = positions(code, shape, 0);
+      final next = positions(code, shape, 1);
+      expect(start, hasLength(count));
+      expect(next, hasLength(count));
+      expect(positions(code, shape, 1), next);
+      expect(positions(code, shape, 12, motion: false), start);
+      // Modulo removes screen wrap. A lattice has one spacing, and a sheet
+      // of particles falling together has just one vertical displacement.
+      final spacing = <int>{};
+      final speeds = <int>{};
+      for (var i = 0; i < count; i++) {
+        if (i > 0) {
+          spacing.add(((start[i].dy - start[i - 1].dy) % size.height).round());
+        }
+        speeds.add(((next[i].dy - start[i].dy) % size.height).round());
+      }
+      expect(spacing.length, greaterThan(5));
+      expect(speeds.length, greaterThan(5));
+    }
+  });
+
   testWidgets(
     'weather detail changes particles, clouds and localized lightning',
     (tester) async {

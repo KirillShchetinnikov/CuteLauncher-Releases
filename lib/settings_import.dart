@@ -136,6 +136,7 @@ Map<String, dynamic> compatibleSettings(dynamic source, Map<String, dynamic> exp
       final configuration = WeatherConfiguration.decode(value);
       if (configuration.source != WeatherSource.breezy && configuration.source != WeatherSource.customOpenMeteo &&
           configuration.source != WeatherSource.gismeteo && configuration.source != WeatherSource.auto &&
+          configuration.source != WeatherSource.wttrIn &&
           !configuration.validCoordinates && !configuration.hasLocation &&
           !configuration.usesManualCoordinates && configuration.manualCoordinates == null) {
         continue;

@@ -26,6 +26,7 @@ final class LocalDocumentFiles {
     static long limit(String operation) {
         return switch (operation) {
             case "pickImageDocument" -> 8L * 1024 * 1024;
+            case "pickReplacementApk" -> AppReplacement.MAX_BYTES;
             case "pickWallpaperDocument" -> 256L * 1024 * 1024;
             case "pickWebhookDocument", "pickDriveClientDocument", "pickAdbCommandDocument" -> 64L * 1024;
             case "pickWeatherTokenDocument", "pickWeatherServerDocument" -> DocumentFiles.TOKEN_DOCUMENT_LIMIT;
@@ -38,6 +39,7 @@ final class LocalDocumentFiles {
     static String kind(String operation) {
         return switch (operation) {
             case "pickImageDocument" -> "image";
+            case "pickReplacementApk" -> "apk";
             case "pickWallpaperDocument" -> "media";
             case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument", "pickCleanerDocument", "pickCleanerListDocument" -> "text";
             case "pickBackupDocument", "pickDriveClientDocument" -> "document";
@@ -106,7 +108,8 @@ final class LocalDocumentFiles {
                     if ("pickWeatherTokenDocument".equals(operation) || "pickWeatherServerDocument".equals(operation)) {
                         reply = DocumentFiles.readWeatherToken(new FileInputStream(input));
                     } else {
-                        temporary = File.createTempFile("selected-document-", ".bin", activity.getCacheDir());
+                        temporary = File.createTempFile("selected-document-",
+                            "pickReplacementApk".equals(operation) ? ".apk" : ".bin", activity.getCacheDir());
                         copy(input, temporary, maximum);
                         reply = "pickCleanerListDocument".equals(operation)
                             ? Map.of("path", temporary.getPath(), "name", input.getName()) : temporary.getPath();

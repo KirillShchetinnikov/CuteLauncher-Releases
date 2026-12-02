@@ -32,16 +32,16 @@ final class RecentAppsBridge implements AutoCloseable {
             && info.activityInfo.applicationInfo.enabled;
     }
     static String mode(Context context) { return context.getSharedPreferences(PREFS, 0).getString("mode", "auto"); }
-    private static boolean adbAvailable(Context context) {
+    private static boolean adbAvailable(Context context, LocalAdbSessions.Caller caller) {
         try {
-            return AdbBridge.recentSession(context,
+            return caller.run(context,
                 shell -> AdbShellIdentity.supported(shell.execute("id -u").trim()));
         } catch (Exception | LinkageError unavailable) {
             return false;
         }
     }
     static Map<String, Object> access(Context context) {
-        return Map.of("adb", adbAvailable(context), "accessibility", LauncherAccessibilityService.connected());
+        return Map.of("adb", adbAvailable(context, LocalAdbSessions.Caller.MANUAL), "accessibility", LauncherAccessibilityService.connected());
     }
     static boolean setup(Context context, String destination) {
         String extra;
@@ -66,6 +66,11 @@ final class RecentAppsBridge implements AutoCloseable {
     }
     static void open(Context context, Executor worker, Handler main,
                      BooleanSupplier current, Consumer<OpenResult> complete) {
+        open(context, worker, main, LocalAdbSessions.Caller.MANUAL, current, complete);
+    }
+
+    static void open(Context context, Executor worker, Handler main, LocalAdbSessions.Caller caller,
+                     BooleanSupplier current, Consumer<OpenResult> complete) {
         String mode = mode(context);
         if (!mode.equals("custom") && openSystem(context)) {
             if (context instanceof LauncherAccessibilityService service) service.dismissPanel();
@@ -78,7 +83,7 @@ final class RecentAppsBridge implements AutoCloseable {
             complete.accept(OpenResult.ACCESSIBILITY_REQUIRED);
         } else {
             worker.execute(() -> {
-                boolean adb = adbAvailable(context);
+                boolean adb = adbAvailable(context, caller);
                 main.post(() -> {
                     if (!current.getAsBoolean()) complete.accept(OpenResult.CANCELLED);
                     else if (!LauncherAccessibilityService.connected()) complete.accept(OpenResult.ACCESSIBILITY_REQUIRED);

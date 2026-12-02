@@ -10,6 +10,30 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'Die App ist installiert. Ihre Positionen werden beim nächsten Aktualisieren der App-Liste wiederhergestellt.';
+
+  @override
+  String get replaceApp => 'Ersetzen';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB entfernt $oldApp samt Daten und installiert dann $newApp. Die neue App übernimmt den Platz in deinen Bereichen.';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'Wähle eine mit diesem Fernseher kompatible eigenständige APK.';
+
+  @override
+  String get replaceAppInstalled =>
+      'Die gewählte App ist bereits installiert. Wähle eine andere APK.';
+
+  @override
+  String get replaceAppPartial =>
+      'Die alte App wurde entfernt. Die Installation konnte nicht bestätigt werden. Prüfe die installierten Apps und installiere die gewählte APK bei Bedarf.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'Die Aktionsliste ist leer. Wähle „$addAction“.';
   }
@@ -1952,6 +1976,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'Die Wiederherstellung ist nicht verfügbar: Es wurde kein anderer Launcher oder gespeicherter Dienststatus gefunden.';
+
+  @override
+  String get remoteSeparateAdbSession =>
+      'Separate ADB-Verbindung für jede Aktion';
+
+  @override
+  String get adbPersistentBackgroundSession =>
+      'Dauerhafte Sitzung für Hintergrundbefehle';
+
+  @override
+  String get adbPersistentManualSession =>
+      'Dauerhafte Sitzung für manuelle Aktionen';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'Hintergrundbefehle und manuelle Aktionen haben eigene ADB-Verbindungen. Ist die jeweilige Einstellung aktiviert, bleibt die Verbindung nach der ersten erfolgreichen Anfrage offen. Andernfalls wird für jeden Vorgang eine neue Verbindung geöffnet.';
 
   @override
   String get adbPort => 'TCP ADB-Port';
@@ -6919,4 +6959,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupFromList => 'Aus einer Liste';
+
+  @override
+  String get wallpaperFreeze => 'Hintergrundbild einfrieren';
+
+  @override
+  String get wallpaperUnfreeze => 'Hintergrundbild freigeben';
+
+  @override
+  String get wallpaperDownload => 'Hintergrundbild herunterladen';
+
+  @override
+  String get wallpaperDownloaded =>
+      'Hintergrundbild im Downloadordner gespeichert.';
+
+  @override
+  String get wallpaperDownloadFailed =>
+      'Das Hintergrundbild konnte nicht im Downloadordner gespeichert werden.';
+
+  @override
+  String get wallpaperFreezeFailed =>
+      'Der Wechselmodus des Hintergrundbilds konnte nicht geändert werden.';
 }

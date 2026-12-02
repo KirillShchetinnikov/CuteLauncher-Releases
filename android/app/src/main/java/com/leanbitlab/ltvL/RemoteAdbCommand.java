@@ -1,9 +1,9 @@
 package com.leanbitlab.ltvL;
 
 final class RemoteAdbCommand {
-    static String captureScreenshot(android.content.Context context, String folder,
+    static String captureScreenshot(android.content.Context context, String folder, LocalAdbSessions.Caller caller,
                                     java.util.function.BooleanSupplier active) throws Exception {
-        String path = AdbBridge.recentSession(context, shell -> {
+        String path = caller.run(context, shell -> {
             if (!active.getAsBoolean()) return null;
             if (!AdbShellIdentity.supported(shell.execute("id -u").trim())) {
                 throw new IllegalStateException("ADB unavailable");

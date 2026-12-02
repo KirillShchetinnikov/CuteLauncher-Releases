@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "앱이 설치되었습니다. 다음에 앱 목록을 새로 고칠 때 각 섹션에서의 위치가 복원됩니다.",
+  "replaceApp": "교체",
+  "replaceAppConfirm": "ADB가 {oldApp} 및 해당 데이터를 삭제한 후 {newApp} 앱을 설치합니다. 새 앱은 각 섹션에서 이전 앱의 자리를 차지합니다.",
+  "replaceAppInvalid": "이 TV와 호환되며 단독 설치가 가능한 APK를 선택하세요.",
+  "replaceAppInstalled": "선택한 앱이 이미 설치되어 있습니다. 다른 APK를 선택하세요.",
+  "replaceAppPartial": "이전 앱이 삭제되었습니다. 설치를 확인할 수 없습니다. 설치된 앱을 확인하고 필요하면 선택한 APK를 설치하세요.",
   "remoteMappingActionsRequired": "동작 목록이 비어 있습니다. ‘{addAction}’를 선택하세요.",
   "remoteDpadUp": "위",
   "remoteDpadDown": "아래",
@@ -705,6 +711,10 @@
   "adbHome": "CuteLauncher를 홈 앱으로 만들기",
   "adbInvalid": "1024에서 65535 사이의 포트를 입력하세요.",
   "adbNoRecovery": "복원을 사용할 수 없습니다. 다른 실행 프로그램이나 저장된 서비스 상태를 찾을 수 없습니다.",
+  "remoteSeparateAdbSession": "작업마다 별도의 ADB 세션 사용",
+  "adbPersistentBackgroundSession": "백그라운드 명령용 세션 유지",
+  "adbPersistentManualSession": "수동 작업용 세션 유지",
+  "adbGeneralSessionHelp": "백그라운드 명령과 수동 작업에는 별도의 ADB 연결을 사용합니다. 해당 설정을 켜면 첫 요청이 성공한 뒤에도 그 연결이 유지됩니다. 끄면 작업마다 새로 연결합니다.",
   "adbPort": "TCP ADB 포트",
   "adbReady": "ADB 액세스가 확인되었습니다.",
   "adbRootWarning": "CuteLauncher가 루트 권한으로 ADB에 연결했습니다. 루트 권한으로 ADB 디버깅을 켜 둔 상태는 안전하지 않습니다.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "저장소 및 보호",
   "groupAutomation": "자동화",
   "groupOnDevice": "이 기기에서",
-  "groupFromList": "목록에서"
+  "groupFromList": "목록에서",
+  "wallpaperFreeze": "배경화면 고정",
+  "wallpaperUnfreeze": "배경화면 고정 해제",
+  "wallpaperDownload": "배경화면 다운로드",
+  "wallpaperDownloaded": "배경화면을 다운로드 폴더에 저장했습니다.",
+  "wallpaperDownloadFailed": "배경화면을 다운로드 폴더에 저장하지 못했습니다.",
+  "wallpaperFreezeFailed": "배경화면 전환 설정을 변경하지 못했습니다."
 }

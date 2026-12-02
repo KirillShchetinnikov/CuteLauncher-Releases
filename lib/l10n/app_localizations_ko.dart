@@ -10,6 +10,28 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      '앱이 설치되었습니다. 다음에 앱 목록을 새로 고칠 때 각 섹션에서의 위치가 복원됩니다.';
+
+  @override
+  String get replaceApp => '교체';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB가 $oldApp 및 해당 데이터를 삭제한 후 $newApp 앱을 설치합니다. 새 앱은 각 섹션에서 이전 앱의 자리를 차지합니다.';
+  }
+
+  @override
+  String get replaceAppInvalid => '이 TV와 호환되며 단독 설치가 가능한 APK를 선택하세요.';
+
+  @override
+  String get replaceAppInstalled => '선택한 앱이 이미 설치되어 있습니다. 다른 APK를 선택하세요.';
+
+  @override
+  String get replaceAppPartial =>
+      '이전 앱이 삭제되었습니다. 설치를 확인할 수 없습니다. 설치된 앱을 확인하고 필요하면 선택한 APK를 설치하세요.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return '동작 목록이 비어 있습니다. ‘$addAction’를 선택하세요.';
   }
@@ -1897,6 +1919,19 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       '복원을 사용할 수 없습니다. 다른 실행 프로그램이나 저장된 서비스 상태를 찾을 수 없습니다.';
+
+  @override
+  String get remoteSeparateAdbSession => '작업마다 별도의 ADB 세션 사용';
+
+  @override
+  String get adbPersistentBackgroundSession => '백그라운드 명령용 세션 유지';
+
+  @override
+  String get adbPersistentManualSession => '수동 작업용 세션 유지';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      '백그라운드 명령과 수동 작업에는 별도의 ADB 연결을 사용합니다. 해당 설정을 켜면 첫 요청이 성공한 뒤에도 그 연결이 유지됩니다. 끄면 작업마다 새로 연결합니다.';
 
   @override
   String get adbPort => 'TCP ADB 포트';
@@ -6649,4 +6684,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get groupFromList => '목록에서';
+
+  @override
+  String get wallpaperFreeze => '배경화면 고정';
+
+  @override
+  String get wallpaperUnfreeze => '배경화면 고정 해제';
+
+  @override
+  String get wallpaperDownload => '배경화면 다운로드';
+
+  @override
+  String get wallpaperDownloaded => '배경화면을 다운로드 폴더에 저장했습니다.';
+
+  @override
+  String get wallpaperDownloadFailed => '배경화면을 다운로드 폴더에 저장하지 못했습니다.';
+
+  @override
+  String get wallpaperFreezeFailed => '배경화면 전환 설정을 변경하지 못했습니다.';
 }

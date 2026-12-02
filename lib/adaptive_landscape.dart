@@ -153,6 +153,7 @@ LandscapeWeather _landscapeWeatherForCode(int? code) {
 typedef LandscapeWeatherDetail = ({int? code, double? wind});
 
 extension LandscapeWeatherAppearance on LandscapeWeatherDetail {
+  static const maxSnowCount = 100;
   bool get storm => WeatherData.stormCodes.contains(code);
   bool get sleet => const {611, 612, 613, 615, 616}.contains(code);
   bool get lightRain =>
@@ -169,7 +170,7 @@ extension LandscapeWeatherAppearance on LandscapeWeatherDetail {
   int get snowCount => code == 600 || code == 620
       ? 36
       : code == 602 || code == 622
-      ? 100
+      ? maxSnowCount
       : 70;
   double get rainLength => lightRain
       ? .009
@@ -181,6 +182,23 @@ extension LandscapeWeatherAppearance on LandscapeWeatherDetail {
     802 => 4,
     803 => 6,
     _ => 7,
+  };
+  String? photoClouds(LandscapeWeather weather) => switch (weather) {
+    LandscapeWeather.clear || LandscapeWeather.fog => null,
+    LandscapeWeather.cloudy => switch (code) {
+      801 => 'few',
+      802 => 'scattered',
+      804 => 'overcast',
+      _ => 'broken',
+    },
+    LandscapeWeather.rain when storm => 'storm',
+    LandscapeWeather.rain when lightRain => 'drizzle',
+    LandscapeWeather.rain when downpour => 'downpour',
+    LandscapeWeather.rain => 'rain',
+    LandscapeWeather.snow when sleet => 'sleet',
+    LandscapeWeather.snow when snowCount == 36 => 'light_snow',
+    LandscapeWeather.snow when snowCount == maxSnowCount => 'blizzard',
+    LandscapeWeather.snow => 'snow',
   };
   double get skyShade => storm
       ? .43

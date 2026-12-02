@@ -1279,7 +1279,7 @@ void main() {
     });
   }
 
-  for (final source in ['Авто', 'Open-Meteo', 'MET Norway', 'OpenWeather', 'Яндекс Погода (REST)', 'Gismeteo']) {
+  for (final source in ['Авто', 'Open-Meteo', 'MET Norway', 'OpenWeather', 'Яндекс Погода (REST)', 'Gismeteo', 'wttr.in']) {
     testWidgets(
       '$source selection only chooses the source; parameters stay separate',
       (tester) async {
@@ -1308,6 +1308,7 @@ void main() {
             'OpenWeather',
             'Яндекс Погода (REST)',
             'Gismeteo',
+            'wttr.in',
             'Breezy Weather',
           ],
         );
@@ -1323,7 +1324,7 @@ void main() {
         expect(tile('Местоположение'), findsOneWidget);
         expect(tile('Получить местоположение'), findsOneWidget);
         expect(tile('Название города'), findsNothing);
-        if (source == 'Авто' || source == 'Gismeteo') {
+        if (source == 'Авто' || source == 'Gismeteo' || source == 'wttr.in') {
           expect(tile('Ключ API Яндекса'), findsNothing);
           expect(tile('API-ключ OpenWeather'), findsNothing);
         }
@@ -1332,6 +1333,9 @@ void main() {
         }
         if (source == 'Gismeteo') {
           expect(service.configuration.source, WeatherSource.gismeteo);
+        }
+        if (source == 'wttr.in') {
+          expect(service.configuration.source, WeatherSource.wttrIn);
         }
         expect(tile('Ввести координаты'), findsNothing);
         expect(tile('Способ ввода'), findsNothing);

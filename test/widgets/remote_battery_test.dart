@@ -150,10 +150,12 @@ void main() {
     service.didChangeAppLifecycleState(AppLifecycleState.paused);
     await tester.pump(const Duration(minutes: 6));
     expect(reads, 2);
-    expect(service.percent, isNull);
+    expect(service.percent, 60);
     service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    expect(service.percent, 60);
     await tester.pump(queueDelay);
     expect(reads, 3);
+    expect(notifications, 1);
     service.setVisible('home', false);
   });
 
@@ -163,9 +165,16 @@ void main() {
       final service = RemoteBatteryService(channel: channel);
       final calls = <MethodCall>[];
       final messenger = binding.defaultBinaryMessenger;
+      final wakeRead = Completer<Map<String, Object?>>();
+      var reads = 0;
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call);
-        return call.method == 'snapshot' ? {'percent': 0} : null;
+        if (call.method != 'snapshot') return null;
+        return switch (++reads) {
+          1 => {'percent': 0},
+          2 => wakeRead.future,
+          _ => throw PlatformException(code: 'unavailable'),
+        };
       });
       addTearDown(() {
         service.dispose();
@@ -211,12 +220,17 @@ void main() {
 
       await changed(false);
       await tester.pump(const Duration(minutes: 6));
-      expect(find.text('—'), findsNWidgets(2));
-      expect(calls.where((call) => call.method == 'snapshot'), hasLength(1));
+      expect(find.text('0%'), findsNWidgets(2));
+      expect(reads, 1);
 
       await changed(true);
       await tester.pump(debounce);
-      expect(calls.where((call) => call.method == 'snapshot'), hasLength(2));
+      expect(reads, 2);
+      expect(find.text('0%'), findsNWidgets(2));
+      wakeRead.complete({'percent': 52});
+      await tester.pumpAndSettle();
+      expect(find.text('52%'), findsNWidgets(2));
+
       await show(first: false, second: false);
       await tester.pump(const Duration(minutes: 6));
       expect(calls.map((call) => call.method), [
@@ -226,6 +240,14 @@ void main() {
         'watch',
       ]);
       expect(calls.last.arguments, false);
+
+      await show(first: true, second: true);
+      expect(find.text('52%'), findsNWidgets(2));
+      await tester.pump(debounce);
+      await tester.pumpAndSettle();
+      expect(reads, 3);
+      expect(find.text('—'), findsNWidgets(2));
+      expect(find.byIcon(Icons.battery_unknown), findsNWidgets(2));
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -370,6 +392,44 @@ void main() {
       service.setVisible('panel', false);
     },
   );
+
+  testWidgets('interrupted snapshots keep the last charge', (tester) async {
+    final service = RemoteBatteryService(channel: channel);
+    final messenger = binding.defaultBinaryMessenger;
+    Map<String, Object> snapshot = {'percent': 50};
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      return call.method == 'snapshot' ? snapshot : null;
+    });
+    addTearDown(() {
+      service.dispose();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+
+    service.setVisible('home', true);
+    await tester.pump(debounce);
+    expect(service.percent, 50);
+
+    snapshot = {'screenOn': false, 'batteryRead': 'screenOff'};
+    await changed(null);
+    await tester.pump(debounce);
+    expect(service.percent, 50);
+
+    snapshot = {'screenOn': true, 'batteryRead': 'cancelled'};
+    await changed(true);
+    await tester.pump(debounce);
+    expect(service.percent, 50);
+
+    snapshot = {
+      'screenOn': true,
+      'batteryRead': 'selectedDeviceUnavailable',
+      'devices': const [],
+    };
+    await changed(null);
+    await tester.pump(debounce);
+    expect(service.percent, isNull);
+    expect(service.selectedUnavailable, isTrue);
+    service.setVisible('home', false);
+  });
 
   testWidgets('battery settings open a separate placement submenu', (
     tester,

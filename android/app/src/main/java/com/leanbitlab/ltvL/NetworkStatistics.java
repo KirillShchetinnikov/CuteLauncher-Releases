@@ -121,18 +121,18 @@ final class NetworkStatistics {
     java.util.Map<String, Long> getTrafficUsage(String period) {
         int interval = "weekly".equals(period) ? java.util.Calendar.WEEK_OF_YEAR
                 : "monthly".equals(period) ? java.util.Calendar.MONTH : java.util.Calendar.DAY_OF_YEAR;
-        return getDataUsageDetails(interval);
+        return getDataUsageDetails(interval, LocalAdbSessions.Caller.MANUAL);
     }
 
     private long getDataUsage(int period) {
-        return getDataUsageDetails(period).get("totalBytes");
+        return getDataUsageDetails(period, LocalAdbSessions.Caller.BACKGROUND).get("totalBytes");
     }
 
     private java.util.Map<String, Long> unavailableUsage(long code) {
         return java.util.Map.of("rxBytes", code, "txBytes", code, "totalBytes", code);
     }
 
-    private java.util.Map<String, Long> getDataUsageDetails(int period) {
+    private java.util.Map<String, Long> getDataUsageDetails(int period, LocalAdbSessions.Caller caller) {
         if (!checkUsageStatsPermission()) return unavailableUsage(-1);
         var manager = (NetworkStatsManager) context.getSystemService(Context.NETWORK_STATS_SERVICE);
         if (manager == null) return unavailableUsage(NetworkUsageTotals.UNAVAILABLE);
@@ -176,7 +176,7 @@ final class NetworkStatistics {
             }
         }
         if (received[2] < 0 || sent[2] < 0) {
-            long[] ethernet = AdbEthernetUsage.readBreakdown(context, start, end);
+            long[] ethernet = AdbEthernetUsage.readBreakdown(context, start, end, caller);
             received[2] = ethernet[0]; sent[2] = ethernet[1];
         }
         long rx = NetworkUsageTotals.sum(received, required);

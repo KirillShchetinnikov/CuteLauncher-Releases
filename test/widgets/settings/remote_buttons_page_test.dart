@@ -109,11 +109,36 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    final master = find.widgetWithText(FocusableSettingsTile, 'Включить переназначение');
+    expect(tester.widget<FocusableSettingsTile>(master).toggled, isFalse);
     await tester.tap(find.widgetWithText(FocusableSettingsTile, 'Назначения кнопок'));
     await tester.pumpAndSettle();
     expect(find.text('Movie'), findsNothing);
     expect(reads, 1);
+  });
+
+  testWidgets('separate ADB sessions can be toggled with OK while remapping is off', (tester) async {
+    bool separate = false;
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(mappings, (call) async {
+      calls.add(call.method);
+      if (call.method == 'setSeparateAdbSession') separate = call.arguments as bool;
+      return {...info, 'enabled': false, 'bindings': [], 'separateAdbSession': separate};
+    });
+    await open(tester, section: 'main');
+    final tile = find.widgetWithText(FocusableSettingsTile, 'Отдельный сеанс для каждого вызова ADB');
+    expect(tester.widget<FocusableSettingsTile>(tile).toggled, isFalse);
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(Focus.of(tester.element(find.text('Отдельный сеанс для каждого вызова ADB'))).hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableSettingsTile>(tile).toggled, isTrue);
+    expect(calls, ['info', 'setSeparateAdbSession']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await open(tester, section: 'main');
+    expect(tester.widget<FocusableSettingsTile>(tile).toggled, isTrue);
   });
 
   for (final connected in [true, false]) {

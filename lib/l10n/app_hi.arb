@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "ऐप इंस्टॉल हो गया है। अगली बार ऐप सूची रीफ़्रेश होने पर सेक्शन में उसकी जगह बहाल हो जाएगी।",
+  "replaceApp": "बदलें",
+  "replaceAppConfirm": "ADB पहले {oldApp} और उसका डेटा हटाएगा, फिर {newApp} इंस्टॉल करेगा। नया ऐप आपके सेक्शन में उसकी जगह लेगा।",
+  "replaceAppInvalid": "ऐसा APK चुनें जो इस टीवी पर अकेले इंस्टॉल हो सके।",
+  "replaceAppInstalled": "चुना हुआ ऐप पहले से इंस्टॉल है। कोई दूसरा APK चुनें।",
+  "replaceAppPartial": "पुराना ऐप हटा दिया गया है। इंस्टॉल होने की पुष्टि नहीं हो सकी। इंस्टॉल किए गए ऐप देखें और ज़रूरत होने पर चुना हुआ APK इंस्टॉल करें।",
   "remoteMappingActionsRequired": "कार्रवाई सूची खाली है। “{addAction}” चुनें।",
   "remoteDpadUp": "ऊपर",
   "remoteDpadDown": "नीचे",
@@ -705,6 +711,10 @@
   "adbHome": "CuteLauncher को होम ऐप बनाएं",
   "adbInvalid": "1024 और 65535 के बीच एक पोर्ट दर्ज करें।",
   "adbNoRecovery": "पुनर्स्थापना अनुपलब्ध है: कोई अन्य लॉन्चर या सहेजी गई सेवा स्थिति नहीं मिली।",
+  "remoteSeparateAdbSession": "हर कार्रवाई के लिए अलग ADB सत्र",
+  "adbPersistentBackgroundSession": "बैकग्राउंड कमांड के लिए स्थायी सत्र",
+  "adbPersistentManualSession": "मैन्युअल कार्रवाइयों के लिए स्थायी सत्र",
+  "adbGeneralSessionHelp": "बैकग्राउंड कमांड और मैन्युअल कार्रवाइयों के ADB कनेक्शन अलग-अलग हैं। पहले सफल अनुरोध के बाद कनेक्शन खुला रखने के लिए उसका स्विच चालू करें। हर कार्रवाई के लिए नया कनेक्शन खोलने के लिए वह स्विच बंद करें।",
   "adbPort": "टीसीपी ADB पोर्ट",
   "adbReady": "ADB पहुंच की पुष्टि की गई।",
   "adbRootWarning": "CuteLauncher रूट अधिकारों के साथ ADB से जुड़ा है। रूट ADB डीबगिंग चालू छोड़ना असुरक्षित है।",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "स्टोरेज और सुरक्षा",
   "groupAutomation": "स्वचालन",
   "groupOnDevice": "इस डिवाइस पर",
-  "groupFromList": "सूची से"
+  "groupFromList": "सूची से",
+  "wallpaperFreeze": "वॉलपेपर स्थिर करें",
+  "wallpaperUnfreeze": "वॉलपेपर फिर से बदलने दें",
+  "wallpaperDownload": "वॉलपेपर डाउनलोड करें",
+  "wallpaperDownloaded": "वॉलपेपर डाउनलोड फ़ोल्डर में सहेजा गया।",
+  "wallpaperDownloadFailed": "वॉलपेपर डाउनलोड फ़ोल्डर में नहीं सहेजा जा सका।",
+  "wallpaperFreezeFailed": "वॉलपेपर बदलने का मोड बदल नहीं सका।"
 }

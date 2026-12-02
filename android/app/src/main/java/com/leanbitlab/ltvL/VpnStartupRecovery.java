@@ -25,7 +25,7 @@ final class VpnStartupRecovery {
         if (resolved == null || resolved.activityInfo == null || !resolved.activityInfo.exported
                 || !app.equals(resolved.activityInfo.packageName)) throw new IllegalStateException("Client unavailable");
         String target = app + "/" + resolved.activityInfo.name;
-        return AdbBridge.recentSession(context, shell -> begin(shell::execute, VpnAlwaysOn.user(context), app, target, valid));
+        return LocalAdbSessions.Caller.BACKGROUND.run(context, shell -> begin(shell::execute, VpnAlwaysOn.user(context), app, target, valid));
     }
     static Session begin(Shell shell, int user, String app, String target) throws Exception {
         return begin(shell, user, app, target, () -> true);
@@ -44,7 +44,7 @@ final class VpnStartupRecovery {
         if (!valid.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
     }
     static void restore(Context context, Session session) throws Exception {
-        AdbBridge.recentSession(context, shell -> {
+        LocalAdbSessions.Caller.BACKGROUND.run(context, shell -> {
             String current = foreground(shell.execute("dumpsys activity activities"));
             if (!current.startsWith(session.app() + "/")) return null;
             var previous = android.content.ComponentName.unflattenFromString(session.previous());

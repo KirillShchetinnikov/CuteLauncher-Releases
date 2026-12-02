@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "L’application est installée. Ses positions seront restaurées à la prochaine actualisation de la liste des applications.",
+  "replaceApp": "Remplacer",
+  "replaceAppConfirm": "ADB supprimera {oldApp} et ses données, puis installera {newApp}. La nouvelle application prendra sa place dans vos sections.",
+  "replaceAppInvalid": "Choisissez un APK autonome compatible avec ce téléviseur.",
+  "replaceAppInstalled": "L’application choisie est déjà installée. Choisissez un autre APK.",
+  "replaceAppPartial": "L’ancienne application a été supprimée. L’installation n’a pas pu être confirmée. Vérifiez les applications installées et installez l’APK choisi si nécessaire.",
   "remoteMappingActionsRequired": "La liste des actions est vide. Sélectionnez « {addAction} ».",
   "remoteDpadUp": "Haut",
   "remoteDpadDown": "Bas",
@@ -705,6 +711,10 @@
   "adbHome": "Faites de CuteLauncher l'application Maison",
   "adbInvalid": "Saisissez un port compris entre 1024 et 65535.",
   "adbNoRecovery": "La restauration n'est pas disponible : aucun autre état de lanceur ou de service enregistré n'a été trouvé.",
+  "remoteSeparateAdbSession": "Session ADB distincte pour chaque action",
+  "adbPersistentBackgroundSession": "Session persistante pour les commandes en arrière-plan",
+  "adbPersistentManualSession": "Session persistante pour les actions manuelles",
+  "adbGeneralSessionHelp": "Les commandes en arrière-plan et les actions manuelles utilisent des connexions ADB distinctes. Activez l’option correspondante pour maintenir sa connexion ouverte après la première requête réussie. Désactivez-la pour ouvrir une nouvelle connexion à chaque opération.",
   "adbPort": "Port TCP ADB",
   "adbReady": "Accès ADB confirmé.",
   "adbRootWarning": "CuteLauncher est connecté à ADB avec les droits root. Laisser le débogage ADB en mode root est dangereux.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "Stockage et protection",
   "groupAutomation": "Automatisation",
   "groupOnDevice": "Sur cet appareil",
-  "groupFromList": "Depuis une liste"
+  "groupFromList": "Depuis une liste",
+  "wallpaperFreeze": "Figer le fond d’écran",
+  "wallpaperUnfreeze": "Réactiver la rotation",
+  "wallpaperDownload": "Télécharger le fond d’écran",
+  "wallpaperDownloaded": "Le fond d’écran a été enregistré dans Téléchargements.",
+  "wallpaperDownloadFailed": "Impossible d’enregistrer le fond d’écran dans Téléchargements.",
+  "wallpaperFreezeFailed": "Impossible de modifier la rotation du fond d’écran."
 }

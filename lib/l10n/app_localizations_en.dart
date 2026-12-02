@@ -10,6 +10,30 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'The app is installed. Its section positions will be restored the next time the app list refreshes.';
+
+  @override
+  String get replaceApp => 'Replace';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB will remove $oldApp and its data, then install $newApp. The new app will take its place in your sections.';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'Choose a valid standalone APK compatible with this TV.';
+
+  @override
+  String get replaceAppInstalled =>
+      'The selected app is already installed. Choose another APK.';
+
+  @override
+  String get replaceAppPartial =>
+      'The old app was removed. Installation could not be confirmed. Check the installed apps and install the selected APK if needed.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'The action list is empty. Select “$addAction”.';
   }
@@ -1935,6 +1959,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'Restoration is unavailable: no other launcher or saved service state was found.';
+
+  @override
+  String get remoteSeparateAdbSession => 'Separate ADB session for each action';
+
+  @override
+  String get adbPersistentBackgroundSession =>
+      'Persistent session for background commands';
+
+  @override
+  String get adbPersistentManualSession =>
+      'Persistent session for manual actions';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'Background commands and manual actions have separate ADB connections. Turn on the corresponding switch to keep that connection open after its first successful request. Turn it off to open a new connection for each operation.';
 
   @override
   String get adbPort => 'TCP ADB port';
@@ -6834,4 +6873,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupFromList => 'From a list';
+
+  @override
+  String get wallpaperFreeze => 'Freeze wallpaper';
+
+  @override
+  String get wallpaperUnfreeze => 'Unfreeze wallpaper';
+
+  @override
+  String get wallpaperDownload => 'Download wallpaper';
+
+  @override
+  String get wallpaperDownloaded => 'Wallpaper saved to Downloads.';
+
+  @override
+  String get wallpaperDownloadFailed =>
+      'Could not save the wallpaper to Downloads.';
+
+  @override
+  String get wallpaperFreezeFailed =>
+      'Could not change the wallpaper rotation.';
 }

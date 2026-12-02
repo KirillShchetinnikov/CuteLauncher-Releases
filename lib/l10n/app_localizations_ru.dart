@@ -10,6 +10,30 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'Приложение установлено. Лаунчер восстановит его места при следующем обновлении списка приложений.';
+
+  @override
+  String get replaceApp => 'Заменить';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB удалит $oldApp вместе с данными, затем установит $newApp. Новое приложение займёт место прежнего в ваших разделах.';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'Выберите самостоятельный APK, совместимый с этим телевизором.';
+
+  @override
+  String get replaceAppInstalled =>
+      'Выбранное приложение уже установлено. Выберите другой APK.';
+
+  @override
+  String get replaceAppPartial =>
+      'Прежнее приложение удалено. Установку подтвердить не удалось. Проверьте список приложений и при необходимости установите выбранный APK.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'Список действий пуст. Нажмите «$addAction».';
   }
@@ -1942,6 +1966,22 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'Восстановление недоступно: другой лаунчер или прежнее состояние службы не найдены.';
+
+  @override
+  String get remoteSeparateAdbSession =>
+      'Отдельный сеанс для каждого вызова ADB';
+
+  @override
+  String get adbPersistentBackgroundSession =>
+      'Постоянный сеанс для фоновых команд';
+
+  @override
+  String get adbPersistentManualSession =>
+      'Постоянный сеанс для ручных действий';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'У фоновых команд и ручных действий отдельные ADB-соединения. Включите нужный переключатель, чтобы его соединение оставалось открытым после первого успешного запроса. При выключенном переключателе каждая операция открывает новое соединение.';
 
   @override
   String get adbPort => 'Порт ADB по TCP';
@@ -6864,4 +6904,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupFromList => 'По списку';
+
+  @override
+  String get wallpaperFreeze => 'Заморозить обои';
+
+  @override
+  String get wallpaperUnfreeze => 'Разморозить обои';
+
+  @override
+  String get wallpaperDownload => 'Скачать обои';
+
+  @override
+  String get wallpaperDownloaded => 'Обои сохранены в папке «Загрузки».';
+
+  @override
+  String get wallpaperDownloadFailed =>
+      'Не удалось сохранить обои в папку «Загрузки».';
+
+  @override
+  String get wallpaperFreezeFailed => 'Не удалось изменить режим смены обоев.';
 }

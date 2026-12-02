@@ -30,6 +30,12 @@ final class NativeShellDiagnostics {
     }
 
     static AdbShellResponse execute(Dadb adb, String command, String source) throws Exception {
+        return execute(adb::shell, command, source);
+    }
+
+    interface Command { AdbShellResponse shell(String command) throws Exception; }
+
+    static AdbShellResponse execute(Command adb, String command, String source) throws Exception {
         long session = activeGeneration();
         if (session == 0) return adb.shell(command);
         long start = System.nanoTime();

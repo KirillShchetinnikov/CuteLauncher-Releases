@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -26,16 +28,18 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 36})
 public class RemoteKeyActionsTest {
-    @Test public void mediaKeysDispatchOneDownUpPairWithoutAdb() throws Exception {
-        var keys = Map.of(
-            "media_play_pause", 85, "media_stop", 86, "media_next", 87, "media_previous", 88,
-            "media_rewind", 89, "media_fast_forward", 90, "media_record", 130);
+    private static final Map<String, Integer> MEDIA_KEYS = Map.of(
+        "media_play_pause", 85, "media_stop", 86, "media_next", 87, "media_previous", 88,
+        "media_rewind", 89, "media_fast_forward", 90, "media_record", 130);
+
+    @Test public void ordinaryMediaKeysUseMediaSessionEvenWithConfirmedAdb() throws Exception {
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        confirmAdb(service);
         var audio = shadowOf(service.getSystemService(AudioManager.class));
         try (var remapper = new RemoteButtonRemapper(service, operation -> {
-            throw new AssertionError("Media-session keys must not use ADB");
+            throw new AssertionError("Ordinary media keys must use the media session");
         })) {
-            for (var key : keys.entrySet()) {
+            for (var key : MEDIA_KEYS.entrySet()) {
                 for (boolean sequence : new boolean[]{false, true}) {
                     audio.clearDispatchedMediaKeyEvents();
                     trigger(remapper, key, sequence);
@@ -52,19 +56,50 @@ public class RemoteKeyActionsTest {
         }
     }
 
+    @Test public void keepsFastAdbForEnabledAssignmentsIncludingLaterStepsAndHold() throws Exception {
+        var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        var keep = new AtomicBoolean();
+        var policy = new RemoteButtonRemapper.AdbSession() {
+            @Override public String run(AdbBridge.Session<String> operation) { throw new AssertionError(); }
+            @Override public void setKeepOpen(boolean required) { keep.set(required); }
+        };
+        var row = new HashMap<String, Object>(Map.of("keyCode", 165, "trigger", "hold", "enabled", true,
+            "action", "media_play_pause", "target", ""));
+        try (var remapper = new RemoteButtonRemapper(service, policy)) {
+            RemoteButtonRemapper.updated(configuration(row));
+            assertFalse(keep.get());
+            row.put("following", List.of(Map.of("action", "media_play_pause_adb", "target", "", "delaySeconds", 0)));
+            RemoteButtonRemapper.updated(configuration(row));
+            assertTrue(keep.get());
+            row.put("enabled", false);
+            RemoteButtonRemapper.updated(configuration(row));
+            assertFalse(keep.get());
+            row.put("enabled", true);
+            RemoteButtonRemapper.updated(RemoteMappingConfiguration.fromMap(Map.of("enabled", false, "bindings", List.of(row))));
+            assertFalse(keep.get());
+            row.remove("following");
+            row.put("action", "adb_shell");
+            row.put("target", "echo test");
+            RemoteButtonRemapper.updated(configuration(row));
+            assertTrue(keep.get());
+        }
+        assertFalse(keep.get());
+    }
+
     @Test public void shellKeysSendOneExactCommandAndLetItsEchoPass() throws Exception {
-        var keys = Map.ofEntries(Map.entry("settings", 176), Map.entry("menu", 82), Map.entry("info", 165),
+        var keys = new HashMap<>(Map.ofEntries(Map.entry("settings", 176), Map.entry("menu", 82), Map.entry("info", 165),
             Map.entry("page_up", 92), Map.entry("page_down", 93), Map.entry("copy", 278), Map.entry("paste", 279),
             Map.entry("channel_up", 166), Map.entry("channel_down", 167), Map.entry("last_channel", 229),
-            Map.entry("media_audio_track", 222), Map.entry("captions", 175));
+            Map.entry("media_audio_track", 222), Map.entry("captions", 175)));
+        MEDIA_KEYS.forEach((action, code) -> keys.put(action + "_adb", code));
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        var audio = shadowOf(service.getSystemService(AudioManager.class));
         var activeRemapper = new AtomicReference<RemoteButtonRemapper>();
         var echoedKey = new AtomicInteger();
         var echoConsumed = new AtomicBoolean();
         var commands = new CopyOnWriteArrayList<String>();
         var shell = new AdbBridge.Shell() {
             @Override public String execute(String command) {
-                if (command.equals("id -u")) return "2000";
                 commands.add(command);
                 long downTime = SystemClock.uptimeMillis();
                 for (int action : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
@@ -87,8 +122,96 @@ public class RemoteKeyActionsTest {
                     assertEquals(key.getKey(), "success", RemoteButtonRemapper.status);
                     assertEquals(key.getKey(), List.of(RemoteAdbCommand.bounded("input keyevent " + key.getValue())), commands);
                     assertFalse(key.getKey(), echoConsumed.get());
+                    assertTrue(key.getKey(), audio.getDispatchedMediaKeyEvents().isEmpty());
                 }
             }
+        }
+    }
+
+    @Test public void twoPressesDuringColdOpenRunInOrder() throws Exception {
+        var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        var opening = new java.util.concurrent.CountDownLatch(1);
+        var ready = new java.util.concurrent.CountDownLatch(1);
+        var completed = new java.util.concurrent.CountDownLatch(2);
+        var commands = new CopyOnWriteArrayList<String>();
+        try (var remapper = new RemoteButtonRemapper(service, operation -> {
+            opening.countDown();
+            if (!ready.await(3, java.util.concurrent.TimeUnit.SECONDS)) throw new AssertionError("Open timeout");
+            return operation.run(command -> {
+                commands.add(command);
+                completed.countDown();
+                return "";
+            });
+        })) {
+            RemoteButtonRemapper.updated(RemoteMappingConfiguration.fromMap(Map.of("enabled", true, "bindings", List.of(
+                Map.of("keyCode", 85, "enabled", true, "action", "media_play_pause_adb", "target", ""),
+                Map.of("keyCode", 165, "enabled", true, "action", "info", "target", "")))));
+            press(remapper, 85);
+            assertTrue(opening.await(3, java.util.concurrent.TimeUnit.SECONDS));
+            press(remapper, 165);
+            ready.countDown();
+            assertTrue(completed.await(3, java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals(List.of(RemoteAdbCommand.bounded("input keyevent 85"),
+                RemoteAdbCommand.bounded("input keyevent 165")), commands);
+        }
+    }
+
+    @Test public void fastKeyCanFinishWhileCustomAdbCommandIsRunning() throws Exception {
+        var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        var started = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var played = new CountDownLatch(1);
+        var done = new CountDownLatch(1);
+        try (var remapper = new RemoteButtonRemapper(service,
+                operation -> operation.run(command -> {
+                    assertEquals(RemoteAdbCommand.bounded("input keyevent 85"), command);
+                    played.countDown();
+                    return "";
+                }),
+                operation -> operation.run(command -> {
+                    assertEquals(RemoteAdbCommand.bounded("echo custom"), command);
+                    started.countDown();
+                    if (!release.await(4, TimeUnit.SECONDS)) throw new AssertionError("Command timed out");
+                    done.countDown();
+                    return "";
+                }))) {
+            RemoteButtonRemapper.updated(RemoteMappingConfiguration.fromMap(Map.of("enabled", true, "bindings", List.of(
+                Map.of("keyCode", 85, "enabled", true, "action", "media_play_pause_adb", "target", ""),
+                Map.of("keyCode", 165, "enabled", true, "action", "adb_shell", "target", "echo custom")))));
+            press(remapper, 165);
+            assertTrue(started.await(2, TimeUnit.SECONDS));
+            press(remapper, 85);
+            assertTrue(played.await(2, TimeUnit.SECONDS));
+            release.countDown();
+            assertTrue(done.await(2, TimeUnit.SECONDS));
+        } finally { release.countDown(); }
+    }
+
+    @Test public void adbMediaKeysReportTransportFailureWithoutUsingTheMediaSession() throws Exception {
+        var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        var audio = shadowOf(service.getSystemService(AudioManager.class));
+        var failAfterSubmitting = new AtomicBoolean();
+        var shell = new AdbBridge.Shell() {
+            @Override public String execute(String command) {
+                throw new IllegalStateException("Connection lost during key command");
+            }
+            @Override public void close() {}
+        };
+        try (var remapper = new RemoteButtonRemapper(service, operation -> {
+            if (!failAfterSubmitting.get()) throw new IllegalStateException("ADB unavailable");
+            return operation.run(shell);
+        })) {
+            var key = Map.entry("media_play_pause_adb", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+            trigger(remapper, key, false);
+            awaitCompletion();
+            assertEquals("unavailable", RemoteButtonRemapper.status);
+            assertTrue(audio.getDispatchedMediaKeyEvents().isEmpty());
+
+            failAfterSubmitting.set(true);
+            trigger(remapper, key, false);
+            awaitCompletion();
+            assertEquals("unavailable", RemoteButtonRemapper.status);
+            assertTrue(audio.getDispatchedMediaKeyEvents().isEmpty());
         }
     }
 
@@ -135,6 +258,11 @@ public class RemoteKeyActionsTest {
         var stored = RemoteMappingStore.decode(new JSONObject(parsed.toMap()));
         assertEquals(parsed.bindings, stored.bindings);
         return stored;
+    }
+
+    private static void confirmAdb(LauncherAccessibilityService service) {
+        service.getSharedPreferences("adb_connection", 0).edit()
+            .putString("connection_snapshot", "{\"status\":\"ready\"}").apply();
     }
 
     private static void press(RemoteButtonRemapper remapper, int code) {

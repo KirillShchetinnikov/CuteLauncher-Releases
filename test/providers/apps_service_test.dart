@@ -24,6 +24,59 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  for (final outcome in ['success', 'partial', 'denied']) {
+    test('replacement preserves manual positions after $outcome', () async {
+      final db = FLauncherDatabase.inMemory();
+      final channel = MockFLauncherChannel();
+      when(channel.addAppsChangedListener(any)).thenReturn(null);
+      final packages = ['example.before', 'example.old', 'example.after'];
+      when(channel.getApplications()).thenAnswer((_) async => [
+        for (final pkg in packages) {'packageName': pkg, 'name': pkg,
+          'version': '1', 'sideloaded': false, 'launchable': true},
+      ]);
+      var apps = AppsService(channel, db);
+      Future<void> ready() async {
+        while (!apps.initialized) {
+          await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+      }
+      try {
+        await ready().timeout(const Duration(seconds: 5));
+        final old = apps.getApp('example.old')!;
+        final favorites = await apps.getOrCreateFavoritesCategory();
+        final another = await apps.addCategory('Second');
+        final second = apps.categories.singleWhere((c) => c.id == another);
+        for (final pkg in packages) {
+          await apps.addToCategory(apps.getApp(pkg)!, favorites);
+        }
+        await apps.addToCategory(old, second);
+        final status = await apps.replaceApp(old, 'example.new', () async {
+          if (outcome != 'denied') {
+            packages.remove(old.packageName);
+            await db.deleteApps([old.packageName]);
+          }
+          if (outcome == 'success') packages.add('example.new');
+          return outcome;
+        });
+        expect(status, outcome);
+        if (outcome == 'partial') {
+          apps.dispose();
+          packages.add('example.new');
+          apps = AppsService(channel, db);
+          await ready().timeout(const Duration(seconds: 5));
+        }
+        final target = outcome == 'denied' ? old.packageName : 'example.new';
+        List<String> members(int id) => apps.categories.singleWhere((c) => c.id == id)
+            .applications.map((app) => app.packageName).toList();
+        expect(members(favorites.id), ['example.before', target, 'example.after']);
+        expect(members(another), [target]);
+      } finally {
+        apps.dispose();
+        await db.close();
+      }
+    });
+  }
+
   test('Android locale changes refresh installed names and preserve custom labels', () async {
     final db = FLauncherDatabase.inMemory();
     final channel = MockFLauncherChannel();

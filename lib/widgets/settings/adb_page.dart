@@ -47,6 +47,11 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
   int _port = 5555;
   bool _busy = false, _verified = false;
   bool? _overrideHome;
+  static const _backgroundSession = 'persistentBackgroundSession';
+  static const _manualSession = 'persistentManualSession';
+  final _sessionModes = <String, bool?>{};
+  bool _savingSessionMode = false;
+  int _sessionModeRevision = 0;
   bool? _isHome, _accessibility;
   Map<String, dynamic> _snapshot = {};
   Map _compatibility = {};
@@ -70,6 +75,7 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
   }
 
   Future<void> _load() async {
+    final sessionModeRevision = _sessionModeRevision;
     try {
       final info = await _channel.invokeMapMethod<String, dynamic>('info');
       if (!mounted) return;
@@ -77,6 +83,11 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
         setState(() {
           _port = info['port'] as int? ?? 5555;
           _overrideHome = info['homeOverride'] as bool?;
+          if (!_savingSessionMode &&
+              sessionModeRevision == _sessionModeRevision) {
+            _sessionModes[_backgroundSession] = info[_backgroundSession] as bool?;
+            _sessionModes[_manualSession] = info[_manualSession] as bool?;
+          }
           _compatibility = info['compatibility'] as Map? ?? {};
           final saved = info['connectionSnapshot'];
           _snapshot = saved is String && saved.isNotEmpty
@@ -177,6 +188,41 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
           title: AppLocalizations.of(context)!.adbCheck,
         );
       }
+    }
+  }
+
+  Widget _sessionModeTile(String method, String title) {
+    final value = _sessionModes[method];
+    if (value == null) {
+      return FocusableSettingsTile(
+        enabled: false,
+        title: Text(title),
+        trailing: const Text('—'),
+      );
+    }
+    return RoundedSwitchListTile(
+      value: value,
+      busy: _busy || _savingSessionMode,
+      title: Text(title),
+      onChanged: (enabled) => _setSessionMode(method, title, enabled),
+    );
+  }
+
+  Future<void> _setSessionMode(String method, String title, bool enabled) async {
+    if (_savingSessionMode) return;
+    setState(() => _savingSessionMode = true);
+    final saved = await _channel.invokeResult<bool>(
+      method,
+      {'enabled': enabled},
+    );
+    if (!mounted) return;
+    setState(() {
+      _sessionModeRevision++;
+      _savingSessionMode = false;
+      if (saved.isSuccess) _sessionModes[method] = enabled;
+    });
+    if (!saved.isSuccess) {
+      showAdbNotice(context, 'operation_failed', title: title);
     }
   }
 
@@ -712,7 +758,10 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
                 ]
               : widget.section == 'connection'
               ? [
-                  SettingsHelp(title: l.adbTransport, text: l.adbSetupIntro),
+                  SettingsHelp(
+                    title: l.adbTransport,
+                    text: '${l.adbSetupIntro}\n\n${l.adbGeneralSessionHelp}',
+                  ),
                   if (_compatibility['system'] is String)
                     Text(_compatibility['system'] as String),
                   Text('${l.adbTransport}: ${l.adbTcp}'),
@@ -723,6 +772,8 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
                     valueIcon: Icons.edit_outlined,
                     onPressed: _busy ? null : _editPort,
                   ),
+                  _sessionModeTile(_backgroundSession, l.adbPersistentBackgroundSession),
+                  _sessionModeTile(_manualSession, l.adbPersistentManualSession),
                   FocusableSettingsTile(
                     title: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

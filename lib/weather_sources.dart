@@ -9,7 +9,7 @@ import 'location_coordinates.dart';
 import 'models/weather_data.dart';
 
 const weatherConfigurationKey = 'weather_configuration';
-enum WeatherSource { breezy, openMeteo, yandex, openWeather, metNorway, customOpenMeteo, gismeteo, auto }
+enum WeatherSource { breezy, openMeteo, yandex, openWeather, metNorway, customOpenMeteo, gismeteo, auto, wttrIn }
 enum WeatherLocationMode { automatic, manual }
 
 const automaticWeatherSources = [
@@ -288,7 +288,7 @@ class DirectWeatherProvider {
       }
       throw const WeatherException(WeatherFailure.unavailable);
     }
-    return _fetchSource(config, locationLabel, key: key);
+    return _fetchSource(config, locationLabel, key: key, isCurrent: isCurrent);
   }
 
   Future<Map<String, dynamic>> _fetchSource(
@@ -297,6 +297,17 @@ class DirectWeatherProvider {
     String? key,
     bool Function()? isCurrent,
   }) async {
+    if (config.source == WeatherSource.wttrIn) {
+      if (isCurrent?.call() == false) {
+        throw const WeatherException(WeatherFailure.unavailable);
+      }
+      final latitude = config.latitude!.toStringAsFixed(4);
+      final longitude = config.longitude!.toStringAsFixed(4);
+      return transport.request(
+        Uri.https('wttr.in', '/$latitude,$longitude', {'format': 'j1'}),
+        decode: (body) => _normalizeWttrIn(body, locationLabel),
+      );
+    }
     if (config.source == WeatherSource.gismeteo) {
       return _fetchGismeteo(config, locationLabel, isCurrent: isCurrent);
     }
@@ -515,6 +526,118 @@ int? _gismeteoCondition(XmlElement element) {
     },
   };
 }
+
+Map<String, dynamic> _normalizeWttrIn(String body, String locationLabel) {
+  Map firstMap(Object? value) =>
+      value is List && value.isNotEmpty && value.first is Map
+          ? value.first as Map
+          : const {};
+  num? number(Object? value, num min, [num? max]) {
+    final parsed = num.tryParse('$value');
+    return parsed != null && parsed.isFinite &&
+        parsed >= min && (max == null || parsed <= max) ? parsed : null;
+  }
+  String? description(Object? entries) {
+    final value = firstMap(entries)['value'];
+    return value is String && value.trim().isNotEmpty && value.length <= 200
+        ? value.trim() : null;
+  }
+
+  final decoded = jsonDecode(body);
+  if (decoded is! Map) throw const FormatException();
+  final data = decoded['data'] is Map ? decoded['data'] as Map : decoded;
+  final current = firstMap(data['current_condition']);
+  final temperature = number(current['temp_C'], -100, 100);
+  final days = data['weather'];
+  if (temperature == null || days is! List) throw const FormatException();
+
+  final forecasts = <String, Map<String, dynamic>>{};
+  for (final day in days.whereType<Map>().take(7)) {
+    final date = day['date'];
+    if (date is! String || parseWeatherDate(date) == null) continue;
+    final min = number(day['mintempC'], -100, 100);
+    final max = number(day['maxtempC'], -100, 100);
+    if (min != null && max != null && min > max) continue;
+    final humidities = <num>[];
+    int? probability, condition;
+    var priority = -1;
+    var noonDistance = 2400;
+    final periods = day['hourly'];
+    if (periods is List) {
+      for (final period in periods.whereType<Map>().take(24)) {
+        final humidity = number(period['humidity'], 0, 100);
+        if (humidity != null) humidities.add(humidity);
+        for (final key in ['chanceofrain', 'chanceofsnow']) {
+          final chance = number(period[key], 0, 100)?.round();
+          if (chance != null && (probability == null || chance > probability)) {
+            probability = chance;
+          }
+        }
+        final code = _wttrInCondition(period['weatherCode']);
+        if (code == null) continue;
+        // Keep precipitation warnings, otherwise represent the day near noon.
+        final rank = WeatherData.stormCodes.contains(code) ? 3 :
+            WeatherData.snowCodes.contains(code) ? 2 :
+            WeatherData.rainCodes.contains(code) ? 1 : 0;
+        final time = number(period['time'], 0, 2359)?.toInt();
+        final distance = time == null ? 2400 : (time - 1200).abs();
+        if (rank > priority || (rank == priority && distance < noonDistance)) {
+          priority = rank;
+          noonDistance = distance;
+          condition = code;
+        }
+      }
+    }
+    if (min == null && max == null && condition == null && probability == null) continue;
+    forecasts.putIfAbsent(date, () => {
+      'date': date, 'minTemp': min, 'maxTemp': max, 'conditionCode': condition,
+      'humidity': _meanHumidity(humidities), 'precipProbability': probability,
+    });
+  }
+  if (forecasts.isEmpty) throw const FormatException();
+  final dates = forecasts.keys.toList()..sort();
+  final today = forecasts[firstMap(days)['date']];
+  final area = firstMap(data['nearest_area']);
+  final wind = number(current['windspeedKmph'], 0);
+  return {
+    'source': WeatherSource.wttrIn.name,
+    'location': locationLabel.isNotEmpty ? locationLabel : description(area['areaName']),
+    'latitude': number(area['latitude'], -90, 90),
+    'longitude': number(area['longitude'], -180, 180),
+    'currentTemp': temperature,
+    'feelsLikeTemp': number(current['FeelsLikeC'], -100, 100),
+    'currentHumidity': number(current['humidity'], 0, 100)?.round(),
+    'currentConditionCode': _wttrInCondition(current['weatherCode']),
+    'currentCondition': description(current['weatherDesc']),
+    'windSpeed': wind == null ? null : wind / 3.6,
+    'todayMinTemp': today?['minTemp'],
+    'todayMaxTemp': today?['maxTemp'],
+    'forecasts': [for (final date in dates) forecasts[date]!],
+  };
+}
+
+int? _wttrInCondition(Object? value) => switch (int.tryParse('$value')) {
+  113 => 800,
+  116 => 801,
+  119 => 803,
+  122 => 804,
+  143 || 248 || 260 => 741,
+  176 || 263 || 266 || 293 || 296 => 500,
+  299 || 302 => 501,
+  305 || 308 => 502,
+  185 || 281 || 284 || 311 || 314 => 511,
+  353 => 520,
+  356 => 521,
+  359 => 522,
+  179 || 323 || 326 => 600,
+  329 || 332 => 601,
+  227 || 230 || 335 || 338 => 602,
+  182 || 317 || 320 || 350 || 362 || 365 || 374 || 377 => 611,
+  368 => 620,
+  371 => 622,
+  200 || 386 || 389 || 392 || 395 => 211,
+  _ => null,
+};
 
 num? _finiteNumber(Object? value) =>
     value is num && value.isFinite ? value : null;

@@ -1,5 +1,21 @@
 typedef RemoteActionStep = ({String action, String target, num delaySeconds});
 
+const remoteMediaKeyActions = [
+  'media_play_pause',
+  'media_stop',
+  'media_next',
+  'media_previous',
+  'media_rewind',
+  'media_fast_forward',
+  'media_record',
+];
+
+String? remoteAdbMediaKeyBase(String action) {
+  if (!action.endsWith('_adb')) return null;
+  final base = action.substring(0, action.length - 4);
+  return remoteMediaKeyActions.contains(base) ? base : null;
+}
+
 final remotePausePresets = List<num>.unmodifiable([
   0.1, 0.3, 0.5,
   for (var seconds = 1; seconds <= 15; seconds++) seconds,

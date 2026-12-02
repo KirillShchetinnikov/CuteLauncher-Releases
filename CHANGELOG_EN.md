@@ -2,6 +2,29 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.2 — 2026-12-02
+
+### App replacement
+
+- Hold OK on a tile, choose Replace, and select an APK. After confirmation, local ADB removes the previous app and its data and installs the selected APK. The new app takes the previous app’s places in manually ordered sections.
+
+### Wallpapers and weather
+
+- You can freeze the current online wallpaper across restarts, change it manually while keeping it frozen, or save it to Downloads while offline.
+- In the realistic landscape, wind moves clouds over the mountains. The sky shows through gaps in light cloud cover, and clouds grow thicker and darker during downpours and thunderstorms.
+- Six-pointed snowflakes vary in size and fall at different speeds. During sleet, raindrops fall among the snowflakes.
+- Added wttr.in as a weather source. It requires no key and shows current conditions and a three-day forecast including today.
+
+### Remote buttons and battery
+
+- For play/pause, stop, track changes, seeking, and recording, you can assign a standard Android media command or a button press through local ADB.
+- When you return to the home screen, the remote battery widget shows the last known percentage while it refreshes in the background.
+
+### ADB connections
+
+- Background polling, manual operations, and fast remote button presses use separate connections. When ADB mappings are active, the launcher opens the fast button connection in advance so presses can go through while polling or a long manual command is running.
+- Persistent sessions for background and manual operations can be configured independently under ADB Connection. Both are on by default. In the remote settings, you can open a separate connection for each ADB call.
+
 ## v1.9.0-test.1 — 2026-11-30
 
 ### Remote button mapping

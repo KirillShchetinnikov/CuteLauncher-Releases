@@ -420,6 +420,58 @@ void main() {
     while (service.loading) { await Future<void>.delayed(Duration.zero); }
     expect(attempts, 3);
   });
+  test('freezing stops an in-flight rotation and survives restart until a full new interval elapses', () async {
+    var now = DateTime.utc(2026, 11, 30);
+    var downloads = 0;
+    final pending = Completer<Uint8List>();
+    OnlineWallpaperService create() => OnlineWallpaperService(
+      preferences,
+      directory: () async => root,
+      clock: () => now,
+      download: (_) async => ++downloads == 2 ? pending.future : image,
+    );
+    var service = create();
+    addTearDown(() => service.dispose());
+    await initialized(service);
+    await service.configure(const OnlineWallpaperConfiguration(
+      enabled: true, url: 'https://example.com/image.png',
+    ));
+    final metadata = jsonDecode(preferences.getString(onlineWallpaperCacheKey)!) as Map;
+    now = now.add(const Duration(hours: 1));
+    final rotation = service.refresh();
+    expect(downloads, 2);
+    await service.setFrozen(true);
+    pending.complete(Uint8List.fromList([0]));
+    await rotation;
+    expect(service.version, 1);
+    expect(service.failed, isFalse);
+    expect(jsonDecode(preferences.getString(onlineWallpaperCacheKey)!),
+        {...metadata, 'frozen': true});
+
+    service.dispose();
+    now = now.add(const Duration(days: 2));
+    service = create();
+    await initialized(service);
+    expect(service.frozen, isTrue);
+    expect(service.wallpaper, isNotNull);
+    service.didChangeAppLifecycleState(AppLifecycleState.paused);
+    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await service.refresh();
+    expect(downloads, 2);
+
+    await service.setFrozen(false);
+    expect(service.frozen, isFalse);
+    expect(downloads, 2);
+    service.dispose();
+    now = now.add(const Duration(minutes: 59));
+    service = create();
+    await initialized(service);
+    expect(service.frozen, isFalse);
+    expect(downloads, 2);
+    now = now.add(const Duration(minutes: 1));
+    await service.refresh();
+    expect(downloads, 3);
+  });
   test('disabled service makes no requests and validates HTTPS sources on import', () async {
     var calls = 0;
     final service = OnlineWallpaperService(preferences, directory: () async => root, download: (_) async { calls++; return image; });

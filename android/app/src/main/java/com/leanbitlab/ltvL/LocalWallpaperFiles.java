@@ -174,6 +174,7 @@ final class LocalWallpaperFiles {
         String name = file.getName().toLowerCase(Locale.ROOT);
         return switch (kind) {
             case "image" -> image(file);
+            case "apk" -> name.endsWith(".apk");
             case "media" -> image(file) || name.matches(".*\\.(mp4|m4v|mkv|webm|mov|avi|3gp)$");
             case "text" -> name.endsWith(".txt") || name.endsWith(".json");
             case "script" -> name.endsWith(".txt") || name.endsWith(".sh");

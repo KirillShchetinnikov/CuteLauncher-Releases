@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "Die App ist installiert. Ihre Positionen werden beim nächsten Aktualisieren der App-Liste wiederhergestellt.",
+  "replaceApp": "Ersetzen",
+  "replaceAppConfirm": "ADB entfernt {oldApp} samt Daten und installiert dann {newApp}. Die neue App übernimmt den Platz in deinen Bereichen.",
+  "replaceAppInvalid": "Wähle eine mit diesem Fernseher kompatible eigenständige APK.",
+  "replaceAppInstalled": "Die gewählte App ist bereits installiert. Wähle eine andere APK.",
+  "replaceAppPartial": "Die alte App wurde entfernt. Die Installation konnte nicht bestätigt werden. Prüfe die installierten Apps und installiere die gewählte APK bei Bedarf.",
   "remoteMappingActionsRequired": "Die Aktionsliste ist leer. Wähle „{addAction}“.",
   "remoteDpadUp": "Nach oben",
   "remoteDpadDown": "Nach unten",
@@ -705,6 +711,10 @@
   "adbHome": "Machen Sie CuteLauncher zur Home-App",
   "adbInvalid": "Geben Sie einen Port zwischen 1024 und 65535 ein.",
   "adbNoRecovery": "Die Wiederherstellung ist nicht verfügbar: Es wurde kein anderer Launcher oder gespeicherter Dienststatus gefunden.",
+  "remoteSeparateAdbSession": "Separate ADB-Verbindung für jede Aktion",
+  "adbPersistentBackgroundSession": "Dauerhafte Sitzung für Hintergrundbefehle",
+  "adbPersistentManualSession": "Dauerhafte Sitzung für manuelle Aktionen",
+  "adbGeneralSessionHelp": "Hintergrundbefehle und manuelle Aktionen haben eigene ADB-Verbindungen. Ist die jeweilige Einstellung aktiviert, bleibt die Verbindung nach der ersten erfolgreichen Anfrage offen. Andernfalls wird für jeden Vorgang eine neue Verbindung geöffnet.",
   "adbPort": "TCP ADB-Port",
   "adbReady": "ADB-Zugriff bestätigt.",
   "adbRootWarning": "CuteLauncher ist per ADB mit Root-Rechten verbunden. Es ist unsicher, das ADB-Debugging mit Root-Rechten aktiviert zu lassen.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "Speicher und Schutz",
   "groupAutomation": "Automatisierung",
   "groupOnDevice": "Auf diesem Gerät",
-  "groupFromList": "Aus einer Liste"
+  "groupFromList": "Aus einer Liste",
+  "wallpaperFreeze": "Hintergrundbild einfrieren",
+  "wallpaperUnfreeze": "Hintergrundbild freigeben",
+  "wallpaperDownload": "Hintergrundbild herunterladen",
+  "wallpaperDownloaded": "Hintergrundbild im Downloadordner gespeichert.",
+  "wallpaperDownloadFailed": "Das Hintergrundbild konnte nicht im Downloadordner gespeichert werden.",
+  "wallpaperFreezeFailed": "Der Wechselmodus des Hintergrundbilds konnte nicht geändert werden."
 }

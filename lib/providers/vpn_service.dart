@@ -29,7 +29,8 @@ class VpnService extends ChangeNotifier with WidgetsBindingObserver {
   final ForegroundWork? work;
   final MethodChannel channel;
   Map<String, dynamic> _state = {};
-  bool _disposed = false, _foreground = true, _again = false;
+  bool _disposed = false, _foreground = true;
+  bool? _pendingBackground;
   int _generation = 0;
   Future<void>? _running;
   Timer? _debounce;
@@ -100,36 +101,36 @@ class VpnService extends ChangeNotifier with WidgetsBindingObserver {
     if (!_disposed) notifyListeners();
   }
 
-  void _networkChanged() {
+  void _networkChanged({bool background = true}) {
     if (_disposed || !_foreground) return;
     _debounce?.cancel();
     if (work != null) {
-      unawaited(work!.schedule(this, () => refresh()));
+      unawaited(work!.schedule(this, () => refresh(background: background)));
     } else {
-      _debounce = Timer(const Duration(milliseconds: 300), refresh);
+      _debounce = Timer(const Duration(milliseconds: 300), () => refresh(background: background));
     }
   }
 
-  Future<void> refresh({bool identify = true}) {
+  Future<void> refresh({bool identify = true, bool background = false}) {
     if (_disposed || !_foreground) return Future.value();
     if (_running != null) {
-      _again = true;
+      _pendingBackground = (_pendingBackground ?? true) && background;
       return _running!;
     }
-    return _running = _read(identify).whenComplete(() {
+    return _running = _read(identify, background).whenComplete(() {
       _running = null;
-      if (_again && !_disposed && _foreground) {
-        _again = false;
-        _networkChanged();
-      }
+      final pending = _pendingBackground;
+      _pendingBackground = null;
+      if (pending != null) _networkChanged(background: pending);
     });
   }
 
-  Future<void> _read(bool identify) async {
+  Future<void> _read(bool identify, bool background) async {
     final generation = _generation;
     try {
       final next = await channel.invokeMapMethod<String, dynamic>('snapshot', {
         'identify': identify,
+        if (background) 'background': true,
       });
       if (_disposed || generation != _generation) return;
       if (next == null) throw StateError('VPN unavailable');
@@ -262,7 +263,7 @@ class VpnService extends ChangeNotifier with WidgetsBindingObserver {
       _confirmationResume?.complete();
       _confirmationResume = null;
       if (work == null) {
-        refresh();
+        refresh(background: true);
       } else {
         _networkChanged();
       }

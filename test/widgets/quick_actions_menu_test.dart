@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flauncher/l10n/app_localizations.dart';
+import 'package:flauncher/providers/online_wallpaper_service.dart';
 import 'package:flauncher/providers/screensaver_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/slideshow_service.dart';
@@ -218,6 +221,61 @@ void main() {
       settings.dispose();
     }
   });
+
+  testWidgets('wallpaper action replaces frozen online wallpaper without resuming rotation', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'background_source': 'online',
+      onlineWallpaperKey: const OnlineWallpaperConfiguration(
+        enabled: true,
+        url: 'https://example.com/wallpaper.png',
+      ).encode(),
+      quickActionsItemsKey: ['wallpaper'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final settings = SettingsService(prefs);
+    final root = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('cute-frozen-quick-action-'),
+    ))!;
+    late OnlineWallpaperService online;
+    var downloads = 0;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      online.dispose();
+      settings.dispose();
+      await tester.runAsync(() => root.delete(recursive: true));
+    });
+    await tester.runAsync(() async {
+      online = OnlineWallpaperService(
+        prefs,
+        directory: () async => root,
+        download: (_) async {
+          downloads++;
+          return kTransparentImage;
+        },
+      );
+      while (!online.initialized) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await online.setFrozen(true);
+    });
+    expect(online.frozen, isTrue);
+    expect(downloads, 1);
+    await open(tester, settings, online: online);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey(QuickAction.wallpaper)));
+      while (online.loading) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(downloads, 2);
+    expect(online.version, 2);
+    expect(online.frozen, isTrue);
+    expect(prefs.getString(onlineWallpaperCacheKey), contains('"frozen":true'));
+    expect(find.byType(QuickActionsMenu), findsNothing);
+  });
 }
 
 Future<void> open(
@@ -225,6 +283,7 @@ Future<void> open(
   SettingsService settings, {
   SlideshowService? slideshow,
   ScreensaverService? screensaver,
+  OnlineWallpaperService? online,
 }) async {
   await tester.pumpWidget(
     MultiProvider(
@@ -233,6 +292,7 @@ Future<void> open(
         if (slideshow != null) ChangeNotifierProvider.value(value: slideshow),
         if (screensaver != null)
           ChangeNotifierProvider.value(value: screensaver),
+        if (online != null) ChangeNotifierProvider.value(value: online),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -9,10 +9,77 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/online_wallpaper_service.dart';
+import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/settings/online_wallpaper_page.dart';
 import '../../support/settings_help.dart';
 
 void main() {
+  testWidgets('remote freezes and unfreezes in place and saves the current image offline', (tester) async {
+    final root = (await tester.runAsync(() => Directory.systemTemp.createTemp('cute-wallpaper-ui-')))!;
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final image = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF8UAAAAASUVORK5CYII=');
+    var requests = 0;
+    final service = OnlineWallpaperService(prefs, directory: () async => root,
+      download: (_) async { requests++; return image; });
+    const channel = MethodChannel('me.efesser.flauncher/method');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    String? stagedPath;
+    var exports = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'saveWallpaperDownloads');
+      stagedPath = call.arguments['path'] as String;
+      expect(File(stagedPath!).readAsBytesSync(), image);
+      if (++exports == 1) throw PlatformException(code: 'document_failed');
+      return 'Download/wallpaper.png';
+    });
+    addTearDown(() async {
+      messenger.setMockMethodCallHandler(channel, null);
+      await tester.pumpWidget(const SizedBox());
+      service.dispose();
+      await tester.runAsync(() => root.delete(recursive: true));
+    });
+    await tester.runAsync(() async {
+      while (!service.initialized) { await Future<void>.delayed(Duration.zero); }
+      await service.configure(const OnlineWallpaperConfiguration(
+        enabled: true, url: 'https://example.com/a.png',
+      ));
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
+    });
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: service, child: const MaterialApp(
+      locale: Locale('ru'), localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: OnlineWallpaperPage()))));
+    await tester.pumpAndSettle();
+    final freeze = find.text('Заморозить обои');
+    await tester.tap(freeze);
+    await tester.pumpAndSettle();
+    expect(service.frozen, isTrue);
+    expect(tester.widget<FocusableSettingsTile>(find.ancestor(
+      of: find.text('Обновить обои'), matching: find.byType(FocusableSettingsTile),
+    )).enabled, isFalse);
+    expect(find.text('Разморозить обои'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(service.frozen, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(service.frozen, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    for (final attempt in [1, 2]) {
+      await tester.runAsync(() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        while (service.savingToDownloads) { await Future<void>.delayed(Duration.zero); }
+      });
+      await tester.pumpAndSettle();
+      expect(exports, attempt);
+      expect(stagedPath, isNotNull);
+      expect(File(stagedPath!).existsSync(), isFalse);
+    }
+    expect(requests, 1);
+    expect(service.frozen, isTrue);
+  });
+
   testWidgets('APOD selection persists and only shows its own controls and collapsed help', (tester) async {
     final root = (await tester.runAsync(() => Directory.systemTemp.createTemp('cute-apod-ui-')))!;
     SharedPreferences.setMockInitialValues({});

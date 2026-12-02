@@ -59,6 +59,8 @@ class BridgeChannel extends MethodChannel {
     'shutdown',
     'port',
     'homeOverride',
+    'persistentBackgroundSession',
+    'persistentManualSession',
     'launchActivityFromAction',
     'launchApp',
     'openUrl',

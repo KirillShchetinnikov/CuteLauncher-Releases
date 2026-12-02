@@ -75,7 +75,7 @@ void main() {
     expect(calls.length, 1);
     await tester.pump(const Duration(milliseconds: 150));
     expect(calls.length, 2);
-    expect(calls.last.arguments, {'identify': true});
+    expect(calls.last.arguments, {'identify': true, 'background': true});
     vpn.dispose();
     work.dispose();
   });

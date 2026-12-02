@@ -55,7 +55,7 @@ class _VpnMenuState extends State<VpnMenu> with WidgetsBindingObserver {
     _poll?.cancel();
     context.read<VpnService>().refresh();
     _poll = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (!_settingsOpen) context.read<VpnService>().refresh();
+      if (!_settingsOpen) context.read<VpnService>().refresh(background: true);
     });
   }
 

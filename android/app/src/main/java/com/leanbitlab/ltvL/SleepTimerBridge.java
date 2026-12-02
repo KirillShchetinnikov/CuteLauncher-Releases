@@ -16,11 +16,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
-import java.io.File;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
-import dadb.AdbKeyPair;
-import dadb.Dadb;
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodChannel;
 
@@ -116,7 +113,7 @@ final class SleepTimerBridge {
                     }
                     long duration = seconds;
                     executor.execute(() -> {
-                        final String failure = startDuration(c, duration);
+                        final String failure = startDuration(c, duration, LocalAdbSessions.Caller.MANUAL);
                         new Handler(Looper.getMainLooper()).post(() -> {
                             if (failure.isEmpty()) result.success(state(c));
                             else result.error(failure, "Sleep timer unavailable", null);
@@ -134,7 +131,7 @@ final class SleepTimerBridge {
                 .getString("flutter.sleep_timer_configuration", null);
             long seconds = presetSeconds(config, id);
             if (!SleepTimerPolicy.validSeconds(seconds)) return "unavailable";
-            String error = startDuration(c, seconds);
+            String error = startDuration(c, seconds, LocalAdbSessions.Caller.MAPPED_MANUAL);
             if (!error.isEmpty()) return error;
             return "success";
         } catch (RuntimeException | org.json.JSONException malformed) {
@@ -154,11 +151,11 @@ final class SleepTimerBridge {
         }
         return 0;
     }
-    private static String startDuration(Context c, long seconds) {
+    private static String startDuration(Context c, long seconds, LocalAdbSessions.Caller caller) {
         String error = "";
         try {
             if (!exact(c)) error = "exact";
-            else if (!LauncherAccessibilityService.canSleep() && !adb(c, 0, false)) error = "access";
+            else if (!LauncherAccessibilityService.canSleep() && !adb(c, 0, false, caller)) error = "access";
             if (error.isEmpty()) start(c, seconds * 1000L);
         } catch (Exception | LinkageError e) {
             NativeShellDiagnostics.failure("sleepTimer", e);
@@ -206,7 +203,7 @@ final class SleepTimerBridge {
                     boolean useInteractiveSleep = !checkAudioOnly && power.isInteractive();
                     boolean ok = standbyAfterArming || !isFiring(c, deadline) || (!tcl && !useInteractiveSleep)
                         || (tcl && useInteractiveSleep && LauncherAccessibilityService.sleep())
-                        || adb(c, deadline, tcl && !useInteractiveSleep);
+                        || adb(c, deadline, tcl && !useInteractiveSleep, LocalAdbSessions.Caller.BACKGROUND);
                     finish(c, deadline, ok ? "" : "access");
                 } catch (Exception | LinkageError e) {
                     NativeShellDiagnostics.failure("sleepTimer", e);
@@ -224,37 +221,21 @@ final class SleepTimerBridge {
     private static boolean isFiring(Context c, long deadline) {
         return prefs(c).getLong("firing", 0) == deadline;
     }
-    private static Dadb openAdb(Context c) throws Exception {
-        File privateKey = new File(c.getNoBackupFilesDir(), "adb/private-key");
-        File publicKey = new File(c.getNoBackupFilesDir(), "adb/public-key");
-        if (!privateKey.exists() || !publicKey.exists()) return null;
-        int port = c.getSharedPreferences("adb_connection", 0).getInt("port", 5555);
-        return Dadb.create("127.0.0.1", port, AdbKeyPair.read(privateKey, publicKey), 2000, 3000);
-    }
-    private static boolean authorized(Context c, Dadb adb) throws Exception {
-        var user = NativeShellDiagnostics.execute(adb, "id -u", "sleepTimer");
-        return user.getExitCode() == 0 && AdbShellIdentity.supported(c, user.getOutput().trim());
-    }
-    private static String readTclPowerState(Dadb adb) throws Exception {
+    private static String readTclPowerState(LocalAdbSession.Lease adb) throws Exception {
         var state = NativeShellDiagnostics.execute(adb, TclScreenOff.POWER_STATE_COMMAND, "sleepTimer");
         return state.getExitCode() == 0 ? state.getOutput() : "";
     }
     private static String readTclPowerState(Context c) {
-        try (Dadb adb = openAdb(c)) {
-            return adb != null && authorized(c, adb) ? readTclPowerState(adb) : "";
+        try (var adb = LocalAdbSessions.Caller.BACKGROUND.open(c, 2000, 3000)) {
+            return readTclPowerState(adb);
         } catch (Exception | LinkageError failure) {
             NativeShellDiagnostics.failure("sleepTimer", failure);
             return "";
         }
     }
-    private static boolean adb(Context c, long deadline, boolean checkAudioOnly) throws Exception {
+    private static boolean adb(Context c, long deadline, boolean checkAudioOnly, LocalAdbSessions.Caller caller) throws Exception {
         boolean audioOnlyConfirmed = false;
-        try (Dadb adb = openAdb(c)) {
-            if (adb == null) {
-                if (checkAudioOnly) return true;
-                throw new IllegalStateException("ADB keys unavailable");
-            }
-            if (!authorized(c, adb)) return checkAudioOnly;
+        try (var adb = caller.open(c, 2000, 3000)) {
             if (deadline == 0) return true;
             if (checkAudioOnly) {
                 if (!TclScreenOff.isAudioOnlyPowerState(readTclPowerState(adb))) return true;
@@ -268,6 +249,8 @@ final class SleepTimerBridge {
                 return NativeShellDiagnostics.execute(adb, command, "sleepTimer").getExitCode() == 0;
             }
             return NativeShellDiagnostics.execute(adb, "input keyevent KEYCODE_SLEEP", "sleepTimer").getExitCode() == 0;
+        } catch (LocalAdbSession.UnsupportedIdentity denied) {
+            return checkAudioOnly;
         } catch (Exception | LinkageError failure) {
             if (!checkAudioOnly || audioOnlyConfirmed) throw failure;
             NativeShellDiagnostics.failure("sleepTimer", failure);

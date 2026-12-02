@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/widgets/settings/adb_page.dart';
+import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 
 void main() {
@@ -19,6 +20,81 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(autoLaunch, null);
   });
+
+  testWidgets(
+    'background and manual ADB modes save independently before authorization',
+    (tester) async {
+      const channel = MethodChannel('cutelauncher/adb');
+      final modes = {'persistentBackgroundSession': true, 'persistentManualSession': true};
+      var rejectSave = false;
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        calls.add(call.method);
+        if (call.method == 'info') {
+          return Map.of(modes);
+        }
+        if (modes.containsKey(call.method) && !rejectSave) {
+          modes[call.method] = call.arguments['enabled'] as bool;
+          return true;
+        }
+        return false;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      const page = MaterialApp(
+        locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: AdbPage(section: 'connection')),
+      );
+      final label = find.text('Постоянный сеанс для ручных действий');
+      final background = find.widgetWithText(RoundedSwitchListTile, 'Постоянный сеанс для фоновых команд');
+      final toggle = find.ancestor(
+        of: label,
+        matching: find.byType(RoundedSwitchListTile),
+      );
+      await tester.pumpWidget(page);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RoundedSwitchListTile>(toggle).value, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(Focus.of(tester.element(label)).hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RoundedSwitchListTile>(toggle).value, isFalse);
+      expect(tester.widget<RoundedSwitchListTile>(background).value, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(page);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RoundedSwitchListTile>(toggle).value, isFalse);
+      expect(tester.widget<RoundedSwitchListTile>(background).value, isTrue);
+      await tester.ensureVisible(background);
+      await tester.tap(background);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RoundedSwitchListTile>(background).value, isFalse);
+      rejectSave = true;
+      await tester.ensureVisible(label);
+      await tester.tap(label);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RoundedSwitchListTile>(toggle).value, isFalse);
+      expect(calls, [
+        'info',
+        'persistentManualSession',
+        'info',
+        'persistentBackgroundSession',
+        'persistentManualSession',
+      ]);
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
   testWidgets(
     'ADB gate, commands, cancellation focus, state refresh and port reset',
     (tester) async {

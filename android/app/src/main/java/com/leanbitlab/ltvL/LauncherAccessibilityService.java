@@ -163,7 +163,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
 
     @Override public boolean onUnbind(@NonNull Intent intent) {
         closeOverlays();
-        if (remapper != null) remapper.cancelPowerConfirmation();
+        if (remapper != null) { remapper.close(); remapper = null; }
         return super.onUnbind(intent);
     }
 

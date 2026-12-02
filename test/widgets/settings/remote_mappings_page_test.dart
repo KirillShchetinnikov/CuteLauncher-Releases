@@ -177,7 +177,8 @@ void main() {
       expect(reads, 2);
       expect(find.text(l.settingsLoadFailed), findsNothing);
       if (compact) {
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+        final master = find.widgetWithText(RoundedSwitchListTile, l.remoteMappingsEnabled);
+        expect(tester.widget<RoundedSwitchListTile>(master).value, isTrue);
       } else {
         expect(find.byType(Switch), findsNothing);
       }
@@ -522,7 +523,16 @@ void main() {
     expect(config.bindings.single.action, 'display_settings');
   });
 
-  const newKeycodes = <String, (String, bool)>{
+  const mediaKeycodes = <String, String>{
+    'media_play_pause': 'Воспроизведение / пауза',
+    'media_stop': 'Остановить',
+    'media_next': 'Следующий трек',
+    'media_previous': 'Предыдущий трек',
+    'media_rewind': 'Перемотать назад',
+    'media_fast_forward': 'Перемотать вперёд',
+    'media_record': 'Запись',
+  };
+  final newKeycodes = <String, (String, bool)>{
     'settings': ('Настройки', true),
     'menu': ('Меню', true),
     'info': ('Информация', true),
@@ -533,13 +543,10 @@ void main() {
     'channel_up': ('Канал +', true),
     'channel_down': ('Канал −', true),
     'last_channel': ('Предыдущий канал', true),
-    'media_play_pause': ('Воспроизведение / пауза', false),
-    'media_stop': ('Остановить', false),
-    'media_next': ('Следующий трек', false),
-    'media_previous': ('Предыдущий трек', false),
-    'media_rewind': ('Перемотать назад', false),
-    'media_fast_forward': ('Перемотать вперёд', false),
-    'media_record': ('Запись', false),
+    for (final entry in mediaKeycodes.entries) ...{
+      entry.key: (entry.value, false),
+      '${entry.key}_adb': ('${entry.value} (ADB)', true),
+    },
     'media_audio_track': ('Аудиодорожка', true),
     'captions': ('Субтитры', true),
   };
@@ -592,7 +599,9 @@ void main() {
         );
         expect(
           find.descendant(of: option, matching: find.text('ADB')),
-          requiresAdb ? findsOneWidget : findsNothing,
+          requiresAdb && !action.endsWith('_adb')
+              ? findsOneWidget
+              : findsNothing,
         );
         await tap(option);
         expect(tester.widget<FocusableSettingsTile>(option).selected, isTrue);
@@ -654,8 +663,15 @@ void main() {
         matching: find.widgetWithText(FocusableSettingsTile, 'Субтитры'),
       );
       expect(captions.hitTestable(), findsNothing);
-      for (var row = 0; row < 13; row++) {
+      final captionsIndex = group.choices.indexWhere(
+        (choice) => choice.action == 'captions',
+      );
+      for (var row = 0; row < captionsIndex ~/ 2; row++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+      }
+      if (captionsIndex.isOdd) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await tester.pumpAndSettle();
       }
       expect(captions.hitTestable(), findsOneWidget);

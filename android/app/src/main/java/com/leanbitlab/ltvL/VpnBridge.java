@@ -47,7 +47,9 @@ final class VpnBridge implements AutoCloseable {
             }
             worker.execute(() -> {
                 try {
-                    var vpn = new VpnController(context);
+                    var caller = call.method.equals("snapshot") && Boolean.TRUE.equals(call.argument("background"))
+                        ? LocalAdbSessions.Caller.BACKGROUND : LocalAdbSessions.Caller.MANUAL;
+                    var vpn = new VpnController(context, caller);
                     Object value = switch (call.method) {
                         case "snapshot" -> vpn.snapshot(!Boolean.FALSE.equals(call.argument("identify")));
                         case "save" -> vpn.save(call.arguments());

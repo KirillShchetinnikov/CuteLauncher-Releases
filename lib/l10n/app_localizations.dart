@@ -122,6 +122,42 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @replaceAppLayoutPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is installed. Its section positions will be restored the next time the app list refreshes.'**
+  String get replaceAppLayoutPending;
+
+  /// No description provided for @replaceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceApp;
+
+  /// No description provided for @replaceAppConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'ADB will remove {oldApp} and its data, then install {newApp}. The new app will take its place in your sections.'**
+  String replaceAppConfirm(String oldApp, String newApp);
+
+  /// No description provided for @replaceAppInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid standalone APK compatible with this TV.'**
+  String get replaceAppInvalid;
+
+  /// No description provided for @replaceAppInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected app is already installed. Choose another APK.'**
+  String get replaceAppInstalled;
+
+  /// No description provided for @replaceAppPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'The old app was removed. Installation could not be confirmed. Check the installed apps and install the selected APK if needed.'**
+  String get replaceAppPartial;
+
   /// No description provided for @remoteMappingActionsRequired.
   ///
   /// In en, this message translates to:
@@ -3685,6 +3721,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restoration is unavailable: no other launcher or saved service state was found.'**
   String get adbNoRecovery;
+
+  /// No description provided for @remoteSeparateAdbSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate ADB session for each action'**
+  String get remoteSeparateAdbSession;
+
+  /// No description provided for @adbPersistentBackgroundSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Persistent session for background commands'**
+  String get adbPersistentBackgroundSession;
+
+  /// No description provided for @adbPersistentManualSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Persistent session for manual actions'**
+  String get adbPersistentManualSession;
+
+  /// No description provided for @adbGeneralSessionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Background commands and manual actions have separate ADB connections. Turn on the corresponding switch to keep that connection open after its first successful request. Turn it off to open a new connection for each operation.'**
+  String get adbGeneralSessionHelp;
 
   /// No description provided for @adbPort.
   ///
@@ -12559,6 +12619,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From a list'**
   String get groupFromList;
+
+  /// No description provided for @wallpaperFreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze wallpaper'**
+  String get wallpaperFreeze;
+
+  /// No description provided for @wallpaperUnfreeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfreeze wallpaper'**
+  String get wallpaperUnfreeze;
+
+  /// No description provided for @wallpaperDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download wallpaper'**
+  String get wallpaperDownload;
+
+  /// No description provided for @wallpaperDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper saved to Downloads.'**
+  String get wallpaperDownloaded;
+
+  /// No description provided for @wallpaperDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the wallpaper to Downloads.'**
+  String get wallpaperDownloadFailed;
+
+  /// No description provided for @wallpaperFreezeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the wallpaper rotation.'**
+  String get wallpaperFreezeFailed;
 }
 
 class _AppLocalizationsDelegate

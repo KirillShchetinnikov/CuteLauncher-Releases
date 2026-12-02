@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "应用已安装。下次刷新应用列表时将恢复它在各分区中的位置。",
+  "replaceApp": "替换",
+  "replaceAppConfirm": "ADB 将移除 {oldApp} 及其数据，然后安装 {newApp}。新应用将占据旧应用在各分区中的位置。",
+  "replaceAppInvalid": "请选择与此电视兼容的独立 APK。",
+  "replaceAppInstalled": "所选应用已安装。请选择其他 APK。",
+  "replaceAppPartial": "旧应用已移除。无法确认安装结果。请检查已安装的应用，必要时安装所选 APK。",
   "remoteMappingActionsRequired": "操作列表为空。请选择“{addAction}”。",
   "remoteDpadUp": "向上",
   "remoteDpadDown": "向下",
@@ -705,6 +711,10 @@
   "adbHome": "使 CuteLauncher 成为家庭应用程序",
   "adbInvalid": "输入 1024 到 65535 之间的端口。",
   "adbNoRecovery": "恢复不可用：未找到其他启动器或保存的服务状态。",
+  "remoteSeparateAdbSession": "每次操作使用独立的 ADB 会话",
+  "adbPersistentBackgroundSession": "为后台命令保持连接",
+  "adbPersistentManualSession": "为手动操作保持连接",
+  "adbGeneralSessionHelp": "后台命令和手动操作分别使用独立的 ADB 连接。启用相应选项后，该连接会在首次请求成功后保持打开。关闭该选项后，每次操作都会建立新连接。",
   "adbPort": "TCP ADB 端口",
   "adbReady": "ADB 访问已确认。",
   "adbRootWarning": "CuteLauncher 已使用 root 权限连接 ADB。让 root 权限的 ADB 调试保持开启并不安全。",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "存储与保护",
   "groupAutomation": "自动运行",
   "groupOnDevice": "在此设备上",
-  "groupFromList": "从列表中"
+  "groupFromList": "从列表中",
+  "wallpaperFreeze": "冻结壁纸",
+  "wallpaperUnfreeze": "解冻壁纸",
+  "wallpaperDownload": "下载壁纸",
+  "wallpaperDownloaded": "壁纸已保存到“下载”文件夹。",
+  "wallpaperDownloadFailed": "无法将壁纸保存到“下载”文件夹。",
+  "wallpaperFreezeFailed": "无法更改壁纸轮换设置。"
 }

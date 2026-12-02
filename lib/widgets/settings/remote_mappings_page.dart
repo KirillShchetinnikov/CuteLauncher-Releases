@@ -111,7 +111,10 @@ String _actionLabel(AppLocalizations l, String value) => switch (value) {
   'accessibility_settings' => l.accessibility,
   'captioning_settings' => l.remoteMappingCaptioningSettings,
   'mute' => l.remoteMappingMute,
-  _ => value,
+  _ => switch (remoteAdbMediaKeyBase(value)) {
+    final String base => '${_actionLabel(l, base)} (ADB)',
+    null => value,
+  },
 };
 
 String _hdmiLabel(AppLocalizations l, List<TvInput> inputs, String id) =>
@@ -708,16 +711,10 @@ class _MappingEditorState extends State<_MappingEditor>
               ])
                 choice(action, requiresAdb: true),
               if (visible('mute')) systemChoice('mute'),
-              for (final action in [
-                'media_play_pause',
-                'media_stop',
-                'media_next',
-                'media_previous',
-                'media_rewind',
-                'media_fast_forward',
-                'media_record',
-              ])
+              for (final action in remoteMediaKeyActions) ...[
                 choice(action),
+                choice('${action}_adb', requiresAdb: true),
+              ],
               choice('media_audio_track', requiresAdb: true),
               choice('captions', requiresAdb: true),
             ],

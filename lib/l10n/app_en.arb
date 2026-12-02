@@ -1,4 +1,11 @@
 {
+  "replaceAppLayoutPending": "The app is installed. Its section positions will be restored the next time the app list refreshes.",
+  "replaceApp": "Replace",
+  "replaceAppConfirm": "ADB will remove {oldApp} and its data, then install {newApp}. The new app will take its place in your sections.",
+  "replaceAppInvalid": "Choose a valid standalone APK compatible with this TV.",
+  "replaceAppInstalled": "The selected app is already installed. Choose another APK.",
+  "replaceAppPartial": "The old app was removed. Installation could not be confirmed. Check the installed apps and install the selected APK if needed.",
+  "@replaceAppConfirm": {"placeholders": {"oldApp": {"type": "String"}, "newApp": {"type": "String"}}},
   "remoteMappingActionsRequired": "The action list is empty. Select “{addAction}”.",
   "@remoteMappingActionsRequired": {"placeholders": {"addAction": {"type": "String"}}},
   "remoteDpadUp": "Up",
@@ -700,6 +707,10 @@
   "adbHome": "Make CuteLauncher the Home app",
   "adbInvalid": "Enter a port between 1024 and 65535.",
   "adbNoRecovery": "Restoration is unavailable: no other launcher or saved service state was found.",
+  "remoteSeparateAdbSession": "Separate ADB session for each action",
+  "adbPersistentBackgroundSession": "Persistent session for background commands",
+  "adbPersistentManualSession": "Persistent session for manual actions",
+  "adbGeneralSessionHelp": "Background commands and manual actions have separate ADB connections. Turn on the corresponding switch to keep that connection open after its first successful request. Turn it off to open a new connection for each operation.",
   "adbPort": "TCP ADB port",
   "adbReady": "ADB access confirmed.",
   "adbRootWarning": "CuteLauncher connected to ADB as root. Leaving root ADB debugging enabled is unsafe.",
@@ -2312,5 +2323,11 @@
   "groupStorageProtection": "Storage and security",
   "groupAutomation": "Automation",
   "groupOnDevice": "On this device",
-  "groupFromList": "From a list"
+  "groupFromList": "From a list",
+  "wallpaperFreeze": "Freeze wallpaper",
+  "wallpaperUnfreeze": "Unfreeze wallpaper",
+  "wallpaperDownload": "Download wallpaper",
+  "wallpaperDownloaded": "Wallpaper saved to Downloads.",
+  "wallpaperDownloadFailed": "Could not save the wallpaper to Downloads.",
+  "wallpaperFreezeFailed": "Could not change the wallpaper rotation."
 }

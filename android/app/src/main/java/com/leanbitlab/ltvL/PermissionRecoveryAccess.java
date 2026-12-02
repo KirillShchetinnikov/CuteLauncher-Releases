@@ -3,8 +3,6 @@ package com.leanbitlab.ltvL;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import dadb.AdbKeyPair;
-import dadb.Dadb;
 import java.io.File;
 import java.util.Set;
 
@@ -32,7 +30,9 @@ final class PermissionRecoveryAccess implements UpdatePermissionRecovery.Access 
         File publicKey = new File(context.getNoBackupFilesDir(), "adb/public-key");
         if (saved.getBoolean("tls", false) || port < 1024 || port > 65535 || !privateKey.isFile() || !publicKey.isFile())
             throw new Unavailable("adb_not_configured");
-        final Dadb adb = Dadb.create("127.0.0.1", port, AdbKeyPair.read(privateKey, publicKey), 1500, 5000);
+        final LocalAdbSession.Lease adb;
+        try { adb = LocalAdbSessions.get(context).background.open(1500, 5000, port); }
+        catch (LocalAdbSession.UnsupportedIdentity denied) { throw new Unavailable("unsupported_user"); }
         AdbBridge.Shell shell = new AdbBridge.Shell() {
             public String execute(String command) throws Exception {
                 var response = NativeShellDiagnostics.execute(adb, command, "updatePermissions");
@@ -42,9 +42,9 @@ final class PermissionRecoveryAccess implements UpdatePermissionRecovery.Access 
             public void close() { }
         };
         try {
-            if (!AdbShellIdentity.supported(context, shell.execute("id -u")) || !shell.execute("am get-current-user").equals("0"))
+            if (!shell.execute("am get-current-user").equals("0"))
                 throw new Unavailable("unsupported_user");
-        } catch (Exception error) { adb.close(); throw error; }
+        } catch (Exception | LinkageError error) { adb.close(); throw error; }
         return new UpdatePermissionRecovery.Session() {
             public String restore(String action, boolean requireEnabled) throws Exception {
                 if (!action.equals("accessibility")) return AdbBridge.perform(context, shell, action);

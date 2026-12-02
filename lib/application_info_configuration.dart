@@ -24,7 +24,8 @@ enum ApplicationInfoAction {
   stop(ApplicationInfoGroup.management),
   restart(ApplicationInfoGroup.management),
   androidInfo(ApplicationInfoGroup.management),
-  uninstall(ApplicationInfoGroup.management);
+  uninstall(ApplicationInfoGroup.management),
+  replace(ApplicationInfoGroup.management);
 
   const ApplicationInfoAction(this.group);
 
@@ -46,6 +47,7 @@ enum ApplicationInfoAction {
     restart => l.restartApp,
     androidInfo => l.appInfo,
     uninstall => l.uninstall,
+    replace => l.replaceApp,
   };
 
   IconData get icon => switch (this) {
@@ -64,6 +66,7 @@ enum ApplicationInfoAction {
     restart => Icons.restart_alt,
     androidInfo => Icons.info_outlined,
     uninstall => Icons.delete_outlined,
+    replace => Icons.swap_horiz,
   };
 }
 

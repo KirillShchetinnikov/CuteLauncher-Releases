@@ -59,6 +59,8 @@ final class RemoteMappingConfiguration {
         "settings", "menu", "info", "page_up", "page_down", "copy", "paste", "channel_up", "channel_down", "last_channel",
         "media_play_pause", "media_stop", "media_next", "media_previous", "media_rewind", "media_fast_forward",
         "media_record", "media_audio_track", "captions",
+        "media_play_pause_adb", "media_stop_adb", "media_next_adb", "media_previous_adb", "media_rewind_adb",
+        "media_fast_forward_adb", "media_record_adb",
         "sleep", "sleep_immediate", "reboot", "reboot_immediate", "shutdown", "black_overlay", "tcl_screen_off", "hdmi", "live_tv",
         "display_settings", "wifi_settings", "bluetooth_settings", "sound_settings", "manage_apps_settings",
         "storage_settings", "accessibility_settings", "captioning_settings", "mute", "toggle_night_mode", "tcl_epg",

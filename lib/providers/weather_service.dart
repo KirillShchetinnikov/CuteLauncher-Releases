@@ -112,8 +112,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
   bool get stale => _updatedAt != null &&
     (DateTime.now().difference(_updatedAt!) > Duration(minutes: _configuration.intervalMinutes) ||
       (_configuration.source == WeatherSource.customOpenMeteo && _failure == WeatherFailure.unavailable) ||
-      ((_configuration.source == WeatherSource.gismeteo || _configuration.source == WeatherSource.auto) &&
-        _failure != null));
+      (_usesQueuedRefresh && _failure != null));
 
   // The ordinary BridgeChannel records arguments/results for diagnostics.
   static const _weatherToken = MethodChannel('cutelauncher/weather_token');
@@ -266,7 +265,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     if (!canRefresh) return;
     // 15-minute fallback timer in case a broadcast was missed while paused
     _refreshTimer = Timer.periodic(Duration(minutes: _configuration.source == WeatherSource.breezy ? 15 : _configuration.intervalMinutes), (_) {
-      if ((_configuration.source == WeatherSource.gismeteo || _configuration.source == WeatherSource.auto) && work != null) {
+      if (_usesQueuedRefresh && work != null) {
         work!.schedule(this, _fetchLatest);
       } else {
         _fetchLatest();
@@ -274,8 +273,11 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     });
   }
 
-  bool get _requiresForegroundResult => _configuration.source == WeatherSource.customOpenMeteo ||
-      _configuration.source == WeatherSource.gismeteo || _configuration.source == WeatherSource.auto;
+  bool get _usesQueuedRefresh => _configuration.source == WeatherSource.gismeteo ||
+      _configuration.source == WeatherSource.auto || _configuration.source == WeatherSource.wttrIn;
+
+  bool get _requiresForegroundResult =>
+      _configuration.source == WeatherSource.customOpenMeteo || _usesQueuedRefresh;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -373,7 +375,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
       if (!isCurrent()) return;
       final data = await _direct.fetch(config, key: key, bearerToken: token,
         forecastDays: custom ? TileAppearance.decode(_preferences?.getString(tileAppearanceKey)).forecastDays : 5,
-        isCurrent: config.source == WeatherSource.auto ? isCurrent : null);
+        isCurrent: config.source == WeatherSource.auto || config.source == WeatherSource.wttrIn ? isCurrent : null);
       if (!isCurrent()) return;
       final fetched = DateTime.now();
       _acceptObservation(WeatherData.fromJson(data, referenceTime: fetched),

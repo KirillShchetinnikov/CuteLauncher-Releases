@@ -47,11 +47,16 @@ final class TvPowerBridge {
     }
 
     static void requestTclScreenOff(Context context, ExecutorService worker, Consumer<String> result) {
-        request(context, Operation.TCL_SCREEN_OFF, worker, result);
+        request(context, Operation.TCL_SCREEN_OFF, worker, LocalAdbSessions.Caller.MAPPED_MANUAL, result);
     }
 
     /** Shared by settings and service-owned mappings. Callback runs on main. */
     static void request(Context context, Operation operation, ExecutorService worker, Consumer<String> result) {
+        request(context, operation, worker, LocalAdbSessions.Caller.MANUAL, result);
+    }
+
+    static void request(Context context, Operation operation, ExecutorService worker, LocalAdbSessions.Caller caller,
+                        Consumer<String> result) {
         Context c = context.getApplicationContext();
         Handler main = new Handler(Looper.getMainLooper());
         if (!busy.compareAndSet(false, true)) { result.accept("busy"); return; }
@@ -62,7 +67,7 @@ final class TvPowerBridge {
             }
             worker.execute(() -> {
                 boolean accepted = false;
-                try { accepted = adb(c, operation); }
+                try { accepted = adb(c, operation, caller); }
                 catch (Exception | LinkageError failure) { NativeShellDiagnostics.failure("tvPower", failure); }
                 final boolean sent = accepted;
                 main.post(() -> {
@@ -77,27 +82,27 @@ final class TvPowerBridge {
         }
     }
 
-    private static boolean adb(Context c, Operation operation) throws Exception {
-        File privateKey = new File(c.getNoBackupFilesDir(), "adb/private-key");
-        File publicKey = new File(c.getNoBackupFilesDir(), "adb/public-key");
-        if (!privateKey.exists() || !publicKey.exists()) throw new IllegalStateException("ADB keys unavailable");
-        int port = c.getSharedPreferences("adb_connection", 0).getInt("port", 5555);
-        int readTimeoutMs = operation == Operation.REBOOT ? 15000 : 3000;
-        try (Dadb adb = Dadb.create("127.0.0.1", port, AdbKeyPair.read(privateKey, publicKey), 2000, readTimeoutMs)) {
-            return switch (operation) {
-                case REBOOT -> reboot(adb);
-                // Detach shutdown so the shell can acknowledge dispatch before power-off.
-                case SHUTDOWN -> shell(c, adb, "sh -c 'sleep 1; svc power shutdown' >/dev/null 2>&1 </dev/null &");
-                case SLEEP -> shell(c, adb, "input keyevent KEYCODE_SLEEP");
-                case TCL_SCREEN_OFF -> shell(c, adb, TclScreenOff.SHELL_COMMAND);
-            };
+    private static boolean adb(Context c, Operation operation, LocalAdbSessions.Caller caller) throws Exception {
+        if (operation == Operation.REBOOT) {
+            // The reboot service acknowledges by disconnecting its transport.
+            File dir = new File(c.getNoBackupFilesDir(), "adb");
+            File privateKey = new File(dir, "private-key"), publicKey = new File(dir, "public-key");
+            if (!privateKey.isFile() || !publicKey.isFile()) return false;
+            int port = c.getSharedPreferences("adb_connection", 0).getInt("port", 5555);
+            try (Dadb adb = Dadb.create("127.0.0.1", port, AdbKeyPair.read(privateKey, publicKey), 2000, 15000)) {
+                return reboot(adb);
+            }
         }
-    }
-
-    private static boolean shell(Context context, Dadb adb, String command) throws Exception {
-        var user = NativeShellDiagnostics.execute(adb, "id -u", "tvPower");
-        if (user.getExitCode() != 0 || !AdbShellIdentity.supported(context, user.getOutput().trim())) return false;
-        return NativeShellDiagnostics.execute(adb, command, "tvPower").getExitCode() == 0;
+        try (var adb = caller.open(c, 2000, 3000)) {
+            String command = switch (operation) {
+                // Detach shutdown so the shell can acknowledge dispatch before power-off.
+                case SHUTDOWN -> "sh -c 'sleep 1; svc power shutdown' >/dev/null 2>&1 </dev/null &";
+                case SLEEP -> "input keyevent KEYCODE_SLEEP";
+                case TCL_SCREEN_OFF -> TclScreenOff.SHELL_COMMAND;
+                default -> throw new IllegalArgumentException();
+            };
+            return NativeShellDiagnostics.execute(adb, command, "tvPower").getExitCode() == 0;
+        }
     }
 
     private static boolean reboot(Dadb adb) throws Exception {

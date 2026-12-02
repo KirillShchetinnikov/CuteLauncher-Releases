@@ -7,12 +7,14 @@ import android.content.pm.ResolveInfo;
 import java.util.ArrayList;
 import java.util.List;
 import android.content.ContentValues;
+import android.graphics.BitmapFactory;
 import android.provider.MediaStore;
 import android.os.Environment;
 import android.os.Build;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.webkit.MimeTypeMap;
 import java.io.File;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
@@ -34,6 +36,7 @@ final class DocumentFiles {
     private long limit;
     private boolean includeDisplayName;
     private boolean tokenDocument;
+    private boolean apkDocument;
 
     DocumentFiles(Activity activity, ExecutorService executor) {
         this(activity, executor, new LegacyStorageAccess(activity));
@@ -58,6 +61,7 @@ final class DocumentFiles {
             case "saveBackupDocument", "saveDiagnosticsDocument" -> new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);
             case "pickImageDocument" -> readIntent("image/*");
+            case "pickReplacementApk" -> readIntent(AppReplacement.MIME);
             case "pickWallpaperDocument" -> wallpaperIntent();
             case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument" -> readIntent("text/plain");
             case "pickDriveClientDocument", "pickBackupDocument", "pickCleanerDocument", "pickCleanerListDocument", "pickAdbCommandDocument" -> readIntent("*/*");
@@ -83,6 +87,7 @@ final class DocumentFiles {
     }
     void open(String mime, long maximumBytes, MethodChannel.Result result) {
         begin(readIntent(mime), null, maximumBytes, result);
+        if (pending == result) apkDocument = AppReplacement.MIME.equals(mime);
     }
 
     void openWeatherToken(MethodChannel.Result result) {
@@ -105,20 +110,33 @@ final class DocumentFiles {
         } catch (Exception error) { result.error("document_failed", "Unable to export document", DiagnosticErrorDetails.from(error)); }
     }
 
-    void saveDownloads(String source, MethodChannel.Result result) {
-        storageAccess.run(true, result, () -> saveDownloadsGranted(source, result));
+    void saveDownloads(String source, boolean wallpaper, MethodChannel.Result result) {
+        storageAccess.run(true, result, () -> saveDownloadsGranted(source, wallpaper, result));
     }
 
     @SuppressWarnings("deprecation") // Public Downloads on Android 9, gated by storage permission.
-    private void saveDownloadsGranted(String source, MethodChannel.Result result) {
+    private void saveDownloadsGranted(String source, boolean wallpaper, MethodChannel.Result result) {
         executor.execute(() -> {
             Uri uri = null;
             try {
                 File file = new File(source).getCanonicalFile();
                 String root = new File(activity.getApplicationInfo().dataDir).getCanonicalPath() + File.separator;
-                if (!file.getPath().startsWith(root) || !file.isFile() || file.length() > 64L * 1024 * 1024)
+                long maximumBytes = (wallpaper ? 8L : 64L) * 1024 * 1024;
+                if (!file.getPath().startsWith(root) || !file.isFile() || file.length() > maximumBytes
+                    || wallpaper && (!file.getName().equals("online-wallpaper.export") || file.length() == 0))
                     throw new IllegalArgumentException("Invalid export file");
-                String name = "cutelauncher_backup_" + System.currentTimeMillis() + "_" + java.util.UUID.randomUUID() + ".json";
+                String mime = "application/json";
+                String extension = "json";
+                if (wallpaper) {
+                    BitmapFactory.Options image = new BitmapFactory.Options();
+                    image.inJustDecodeBounds = true;
+                    BitmapFactory.decodeFile(file.getPath(), image);
+                    mime = image.outMimeType == null ? "application/octet-stream" : image.outMimeType;
+                    extension = "image/jpeg".equals(mime) ? "jpg" : MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+                    if (extension == null) extension = "img";
+                }
+                String name = (wallpaper ? "cutelauncher_wallpaper_" : "cutelauncher_backup_")
+                    + System.currentTimeMillis() + "_" + java.util.UUID.randomUUID() + "." + extension;
                 if (Build.VERSION.SDK_INT < 29) {
                     new LegacyBackupFiles(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)).export(name, file);
                     new Handler(Looper.getMainLooper()).post(() -> result.success("Download/" + name));
@@ -126,21 +144,25 @@ final class DocumentFiles {
                 }
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-                values.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
                 values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                 values.put(MediaStore.MediaColumns.IS_PENDING, 1);
                 uri = activity.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) throw new IllegalStateException("Downloads unavailable");
                 try (InputStream input = new FileInputStream(file);
                      OutputStream output = activity.getContentResolver().openOutputStream(uri)) {
-                    copy(input, output, 64L * 1024 * 1024);
+                    copy(input, output, maximumBytes);
                 }
                 values.clear(); values.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                activity.getContentResolver().update(uri, values, null, null);
+                if (activity.getContentResolver().update(uri, values, null, null) == 0)
+                    throw new IllegalStateException("Could not publish download");
                 new Handler(Looper.getMainLooper()).post(() -> result.success("Download/" + name));
             } catch (Exception error) {
-                if (uri != null) activity.getContentResolver().delete(uri, null, null);
-                new Handler(Looper.getMainLooper()).post(() -> result.error("document_failed", "Unable to save backup to Downloads", DiagnosticErrorDetails.from(error)));
+                if (uri != null) {
+                    try { activity.getContentResolver().delete(uri, null, null); }
+                    catch (RuntimeException cleanupError) { error.addSuppressed(cleanupError); }
+                }
+                new Handler(Looper.getMainLooper()).post(() -> result.error("document_failed", "Unable to save to Downloads", DiagnosticErrorDetails.from(error)));
             }
         });
     }
@@ -198,6 +220,7 @@ final class DocumentFiles {
         pending = result;
         includeDisplayName = false;
         tokenDocument = false;
+        apkDocument = false;
         savePath = source;
         limit = maximumBytes;
         try { activity.startActivityForResult(selected, REQUEST); }
@@ -235,6 +258,7 @@ final class DocumentFiles {
         final long maximumBytes = limit;
         final boolean named = includeDisplayName;
         final boolean token = tokenDocument;
+        final boolean apk = apkDocument;
         executor.execute(() -> {
             File temporary = null;
             try {
@@ -242,7 +266,7 @@ final class DocumentFiles {
                     byte[] bytes = readWeatherToken(activity.getContentResolver().openInputStream(uri));
                     new Handler(Looper.getMainLooper()).post(() -> result.success(bytes));
                 } else if (source == null) {
-                    temporary = File.createTempFile("selected-document-", ".bin", activity.getCacheDir());
+                    temporary = File.createTempFile("selected-document-", apk ? ".apk" : ".bin", activity.getCacheDir());
                     try (InputStream input = activity.getContentResolver().openInputStream(uri);
                          OutputStream output = new FileOutputStream(temporary)) { copy(input, output, maximumBytes); }
                     final String path = temporary.getPath();

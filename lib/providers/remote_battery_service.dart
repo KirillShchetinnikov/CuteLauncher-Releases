@@ -57,7 +57,6 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
         _schedule();
       } else {
         _cancel();
-        _setPercent(null);
       }
     });
   }
@@ -164,9 +163,10 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
           .timeout(const Duration(seconds: 8));
       if (!_canRead || generation != _generation) return;
       _screenOn = data?['screenOn'] != false;
+      if (!_screenOn || data?['batteryRead'] == 'cancelled') return;
       final raw = data?['percent'];
       _setPercent(
-        _screenOn && raw is int && raw >= 0 && raw <= 100 ? raw : null,
+        raw is int && raw >= 0 && raw <= 100 ? raw : null,
         detailsChanged: _updateDevices(data),
       );
     } on Object catch (error, stack) {
@@ -232,10 +232,7 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final wasActive = _active;
     _foreground = state == AppLifecycleState.resumed;
-    if (wasActive != _active) {
-      if (!_active) _setPercent(null);
-      _updateWatch();
-    }
+    if (wasActive != _active) _updateWatch();
     if (_foreground && _bluetoothPermission != null) {
       unawaited(refreshBluetoothPermission());
     }

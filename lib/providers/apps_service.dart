@@ -53,6 +53,8 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
   final bool fastInitialCatalog;
   Future<void>? _refreshOperation;
   bool _refreshAgain = false;
+  bool _replacingApp = false;
+  static const _placementsKey = 'adb_app_replacement_positions';
   int _appDataRevision = 0;
   final _imageVersions = <String, int>{};
   Map<String, String> _artworkRevisions = {};
@@ -729,6 +731,10 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
     List<App> appsFromDatabase = await appsFromDatabaseFuture;
     List<AppCategory> appsCategories = await appsCategoriesFuture;
     List<Category> categories = await categoriesFuture;
+    if (catalog == null && !_replacingApp &&
+        await _restoreReplacementPositions(appsFromSystemByPackageName)) {
+      appsCategories = await _database.getAppsCategories();
+    }
     List<LauncherSpacer> spacers = await spacersFuture;
 
     // The database snapshot can predate a rename or launch during a catalog read.
@@ -1109,6 +1115,75 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
 
   Future<void> uninstallApp(App app) =>
       _fLauncherChannel.uninstallApp(app.packageName);
+
+  /// A removal broadcast can delete all of the old package's category links.
+  /// Persist their positions before Android runs, including across process death.
+  Future<String> replaceApp(App old, String target, Future<String> Function() install) async {
+    if (_replacingApp || !_initialized || old.isSystem || old.packageName == _ownPackageName) return 'denied';
+    _replacingApp = true;
+    var status = 'operation_failed';
+    try {
+      final prefs = await _prefsAsync;
+      final current = _applications[old.packageName];
+      if (current == null) return 'denied';
+      for (final section in categories) {
+        if (section.isAutomatic && section.sort == CategorySort.manual &&
+            !current.categoryOrders.containsKey(section.id) &&
+            section.applications.any((app) => app.packageName == old.packageName)) {
+          await saveApplicationOrderInCategory(section);
+        }
+      }
+      final positions = {for (final link in await _database.getAppsCategories())
+        if (link.appPackageName == old.packageName) link.categoryId.toString(): link.order};
+      final entry = jsonEncode({'old': old.packageName, 'new': target, 'positions': positions});
+      final pending = prefs.getStringList(_placementsKey) ?? [];
+      if (!await prefs.setStringList(_placementsKey, [...pending, entry])) throw StateError('Unable to save positions');
+      status = await install();
+      if (status != 'success' && status != 'partial') {
+        await prefs.setStringList(_placementsKey, (prefs.getStringList(_placementsKey) ?? [])..remove(entry));
+      }
+    } finally {
+      _replacingApp = false;
+      if (!isDisposed) {
+        try {
+          await refreshState();
+          if (status == 'success' && !_applications.containsKey(target)) status = 'layoutPending';
+        } catch (error, stack) {
+          DiagnosticsStore.instance.recordException('appsService', error, stack);
+          if (status == 'success') status = 'layoutPending';
+        }
+      }
+    }
+    return status;
+  }
+
+  Future<bool> _restoreReplacementPositions(Map<String, Object?> installed) async {
+    final prefs = await _prefsAsync;
+    if (_replacingApp) return false;
+    final pending = prefs.getStringList(_placementsKey) ?? [];
+    final consumed = <String>{};
+    for (final entry in pending) {
+      final data = jsonDecode(entry) as Map;
+      final target = data['new'] as String;
+      if (!installed.containsKey(target) || (target != data['old'] && installed.containsKey(data['old']))) continue;
+      final positions = data['positions'] as Map;
+      await _database.transaction(() async {
+        final links = _database.appsCategories;
+        await (_database.delete(links)..where((row) => row.appPackageName.equals(target))).go();
+        await _database.replaceAppsCategories([
+          for (final category in await _database.getCategories())
+            if (positions[category.id.toString()] case final int order)
+              AppsCategoriesCompanion.insert(categoryId: category.id, appPackageName: target, order: order),
+        ]);
+      });
+      consumed.add(entry);
+    }
+    if (consumed.isEmpty) return false;
+    // Keep entries added while SQLite was writing. Reapplying a position is idempotent.
+    final remaining = (prefs.getStringList(_placementsKey) ?? [])..removeWhere(consumed.contains);
+    await prefs.setStringList(_placementsKey, remaining);
+    return true;
+  }
 
   Future<void> openSettings() => _fLauncherChannel.openSettings();
 

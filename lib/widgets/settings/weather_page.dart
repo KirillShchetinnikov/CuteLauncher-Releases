@@ -68,6 +68,7 @@ class _WeatherPageState extends State<WeatherPage> {
       WeatherSource.yandex: l.yandexWeather,
       WeatherSource.openWeather: 'OpenWeather',
       WeatherSource.gismeteo: 'Gismeteo',
+      WeatherSource.wttrIn: 'wttr.in',
     };
     final custom = config.source == WeatherSource.customOpenMeteo;
     final server = config.server;
@@ -126,6 +127,7 @@ class _WeatherPageState extends State<WeatherPage> {
                   WeatherSource.openWeather,
                   WeatherSource.yandex,
                   WeatherSource.gismeteo,
+                  WeatherSource.wttrIn,
                   WeatherSource.breezy,
                 ],
                 label: (v) => names[v]!,
@@ -317,6 +319,7 @@ class _WeatherPageState extends State<WeatherPage> {
                   WeatherSource.customOpenMeteo => l.weatherServerUrlHint,
                   WeatherSource.openWeather => l.weatherOpenWeatherCredit,
                   WeatherSource.gismeteo => '© Gismeteo',
+                  WeatherSource.wttrIn => 'wttr.in · World Weather Online',
                   _ => l.weatherYandexCredit,
                 },
               ].join('\n\n'),
@@ -626,7 +629,7 @@ String weatherFailureMessage(
         : l.weatherKeyRequired,
   WeatherFailure.authorization => switch (source) {
     WeatherSource.customOpenMeteo => l.weatherServerAccessError,
-    WeatherSource.gismeteo => l.weatherUnavailable,
+    WeatherSource.gismeteo || WeatherSource.wttrIn => l.weatherUnavailable,
     _ => l.weatherAuthorizationError,
   },
   WeatherFailure.rateLimit => l.weatherRateLimit,

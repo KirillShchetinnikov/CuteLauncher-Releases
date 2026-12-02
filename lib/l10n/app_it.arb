@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "L’app è installata. Le sue posizioni verranno ripristinate al prossimo aggiornamento dell’elenco delle app.",
+  "replaceApp": "Sostituisci",
+  "replaceAppConfirm": "ADB rimuoverà {oldApp} e i suoi dati, poi installerà {newApp}. La nuova app prenderà il suo posto nelle sezioni.",
+  "replaceAppInvalid": "Scegli un APK autonomo compatibile con questo televisore.",
+  "replaceAppInstalled": "L’app selezionata è già installata. Scegli un altro APK.",
+  "replaceAppPartial": "La vecchia app è stata rimossa. Impossibile confermare l’installazione. Controlla le app installate e installa l’APK selezionato se necessario.",
   "remoteMappingActionsRequired": "L’elenco delle azioni è vuoto. Seleziona «{addAction}».",
   "remoteDpadUp": "Su",
   "remoteDpadDown": "Giù",
@@ -705,6 +711,10 @@
   "adbHome": "Rendi CuteLauncher l'app Casa",
   "adbInvalid": "Inserisci una porta compresa tra 1024 e 65535.",
   "adbNoRecovery": "Il ripristino non è disponibile: non è stato trovato nessun altro launcher o stato del servizio salvato.",
+  "remoteSeparateAdbSession": "Sessione ADB separata per ogni azione",
+  "adbPersistentBackgroundSession": "Sessione persistente per i comandi in background",
+  "adbPersistentManualSession": "Sessione persistente per le azioni manuali",
+  "adbGeneralSessionHelp": "I comandi in background e le azioni manuali usano connessioni ADB distinte. Attiva la relativa opzione per mantenere aperta la connessione dopo la prima richiesta riuscita. Disattivala per aprire una nuova connessione a ogni operazione.",
   "adbPort": "Porta TCP ADB",
   "adbReady": "Accesso ADB confermato.",
   "adbRootWarning": "CuteLauncher si è connesso ad ADB come root. Lasciare attivo il debug ADB come root non è sicuro.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "Archiviazione e protezione",
   "groupAutomation": "Automazione",
   "groupOnDevice": "Su questo dispositivo",
-  "groupFromList": "Da un elenco"
+  "groupFromList": "Da un elenco",
+  "wallpaperFreeze": "Blocca sfondo",
+  "wallpaperUnfreeze": "Sblocca sfondo",
+  "wallpaperDownload": "Scarica sfondo",
+  "wallpaperDownloaded": "Sfondo salvato nella cartella Download.",
+  "wallpaperDownloadFailed": "Impossibile salvare lo sfondo nella cartella Download.",
+  "wallpaperFreezeFailed": "Impossibile modificare la rotazione dello sfondo."
 }

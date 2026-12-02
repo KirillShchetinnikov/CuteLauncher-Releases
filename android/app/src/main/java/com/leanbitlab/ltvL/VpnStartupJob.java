@@ -49,7 +49,7 @@ public final class VpnStartupJob extends JobService {
         int request = ++generation;
         worker = Executors.newSingleThreadExecutor();
         worker.execute(() -> {
-            var vpn = new VpnController(getApplicationContext());
+            var vpn = new VpnController(getApplicationContext(), LocalAdbSessions.Caller.BACKGROUND);
             String status = "failed";
             String detail = "starting";
             String app = vpn.prefs.getString("bootApp", "");

@@ -1,4 +1,10 @@
 {
+  "replaceAppLayoutPending": "تم تثبيت التطبيق. ستُستعاد مواضعه في الأقسام عند تحديث قائمة التطبيقات في المرة القادمة.",
+  "replaceApp": "استبدال",
+  "replaceAppConfirm": "سيزيل ADB التطبيق {oldApp} وبياناته، ثم يثبّت {newApp}. سيأخذ التطبيق الجديد مكان القديم في أقسامك.",
+  "replaceAppInvalid": "اختر ملف APK مستقلًا متوافقًا مع هذا التلفزيون.",
+  "replaceAppInstalled": "التطبيق المحدد مثبّت بالفعل. اختر ملف APK آخر.",
+  "replaceAppPartial": "أُزيل التطبيق القديم وتعذّر تأكيد التثبيت. تحقّق من التطبيقات المثبّتة وثبّت ملف APK المحدد عند الحاجة.",
   "remoteMappingActionsRequired": "قائمة الإجراءات فارغة. اضغط على «{addAction}».",
   "remoteDpadUp": "أعلى",
   "remoteDpadDown": "أسفل",
@@ -705,6 +711,10 @@
   "adbHome": "اجعل CuteLauncher هو تطبيق المنزل",
   "adbInvalid": "أدخل منفذًا بين 1024 و65535.",
   "adbNoRecovery": "الاستعادة غير متاحة: لم يتم العثور على مشغل آخر أو حالة خدمة محفوظة.",
+  "remoteSeparateAdbSession": "اتصال ADB منفصل لكل إجراء",
+  "adbPersistentBackgroundSession": "جلسة دائمة لأوامر الخلفية",
+  "adbPersistentManualSession": "جلسة دائمة للإجراءات اليدوية",
+  "adbGeneralSessionHelp": "لأوامر الخلفية والإجراءات اليدوية اتصالان مستقلان عبر ADB. عند تفعيل الجلسة الدائمة لأحدهما، يبقى اتصاله مفتوحًا بعد أول طلب ناجح. وعند إيقافها، يُفتح اتصال جديد لكل عملية.",
   "adbPort": "منفذ تي سي بي ADB",
   "adbReady": "تم تأكيد الوصول إلى ADB.",
   "adbRootWarning": "اتصل CuteLauncher عبر ADB بصلاحيات الجذر. ترك تصحيح أخطاء ADB بصلاحيات الجذر غير آمن.",
@@ -2284,5 +2294,11 @@
   "groupStorageProtection": "التخزين والحماية",
   "groupAutomation": "التشغيل التلقائي",
   "groupOnDevice": "على هذا الجهاز",
-  "groupFromList": "من قائمة"
+  "groupFromList": "من قائمة",
+  "wallpaperFreeze": "تجميد الخلفية",
+  "wallpaperUnfreeze": "إلغاء تجميد الخلفية",
+  "wallpaperDownload": "تنزيل الخلفية",
+  "wallpaperDownloaded": "تم حفظ الخلفية في مجلد التنزيلات.",
+  "wallpaperDownloadFailed": "تعذّر حفظ الخلفية في مجلد التنزيلات.",
+  "wallpaperFreezeFailed": "تعذّر تغيير وضع تبديل الخلفية."
 }

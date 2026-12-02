@@ -139,40 +139,71 @@ class OnlineWallpaperPage extends StatelessWidget {
           FocusableSettingsTile(
             leading: const Icon(Icons.refresh),
             title: Text(l.wallpaperRefresh),
-            onPressed: service.loading || !config.enabled
-                ? null
-                : () async {
-                    if (!config.validUrl) {
-                      showActionNotice(
-                        context,
-                        l.onlineWallpaperUrlError,
-                        error: true,
-                      );
-                      return;
-                    }
-                    try {
-                      await service.refresh(force: true);
-                      if (!context.mounted) return;
-                      showActionNotice(
-                        context,
-                        service.failed
-                            ? errorTextForFailure()
-                            : l.actionCompleted,
-                        error: service.failed,
-                      );
-                    } catch (_) {
-                      if (context.mounted) {
-                        showActionNotice(
-                          context,
-                          errorTextForFailure(),
-                          error: true,
-                        );
-                      }
-                    }
-                  },
+            enabled: config.enabled && !service.frozen,
+            busy: service.loading || service.changingFreeze,
+            onPressed: () async {
+              if (!config.validUrl) {
+                showActionNotice(context, l.onlineWallpaperUrlError, error: true);
+                return;
+              }
+              try {
+                await service.refresh(force: true);
+                if (!context.mounted || service.frozen || service.changingFreeze) {
+                  return;
+                }
+                showActionNotice(
+                  context,
+                  service.failed ? errorTextForFailure() : l.actionCompleted,
+                  error: service.failed,
+                );
+              } catch (_) {
+                if (context.mounted) {
+                  showActionNotice(context, errorTextForFailure(), error: true);
+                }
+              }
+            },
           ),
-          SizedBox(child: service.loading ? const LinearProgressIndicator() : null),
-          if (service.failed)
+          FocusableSettingsTile(
+            leading: Icon(service.frozen ? Icons.play_arrow : Icons.ac_unit),
+            title: Text(service.frozen ? l.wallpaperUnfreeze : l.wallpaperFreeze),
+            enabled: service.hasCurrentWallpaper,
+            busy: service.changingFreeze,
+            onPressed: () async {
+              try {
+                await service.setFrozen(!service.frozen);
+              } catch (_) {
+                if (context.mounted) {
+                  showActionNotice(context, l.wallpaperFreezeFailed, error: true);
+                }
+              }
+            },
+          ),
+          FocusableSettingsTile(
+            leading: const Icon(Icons.download_outlined),
+            title: Text(l.wallpaperDownload),
+            enabled: service.hasCurrentWallpaper,
+            busy: service.savingToDownloads,
+            onPressed: () async {
+              try {
+                await service.saveToDownloads();
+                if (context.mounted) {
+                  showActionNotice(context, l.wallpaperDownloaded);
+                }
+              } catch (_) {
+                if (context.mounted) {
+                  showActionNotice(context, l.wallpaperDownloadFailed, error: true);
+                }
+              }
+            },
+          ),
+          SizedBox(
+            child: service.loading ||
+                    service.changingFreeze ||
+                    service.savingToDownloads
+                ? const LinearProgressIndicator()
+                : null,
+          ),
+          if (service.failed && !service.frozen)
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(errorText),

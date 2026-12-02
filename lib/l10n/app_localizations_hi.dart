@@ -10,6 +10,30 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'ऐप इंस्टॉल हो गया है। अगली बार ऐप सूची रीफ़्रेश होने पर सेक्शन में उसकी जगह बहाल हो जाएगी।';
+
+  @override
+  String get replaceApp => 'बदलें';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB पहले $oldApp और उसका डेटा हटाएगा, फिर $newApp इंस्टॉल करेगा। नया ऐप आपके सेक्शन में उसकी जगह लेगा।';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'ऐसा APK चुनें जो इस टीवी पर अकेले इंस्टॉल हो सके।';
+
+  @override
+  String get replaceAppInstalled =>
+      'चुना हुआ ऐप पहले से इंस्टॉल है। कोई दूसरा APK चुनें।';
+
+  @override
+  String get replaceAppPartial =>
+      'पुराना ऐप हटा दिया गया है। इंस्टॉल होने की पुष्टि नहीं हो सकी। इंस्टॉल किए गए ऐप देखें और ज़रूरत होने पर चुना हुआ APK इंस्टॉल करें।';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'कार्रवाई सूची खाली है। “$addAction” चुनें।';
   }
@@ -1930,6 +1954,21 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'पुनर्स्थापना अनुपलब्ध है: कोई अन्य लॉन्चर या सहेजी गई सेवा स्थिति नहीं मिली।';
+
+  @override
+  String get remoteSeparateAdbSession => 'हर कार्रवाई के लिए अलग ADB सत्र';
+
+  @override
+  String get adbPersistentBackgroundSession =>
+      'बैकग्राउंड कमांड के लिए स्थायी सत्र';
+
+  @override
+  String get adbPersistentManualSession =>
+      'मैन्युअल कार्रवाइयों के लिए स्थायी सत्र';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'बैकग्राउंड कमांड और मैन्युअल कार्रवाइयों के ADB कनेक्शन अलग-अलग हैं। पहले सफल अनुरोध के बाद कनेक्शन खुला रखने के लिए उसका स्विच चालू करें। हर कार्रवाई के लिए नया कनेक्शन खोलने के लिए वह स्विच बंद करें।';
 
   @override
   String get adbPort => 'टीसीपी ADB पोर्ट';
@@ -6827,4 +6866,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get groupFromList => 'सूची से';
+
+  @override
+  String get wallpaperFreeze => 'वॉलपेपर स्थिर करें';
+
+  @override
+  String get wallpaperUnfreeze => 'वॉलपेपर फिर से बदलने दें';
+
+  @override
+  String get wallpaperDownload => 'वॉलपेपर डाउनलोड करें';
+
+  @override
+  String get wallpaperDownloaded => 'वॉलपेपर डाउनलोड फ़ोल्डर में सहेजा गया।';
+
+  @override
+  String get wallpaperDownloadFailed =>
+      'वॉलपेपर डाउनलोड फ़ोल्डर में नहीं सहेजा जा सका।';
+
+  @override
+  String get wallpaperFreezeFailed => 'वॉलपेपर बदलने का मोड बदल नहीं सका।';
 }

@@ -10,6 +10,30 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'Uygulama yüklendi. Uygulama listesi yeniden güncellendiğinde bölümlerdeki konumları geri yüklenecek.';
+
+  @override
+  String get replaceApp => 'Değiştir';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB, $oldApp uygulamasını verileriyle birlikte kaldırıp $newApp uygulamasını yükleyecek. Yeni uygulama bölümlerinizde eskisinin yerini alacak.';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'Bu TV ile uyumlu, tek başına kurulabilen bir APK seçin.';
+
+  @override
+  String get replaceAppInstalled =>
+      'Seçilen uygulama zaten yüklü. Başka bir APK seçin.';
+
+  @override
+  String get replaceAppPartial =>
+      'Eski uygulama kaldırıldı. Yükleme doğrulanamadı. Yüklü uygulamaları kontrol edin ve gerekirse seçilen APK’yı yükleyin.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'Eylem listesi boş. “$addAction” seçeneğini seçin.';
   }
@@ -1938,6 +1962,21 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'Geri yükleme kullanılamıyor: Başka başlatıcı veya kayıtlı hizmet durumu bulunamadı.';
+
+  @override
+  String get remoteSeparateAdbSession => 'Her işlem için ayrı ADB oturumu';
+
+  @override
+  String get adbPersistentBackgroundSession =>
+      'Arka plan komutları için kalıcı oturum';
+
+  @override
+  String get adbPersistentManualSession =>
+      'Elle başlatılan işlemler için kalıcı oturum';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'Arka plan komutları ve elle başlatılan işlemler ayrı ADB bağlantıları kullanır. İlk başarılı istekten sonra bağlantıyı açık tutmak için ilgili seçeneği açın. Her işlem için yeni bir bağlantı açmak için seçeneği kapatın.';
 
   @override
   String get adbPort => 'TCP ADB bağlantı noktası';
@@ -6835,4 +6874,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get groupFromList => 'Listeden';
+
+  @override
+  String get wallpaperFreeze => 'Duvar kâğıdını sabitle';
+
+  @override
+  String get wallpaperUnfreeze => 'Duvar kâğıdını serbest bırak';
+
+  @override
+  String get wallpaperDownload => 'Duvar kâğıdını indir';
+
+  @override
+  String get wallpaperDownloaded =>
+      'Duvar kâğıdı İndirilenler klasörüne kaydedildi.';
+
+  @override
+  String get wallpaperDownloadFailed =>
+      'Duvar kâğıdı İndirilenler klasörüne kaydedilemedi.';
+
+  @override
+  String get wallpaperFreezeFailed =>
+      'Duvar kâğıdı değiştirme modu güncellenemedi.';
 }

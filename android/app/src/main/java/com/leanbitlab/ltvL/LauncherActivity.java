@@ -404,6 +404,12 @@ public class LauncherActivity extends FlutterActivity {
                 case "localDocumentOperation" -> new LocalDocumentFiles(this, sIoExecutor, wallpaperFolder.local)
                     .operate(call.argument("operation"), call.argument("selected"), call.argument("source"), call.argument("name"), result);
                 case "pickImageDocument" -> documentFiles.open("image/*", 8L * 1024 * 1024, result);
+                case "pickReplacementApk" -> documentFiles.open(AppReplacement.MIME, AppReplacement.MAX_BYTES, result);
+                case "inspectReplacementApk", "replaceApp" -> ApplicationLoader.load(sIoExecutor, this::runOnUiThread,
+                    () -> AppReplacement.handle(this, call.method, call.argument("path"),
+                        call.argument("oldPackage"), call.argument("newPackage")),
+                    result::success, error -> result.error("replacement_failed", "Unable to replace application",
+                        DiagnosticErrorDetails.from(error)));
                 case "pickWallpaperDocument" -> documentFiles.openWallpaper(result);
                 case "pickWallpaperFolder" -> wallpaperFolder.pick(result);
                 case "requestWallpaperStorage" -> wallpaperFolder.local.request(result);
@@ -424,7 +430,8 @@ public class LauncherActivity extends FlutterActivity {
                 case "pickCleanerDocument" -> documentFiles.open("*/*", 256L * 1024, result);
                 case "saveBackupDocument" -> documentFiles.save(call.argument("path"), call.argument("name"), result);
                 case "saveDiagnosticsDocument" -> documentFiles.saveReport(call.argument("path"), call.argument("name"), result);
-                case "saveBackupDownloads" -> documentFiles.saveDownloads(call.argument("path"), result);
+                case "saveBackupDownloads" -> documentFiles.saveDownloads(call.argument("path"), false, result);
+                case "saveWallpaperDownloads" -> documentFiles.saveDownloads(call.argument("path"), true, result);
                 case "getProcessMemoryUsage" -> ApplicationLoader.load(sIoExecutor,
                         task -> new Handler(Looper.getMainLooper()).post(task),
                         () -> MemoryDiagnostics.snapshot(getApplicationContext()), result::success,

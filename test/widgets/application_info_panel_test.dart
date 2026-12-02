@@ -46,6 +46,44 @@ import '../mocks.mocks.dart';
 import 'panel_backdrop_assertions.dart';
 
 void main() {
+  for (final confirm in [false, true]) {
+    testWidgets('replacement runs only after confirming the inspected APK: $confirm', (tester) async {
+      final apps = MockAppsService();
+      final old = fakeApp(packageName: 'example.old', name: 'Old');
+      when(apps.categories).thenReturn([]);
+      when(apps.isTileHidden(any)).thenReturn(false);
+      when(apps.replaceApp(old, 'example.new', any)).thenAnswer((invocation) =>
+          (invocation.positionalArguments.last as Future<String> Function())());
+      const channel = MethodChannel('me.efesser.flauncher/method');
+      final calls = <String>[];
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return switch (call.method) {
+          'filePickerAvailable' => true,
+          'pickReplacementApk' => 'unused-test-staging-path',
+          'inspectReplacementApk' => {'status': 'ready', 'package': 'example.new', 'name': 'New'},
+          'replaceApp' => {'status': 'success'},
+          _ => null,
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await _pumpWidgetWithProviders(tester, apps, null, old, asDialog: true);
+      final l = AppLocalizations.of(tester.element(find.byType(ApplicationInfoPanel)))!;
+      await tester.scrollUntilVisible(find.text(l.replaceApp), 120);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.replaceApp));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.filePickerSystem));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(LauncherAlertDialog);
+      expect(find.text(l.replaceAppConfirm('Old (example.old)', 'New (example.new)')), findsOneWidget);
+      expect(calls, ['filePickerAvailable', 'pickReplacementApk', 'inspectReplacementApk']);
+      await tester.tap(find.descendant(of: dialog, matching: find.widgetWithText(LauncherDialogButton, confirm ? l.replaceApp : l.cancel)));
+      await tester.pumpAndSettle();
+      expect(calls.contains('replaceApp'), confirm);
+    });
+  }
   for (final (active, launchable, status) in [
     (false, true, 'success'),
     (true, true, 'success'),

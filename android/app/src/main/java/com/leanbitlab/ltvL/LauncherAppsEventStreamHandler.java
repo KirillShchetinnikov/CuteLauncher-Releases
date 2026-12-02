@@ -9,6 +9,7 @@ import io.flutter.plugin.common.EventChannel;
 public class LauncherAppsEventStreamHandler implements EventChannel.StreamHandler, AutoCloseable
 {
     private final LauncherApps _launcherApps;
+    private final android.content.pm.PackageManager pm;
 
     private LauncherApps.Callback _launcherAppsCallback;
     private final ApplicationChanges changes;
@@ -17,7 +18,7 @@ public class LauncherAppsEventStreamHandler implements EventChannel.StreamHandle
             java.util.concurrent.Executor callbacks)
     {
         _launcherApps = (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-        final var pm = context.getPackageManager();
+        pm = context.getPackageManager();
         changes = new ApplicationChanges(since -> {
             var result = pm.getChangedPackages(since);
             return result == null ? new ApplicationChanges.Snapshot(since, java.util.List.of())
@@ -58,8 +59,14 @@ public class LauncherAppsEventStreamHandler implements EventChannel.StreamHandle
 
         @Override
         public void onPackageRemoved(String packageName, UserHandle user) {
-            if (_launcherAppsCallback == this) _eventSink.success(java.util.Map.of(
-                    "action", "PACKAGE_REMOVED", "packageName", packageName));
+            if (_launcherAppsCallback != this || !android.os.Process.myUserHandle().equals(user)) return;
+            try {
+                // A remove callback can arrive after a same-package reinstall.
+                pm.getApplicationInfo(packageName, 0);
+                catalogChanged(packageName);
+            } catch (android.content.pm.PackageManager.NameNotFoundException removed) {
+                _eventSink.success(java.util.Map.of("action", "PACKAGE_REMOVED", "packageName", packageName));
+            }
         }
 
         // Disabled packages have no launch activity. Reconcile the catalog

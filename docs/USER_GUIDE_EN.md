@@ -357,6 +357,12 @@ request uninstall where Android allows it, hide or restore it, add it to a
 category, and change its tile. Actions are grouped by purpose by default.
 Set a custom tile banner or restore the default.
 
+To replace an app, hold **OK** on its tile, choose **Replace** and select an APK
+in the file browser. Check both app names and package IDs before confirming.
+Local ADB then removes the old app and its data and installs the selected APK.
+The new app takes the old positions in manually ordered sections. Other sections
+apply their usual sorting rules.
+
 To hide or reorder buttons, go to **Settings → Home screen → App info settings**
 or select the gear in the app details panel. **OK** toggles visibility.
 **◄ / ►** starts moving, **▲ / ▼** changes the position, and **OK** or **Back**
@@ -481,6 +487,15 @@ Background sources:
 - Bing, Wallhaven or NASA APOD online wallpapers, or an image URL with available update options. On failure, settings show the source, loading stage and cause, including the HTTP status when available; the diagnostic report also includes these details. Previously downloaded wallpapers are preserved.
 - Selected app colors: a soft background derived from the focused tile's banner or icon.
 - Adaptive landscape: an illustrated valley or realistic nature with four seasons. Spring has fresh light greenery and a flowering meadow, plus blossoming trees in the illustrated valley; summer has deep greenery and warm golden grasses.
+
+In the realistic landscape, clouds drift over the mountains with the wind. Gaps reveal the sky in light cloud cover, while downpours and thunderstorms bring denser, darker clouds. Six-armed snowflakes of different sizes fall at different speeds. Sleet mixes the flakes with raindrops.
+
+In online wallpaper settings, **Freeze wallpaper** keeps the current image
+and stops automatic rotation even after a restart. **Unfreeze wallpaper**
+starts a new update interval. **Refresh wallpaper** in Quick Actions can
+replace the image manually and keeps rotation frozen.
+**Download wallpaper** saves the current file to **Downloads**, even offline.
+Android 9 may ask for storage permission before saving.
 
 For a local file, choose **Local image or video → Source settings → Choose file**.
 The collapsed help lists formats and limits: JPEG, PNG, WebP, GIF, BMP — up to
@@ -713,7 +728,9 @@ average weekly drain and estimated time until empty. The TV stores a separate
 history for each remote. A confirmed rise after charging or replacing the
 batteries starts a new estimate. The menu also shows the device name, its
 Bluetooth address when available, and the device picker button.
-The gear opens the widget settings. An X appears if the pinned device disconnects. The widget shows
+The gear opens the widget settings. An X appears if the pinned device disconnects.
+When you return to the home screen, the widget shows the last reading while
+the battery level updates in the background. The widget shows
 “—” when a percentage is unavailable. The icon fills to match the charge.
 Turn off **Show battery percentage** to show only the icon. The icon and
 percentage turn red below the **Low battery threshold**. The default is 10%.
@@ -1001,10 +1018,15 @@ The launcher requests the forecast from MET Norway, falling back to Open-Meteo
 and then Gismeteo. This mode needs no API key or server address. The forecast
 shows which provider supplied the displayed data.
 
-Manual sources include Breezy Weather, Open-Meteo, MET Norway, OpenWeather, Yandex, Gismeteo, and Custom server (Open-Meteo). Choose a city
+Manual sources include Breezy Weather, Open-Meteo, MET Norway, OpenWeather,
+Yandex, Gismeteo, wttr.in, and Custom server (Open-Meteo). Choose a city
 or coordinates, detect location with the required permission, refresh data, and
 configure the forecast. Units are in the shared **Object formats** page.
 Warnings are inserted as a token in the weather editor.
+
+[wttr.in](https://wttr.in/) provides current conditions and a three-day forecast
+including today, with no API key. The launcher sends the coordinates to wttr.in
+and uses the TV's time zone to display forecast days.
 
 Under **Location → Enter manually**, choose **City** or **Coordinates**
 as the input method. Enter latitude and longitude separated by a comma,
@@ -1331,6 +1353,12 @@ ADB connection, home app selection, and Home interception are under
   depends on HDMI-CEC and firmware.
 - Open **Default launcher and ADB → ADB connection** to set the port, check
   the local TCP/RSA connection, and authorize CuteLauncher on the TV.
+  **Persistent session for background commands** and **Persistent session for manual actions**
+  can be set independently. For example, the recent apps panel and the Stop action
+  in an app’s details use the manual connection. Both switches are on by default.
+  After an update, each inherits your previous shared setting. Turn off either
+  switch to open a fresh connection for each operation of that type. Remote buttons
+  use their own fast session.
   After a full app data reset, select **Check connection** and approve the Android
   prompt if it appears. The check retries automatically if the connection drops briefly.
   The device firmware controls whether ADB requires key authentication. The first
@@ -1439,6 +1467,11 @@ In “Button assignments”, “Enable remapping” is the first control. Open �
 assignments” below it to edit your remote actions. The last row, “Accessibility”,
 shows the permission status and opens the access settings.
 
+**Separate ADB session for each action** is off by default. Turn it on to open
+a connection for the duration of each ADB action triggered by a button. Fast
+media keys use the remapper connection. Custom shell commands assigned to buttons
+use the manual connection, so another button can still send Play/Pause.
+
 In button diagnostics, the start/stop instructions and the report path, when known,
 are visible without expanding help. Help explains copying the report and limitations.
 Button diagnostics records events Android sends to the service and saves the
@@ -1482,9 +1515,10 @@ playback. Choose “Automation → Pause” to add a delay between steps.
 
 A local ADB connection is required for Settings, Menu, Information, Page up, Page down,
 Copy, Paste, Channel +, Channel −, Last channel, Audio track and Captions.
-Android routes play/pause, stop, track changes, rewind, fast-forward and record
-to its media button recipient without ADB. Whether the delivered command takes
-effect depends on the firmware and app.
+Play/pause, stop, track changes, rewind, fast-forward and record each have two
+options. The standard option sends the command to the Android media session.
+The “(ADB)” option sends a remote key press through local ADB. For TiviMate,
+choose “Play / pause (ADB)”. The response depends on the firmware and app.
 
 “System” opens network, Bluetooth, display or sound settings, app management,
 storage, accessibility or caption appearance settings. A shortcut appears when

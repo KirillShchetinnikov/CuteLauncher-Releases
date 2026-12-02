@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../document_files.dart';
 import '../image_limits.dart';
 import '../online_wallpaper_failure.dart';
 import '../diagnostics_store.dart';
@@ -116,17 +117,24 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
   late OnlineWallpaperConfiguration configuration;
   File? _file;
   bool _ready = false, _loading = false, _foreground = true;
+  bool _frozen = false, _changingFreeze = false, _savingToDownloads = false;
   bool failed = false;
   WallpaperFailure? failure;
   bool initialized = false;
   int version = 0, _generation = 0;
   DateTime? updatedAt, _lastAttempt;
+  DateTime? _rotationResumedAt;
   DateTime? _bingExpiresAt;
   String? _imageUrl;
   String copyright = '';
   Timer? _timer;
   bool get loading => _loading;
-  ImageProvider? get wallpaper => configuration.enabled && _ready && _file != null ? VersionedFileImage(_file!, version) : null;
+  bool get frozen => _frozen;
+  bool get changingFreeze => _changingFreeze;
+  bool get savingToDownloads => _savingToDownloads;
+  bool get hasCurrentWallpaper => configuration.enabled && _ready && _file != null;
+  ImageProvider? get wallpaper =>
+      hasCurrentWallpaper ? VersionedFileImage(_file!, version) : null;
   OnlineWallpaperService(this.preferences, {WallpaperDownload? download, Future<Directory> Function()? directory, Future<BingWallpaper> Function()? bingLookup, Future<ApodWallpaper> Function()? apodLookup, RedditWallpaperLookup? redditLookup, WallhavenWallpaperLookup? wallhavenLookup, DateTime Function()? clock, this.work})
       : download = download ?? downloadWallpaper, directory = directory ?? getApplicationSupportDirectory, bingLookup = bingLookup ?? fetchBingWallpaper,
         apodLookup = apodLookup ?? fetchApodWallpaper, redditLookup = redditLookup ?? fetchRedditWallpaper, wallhavenLookup = wallhavenLookup ?? fetchWallhavenWallpaper, clock = clock ?? DateTime.now {
@@ -166,6 +174,11 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
         _bingExpiresAt = DateTime.tryParse(cache['expiresAt'] as String? ?? '');
         copyright = cache['copyright'] as String? ?? '';
         _ready = true;
+        _frozen = cache['frozen'] == true;
+        if (cache['resumedSource'] == configuration.identity) {
+          final resumedAt = cache['resumedAt'];
+          _rotationResumedAt = resumedAt is String ? DateTime.tryParse(resumedAt) : null;
+        }
       }
     } catch (_) {}
   }
@@ -181,7 +194,12 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     if (![1, 6, 12, 24].contains(value._intervalHours)) throw ImageInputException();
     await preferences.setString(onlineWallpaperKey, value.encode());
     _generation++;
-    if (value.identity != configuration.identity) { updatedAt = null; _lastAttempt = null; _bingExpiresAt = null; }
+    if (value.identity != configuration.identity) {
+      updatedAt = null;
+      _lastAttempt = null;
+      _bingExpiresAt = null;
+      _rotationResumedAt = null;
+    }
     configuration = value;
     failed = false;
     failure = null;
@@ -193,12 +211,107 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     final value = OnlineWallpaperConfiguration.decode(preferences.getString(onlineWallpaperKey));
     if (value.encode() != configuration.encode()) await configure(value);
   }
+
+  Future<void> setFrozen(bool value) async {
+    if (isDisposed ||
+        !hasCurrentWallpaper ||
+        _changingFreeze ||
+        value == _frozen) {
+      return;
+    }
+    _changingFreeze = true;
+    if (value) {
+      _generation++;
+      work?.cancel(this);
+    }
+    notifyListeners();
+    try {
+      final previousCache = preferences.getString(onlineWallpaperCacheKey)!;
+      final cache = jsonDecode(previousCache) as Map<String, dynamic>;
+      final resumedAt = value ? null : clock();
+      final resumedSource = configuration.identity;
+      cache.remove('resumedAt');
+      cache.remove('resumedSource');
+      if (value) {
+        cache['frozen'] = true;
+      } else {
+        cache.remove('frozen');
+        cache['resumedAt'] = resumedAt!.toIso8601String();
+        cache['resumedSource'] = resumedSource;
+      }
+      try {
+        if (!await preferences.setString(onlineWallpaperCacheKey, jsonEncode(cache))) {
+          throw const FileSystemException('Could not save wallpaper rotation');
+        }
+      } catch (_) {
+        // SharedPreferences updates its in-memory value before writing to disk.
+        try { await preferences.setString(onlineWallpaperCacheKey, previousCache); } catch (_) {}
+        rethrow;
+      }
+      _frozen = value;
+      _rotationResumedAt =
+          resumedSource == configuration.identity ? resumedAt : null;
+      if (!value) _lastAttempt = null;
+    } finally {
+      _changingFreeze = false;
+      _startTimer();
+      if (!isDisposed) notifyListeners();
+    }
+  }
+
+  Future<void> saveToDownloads() async {
+    if (isDisposed || !hasCurrentWallpaper || _savingToDownloads) return;
+    final file = _file!;
+    final staging = File('${file.path}.export');
+    _savingToDownloads = true;
+    try {
+      // Keep the opened file even if rotation replaces the cache before export.
+      final input = file.openSync();
+      late Uint8List bytes;
+      try {
+        notifyListeners();
+        bytes = await input.read(maximumImageInputBytes + 1);
+      } finally {
+        await input.close();
+      }
+      if (bytes.isEmpty || bytes.length > maximumImageInputBytes) {
+        throw const ImageInputException();
+      }
+      await staging.writeAsBytes(bytes);
+      if (await DocumentFiles.saveWallpaperDownloads(staging) == null) {
+        throw const FileSystemException('Could not save wallpaper to Downloads');
+      }
+    } finally {
+      try {
+        if (await staging.exists()) await staging.delete();
+      } on FileSystemException {
+        // The next export overwrites the staging file.
+      } finally {
+        _savingToDownloads = false;
+        if (!isDisposed) notifyListeners();
+      }
+    }
+  }
+
   Future<void> refresh({bool force = false}) async {
     if (configuration.source == 'reddit' && !redditWallpapersAvailable) return;
-    if (isDisposed || !configuration.enabled || !configuration.validUrl || !_foreground || _file == null || _loading) return;
+    if (isDisposed ||
+        !configuration.enabled ||
+        !configuration.validUrl ||
+        !_foreground ||
+        _file == null ||
+        _loading ||
+        _changingFreeze ||
+        (_frozen && !force)) {
+      return;
+    }
     final now = clock();
     if (!force && _lastAttempt != null && now.difference(_lastAttempt!) < const Duration(minutes: 5)) return;
-    if (!force && updatedAt != null && !updatedAt!.isAfter(now) && now.difference(updatedAt!) < Duration(hours: configuration.intervalHours)) {
+    final rotationStart = _rotationResumedAt ?? updatedAt;
+    if (!force &&
+        rotationStart != null &&
+        !rotationStart.isAfter(now) &&
+        now.difference(rotationStart) < Duration(hours: configuration.intervalHours)) {
       return;
     }
     final generation = ++_generation;
@@ -230,20 +343,21 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
       temporary = File('${_file!.path}.tmp');
       await temporary.writeAsBytes(bytes, flush: true);
       if (isDisposed || generation != _generation) return;
-      await temporary.rename(_file!.path);
+      // There must be no await between the generation check and publishing the new image.
+      temporary.renameSync(_file!.path);
       temporary = null;
-      if (isDisposed || generation != _generation) return;
-      await FileImage(_file!).evict();
+      unawaited(FileImage(_file!).evict());
       version++;
       }
       stage = WallpaperStage.save;
       updatedAt = clock();
+      _rotationResumedAt = null;
       _imageUrl = uri.toString();
       _bingExpiresAt = bing?.expiresAt;
       copyright = wallhaven?.credit ?? reddit?.credit ?? apod?.credit ?? bing?.copyright ?? '';
-      await preferences.setString(onlineWallpaperCacheKey, jsonEncode({'url': config.identity, 'updatedAt': updatedAt!.toIso8601String(),
-        'imageUrl': _imageUrl, 'copyright': copyright, 'expiresAt': _bingExpiresAt?.toIso8601String()}));
       _ready = true;
+      await preferences.setString(onlineWallpaperCacheKey, jsonEncode({'url': config.identity, 'updatedAt': updatedAt!.toIso8601String(),
+        'imageUrl': _imageUrl, 'copyright': copyright, 'expiresAt': _bingExpiresAt?.toIso8601String(), if (_frozen) 'frozen': true}));
       failed = false;
       failure = null;
     } catch (error, stack) {
@@ -273,13 +387,13 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     });
   }
   Future<void> _scheduleRefresh() {
-    if (isDisposed || !_foreground) return Future.value();
+    if (isDisposed || !_foreground || _frozen || _changingFreeze) return Future.value();
     return work?.schedule(this, () => refresh(), delay: const Duration(seconds: 1)) ?? refresh();
   }
 
   void _startTimer() {
     _timer?.cancel();
-    if (!isDisposed && configuration.enabled && _foreground) {
+    if (!isDisposed && configuration.enabled && _foreground && !_frozen && !_changingFreeze) {
       _timer = Timer.periodic(['reddit', 'wallhaven'].contains(configuration.source) ? const Duration(minutes: 5) : const Duration(hours: 1), (_) => _scheduleRefresh());
     }
   }

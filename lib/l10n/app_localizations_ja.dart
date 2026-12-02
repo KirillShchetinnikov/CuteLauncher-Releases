@@ -10,6 +10,28 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'アプリをインストールしました。次回アプリ一覧を更新すると、各セクションの位置が復元されます。';
+
+  @override
+  String get replaceApp => '置き換える';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB が $oldApp とそのデータを削除してから、$newApp をインストールします。新しいアプリは各セクションの元の位置に入ります。';
+  }
+
+  @override
+  String get replaceAppInvalid => 'このテレビに対応する単体でインストール可能な APK を選んでください。';
+
+  @override
+  String get replaceAppInstalled => '選択したアプリはすでにインストールされています。別の APK を選んでください。';
+
+  @override
+  String get replaceAppPartial =>
+      '元のアプリは削除されました。インストールを確認できませんでした。アプリ一覧を確認し、必要に応じて選択した APK をインストールしてください。';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return '操作がありません。「$addAction」を選択してください。';
   }
@@ -1896,6 +1918,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get adbNoRecovery => '復元は利用できません。他のランチャーまたは保存されたサービス状態が見つかりませんでした。';
+
+  @override
+  String get remoteSeparateAdbSession => '操作ごとに個別の ADB セッションを開く';
+
+  @override
+  String get adbPersistentBackgroundSession => 'バックグラウンドコマンドの接続を維持';
+
+  @override
+  String get adbPersistentManualSession => '手動操作の接続を維持';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'バックグラウンドコマンドと手動操作は別々の ADB 接続を使います。各設定をオンにすると、最初のリクエストが成功した後もその接続を維持します。オフにすると、操作ごとに接続を開きます。';
 
   @override
   String get adbPort => 'TCP ADB ポート';
@@ -6647,4 +6682,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get groupFromList => 'リストから';
+
+  @override
+  String get wallpaperFreeze => '壁紙を固定';
+
+  @override
+  String get wallpaperUnfreeze => '壁紙の固定を解除';
+
+  @override
+  String get wallpaperDownload => '壁紙をダウンロード';
+
+  @override
+  String get wallpaperDownloaded => '壁紙をダウンロードフォルダに保存しました。';
+
+  @override
+  String get wallpaperDownloadFailed => '壁紙をダウンロードフォルダに保存できませんでした。';
+
+  @override
+  String get wallpaperFreezeFailed => '壁紙の切り替え設定を変更できませんでした。';
 }

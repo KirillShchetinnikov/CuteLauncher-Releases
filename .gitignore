@@ -159,5 +159,6 @@ CLAUDE.original.md
 !/scripts/export-landscape-gif.py
 !/test/scripts/test_docs_languages.py
 !/scripts/trace-landscape-horizons.py
+!/scripts/generate-landscape-clouds.py
 !/docs/agents/check-skills.py
 !/scripts/archive-r8.py

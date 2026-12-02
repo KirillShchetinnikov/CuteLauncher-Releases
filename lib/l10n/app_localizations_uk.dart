@@ -10,6 +10,30 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get replaceAppLayoutPending =>
+      'Застосунок встановлено. Його місця буде відновлено під час наступного оновлення списку застосунків.';
+
+  @override
+  String get replaceApp => 'Замінити';
+
+  @override
+  String replaceAppConfirm(String oldApp, String newApp) {
+    return 'ADB видалить $oldApp разом із даними, а потім встановить $newApp. Новий застосунок займе місце попереднього у ваших розділах.';
+  }
+
+  @override
+  String get replaceAppInvalid =>
+      'Виберіть самостійний APK, сумісний із цим телевізором.';
+
+  @override
+  String get replaceAppInstalled =>
+      'Вибраний застосунок уже встановлено. Виберіть інший APK.';
+
+  @override
+  String get replaceAppPartial =>
+      'Попередній застосунок видалено. Встановлення підтвердити не вдалося. Перевірте список застосунків і за потреби встановіть вибраний APK.';
+
+  @override
   String remoteMappingActionsRequired(String addAction) {
     return 'Список дій порожній. Натисніть «$addAction».';
   }
@@ -1944,6 +1968,21 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get adbNoRecovery =>
       'Відновлення недоступне: не знайдено іншого запуску чи збереженого стану служби.';
+
+  @override
+  String get remoteSeparateAdbSession =>
+      'Окремий сеанс для кожного виклику ADB';
+
+  @override
+  String get adbPersistentBackgroundSession =>
+      'Постійний сеанс для фонових команд';
+
+  @override
+  String get adbPersistentManualSession => 'Постійний сеанс для ручних дій';
+
+  @override
+  String get adbGeneralSessionHelp =>
+      'Фонові команди й ручні дії мають окремі з’єднання ADB. Увімкніть відповідний перемикач, щоб з’єднання залишалося відкритим після першого успішного запиту. Якщо перемикач вимкнено, кожна операція відкриває нове з’єднання.';
 
   @override
   String get adbPort => 'Порт TCP ADB';
@@ -6869,4 +6908,23 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get groupFromList => 'Зі списку';
+
+  @override
+  String get wallpaperFreeze => 'Заморозити шпалери';
+
+  @override
+  String get wallpaperUnfreeze => 'Розморозити шпалери';
+
+  @override
+  String get wallpaperDownload => 'Завантажити шпалери';
+
+  @override
+  String get wallpaperDownloaded => 'Шпалери збережено в папці «Завантаження».';
+
+  @override
+  String get wallpaperDownloadFailed =>
+      'Не вдалося зберегти шпалери в папці «Завантаження».';
+
+  @override
+  String get wallpaperFreezeFailed => 'Не вдалося змінити режим зміни шпалер.';
 }
