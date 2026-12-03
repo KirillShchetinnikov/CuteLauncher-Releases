@@ -918,9 +918,15 @@ class FLauncherState extends State<FLauncher> {
         : null;
     final clip = folder?.clip;
     final localVideo = source == 'picture' ? wallpaperService.video : null;
+    final visible = context.select((LauncherState state) => state.launcherVisible);
+    final still = folder != null ? folder.image : localVideo != null ? null : image;
+    final rotatesPhotos = const {
+      'online', 'slideshow', 'scheduled', mediaFolderSource,
+    }.contains(source);
     Widget background(ImageProvider? frame) => WallpaperBackground(
-      key: source == 'online' ? ValueKey(frame) : Key('background_${source}_${folder != null ? 0 : wallpaperService.version}'),
+      key: rotatesPhotos ? ValueKey(frame) : Key('background_${source}_${folder != null ? 0 : wallpaperService.version}'),
       image: frame,
+      opaqueImage: rotatesPhotos,
       cacheStaticLayers: localVideo != null || folder != null,
       gradient: wallpaperService.gradient.gradient,
       mode: settings.wallpaperFit,
@@ -933,7 +939,7 @@ class FLauncherState extends State<FLauncher> {
               clip: clip?.isImage == true ? null : clip, background: background,
               videoImport: wallpaperService.videoImport,
               queueFailed: folder.failed,
-              enabled: context.watch<LauncherState>().launcherVisible,
+              enabled: visible,
               mode: settings.wallpaperFit, memorySaver: settings.memorySaverEnabled,
               onCompleted: () { if (clip != null) folder.completed(clip); },
               onFailure: (released) {
@@ -943,14 +949,16 @@ class FLauncherState extends State<FLauncher> {
           : localVideo != null
           ? (background) => VideoWallpaperBackground(file: localVideo, background: background,
               videoImport: wallpaperService.videoImport,
-              enabled: context.watch<LauncherState>().launcherVisible,
+              enabled: visible,
               mode: settings.wallpaperFit, memorySaver: settings.memorySaverEnabled)
           : null,
     );
-    if (source == 'online' && image != null) {
-      return OnlineWallpaperTransition(image: image, background: background,
-        animate: !settings.memorySaverEnabled && !MediaQuery.disableAnimationsOf(context));
+    if (rotatesPhotos && still != null) {
+      return WallpaperCrossfade(
+        key: ValueKey(source), image: still, background: background,
+        animate: visible && !settings.memorySaverEnabled && !MediaQuery.disableAnimationsOf(context),
+      );
     }
-    return background(folder != null ? folder.image : localVideo != null ? null : image);
+    return background(still);
   }
 }

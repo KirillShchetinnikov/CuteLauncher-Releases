@@ -571,6 +571,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     feeds.dispose(); feedSettings.dispose(); appearance.dispose(); await channel.events.close();
   });
+  testWidgets('scheduled photos use the Home wallpaper crossfade', (tester) async {
+    final settings = mkSettingsService();
+    when(settings.backgroundSource).thenReturn('scheduled');
+    final wallpaper = mkWallpaperService();
+    when(wallpaper.wallpaper).thenReturn(const AssetImage('assets/about-icon.png'));
+    final apps = mkAppService();
+    when(apps.launcherSections).thenReturn([]);
+    await _pumpWidgetWithProviders(tester, wallpaper, apps, settings);
+    final transition = find.byType(WallpaperCrossfade);
+    expect(tester.widget<WallpaperCrossfade>(transition).animate, isTrue);
+
+    when(settings.memorySaverEnabled).thenReturn(true);
+    await _pumpWidgetWithProviders(tester, wallpaper, apps, settings);
+    expect(tester.widget<WallpaperCrossfade>(transition).animate, isFalse);
+
+    when(settings.backgroundSource).thenReturn('picture');
+    await _pumpWidgetWithProviders(tester, wallpaper, apps, settings);
+    expect(transition, findsNothing);
+  });
   testWidgets('wallpaper information never changes tile viewport or remote navigation', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

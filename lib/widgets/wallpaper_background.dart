@@ -5,34 +5,37 @@ import 'package:flutter/material.dart';
 import '../image_limits.dart';
 import 'background_raster_cache.dart';
 
-/// Reveal a new online picture only after its first viewport-sized frame exists.
-class OnlineWallpaperTransition extends StatefulWidget {
-  const OnlineWallpaperTransition({
+/// Crossfade still wallpapers after the next viewport-sized frame is decoded.
+class WallpaperCrossfade extends StatefulWidget {
+  const WallpaperCrossfade({
     super.key,
     required this.image,
     required this.background,
     required this.animate,
   });
   final ImageProvider image;
+
+  /// Builds an opaque frame so the two images blend without dimming the base.
   final Widget Function(ImageProvider?) background;
   final bool animate;
 
   @override
-  State<OnlineWallpaperTransition> createState() =>
-      _OnlineWallpaperTransitionState();
+  State<WallpaperCrossfade> createState() => _WallpaperCrossfadeState();
 }
 
-class _OnlineWallpaperTransitionState extends State<OnlineWallpaperTransition>
+class _WallpaperCrossfadeState extends State<WallpaperCrossfade>
     with SingleTickerProviderStateMixin {
   late final _progress =
       AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 240),
+        value: 1,
       )..addStatusListener((status) {
         if (status == AnimationStatus.completed && _previous != null) {
           setState(() => _previous = null);
         }
       });
+  late final _opacity = _progress.drive(CurveTween(curve: Curves.easeInOut));
   ImageProvider? _previous, _current;
   ImageStream? _pending;
   ImageStreamListener? _listener;
@@ -45,7 +48,7 @@ class _OnlineWallpaperTransitionState extends State<OnlineWallpaperTransition>
   }
 
   @override
-  void didUpdateWidget(OnlineWallpaperTransition oldWidget) {
+  void didUpdateWidget(WallpaperCrossfade oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.animate && _previous != null) _progress.value = 1;
     _resolve();
@@ -93,20 +96,18 @@ class _OnlineWallpaperTransitionState extends State<OnlineWallpaperTransition>
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    Widget layer(ImageProvider? image, {bool incoming = true}) => ClipRect(
-      key: ValueKey(image),
-      clipper: _previous == null
-          ? null
-          : _WallpaperReveal(_progress, incoming, rtl),
-      clipBehavior: _previous == null ? Clip.none : Clip.hardEdge,
-      child: widget.background(image),
-    );
+    Widget layer(ImageProvider? image, Animation<double> opacity) =>
+        FadeTransition(
+          key: ValueKey(image),
+          opacity: opacity,
+          child: widget.background(image),
+        );
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (_previous != null) layer(_previous, incoming: false),
-        layer(_current),
+        // An opaque base contributes exactly 1 - opacity to the blended frame.
+        if (_previous != null) layer(_previous, kAlwaysCompleteAnimation),
+        layer(_current, _opacity),
       ],
     );
   }
@@ -119,26 +120,6 @@ class _OnlineWallpaperTransitionState extends State<OnlineWallpaperTransition>
   }
 }
 
-class _WallpaperReveal extends CustomClipper<Rect> {
-  _WallpaperReveal(this.progress, this.incoming, this.rtl)
-    : super(reclip: progress);
-  final Animation<double> progress;
-  final bool incoming, rtl;
-
-  @override
-  Rect getClip(Size size) {
-    final fraction = Curves.easeInOut.transform(progress.value);
-    final edge = size.width * (rtl ? 1 - fraction : fraction);
-    return incoming != rtl
-        ? Rect.fromLTRB(0, 0, edge, size.height)
-        : Rect.fromLTRB(edge, 0, size.width, size.height);
-  }
-
-  @override
-  bool shouldReclip(_WallpaperReveal old) =>
-      old.progress != progress || old.incoming != incoming || old.rtl != rtl;
-}
-
 /// Bounded image decoding shared by the foreground and its optional blurred copy.
 class WallpaperBackground extends StatelessWidget {
   final ImageProvider? image;
@@ -148,6 +129,7 @@ class WallpaperBackground extends StatelessWidget {
   final double saturation;
   final double dimming;
   final bool memorySaver;
+  final bool opaqueImage;
   final Widget? artwork;
 
   /// Lets an opaque live source omit the fallback while it covers the viewport.
@@ -168,6 +150,7 @@ class WallpaperBackground extends StatelessWidget {
     this.saturation = 1,
     this.dimming = 1,
     this.memorySaver = false,
+    this.opaqueImage = false,
     this.artwork,
     this.artworkBuilder,
     this.cacheArtwork = false,
@@ -214,6 +197,8 @@ class WallpaperBackground extends StatelessWidget {
       background = Stack(
         fit: StackFit.expand,
         children: [
+          // Blend letterboxing and transparent pixels as part of the frame.
+          if (opaqueImage) const ColoredBox(color: Colors.black),
           if (mode == 'blurred' && !memorySaver)
             ClipRect(
               child: ImageFiltered(

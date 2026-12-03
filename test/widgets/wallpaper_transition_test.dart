@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flauncher/widgets/wallpaper_background.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _DelayedWallpaper extends ImageProvider<_DelayedWallpaper> {
@@ -31,29 +32,35 @@ class _DelayedWallpaper extends ImageProvider<_DelayedWallpaper> {
 
 void main() {
   testWidgets(
-    'online refresh keeps the last success and reveals the decoded replacement',
+    'wallpaper crossfade waits for decoding and blends the whole frame',
     (tester) async {
+      final viewportKey = GlobalKey();
       Future<void> show(ImageProvider image, {bool animate = true}) =>
           tester.pumpWidget(
             MaterialApp(
-              home: OnlineWallpaperTransition(
-                image: image,
-                animate: animate,
-                background: (frame) => WallpaperBackground(
-                  image: frame,
-                  memorySaver: true,
-                  gradient: const LinearGradient(
-                    colors: [Colors.black, Colors.black],
+              home: RepaintBoundary(
+                key: viewportKey,
+                child: WallpaperCrossfade(
+                  image: image,
+                  animate: animate,
+                  background: (frame) => WallpaperBackground(
+                    image: frame,
+                    memorySaver: true,
+                    opaqueImage: true,
+                    dimming: 0,
+                    gradient: const LinearGradient(
+                      colors: [Colors.black, Colors.black],
+                    ),
                   ),
                 ),
               ),
             ),
           );
       final layers = find.descendant(
-        of: find.byType(OnlineWallpaperTransition),
-        matching: find.byType(ClipRect),
+        of: find.byType(WallpaperCrossfade),
+        matching: find.byType(FadeTransition),
       );
-      final first = _DelayedWallpaper()..complete(Colors.red);
+      final first = _DelayedWallpaper()..complete(const Color(0xffff0000));
       await show(first);
       await tester.pumpAndSettle();
       final old = tester.widget<RawImage>(find.byType(RawImage)).image;
@@ -70,23 +77,28 @@ void main() {
       await show(next);
       await tester.pump(const Duration(seconds: 1));
       expect(tester.widget<RawImage>(find.byType(RawImage)).image, same(old));
-      next.complete(Colors.blue);
+      next.complete(const Color(0xff0000ff));
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      const size = Size(800, 600);
-      final oldRegion = tester
-          .widget<ClipRect>(layers.first)
-          .clipper!
-          .getClip(size);
-      final newRegion = tester
-          .widget<ClipRect>(layers.last)
-          .clipper!
-          .getClip(size);
-      expect(newRegion.right, closeTo(400, 2));
-      expect(oldRegion.left, newRegion.right);
-      expect(oldRegion.right, size.width);
-      expect(newRegion.left, 0);
+      expect(layers, findsNWidgets(2));
+      final boundary =
+          viewportKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final frame = await boundary.toImage();
+        try {
+          final pixels = (await frame.toByteData())!;
+          for (final x in [20, 400, 780]) {
+            final offset = (300 * frame.width + x) * 4;
+            expect(pixels.getUint8(offset), closeTo(128, 2));
+            expect(pixels.getUint8(offset + 2), closeTo(128, 2));
+            expect(pixels.getUint8(offset + 3), 255);
+          }
+        } finally {
+          frame.dispose();
+        }
+      });
       await tester.pumpAndSettle();
       expect(layers, findsOneWidget);
       await show(_DelayedWallpaper()..complete(Colors.green), animate: false);

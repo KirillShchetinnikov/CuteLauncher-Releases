@@ -508,6 +508,10 @@ Background sources:
 - Selected app colors: a soft background derived from the focused tile's banner or icon.
 - Adaptive landscape: an illustrated valley or realistic nature with four seasons. Spring has fresh light greenery and a flowering meadow, plus blossoming trees in the illustrated valley; summer has deep greenery and warm golden grasses.
 
+For online wallpapers, day and night images, slideshows, and photos in a folder,
+the previous picture fades out as the next one fades in. In memory saver mode or
+when system animations are disabled, the picture switches as soon as it loads.
+
 In the realistic landscape, clouds drift over the mountains with the wind. Gaps reveal the sky in light cloud cover, while downpours and thunderstorms bring denser, darker clouds. Six-armed snowflakes of different sizes fall at different speeds. Sleet mixes the flakes with raindrops.
 
 In online wallpaper settings, **Freeze wallpaper** keeps the current image

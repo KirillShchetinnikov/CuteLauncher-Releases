@@ -2,6 +2,12 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.5 — 2026-12-03
+
+### Wallpapers
+
+- When online wallpapers, day and night images, slideshows, or photos in a folder change, the previous image fades out as soon as the next image is ready to fade in. In memory saver mode or when system animations are disabled, the image switches as soon as it loads.
+
 ## v1.9.0-test.4 — 2026-12-03
 
 ### Home screen and feeds
