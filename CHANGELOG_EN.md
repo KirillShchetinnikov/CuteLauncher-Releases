@@ -4,7 +4,7 @@
 
 ## v1.9.0-test.5 — 2026-12-03
 
-Full list of changes since `v1.9.0-test.3`, including the changes from `v1.9.0-test.4`.
+Full list of changes since `v1.9.0-test.3`.
 
 ### Home screen and feeds
 
@@ -18,22 +18,6 @@ Full list of changes since `v1.9.0-test.3`, including the changes from `v1.9.0-t
 
 ### Widgets
 
-- After a pause, the network speed and CPU usage widgets keep showing the previous reading while gathering a new pair of measurements.
-
-### Android TV settings
-
-- When the firmware cannot open Accessibility directly, CuteLauncher opens the main Android settings so you can select Accessibility there.
-
-## v1.9.0-test.4 — 2026-12-03
-
-### Home screen and feeds
-
-- Smooth scrolling is restored in app rows, app feeds, and Continue Watching. Under Settings → Home screen → Focus and animation → Motion, you can independently enable smooth horizontal scrolling and smooth vertical scrolling between sections. Each direction has four speeds: ×0.5, ×1, ×1.5, and ×2.
-- NUM ratings and five-point ratings are converted to a ten-point scale, such as `7.0/10`. Percentage ratings are shown as `95%`. Ratings with an unknown scale are hidden.
-
-### Weather and widgets
-
-- When you return to the home screen, the adaptive landscape keeps showing the latest valid weather effects while it refreshes.
 - After a pause, the network speed and CPU usage widgets keep showing the previous reading while gathering a new pair of measurements.
 
 ### Android TV settings
