@@ -109,8 +109,15 @@ void main() {
 
   test('content comparison includes feed subtitle', () {
     final row = {'id': 1, 'title': 'Video'};
-    expect(WatchNextProgram.fromMap(row, feedSubtitle: 'A').sameContent(
-      WatchNextProgram.fromMap(row, feedSubtitle: 'B')), isFalse);
+    final first = WatchNextProgram.fromMap(
+      row,
+      feedSubtitle: (year: null, ratingOutOfTen: 7.0, details: null),
+    );
+    final second = WatchNextProgram.fromMap(
+      row,
+      feedSubtitle: (year: null, ratingOutOfTen: 8.0, details: null),
+    );
+    expect(first.sameContent(second), isFalse);
   });
 
   test('re-enabling a hidden catalogue in background invalidates artwork on return', () async {

@@ -144,7 +144,8 @@ class TileAppearance {
   bool get active => _tileStyleActive ??
       values.keys.any((key) =>
           !const {'bannerImageMode', 'iconImageMode', 'imageMode', 'fillBanner',
-            'animateReordering', 'labels', 'hideAbove', 'inactiveOpacity', 'blurPanel',
+            'animateReordering', 'smoothRowScroll', 'smoothSectionScroll', 'rowScrollSpeed', 'sectionScrollSpeed',
+            'labels', 'hideAbove', 'inactiveOpacity', 'blurPanel',
             'focusAlignment', 'backgroundInformationAppearance',
             'contentAppTileStyle', 'contentUseSourceLabels',
             'scrollContentLabels', 'loopContentLabels'}.contains(key) &&
@@ -195,6 +196,11 @@ class TileAppearance {
   double get focusScale => focusEffect == 'scale' ? (number('focusScale') ?? focusStrength) : 0;
   bool get showFocusShadow => values['focusShadow'] == true;
   bool get animateReordering => values['animateReordering'] != false;
+  bool get smoothRowScroll => values['smoothRowScroll'] != false;
+  bool get smoothSectionScroll => values['smoothSectionScroll'] != false;
+  static const scrollSpeeds = [0.5, 1.0, 1.5, 2.0];
+  double get rowScrollSpeed => number('rowScrollSpeed') ?? 1;
+  double get sectionScrollSpeed => number('sectionScrollSpeed') ?? 1;
   double get focusLift => (number('focusLift') ?? 10).clamp(0, 25).toDouble();
   String focusBorderStyle({bool legacyHidden = false}) =>
       values['focusBorderStyle'] as String? ?? (legacyHidden ? 'none' : 'outline');
@@ -453,10 +459,14 @@ class TileAppearance {
           [1, 4 / 3, 16 / 9].contains(value)) {
         result[key] = value;
       }
+      if ((key == 'rowScrollSpeed' || key == 'sectionScrollSpeed') &&
+          scrollSpeeds.contains(value)) {
+        result[key] = value;
+      }
       if ([
             'sectionTitles', 'sectionTitleAligned', 'sectionIcons', 'hideAbove',
             'sectionFadeInactiveFeeds',
-            'focusPulse', 'focusTransition', 'animateReordering',
+            'focusPulse', 'focusTransition', 'animateReordering', 'smoothRowScroll', 'smoothSectionScroll',
             'focusShadow',
             'blurTiles', 'contentAppTileStyle', 'contentUseSourceLabels',
             'scrollContentLabels', 'loopContentLabels',

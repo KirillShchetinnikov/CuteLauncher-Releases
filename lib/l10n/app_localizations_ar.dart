@@ -10,6 +10,18 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'تمرير سلس داخل الصفوف';
+
+  @override
+  String get rowScrollSpeed => 'سرعة تمرير الصفوف';
+
+  @override
+  String get smoothSectionScroll => 'تمرير سلس بين الأقسام';
+
+  @override
+  String get sectionScrollSpeed => 'سرعة التمرير بين الأقسام';
+
+  @override
   String get replaceAppLayoutPending =>
       'تم تثبيت التطبيق. ستُستعاد مواضعه في الأقسام عند تحديث قائمة التطبيقات في المرة القادمة.';
 
@@ -5773,7 +5785,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'متوسط سرعتي الاستقبال والإرسال عبر واجهات شبكة الجهاز. هذه حركة البيانات الحالية وليست اختبار سرعة اتصال. تتوقف القراءات عند إخفاء الأداة أو في الخلفية أو عند إطفاء الشاشة. تظهر القراءة الأولى بعد التوقف بالشكل —.';
+      'متوسط سرعتي الاستقبال والإرسال عبر واجهات شبكة الجهاز. هذه حركة البيانات الحالية وليست اختبار سرعة اتصال. تتوقف القراءات عند إخفاء الأداة أو في الخلفية أو عند إطفاء الشاشة. عند استئناف القياس، تبقى آخر قراءة ظاهرة حتى تتوفر قراءة جديدة.';
 
   @override
   String networkSpeedUnit(String unit) {

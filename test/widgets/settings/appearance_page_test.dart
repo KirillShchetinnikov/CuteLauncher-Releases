@@ -173,6 +173,51 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     panel.dispose(); appearance.dispose(); settings.dispose();
   });
+  testWidgets('scroll switches keep their own speed directly below them', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appearance = AppearanceService(prefs);
+    final settings = SettingsService(prefs);
+    addTearDown(appearance.dispose);
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider.value(value: appearance),
+      ChangeNotifierProvider.value(value: settings),
+    ], child: MaterialApp(locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: AppearancePage(section: 'focus')))));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(AppearancePage)))!;
+    final labels = [l.smoothRowScroll, l.rowScrollSpeed, l.smoothSectionScroll, l.sectionScrollSpeed];
+    await tester.scrollUntilVisible(find.text(l.rowScrollSpeed), 180);
+    await tester.pumpAndSettle();
+    final seen = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data)
+        .where(labels.contains).toList();
+    expect(seen, labels);
+    SettingsValueStepper stepper(String title) => tester.widget(
+        find.byWidgetPredicate((w) => w is SettingsValueStepper && w.title == title));
+    for (final title in [l.rowScrollSpeed, l.sectionScrollSpeed]) {
+      expect(stepper(title).value, 1);
+      expect(stepper(title).options.map(stepper(title).label), ['×0,5', '×1', '×1,5', '×2']);
+    }
+    await stepper(l.rowScrollSpeed).onChanged(.5);
+    await stepper(l.sectionScrollSpeed).onChanged(2.0);
+    final toggle = find.text(l.smoothRowScroll);
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(stepper(l.rowScrollSpeed).enabled, isFalse);
+    expect(stepper(l.sectionScrollSpeed).enabled, isTrue);
+    final restored = AppearanceService(prefs);
+    addTearDown(restored.dispose);
+    expect(restored.appearance.smoothRowScroll, isFalse);
+    expect(restored.appearance.smoothSectionScroll, isTrue);
+    expect(restored.appearance.rowScrollSpeed, .5);
+    expect(restored.appearance.sectionScrollSpeed, 2);
+  });
+
   testWidgets('reordering animation switch persists and applies to all sections', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

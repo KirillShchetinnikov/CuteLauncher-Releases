@@ -10,6 +10,18 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Плавне гортання стрічок';
+
+  @override
+  String get rowScrollSpeed => 'Швидкість гортання стрічок';
+
+  @override
+  String get smoothSectionScroll => 'Плавне прокручування між розділами';
+
+  @override
+  String get sectionScrollSpeed => 'Швидкість прокручування між розділами';
+
+  @override
   String get replaceAppLayoutPending =>
       'Застосунок встановлено. Його місця буде відновлено під час наступного оновлення списку застосунків.';
 
@@ -5819,7 +5831,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Середня швидкість приймання й передавання через мережеві інтерфейси пристрою. Це поточний трафік, а не тест швидкості з’єднання. Опитування зупиняється, коли віджет приховано, у фоні та з вимкненим екраном. Перше показання після паузи — «—».';
+      'Середня швидкість приймання й передавання через мережеві інтерфейси пристрою. Це поточний трафік, а не тест швидкості з’єднання. Опитування зупиняється, коли віджет приховано, у фоні та з вимкненим екраном. Після паузи останнє показання залишається на екрані до наступного вимірювання.';
 
   @override
   String networkSpeedUnit(String unit) {

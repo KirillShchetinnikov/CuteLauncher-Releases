@@ -55,6 +55,23 @@ final class RemoteTvActions {
         return false;
     }
 
+    static boolean openAccessibilitySettings(Context context) {
+        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            ComponentName target = intent.resolveActivity(context.getPackageManager());
+            // Android TV may resolve the action to a stub that only displays an unsupported-action toast.
+            if ((target == null || !"com.google.android.tv.frameworkpackagestubs".equals(target.getPackageName()))
+                && start(context, intent)) return true;
+        } catch (RuntimeException unavailable) {
+            // Try the general settings if the direct route cannot be resolved or opened.
+        }
+        try {
+            return openSettings(context);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     static boolean openSettings(Context context) {
         return start(context, new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             || (tvSettingsActivity(context) != null

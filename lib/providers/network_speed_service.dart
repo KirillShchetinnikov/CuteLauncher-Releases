@@ -125,7 +125,6 @@ class NetworkSpeedService extends ChangeNotifier with WidgetsBindingObserver {
       if (data?['screenOn'] == false) {
         _screenOn = false;
         _previous = null;
-        _publish(unknownNetworkSpeed);
         return;
       }
       int? counter(String key) {
@@ -141,9 +140,13 @@ class NetworkSpeedService extends ChangeNotifier with WidgetsBindingObserver {
           ? null
           : (rx: rx, tx: tx, elapsed: elapsed);
       final after = _previous;
-      if (before == null ||
-          after == null ||
-          after.elapsed <= before.elapsed ||
+      if (after == null) {
+        _publish(unknownNetworkSpeed);
+        return;
+      }
+      // The first valid snapshot only establishes the baseline.
+      if (before == null) return;
+      if (after.elapsed <= before.elapsed ||
           after.rx < before.rx ||
           after.tx < before.tx) {
         _publish(unknownNetworkSpeed);

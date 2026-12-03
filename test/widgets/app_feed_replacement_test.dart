@@ -85,6 +85,8 @@ void main() {
               'id': id,
               'title': title,
               'intentUri': 'video://$title',
+              'reviewRating': title == 'old' ? '3.625' : '4.1',
+              'reviewRatingStyle': 0,
             });
             return row;
           }
@@ -134,6 +136,7 @@ void main() {
 
           Future<void> verifyCard(String title) async {
             expect(find.text(title), findsOneWidget);
+            expect(find.text(title == 'old' ? '7.3/10' : '8.2/10'), findsOneWidget);
             expect(find.byIcon(Icons.movie_outlined), findsNothing);
             final provider = tileStyle
                 ? tester.widget<TileArtwork>(find.byType(TileArtwork)).image

@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import '../home_layout.dart';
+import 'home_scroll_motion.dart';
 
 /// Keeps each mounted card keyed by package while its layout position changes.
 /// Only cards near the viewport (and the selected card) are materialized.
@@ -187,6 +188,11 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
             bounds.maxHeight,
           ).inflate(math.max(l.stepX, l.stepY));
           final size = Size(l.width, l.height + l.labelHeight);
+          // Pin the real focused tile while the strip slides under it. Keep
+          // pointer scrolling and tile-reorder animations in normal layout.
+          final destination = widget.requested ?? selected;
+          final pinSelection = !vertical && destination != null &&
+              widget.controller.hasClients && isRevealingHomeCard(widget.controller.position);
           final visible = <int>[
             for (var i = 0; i < widget.packages.length; i++)
               if (widget.materializeAll || widget.packages[i] == selected ||
@@ -197,6 +203,13 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
             for (final i in visible)
               widget.packages[i]: cards[widget.packages[i]] ?? widget.itemBuilder(context, i),
           };
+          final pinned = pinSelection ? widget.packages.indexOf(destination) : -1;
+          if (pinned >= 0 && visible.remove(pinned)) visible.add(pinned);
+          double startFor(int index) {
+            final start = _position(widget.packages[index]).dx;
+            if (index != pinned) return start;
+            return start.clamp(scroll, scroll + math.max(0, bounds.maxWidth - size.width));
+          }
           return Listener(
             onPointerSignal: _onPointerSignal,
             child: SingleChildScrollView(
@@ -218,7 +231,7 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
                         PositionedDirectional(
                           key: ValueKey(('tile-position',
                               widget.keyByPosition ? i : widget.packages[i])),
-                          start: _position(widget.packages[i]).dx,
+                          start: startFor(i),
                           top: _position(widget.packages[i]).dy,
                           width: size.width,
                           height: size.height,

@@ -95,6 +95,9 @@
             <action android:name="android.settings.APPLICATION_SETTINGS" />
         </intent>
         <intent>
+            <action android:name="android.settings.ACCESSIBILITY_SETTINGS" />
+        </intent>
+        <intent>
             <action android:name="android.settings.MANAGE_APPLICATIONS_SETTINGS" />
         </intent>
         <intent>

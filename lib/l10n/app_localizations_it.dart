@@ -10,6 +10,18 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Scorrimento fluido nelle righe';
+
+  @override
+  String get rowScrollSpeed => 'Velocità di scorrimento nelle righe';
+
+  @override
+  String get smoothSectionScroll => 'Scorrimento fluido tra le sezioni';
+
+  @override
+  String get sectionScrollSpeed => 'Velocità di scorrimento tra le sezioni';
+
+  @override
   String get replaceAppLayoutPending =>
       'L’app è installata. Le sue posizioni verranno ripristinate al prossimo aggiornamento dell’elenco delle app.';
 
@@ -5879,7 +5891,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Velocità media di ricezione e invio sulle interfacce di rete del dispositivo. È il traffico attuale, non un test della connessione. Le letture si interrompono quando il widget è nascosto, in background o a schermo spento. La prima lettura dopo una pausa mostra —.';
+      'Velocità media di ricezione e invio sulle interfacce di rete del dispositivo. È il traffico attuale, non un test della connessione. Le letture si interrompono quando il widget è nascosto, in background o a schermo spento. Alla ripresa delle misurazioni, l’ultima lettura resta visibile fino a quando ne è disponibile una nuova.';
 
   @override
   String networkSpeedUnit(String unit) {

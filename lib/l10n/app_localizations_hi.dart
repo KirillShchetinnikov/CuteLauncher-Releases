@@ -10,6 +10,18 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'पंक्तियों में सहज स्क्रॉलिंग';
+
+  @override
+  String get rowScrollSpeed => 'पंक्तियों की स्क्रॉल गति';
+
+  @override
+  String get smoothSectionScroll => 'सेक्शन के बीच सहज स्क्रॉलिंग';
+
+  @override
+  String get sectionScrollSpeed => 'सेक्शन के बीच स्क्रॉल गति';
+
+  @override
   String get replaceAppLayoutPending =>
       'ऐप इंस्टॉल हो गया है। अगली बार ऐप सूची रीफ़्रेश होने पर सेक्शन में उसकी जगह बहाल हो जाएगी।';
 
@@ -5786,7 +5798,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'डिवाइस के नेटवर्क इंटरफ़ेस पर औसत प्राप्ति और प्रेषण दर। यह वर्तमान ट्रैफ़िक है, कनेक्शन गति परीक्षण नहीं। विजेट छिपने पर, पृष्ठभूमि में या स्क्रीन बंद होने पर रीडिंग रुक जाती हैं। विराम के बाद पहली रीडिंग — होती है।';
+      'डिवाइस के नेटवर्क इंटरफ़ेस पर औसत प्राप्ति और प्रेषण दर। यह वर्तमान ट्रैफ़िक है, कनेक्शन गति परीक्षण नहीं। विजेट छिपने पर, पृष्ठभूमि में या स्क्रीन बंद होने पर रीडिंग रुक जाती हैं। माप फिर शुरू होने पर नई रीडिंग मिलने तक पिछली रीडिंग दिखती रहती है।';
 
   @override
   String networkSpeedUnit(String unit) {

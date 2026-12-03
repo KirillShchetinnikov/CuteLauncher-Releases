@@ -106,7 +106,7 @@ final class RemotePanelChannels implements AutoCloseable {
                     case "checkOverlayPermission" -> result.success(OverlayPermission.granted(context));
                     case "checkAccessibilityPermission" -> result.success(LauncherAccessibilityService.connected());
                     case "checkWriteSettingsPermission" -> result.success(Settings.System.canWrite(context));
-                    case "requestAccessibilityPermission" -> result.success(start(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+                    case "requestAccessibilityPermission" -> result.success(RemoteTvActions.openAccessibilitySettings(context));
                     case "requestOverlayPermission" -> result.success(start(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.getPackageName()))));
                     case "requestWriteSettingsPermission" -> result.success(start(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.getPackageName()))));
                     case "openSettings" -> result.success(RemoteTvActions.openSettings(context));

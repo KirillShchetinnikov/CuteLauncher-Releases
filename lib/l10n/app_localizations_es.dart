@@ -10,6 +10,19 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Desplazamiento suave en filas';
+
+  @override
+  String get rowScrollSpeed => 'Velocidad de desplazamiento en filas';
+
+  @override
+  String get smoothSectionScroll => 'Desplazamiento suave entre secciones';
+
+  @override
+  String get sectionScrollSpeed =>
+      'Velocidad de desplazamiento entre secciones';
+
+  @override
   String get replaceAppLayoutPending =>
       'La aplicación está instalada. Sus posiciones se restaurarán cuando se actualice la lista de aplicaciones.';
 
@@ -5879,7 +5892,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Velocidad media de recepción y envío en las interfaces de red del dispositivo. Es el tráfico actual, no una prueba de conexión. Las lecturas se pausan al ocultar el widget, en segundo plano o con la pantalla apagada. La primera lectura tras una pausa muestra —.';
+      'Velocidad media de recepción y envío en las interfaces de red del dispositivo. Es el tráfico actual, no una prueba de conexión. Las lecturas se pausan al ocultar el widget, en segundo plano o con la pantalla apagada. Al reanudar las mediciones, se mantiene la última lectura hasta que haya una nueva.';
 
   @override
   String networkSpeedUnit(String unit) {

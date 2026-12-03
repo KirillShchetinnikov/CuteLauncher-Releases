@@ -10,6 +10,18 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Плавное листание лент';
+
+  @override
+  String get rowScrollSpeed => 'Скорость листания лент';
+
+  @override
+  String get smoothSectionScroll => 'Плавная прокрутка между разделами';
+
+  @override
+  String get sectionScrollSpeed => 'Скорость прокрутки между разделами';
+
+  @override
   String get replaceAppLayoutPending =>
       'Приложение установлено. Лаунчер восстановит его места при следующем обновлении списка приложений.';
 
@@ -5814,7 +5826,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Средняя скорость приёма и передачи по сетевым интерфейсам устройства. Это текущий трафик, а не тест скорости соединения. Опрос приостанавливается при скрытии виджета, в фоне и при выключенном экране. Первое показание после паузы — «—».';
+      'Средняя скорость приёма и передачи по сетевым интерфейсам устройства. Это текущий трафик, а не тест скорости соединения. Опрос приостанавливается при скрытии виджета, в фоне и при выключенном экране. После паузы последнее показание остаётся на экране до следующего измерения.';
 
   @override
   String networkSpeedUnit(String unit) {

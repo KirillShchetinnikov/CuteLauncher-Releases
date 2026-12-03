@@ -131,7 +131,7 @@ void main() {
     final settings = SettingsService(await SharedPreferences.getInstance());
     final launcher = LauncherState();
     final weather = MockWeatherService();
-    when(weather.stale).thenReturn(false);
+    when(weather.hideHomeWeather).thenReturn(false);
     when(weather.configuration).thenReturn(const WeatherConfiguration());
     when(weather.weatherData)
         .thenReturn(const WeatherData(currentConditionCode: 501));

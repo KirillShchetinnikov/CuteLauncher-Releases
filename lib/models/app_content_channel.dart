@@ -25,6 +25,7 @@ class AppContentChannel {
     Map<dynamic, dynamic> map, {
     AppContentChannel? previous,
   }) {
+    final packageName = map['packageName'] as String;
     final old = {
       for (final program in previous?.programs ?? <WatchNextProgram>[])
         program.id: program,
@@ -35,7 +36,7 @@ class AppContentChannel {
         .map((value) {
           final next = WatchNextProgram.fromMap(
             value,
-            feedSubtitle: _feedSubtitle(value),
+            feedSubtitle: _feedSubtitle(value, packageName),
           );
           final existing = old[next.id];
           return existing != null && _sameProgram(existing, next)
@@ -45,9 +46,9 @@ class AppContentChannel {
         .toList();
     final next = AppContentChannel._(
       map['id'] as int,
-      map['packageName'] as String,
+      packageName,
       map['name'] as String,
-      map['appName'] as String? ?? map['packageName'] as String,
+      map['appName'] as String? ?? packageName,
       map['hidden'] == true,
       List.unmodifiable(programs),
     );
@@ -67,28 +68,40 @@ class AppContentChannel {
   static final _ratingNumber = RegExp(r'^\d+(?:[.,]\d+)?$');
   static final _genreCode = RegExp(r'^[A-Z]+(?:_[A-Z]+)*$');
 
-  static String? _feedSubtitle(Map<dynamic, dynamic> map) {
+  static FeedSubtitle? _feedSubtitle(
+    Map<dynamic, dynamic> map,
+    String packageName,
+  ) {
     final date = (map['releaseDate'] as String?)?.trim() ?? '';
-    final year = _releaseYear.firstMatch(date)?.group(1);
-    final rating = (map['reviewRating'] as String?)?.trim() ?? '';
-    // TvContract review rating styles: stars (0), vote counts (1), percent (2).
-    final ratingLabel = _ratingNumber.hasMatch(rating)
-        ? switch (map['reviewRatingStyle']) {
-            null || 0 => '★ $rating',
-            2 => '$rating%',
-            _ => null,
-          }
+    final releaseYear = _releaseYear.firstMatch(date)?.group(1);
+    final year = releaseYear == '0000' ? null : releaseYear;
+    final rawRating = (map['reviewRating'] as String?)?.trim() ?? '';
+    final rating = _ratingNumber.hasMatch(rawRating)
+        ? double.tryParse(rawRating.replaceAll(',', '.'))
+        : null;
+    final ratingStyle = map['reviewRatingStyle'];
+    // NUM publishes half of its ten-point rating without a TvContract style.
+    final usesStars =
+        ratingStyle == 0 ||
+        (ratingStyle == null && packageName == 'ru.yourok.num');
+    final ratingOutOfTen = usesStars && rating != null && rating <= 5
+        ? rating * 2
         : null;
     final genre = (map['genre'] as String?)?.trim() ?? '';
     final genreLabel = _genreCode.hasMatch(genre)
         ? genre[0] + genre.substring(1).toLowerCase().replaceAll('_', ' ')
         : genre;
     final filmDetails = [
-      if (year != null && year != '0000') year,
-      ?ratingLabel,
+      if (ratingStyle == 2 && rating != null && rating <= 100) '$rawRating%',
       if (genreLabel.isNotEmpty) genreLabel,
     ];
-    if (filmDetails.isNotEmpty) return filmDetails.join(' · ');
+    if (year != null || ratingOutOfTen != null || filmDetails.isNotEmpty) {
+      return (
+        year: year,
+        ratingOutOfTen: ratingOutOfTen,
+        details: filmDetails.isEmpty ? null : filmDetails.join(' · '),
+      );
+    }
 
     final seconds = ((map['duration'] as int?) ?? 0) ~/ 1000;
     final author = (map['author'] as String?)?.trim() ?? '';
@@ -101,7 +114,9 @@ class AppContentChannel {
           secondary.toLowerCase() != title.toLowerCase())
         secondary,
     ];
-    return videoDetails.isEmpty ? null : videoDetails.join(' · ');
+    return videoDetails.isEmpty
+        ? null
+        : (year: null, ratingOutOfTen: null, details: videoDetails.join(' · '));
   }
 
   static String _videoTime(int seconds) {

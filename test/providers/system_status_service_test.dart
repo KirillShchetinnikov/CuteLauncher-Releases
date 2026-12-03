@@ -233,6 +233,40 @@ void main() {
     },
   );
   check(
+    'resume keeps CPU until the next sample without adding a stale graph point',
+    (tester) async {
+      final owner = Object();
+      snapshot.remove('cpuPercent');
+      service.setVisible(owner, true);
+      await tester.pump();
+      expect(service.state.cpu, isNull);
+
+      snapshot['cpuPercent'] = 20;
+      await tester.pump(const Duration(seconds: 5));
+      expect(service.state.cpu, 20);
+
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
+      now = now.add(const Duration(minutes: 2));
+      snapshot.remove('cpuPercent');
+      snapshot['uptimeMinutes'] = 92;
+      service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(resets.last, isTrue);
+      expect(service.state.cpu, 20);
+      expect(service.state.uptimeMinutes, 92);
+      expect(service.history.last.cpu, isNull);
+
+      snapshot['cpuPercent'] = 80;
+      await tester.pump(const Duration(seconds: 5));
+      expect(service.state.cpu, 80);
+      expect(service.history.last.cpu, 80);
+
+      snapshot.remove('cpuPercent');
+      await tester.pump(const Duration(seconds: 5));
+      expect(service.state.cpu, isNull);
+    },
+  );
+  check(
     'averages, peaks and one-hour limit use observation time; gaps stay empty',
     (tester) async {
       service.setVisible(Object(), true);

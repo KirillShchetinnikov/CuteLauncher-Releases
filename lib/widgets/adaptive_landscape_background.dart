@@ -134,9 +134,9 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
     final condition =
         demo?.weather ??
         settings.screenshotScene?.weather ??
-        (source?.stale == true
-            ? LandscapeWeather.clear
-            : landscapeWeather(source?.weatherData));
+        landscapeWeather(
+          source?.hideHomeWeather == true ? null : source?.weatherData,
+        );
     final precipitation =
         condition == LandscapeWeather.rain ||
         condition == LandscapeWeather.snow;
@@ -290,17 +290,15 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
             solarDays: solarDays,
           )
         : null;
-    final condition =
-        demo?.weather ??
-        settings.screenshotScene?.weather ??
-        (weather?.stale == true
-            ? LandscapeWeather.clear
-            : landscapeWeather(weather?.weatherData));
     final live =
         demo == null &&
         settings.screenshotScene == null &&
-        weather?.stale != true;
+        weather?.hideHomeWeather != true;
     final data = live ? weather?.weatherData : null;
+    final condition =
+        demo?.weather ??
+        settings.screenshotScene?.weather ??
+        landscapeWeather(data);
     final sample = demo?.sample;
     final detail = (
       code: sample?.code ?? data?.currentConditionCode,

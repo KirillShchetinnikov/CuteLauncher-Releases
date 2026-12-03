@@ -10,6 +10,18 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get smoothRowScroll => '行内を滑らかにスクロール';
+
+  @override
+  String get rowScrollSpeed => '行内のスクロール速度';
+
+  @override
+  String get smoothSectionScroll => 'セクション間を滑らかにスクロール';
+
+  @override
+  String get sectionScrollSpeed => 'セクション間のスクロール速度';
+
+  @override
   String get replaceAppLayoutPending =>
       'アプリをインストールしました。次回アプリ一覧を更新すると、各セクションの位置が復元されます。';
 
@@ -5623,7 +5635,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      '端末のネットワークインターフェース全体の平均受信・送信速度です。現在の通信量であり、接続速度テストではありません。ウィジェット非表示時、バックグラウンド時、画面消灯時は測定を停止します。再開後の最初の値は — です。';
+      '端末のネットワークインターフェース全体の平均受信・送信速度です。現在の通信量であり、接続速度テストではありません。ウィジェット非表示時、バックグラウンド時、画面消灯時は測定を停止します。測定を再開すると、新しい値が得られるまで直前の値が表示されます。';
 
   @override
   String networkSpeedUnit(String unit) {

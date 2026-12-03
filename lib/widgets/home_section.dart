@@ -222,7 +222,7 @@ class _HomeSectionState extends State<HomeSection> {
               math.min<int>(_preferredColumn!, layout.lengths[nextRow] - 1)
         : layout.neighbor(index, _logicalDirection(direction));
     if (target != null) {
-      _select(_apps[target].packageName, preserveColumn: vertical);
+      _select(_apps[target].packageName, preserveColumn: vertical, byArrow: !vertical);
     } else if (direction == AxisDirection.up ||
         direction == AxisDirection.down) {
       final box = _bounds.currentContext?.findRenderObject() as RenderBox?;
@@ -261,7 +261,7 @@ class _HomeSectionState extends State<HomeSection> {
     return _select(_apps[l.start(row) + col].packageName);
   }
 
-  Future<bool> _select(String package, {bool preserveColumn = false}) async {
+  Future<bool> _select(String package, {bool preserveColumn = false, bool byArrow = false}) async {
     if (!mounted || ModalRoute.isCurrentOf(context) == false) return false;
     if (!preserveColumn) _preferredColumn = null;
     if (_apps.isEmpty && package == HomeSection.emptyTileKey) {
@@ -279,15 +279,11 @@ class _HomeSectionState extends State<HomeSection> {
     if (materializing) setState(() {});
     final (r, c) = l.cell(index);
     if (_scroll.hasClients) {
-      final start = l.mode == 'grid' ? r * l.stepY : c * l.stepX;
-      final extent = l.mode == 'grid' ? l.height + l.labelHeight : l.width;
-      final end = start + extent;
-      var offset = _scroll.offset;
-      if (start < offset) offset = start;
-      if (end > offset + _scroll.position.viewportDimension) {
-        offset = end - _scroll.position.viewportDimension;
-      }
-      _scroll.jumpTo(offset.clamp(0, _scroll.position.maxScrollExtent));
+      final grid = l.mode == 'grid';
+      revealHomeCard(context, _scroll.position,
+          start: grid ? r * l.stepY : c * l.stepX,
+          width: grid ? l.height + l.labelHeight : l.width,
+          step: grid ? l.stepY : l.stepX, animate: byArrow && !grid);
     }
     // Mounted destinations can receive focus in this event's microtask. Waiting
     // for layout here adds a blank frame before the post-frame scroll reveal.

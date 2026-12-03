@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -21,6 +23,76 @@ import 'package:flauncher/weather_sources.dart';
 import '../mocks.mocks.dart';
 
 void main() {
+  testWidgets('recent clouds stay visible on Home until refresh fails', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    await settings.setLandscape(
+      const LandscapeConfiguration(timeOfDay: false, seasons: false),
+    );
+    var now = DateTime.utc(2026, 12, 3, 10);
+    String cloudyObservation() => jsonEncode({
+      'receivedAt': now.millisecondsSinceEpoch,
+      'currentConditionCode': 804,
+    });
+    final channel = MockFLauncherChannel();
+    final initial = cloudyObservation();
+    when(channel.isBreezyWeatherInstalled()).thenAnswer((_) async => true);
+    when(channel.getLatestWeatherData()).thenAnswer((_) async => initial);
+    when(channel.addWeatherChangedListener(any)).thenAnswer(
+      (_) => const Stream<dynamic>.empty().listen((_) {}),
+    );
+    final service = WeatherService(channel, clock: () => now);
+    addTearDown(service.dispose);
+
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: service),
+        ChangeNotifierProvider.value(value: settings),
+      ],
+      child: const MaterialApp(
+        home: LandscapeWallpaper(
+          gradient: LinearGradient(colors: [Colors.black, Colors.white]),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(service.initialized, isTrue);
+    LandscapeWeather sceneWeather() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((widget) => widget.painter)
+        .whereType<LandscapeEffectsPainter>()
+        .single
+        .weather;
+    expect(sceneWeather(), LandscapeWeather.cloudy);
+
+    service.didChangeAppLifecycleState(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = now.add(const Duration(hours: 2));
+    final response = Completer<String?>();
+    when(channel.getLatestWeatherData()).thenAnswer((_) => response.future);
+    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(service.stale, isTrue);
+    expect(service.hideHomeWeather, isFalse);
+    expect(sceneWeather(), LandscapeWeather.cloudy);
+
+    response.complete(null);
+    await tester.pump();
+    await tester.pump();
+    expect(service.hideHomeWeather, isTrue);
+    expect(sceneWeather(), LandscapeWeather.clear);
+
+    when(channel.getLatestWeatherData()).thenAnswer((_) async => cloudyObservation());
+    await service.refresh();
+    await tester.pump();
+    expect(service.hideHomeWeather, isFalse);
+    expect(sceneWeather(), LandscapeWeather.cloudy);
+    await tester.pumpWidget(const SizedBox.shrink());
+    service.didChangeAppLifecycleState(AppLifecycleState.paused);
+  });
+
   testWidgets('photo decode size follows memory saving at the physical display size', (tester) async {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 2;
@@ -50,7 +122,7 @@ void main() {
     await settings.setLandscape(const LandscapeConfiguration(timeOfDay: false, motion: false));
     final weather = MockWeatherService();
     when(weather.configuration).thenReturn(const WeatherConfiguration());
-    when(weather.stale).thenReturn(false);
+    when(weather.hideHomeWeather).thenReturn(false);
     final appearance = AppearanceService(await SharedPreferences.getInstance());
     addTearDown(appearance.dispose);
     for (final above in [false, true]) {
@@ -110,7 +182,7 @@ void main() {
   });
 
   testWidgets(
-    'static fog uses the combined cache; stale fog and rain separate',
+    'visible fog uses the combined cache; hidden fog and rain separate',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService(await SharedPreferences.getInstance());
@@ -122,7 +194,7 @@ void main() {
         (741, true, true),
         (500, false, true),
       ]) {
-        when(weather.stale).thenReturn(sample.$2);
+        when(weather.hideHomeWeather).thenReturn(sample.$2);
         when(weather.weatherData)
             .thenReturn(WeatherData(currentConditionCode: sample.$1));
         await tester.pumpWidget(
@@ -170,7 +242,7 @@ void main() {
       );
       final weather = MockWeatherService();
       when(weather.configuration).thenReturn(const WeatherConfiguration());
-      when(weather.stale).thenReturn(false);
+      when(weather.hideHomeWeather).thenReturn(false);
       when(weather.weatherData)
           .thenReturn(const WeatherData(currentConditionCode: 500));
       for (final saturation in [.8, 1.2]) {

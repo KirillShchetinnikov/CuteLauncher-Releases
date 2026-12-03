@@ -1332,8 +1332,11 @@ void main() {
     await channel.events.close();
   });
 
-  for (final locale in [const Locale('en'), const Locale('ar')]) {
-    testWidgets('feed arrows keep the focused card visible on every repeat ${locale.languageCode}', (tester) async {
+  for (final (locale, watchNext) in [
+    for (final locale in [const Locale('en'), const Locale('ar')])
+      for (final watchNext in [false, true]) (locale, watchNext),
+  ]) {
+    testWidgets('feed arrows keep the focused card visible on every repeat ${locale.languageCode} watchNext=$watchNext', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final appearance = AppearanceService(prefs);
@@ -1352,16 +1355,31 @@ void main() {
       await tester.runAsync(feeds.refresh);
       final apps = mkAppService();
       when(apps.applications).thenReturn([]);
-      when(apps.launcherSections).thenReturn([appChannelsGroup()]);
+      when(apps.launcherSections).thenReturn(watchNext ? [] : [appChannelsGroup()]);
       final homeSettings = mkSettingsService();
       when(homeSettings.selectedAppChannels).thenReturn(settings.selectedAppChannels);
+      final watch = mkWatchNextService();
+      final programs = feeds.channels.first.programs;
+      if (watchNext) {
+        when(homeSettings.showContinueWatching).thenReturn(true);
+        when(homeSettings.hiddenWatchNextProgramIds).thenReturn([]);
+        when(homeSettings.hiddenWatchNextPackages).thenReturn([]);
+        when(homeSettings.continueWatchingShowProgress).thenReturn(false);
+        when(homeSettings.continueWatchingShowDescription).thenReturn(false);
+        when(homeSettings.continueWatchingMaxItems).thenReturn(15);
+        when(watch.hasPermission).thenReturn(true);
+        when(watch.programs).thenReturn(programs);
+        for (final program in programs) {
+          when(watch.launch(program)).thenAnswer((_) async => true);
+        }
+      }
       await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps,
-          homeSettings, feeds: feeds, appearance: appearance, locale: locale,
+          homeSettings, feeds: feeds, watchNext: watch, appearance: appearance, locale: locale,
           pixelRatio: 2);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
 
-      final row = find.byType(AppContentRow);
+      final row = find.byType(ContentPreviewRow);
       final scroll = tester.state<ScrollableState>(find.descendant(
         of: row,
         matching: find.byType(Scrollable),
@@ -1374,6 +1392,7 @@ void main() {
         of: row, matching: find.byType(Scrollable),
       ));
       var index = 0;
+      var sampledMotion = false;
       for (final key in [forward, backward]) {
         final step = key == forward ? 1 : -1;
         var edgeSteps = 0;
@@ -1393,6 +1412,19 @@ void main() {
           ));
           expect(card.left, greaterThanOrEqualTo(viewport.left - .01));
           expect(card.right, lessThanOrEqualTo(viewport.right + .01));
+          if (!sampledMotion && scroll.isScrollingNotifier.value) {
+            final start = scroll.pixels;
+            await tester.pump(const Duration(milliseconds: 64));
+            expect(scroll.pixels, greaterThan(start));
+            expect(scroll.isScrollingNotifier.value, isTrue);
+            await tester.sendKeyEvent(LogicalKeyboardKey.select);
+            if (watchNext) {
+              verify(watch.launch(programs[index])).called(1);
+            } else {
+              expect(channel.launches.last, ('video://watch/1/$index', 'video.app'));
+            }
+            sampledMotion = true;
+          }
           if ((scroll.pixels - before).abs() > .5) {
             edgeSteps++;
             if (key == LogicalKeyboardKey.arrowRight) {
@@ -1405,10 +1437,13 @@ void main() {
         expect(edgeSteps, greaterThan(1));
         await tester.sendKeyUpEvent(key);
       }
+      expect(sampledMotion, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
+  }
 
+  for (final locale in [const Locale('en'), const Locale('ar')]) {
     testWidgets('feed glow fits after horizontal scrolling ${locale.languageCode}', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -3497,6 +3532,55 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final (smooth, rtl) in [(true, false), (true, true), (false, false)]) {
+    testWidgets('ordinary app row keeps focus during scrolling smooth=$smooth rtl=$rtl', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final appearance = AppearanceService(await SharedPreferences.getInstance());
+      addTearDown(appearance.dispose);
+      await appearance.set('smoothRowScroll', smooth);
+      await appearance.set('rowScrollSpeed', .5);
+      final apps = mkAppService();
+      final category = fakeCategory(type: CategoryType.row)..applications.addAll(
+          List.generate(12, (i) => fakeApp(packageName: 'scroll.$i')));
+      when(apps.launcherSections).thenReturn([category]);
+      await appearance.setCategory(category.id, 'columns', 3);
+      await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps,
+          mkSettingsService(), appearance: appearance, pixelRatio: 2,
+          locale: Locale(rtl ? 'ar' : 'en'));
+      final row = find.descendant(of: find.byType(HomeSection), matching: find.byType(Scrollable));
+      final position = tester.state<ScrollableState>(row).position;
+      final viewport = tester.getRect(row);
+      final forward = rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
+      final backward = rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
+      final keys = [...List.filled(9, forward), ...List.filled(7, backward)];
+      var index = 0;
+      var sampledMotion = false;
+      for (final key in keys) {
+        index += key == forward ? 1 : -1;
+        await tester.sendKeyEvent(key);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(isAppCardFocused(tester, 'scroll.$index'), isTrue);
+        final card = tester.getRect(find.byKey(ValueKey('scroll.$index')));
+        expect(card.left, greaterThanOrEqualTo(viewport.left - .01));
+        expect(card.right, lessThanOrEqualTo(viewport.right + .01));
+        if (!smooth) expect(position.isScrollingNotifier.value, isFalse);
+        if (!sampledMotion && position.isScrollingNotifier.value) {
+          final before = position.pixels;
+          await tester.pump(const Duration(milliseconds: 64));
+          expect(position.pixels, greaterThan(before));
+          expect(position.isScrollingNotifier.value, isTrue);
+          await tester.sendKeyEvent(LogicalKeyboardKey.select);
+          await tester.pump(const Duration(milliseconds: 150));
+          verify(apps.launchApp(category.applications[index])).called(1);
+          sampledMotion = true;
+        }
+      }
+      expect(sampledMotion, smooth);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('rapid arrows, relayout and removal preserve a single meaningful selection', (tester) async {
     SharedPreferences.setMockInitialValues({});

@@ -1,4 +1,8 @@
 {
+  "smoothRowScroll": "Satır içinde yumuşak kaydırma",
+  "rowScrollSpeed": "Satır içi kaydırma hızı",
+  "smoothSectionScroll": "Bölümler arasında yumuşak kaydırma",
+  "sectionScrollSpeed": "Bölümler arası kaydırma hızı",
   "replaceAppLayoutPending": "Uygulama yüklendi. Uygulama listesi yeniden güncellendiğinde bölümlerdeki konumları geri yüklenecek.",
   "replaceApp": "APK ile değiştir",
   "replaceInSection": "Bölümde değiştir",
@@ -1957,7 +1961,7 @@
   "networkSpeedTitle": "Ağ hızı",
   "networkSpeedSettings": "Ağ hızı ayarları",
   "networkSpeedInterval": "Güncelleme aralığı",
-  "networkSpeedHelp": "Cihazın ağ arayüzlerindeki ortalama alma ve gönderme hızları. Bu, bağlantı hız testi değil, mevcut trafiktir. Widget gizlendiğinde, arka planda veya ekran kapalıyken ölçümler duraklar. Duraklama sonrası ilk ölçüm — olarak gösterilir.",
+  "networkSpeedHelp": "Cihazın ağ arayüzlerindeki ortalama alma ve gönderme hızları. Bu, bağlantı hız testi değil, mevcut trafiktir. Widget gizlendiğinde, arka planda veya ekran kapalıyken ölçümler duraklar. Ölçümler yeniden başladığında, yeni bir değer alınana kadar son değer gösterilir.",
   "networkSpeedUnit": "{unit}/sn",
   "customDateFormat": "Özel biçim",
   "customDateFormatError": "Yardımdaki tarih simgelerini kullanın. Metni tek tırnak içine alın ve tırnakları kapatın.",

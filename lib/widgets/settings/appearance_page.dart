@@ -16,6 +16,7 @@ import 'settings_section.dart';
 import '../../theme/launcher_style.dart';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 
@@ -471,6 +472,22 @@ class _AppearancePageState extends State<AppearancePage> {
                     title: Text(l.animateTileReordering),
                   ),
                 ),
+                if (categoryId == null) ...[
+                  RoundedSwitchListTile(
+                    value: appearance.smoothRowScroll,
+                    onChanged: (v) => _set(service, 'smoothRowScroll', v),
+                    title: Text(l.smoothRowScroll),
+                  ),
+                  _scrollSpeed(l.rowScrollSpeed, 'rowScrollSpeed',
+                      appearance.rowScrollSpeed, appearance.smoothRowScroll, service),
+                  RoundedSwitchListTile(
+                    value: appearance.smoothSectionScroll,
+                    onChanged: (v) => _set(service, 'smoothSectionScroll', v),
+                    title: Text(l.smoothSectionScroll),
+                  ),
+                  _scrollSpeed(l.sectionScrollSpeed, 'sectionScrollSpeed',
+                      appearance.sectionScrollSpeed, appearance.smoothSectionScroll, service),
+                ],
               ],
             ),
           ],
@@ -620,6 +637,10 @@ class _AppearancePageState extends State<AppearancePage> {
                       'focusPulse',
                       'focusTransition',
                       'animateReordering',
+                      'smoothRowScroll',
+                      'smoothSectionScroll',
+                      'rowScrollSpeed',
+                      'sectionScrollSpeed',
                     ]
                   : section == 'panel'
                   ? [
@@ -677,6 +698,17 @@ class _AppearancePageState extends State<AppearancePage> {
           title == AppLocalizations.of(context)!.generalSettings
       ? children
       : [SettingsSection(title: title, children: children)];
+
+  Widget _scrollSpeed(String title, String field, double value, bool enabled,
+      AppearanceService service) {
+    final numbers = NumberFormat.decimalPattern(Localizations.localeOf(context).toString());
+    return SettingsValueStepper(
+      title: title, value: value, options: TileAppearance.scrollSpeeds,
+      label: (speed) => '×${numbers.format(speed)}',
+      enabled: enabled, applyOnKeyUp: true,
+      onChanged: (speed) => _set(service, field, speed),
+    );
+  }
 
   Widget _choice(
     BuildContext context,

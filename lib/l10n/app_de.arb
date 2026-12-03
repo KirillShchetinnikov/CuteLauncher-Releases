@@ -1,4 +1,8 @@
 {
+  "smoothRowScroll": "Sanftes Scrollen in Reihen",
+  "rowScrollSpeed": "Scrollgeschwindigkeit in Reihen",
+  "smoothSectionScroll": "Sanftes Scrollen zwischen Bereichen",
+  "sectionScrollSpeed": "Scrollgeschwindigkeit zwischen Bereichen",
   "replaceAppLayoutPending": "Die App ist installiert. Ihre Positionen werden beim nächsten Aktualisieren der App-Liste wiederhergestellt.",
   "replaceApp": "Aus APK ersetzen",
   "replaceInSection": "Im Bereich ersetzen",
@@ -1957,7 +1961,7 @@
   "networkSpeedTitle": "Netzwerkgeschwindigkeit",
   "networkSpeedSettings": "Einstellungen zur Netzwerkgeschwindigkeit",
   "networkSpeedInterval": "Aktualisierungsintervall",
-  "networkSpeedHelp": "Mittlere Empfangs- und Senderate über die Netzwerkschnittstellen des Geräts. Dies ist der aktuelle Datenverkehr, kein Verbindungsgeschwindigkeitstest. Bei ausgeblendetem Widget, im Hintergrund oder ausgeschaltetem Bildschirm pausiert die Abfrage. Der erste Wert nach einer Pause ist —.",
+  "networkSpeedHelp": "Mittlere Empfangs- und Senderate über die Netzwerkschnittstellen des Geräts. Dies ist der aktuelle Datenverkehr, kein Verbindungsgeschwindigkeitstest. Bei ausgeblendetem Widget, im Hintergrund oder ausgeschaltetem Bildschirm pausiert die Abfrage. Nach einer Pause bleibt der letzte Wert sichtbar, bis ein neuer vorliegt.",
   "networkSpeedUnit": "{unit}/s",
   "customDateFormat": "Eigenes Format",
   "customDateFormatError": "Verwenden Sie Datumssymbole aus der Hilfe. Text in einfache Anführungszeichen setzen und diese schließen.",

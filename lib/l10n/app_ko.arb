@@ -1,4 +1,8 @@
 {
+  "smoothRowScroll": "행 내부 부드러운 스크롤",
+  "rowScrollSpeed": "행 스크롤 속도",
+  "smoothSectionScroll": "섹션 간 부드러운 스크롤",
+  "sectionScrollSpeed": "섹션 간 스크롤 속도",
   "replaceAppLayoutPending": "앱이 설치되었습니다. 다음에 앱 목록을 새로 고칠 때 각 섹션에서의 위치가 복원됩니다.",
   "replaceApp": "APK로 교체",
   "replaceInSection": "섹션에서 교체",
@@ -1957,7 +1961,7 @@
   "networkSpeedTitle": "네트워크 속도",
   "networkSpeedSettings": "네트워크 속도 설정",
   "networkSpeedInterval": "업데이트 간격",
-  "networkSpeedHelp": "기기 네트워크 인터페이스의 평균 수신 및 송신 속도입니다. 연결 속도 테스트가 아닌 현재 트래픽입니다. 위젯이 숨겨지거나 백그라운드에 있거나 화면이 꺼지면 측정이 중지됩니다. 재개 후 첫 측정값은 —로 표시됩니다.",
+  "networkSpeedHelp": "기기 네트워크 인터페이스의 평균 수신 및 송신 속도입니다. 연결 속도 테스트가 아닌 현재 트래픽입니다. 위젯이 숨겨지거나 백그라운드에 있거나 화면이 꺼지면 측정이 중지됩니다. 측정을 재개하면 새 값이 나올 때까지 마지막 측정값이 표시됩니다.",
   "networkSpeedUnit": "{unit}/초",
   "customDateFormat": "사용자 지정 형식",
   "customDateFormatError": "도움말의 날짜 기호를 사용하세요. 텍스트는 작은따옴표로 묶고 따옴표를 닫으세요.",

@@ -10,6 +10,18 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Satır içinde yumuşak kaydırma';
+
+  @override
+  String get rowScrollSpeed => 'Satır içi kaydırma hızı';
+
+  @override
+  String get smoothSectionScroll => 'Bölümler arasında yumuşak kaydırma';
+
+  @override
+  String get sectionScrollSpeed => 'Bölümler arası kaydırma hızı';
+
+  @override
   String get replaceAppLayoutPending =>
       'Uygulama yüklendi. Uygulama listesi yeniden güncellendiğinde bölümlerdeki konumları geri yüklenecek.';
 
@@ -5790,7 +5802,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Cihazın ağ arayüzlerindeki ortalama alma ve gönderme hızları. Bu, bağlantı hız testi değil, mevcut trafiktir. Widget gizlendiğinde, arka planda veya ekran kapalıyken ölçümler duraklar. Duraklama sonrası ilk ölçüm — olarak gösterilir.';
+      'Cihazın ağ arayüzlerindeki ortalama alma ve gönderme hızları. Bu, bağlantı hız testi değil, mevcut trafiktir. Widget gizlendiğinde, arka planda veya ekran kapalıyken ölçümler duraklar. Ölçümler yeniden başladığında, yeni bir değer alınana kadar son değer gösterilir.';
 
   @override
   String networkSpeedUnit(String unit) {

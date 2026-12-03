@@ -41,8 +41,8 @@ class SystemHistoryMinute {
   SystemHistoryMinute(this.minute, this.segment);
   double? get cpu => _cpuCount == 0 ? null : _cpuSum / _cpuCount;
   double? get ram => _ramCount == 0 ? null : _ramSum / _ramCount;
-  void add(SystemStatus state) {
-    final cpu = state.cpu?.toDouble(), ram = ramPercent(state);
+  void add({required int? cpuPercent, required double? ram}) {
+    final cpu = cpuPercent?.toDouble();
     if (cpu != null) {
       _cpuSum += cpu;
       _cpuCount++;
@@ -201,8 +201,9 @@ class SystemStatusService extends ChangeNotifier with WidgetsBindingObserver {
 
       final total = integer('ramTotalBytes', min: 1),
           disk = integer('storageTotalBytes', min: 1);
+      final cpu = integer('cpuPercent', max: 100);
       final next = (
-        cpu: integer('cpuPercent', max: 100),
+        cpu: resetCpu ? cpu ?? state.cpu : cpu,
         ramTotal: total,
         ramAvailable: total == null
             ? null
@@ -227,7 +228,7 @@ class SystemStatusService extends ChangeNotifier with WidgetsBindingObserver {
       if (newMinute) _history.add(SystemHistoryMinute(minute, generation));
       final point = _history.last;
       final before = (point.cpu, point.ram, point.cpuPeak, point.ramPeak);
-      point.add(next);
+      point.add(cpuPercent: cpu, ram: ramPercent(next));
       final changed =
           !_initialized ||
           state != next ||

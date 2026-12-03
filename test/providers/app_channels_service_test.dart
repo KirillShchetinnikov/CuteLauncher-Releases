@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/providers/app_channels_service.dart';
 import 'package:flauncher/providers/foreground_work.dart';
@@ -64,7 +65,8 @@ void main() {
     final rows = [for (final row in programs) Map<String, dynamic>.from(row)];
     rows[0].addAll({
       'releaseDate': '2025-03-01',
-      'reviewRating': '7.8',
+      'reviewRating': '3.9',
+      'reviewRatingStyle': 0,
       'genre': 'SCI_FI',
       'duration': 7200000,
     });
@@ -83,21 +85,65 @@ void main() {
     channel.data = [{...source, 'programs': rows}];
     final service = AppChannelsService(channel, settings);
     addTearDown(service.dispose);
+    final ratingFormat = NumberFormat('0.0', 'en');
     await service.refresh();
     final previous = service.channels.single;
-    expect(previous.programs.map((program) => program.feedSubtitle), [
-      '2025 · ★ 7.8 · Sci fi',
-      '12:34 · Channel name',
-      '1:01:41 · Creator',
-      null,
-      '95%',
-    ]);
+    expect(
+      previous.programs.map(
+        (program) => program.formatFeedSubtitle(ratingFormat),
+      ),
+      ['2025 · 7.8/10 · Sci fi', '12:34 · Channel name', '1:01:41 · Creator', null, '95%'],
+    );
 
-    rows[0]['reviewRating'] = '8.2';
+    rows[0]['reviewRating'] = '4.1';
     await service.refresh();
     final updated = service.channels.single;
-    expect(updated.programs.first.feedSubtitle, '2025 · ★ 8.2 · Sci fi');
+    expect(
+      updated.programs.first.formatFeedSubtitle(ratingFormat),
+      '2025 · 8.2/10 · Sci fi',
+    );
     expect(updated.programs[1], same(previous.programs[1]));
+  });
+
+  test('uses the declared rating scale and recognizes NUM without a style', () async {
+    final cases = <({String owner, String rating, int? style, String? label})>[
+      (owner: 'ru.yourok.num', rating: '3.5', style: null, label: '7,0/10'),
+      (owner: 'ru.yourok.num', rating: '3.625', style: null, label: '7,3/10'),
+      (owner: 'ru.yourok.num', rating: '95', style: 2, label: '95%'),
+      (owner: 'video.app', rating: '5', style: 0, label: '10,0/10'),
+      (owner: 'video.app', rating: '4,1', style: 0, label: '8,2/10'),
+      (owner: 'video.app', rating: '3.5', style: null, label: null),
+      (owner: 'video.app', rating: '7.8', style: null, label: null),
+      (owner: 'video.app', rating: '7.8', style: 0, label: null),
+      (owner: 'video.app', rating: '95', style: 1, label: null),
+      (owner: 'video.app', rating: '105', style: 2, label: null),
+      (owner: 'video.app', rating: 'unknown', style: 0, label: null),
+    ];
+    channel.data = [
+      for (final (index, item) in cases.indexed)
+        {
+          ...feed(index + 1, count: 1),
+          'packageName': item.owner,
+          'programs': [
+            {
+              'id': index + 1,
+              'title': 'Movie',
+              'reviewRating': item.rating,
+              if (item.style != null) 'reviewRatingStyle': item.style,
+            },
+          ],
+        },
+    ];
+    final service = AppChannelsService(channel, settings);
+    addTearDown(service.dispose);
+    await service.refresh();
+    final ratingFormat = NumberFormat('0.0', 'ru');
+    expect(
+      service.channels.map(
+        (channel) => channel.programs.single.formatFeedSubtitle(ratingFormat),
+      ),
+      cases.map((item) => item.label),
+    );
   });
 
   test('opt-in, independent feeds, persistence and device-local IDs', () async {

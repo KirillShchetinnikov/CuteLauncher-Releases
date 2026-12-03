@@ -10,6 +10,18 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get smoothRowScroll => '行内平滑滚动';
+
+  @override
+  String get rowScrollSpeed => '行内滚动速度';
+
+  @override
+  String get smoothSectionScroll => '分区间平滑滚动';
+
+  @override
+  String get sectionScrollSpeed => '分区间滚动速度';
+
+  @override
   String get replaceAppLayoutPending => '应用已安装。下次刷新应用列表时将恢复它在各分区中的位置。';
 
   @override
@@ -5529,7 +5541,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      '设备各网络接口的平均接收和发送速率。这是当前流量，并非连接速度测试。隐藏组件、进入后台或关闭屏幕时暂停采样。暂停后的首次读数显示为 —。';
+      '设备各网络接口的平均接收和发送速率。这是当前流量，并非连接速度测试。隐藏组件、进入后台或关闭屏幕时暂停采样。恢复采样后，上一读数会一直显示到获得新读数为止。';
 
   @override
   String networkSpeedUnit(String unit) {

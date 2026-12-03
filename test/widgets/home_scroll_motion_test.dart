@@ -1,8 +1,66 @@
 import 'package:flauncher/widgets/home_scroll_motion.dart';
+import 'package:flauncher/providers/appearance_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  for (final axis in Axis.values) {
+    testWidgets('scroll speed and switch apply independently to $axis', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final appearance = AppearanceService(
+        await SharedPreferences.getInstance(),
+      );
+      final scroll = ScrollController();
+      addTearDown(appearance.dispose);
+      addTearDown(scroll.dispose);
+      late BuildContext context;
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: appearance,
+          child: MaterialApp(
+            home: Builder(
+              builder: (value) {
+                context = value;
+                return SingleChildScrollView(
+                  controller: scroll,
+                  scrollDirection: axis,
+                  child: const SizedBox(width: 3000, height: 3000),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      final horizontal = axis == Axis.horizontal;
+      final toggle = horizontal ? 'smoothRowScroll' : 'smoothSectionScroll';
+      await appearance.set(
+        horizontal ? 'smoothSectionScroll' : 'smoothRowScroll',
+        false,
+      );
+      for (final speed in [.5, 1, 1.5, 2]) {
+        await appearance.set(
+          horizontal ? 'rowScrollSpeed' : 'sectionScrollSpeed',
+          speed,
+        );
+        scroll.jumpTo(0);
+        revealHomeOffset(context, scroll.position, 400);
+        await tester.pump();
+        final half = Duration(microseconds: (100000 / speed).round());
+        await tester.pump(half);
+        expect(scroll.offset, closeTo(200, 1));
+        await tester.pump(half + const Duration(milliseconds: 1));
+        expect(scroll.offset, closeTo(400, .01));
+      }
+      await appearance.set(toggle, false);
+      revealHomeOffset(context, scroll.position, 600);
+      expect(scroll.offset, 600);
+      expect(scroll.position.isScrollingNotifier.value, isFalse);
+    });
+  }
   for (final disabled in [false, true]) {
     testWidgets('home reveal respects reduced motion: $disabled', (
       tester,

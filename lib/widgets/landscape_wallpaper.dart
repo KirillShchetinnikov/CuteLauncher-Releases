@@ -62,7 +62,7 @@ class LandscapeWallpaper extends StatelessWidget {
     );
     final fog =
         settings.landscape.fog &&
-        weather?.stale != true &&
+        weather?.hideHomeWeather != true &&
         landscapeWeather(weather?.weatherData) == LandscapeWeather.fog;
     // Keep the terrain texture within the existing 16 MiB cache budget.
     return ValueListenableBuilder<LandscapeDemoFrame?>(

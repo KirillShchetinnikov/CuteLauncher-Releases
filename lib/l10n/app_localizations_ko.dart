@@ -10,6 +10,18 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get smoothRowScroll => '행 내부 부드러운 스크롤';
+
+  @override
+  String get rowScrollSpeed => '행 스크롤 속도';
+
+  @override
+  String get smoothSectionScroll => '섹션 간 부드러운 스크롤';
+
+  @override
+  String get sectionScrollSpeed => '섹션 간 스크롤 속도';
+
+  @override
   String get replaceAppLayoutPending =>
       '앱이 설치되었습니다. 다음에 앱 목록을 새로 고칠 때 각 섹션에서의 위치가 복원됩니다.';
 
@@ -5627,7 +5639,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      '기기 네트워크 인터페이스의 평균 수신 및 송신 속도입니다. 연결 속도 테스트가 아닌 현재 트래픽입니다. 위젯이 숨겨지거나 백그라운드에 있거나 화면이 꺼지면 측정이 중지됩니다. 재개 후 첫 측정값은 —로 표시됩니다.';
+      '기기 네트워크 인터페이스의 평균 수신 및 송신 속도입니다. 연결 속도 테스트가 아닌 현재 트래픽입니다. 위젯이 숨겨지거나 백그라운드에 있거나 화면이 꺼지면 측정이 중지됩니다. 측정을 재개하면 새 값이 나올 때까지 마지막 측정값이 표시됩니다.';
 
   @override
   String networkSpeedUnit(String unit) {

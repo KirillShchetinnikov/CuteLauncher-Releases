@@ -1,4 +1,8 @@
 {
+  "smoothRowScroll": "Smooth row scrolling",
+  "rowScrollSpeed": "Row scrolling speed",
+  "smoothSectionScroll": "Smooth scrolling between sections",
+  "sectionScrollSpeed": "Section scrolling speed",
   "replaceAppLayoutPending": "The app is installed. Its section positions will be restored the next time the app list refreshes.",
   "replaceApp": "Replace from APK",
   "replaceInSection": "Replace in section",
@@ -1936,7 +1940,7 @@
   "networkSpeedTitle": "Network speed",
   "networkSpeedSettings": "Network speed settings",
   "networkSpeedInterval": "Update interval",
-  "networkSpeedHelp": "Average receive and send rates across the device’s network interfaces. This is current traffic, not a connection speed test. Readings pause when hidden, in the background or while the screen is off. The first reading after a pause is shown as —.",
+  "networkSpeedHelp": "Average receive and send rates across the device’s network interfaces. This is current traffic, not a connection speed test. Readings pause when hidden, in the background or while the screen is off. When sampling resumes, the last reading stays visible until a new one is available.",
   "networkSpeedUnit": "{unit}/s",
   "@networkSpeedUnit": {
     "placeholders": {

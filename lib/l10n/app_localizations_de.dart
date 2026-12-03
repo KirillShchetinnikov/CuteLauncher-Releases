@@ -10,6 +10,18 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Sanftes Scrollen in Reihen';
+
+  @override
+  String get rowScrollSpeed => 'Scrollgeschwindigkeit in Reihen';
+
+  @override
+  String get smoothSectionScroll => 'Sanftes Scrollen zwischen Bereichen';
+
+  @override
+  String get sectionScrollSpeed => 'Scrollgeschwindigkeit zwischen Bereichen';
+
+  @override
   String get replaceAppLayoutPending =>
       'Die App ist installiert. Ihre Positionen werden beim nächsten Aktualisieren der App-Liste wiederhergestellt.';
 
@@ -5865,7 +5877,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Mittlere Empfangs- und Senderate über die Netzwerkschnittstellen des Geräts. Dies ist der aktuelle Datenverkehr, kein Verbindungsgeschwindigkeitstest. Bei ausgeblendetem Widget, im Hintergrund oder ausgeschaltetem Bildschirm pausiert die Abfrage. Der erste Wert nach einer Pause ist —.';
+      'Mittlere Empfangs- und Senderate über die Netzwerkschnittstellen des Geräts. Dies ist der aktuelle Datenverkehr, kein Verbindungsgeschwindigkeitstest. Bei ausgeblendetem Widget, im Hintergrund oder ausgeschaltetem Bildschirm pausiert die Abfrage. Nach einer Pause bleibt der letzte Wert sichtbar, bis ein neuer vorliegt.';
 
   @override
   String networkSpeedUnit(String unit) {

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ import 'tile_theme_outline.dart';
 import 'reordering_tile_viewport.dart';
 import 'section_heading_icon.dart';
 import 'home_skeleton.dart';
+import 'home_scroll_motion.dart';
 
 TextStyle? _previewTitleStyle(
   BuildContext context,
@@ -122,6 +124,10 @@ class _AppContentRowState extends State<AppContentRow> {
           settings.showAppNameInFeedTitles;
       return showAppName ? '$name · ${channel.appName}' : name;
     });
+    final ratingFormat = NumberFormat(
+      '0.0',
+      Localizations.localeOf(context).toLanguageTag(),
+    );
     return ContentPreviewRow(
       programs: widget.programs,
       displayedPrograms: _displayed,
@@ -138,7 +144,7 @@ class _AppContentRowState extends State<AppContentRow> {
         return ContentPreviewCard(
           program: program,
           title: shown.title,
-          subtitle: shown.feedSubtitle,
+          subtitle: shown.formatFeedSubtitle(ratingFormat),
           onReplacementReady: identical(shown, program) ? null : () {
             if (!mounted || index >= widget.programs.length ||
                 !identical(widget.programs[index], program)) {
@@ -309,22 +315,11 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
     return _select(widget.programs[index].id.toString());
   }
 
-  void _revealCard(int index) {
+  void _revealCard(int index, {required bool animate}) {
     final scroll = _focus!.scrollController;
     if (!scroll.hasClients || !scroll.position.hasContentDimensions) return;
-    final position = scroll.position;
-    final start = index * _extent;
-    final end = start + _extent - widget.style.horizontalGap;
-    var offset = position.pixels;
-    if (start < offset) {
-      offset = start;
-    } else if (end > offset + position.viewportDimension) {
-      offset = end - position.viewportDimension;
-    }
-    offset = offset.clamp(position.minScrollExtent, position.maxScrollExtent);
-    if (offset != position.pixels || position.isScrollingNotifier.value) {
-      position.jumpTo(offset);
-    }
+    revealHomeCard(context, scroll.position, start: index * _extent,
+        width: _extent - widget.style.horizontalGap, step: _extent, animate: animate);
   }
 
   void _revealSelection() {
@@ -334,10 +329,10 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
     final index = widget.programs.indexWhere(
       (program) => program.id.toString() == focus.selected.value,
     );
-    if (index >= 0) _revealCard(index);
+    if (index >= 0) _revealCard(index, animate: true);
   }
 
-  Future<bool> _select(String id) async {
+  Future<bool> _select(String id, {bool byArrow = false}) async {
     final request = ++_request;
     if (widget.focusLoading && id == ContentPreviewRow.loadingFocusKey) {
       return _focus?.focusMounted(id) ?? false;
@@ -348,9 +343,7 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
     if (index < 0 || focus == null) return false;
     final materializing = !focus.hasMountedPackage(id);
     if (materializing) setState(() => _pending = id);
-    // Reveal before transferring focus so even consecutive D-pad repeats paint
-    // the selected card at the visible edge in their first frame.
-    _revealCard(index);
+    _revealCard(index, animate: byArrow);
     if (!materializing) {
       if (_pending != null) setState(() => _pending = null);
       final alreadyFocused = focus.hasFocus && focus.lastPackage == id;
@@ -391,7 +384,7 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
         (Directionality.of(context) == TextDirection.rtl);
     final target = index + (forward ? 1 : -1);
     if (target >= 0 && target < widget.programs.length) {
-      _select(widget.programs[target].id.toString());
+      _select(widget.programs[target].id.toString(), byArrow: true);
     }
     return true;
   }

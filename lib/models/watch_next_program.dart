@@ -1,3 +1,7 @@
+import 'package:intl/intl.dart';
+
+typedef FeedSubtitle = ({String? year, double? ratingOutOfTen, String? details});
+
 class WatchNextProgram {
   final int id;
   final String packageName;
@@ -11,8 +15,19 @@ class WatchNextProgram {
   final String posterArtUri;
   final String thumbnailUri;
   final double? posterAspectRatio;
-  final String? feedSubtitle;
+  final FeedSubtitle? feedSubtitle;
   String get displayTitle => title.trim().isEmpty ? description.trim() : title.trim();
+
+  String? formatFeedSubtitle(NumberFormat ratingFormat) {
+    final subtitle = feedSubtitle;
+    if (subtitle == null) return null;
+    return [
+      ?subtitle.year,
+      if (subtitle.ratingOutOfTen case final rating?)
+        '${ratingFormat.format(rating)}/10',
+      ?subtitle.details,
+    ].join(' · ');
+  }
 
   bool sameContent(WatchNextProgram other) => _content == other._content;
   Object get _content => (id, packageName, title, description, watchNextType,
@@ -37,7 +52,7 @@ class WatchNextProgram {
 
   factory WatchNextProgram.fromMap(
     Map<dynamic, dynamic> map, {
-    String? feedSubtitle,
+    FeedSubtitle? feedSubtitle,
   }) {
     return WatchNextProgram(
       id: map['id'] as int? ?? 0,

@@ -929,19 +929,7 @@ public class LauncherActivity extends FlutterActivity {
     }
 
     private boolean openAccessibilitySettings() {
-        try {
-            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (tryStartActivity(intent)) {
-                return true;
-            }
-        } catch (Exception ignored) {}
-        try {
-            Intent intent = new Intent(Settings.ACTION_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            return tryStartActivity(intent);
-        } catch (Exception ignored) {}
-        return false;
+        return RemoteTvActions.openAccessibilitySettings(this);
     }
 
     private String getLatestWeatherData() {

@@ -1,4 +1,8 @@
 {
+  "smoothRowScroll": "行内平滑滚动",
+  "rowScrollSpeed": "行内滚动速度",
+  "smoothSectionScroll": "分区间平滑滚动",
+  "sectionScrollSpeed": "分区间滚动速度",
   "replaceAppLayoutPending": "应用已安装。下次刷新应用列表时将恢复它在各分区中的位置。",
   "replaceApp": "通过 APK 替换",
   "replaceInSection": "在此分区替换",
@@ -1957,7 +1961,7 @@
   "networkSpeedTitle": "网络速度",
   "networkSpeedSettings": "网络速度设置",
   "networkSpeedInterval": "更新间隔",
-  "networkSpeedHelp": "设备各网络接口的平均接收和发送速率。这是当前流量，并非连接速度测试。隐藏组件、进入后台或关闭屏幕时暂停采样。暂停后的首次读数显示为 —。",
+  "networkSpeedHelp": "设备各网络接口的平均接收和发送速率。这是当前流量，并非连接速度测试。隐藏组件、进入后台或关闭屏幕时暂停采样。恢复采样后，上一读数会一直显示到获得新读数为止。",
   "networkSpeedUnit": "{unit}/秒",
   "customDateFormat": "自定义格式",
   "customDateFormatError": "请使用帮助中的日期符号。文字须用单引号括起，并闭合引号。",

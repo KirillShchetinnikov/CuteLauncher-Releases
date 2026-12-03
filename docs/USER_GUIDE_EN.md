@@ -297,6 +297,9 @@ Below the title, a card can show a movie's year, rating, and first genre, or a
 video's duration and channel name. The line depends on what the app publishes
 in its feed. A short description can serve as the second line when it is the only
 detail available. The line is visible when labels are shown below the artwork.
+Ratings from NUM and ratings on a five-point scale are displayed on a ten-point
+scale, for example `7.0/10`. Percentage ratings appear as `95%`. Ratings with
+an unknown scale are hidden.
 On the feed selection page, each enabled feed has an **Artwork format** choice:
 **Auto**, **Landscape** (16:9), or **Portrait** (2:3). Auto uses app metadata or,
 when absent, the first three loaded covers. Ties use landscape. The result is
@@ -322,8 +325,11 @@ return faster when you scroll back. In memory saving mode, the RAM limit is
 
 Use ←/→ to select content, ↑/↓ to move between sections, and OK to open the
 selected item in its app. At the edge of the screen, ←/→ smoothly scrolls the
-feed to the selected card. If system animations are disabled, the feed moves
-immediately. Back keeps your configured home-screen behavior;
+feed to the selected card. In **Settings → Home screen → Highlight and animation → Motion**,
+you can turn smooth row scrolling and smooth scrolling between sections on or off
+independently. The row setting covers regular app rows, app feeds and Continue watching.
+Choose ×0.5, ×1, ×1.5 or ×2 below each switch. Both default to on at ×1.
+When system animations are disabled, scrolling is immediate. Back keeps your configured home-screen behavior;
 returning to the launcher follows your chosen Home focus mode.
 If the main artwork is unavailable, the launcher tries the feed's fallback image.
 A card shows a placeholder when no image is available. Empty feeds are hidden
@@ -699,9 +705,10 @@ Selecting the widget opens a readings menu with a gear for these settings.
 
 This is average current traffic across the device’s network interfaces,
 not an internet bandwidth test. Usage statistics access and ADB are not required.
-Until the second sample, after a pause or when counters are unavailable,
-readings show “—”; no traffic is displayed as 0 B/s. Sampling pauses when
-the widget is hidden, another app is opened or the screen is off.
+Readings show “—” until the first rate is calculated or when counters are
+unavailable. When sampling resumes, the last reading stays visible while the
+widget collects a new pair of samples. Zero traffic appears as 0 B/s.
+Sampling pauses when the widget is hidden, another app is opened or the screen is off.
 Visibility on the quick settings panel is separate; the interval is shared.
 Use **Object order** to change its position.
 
@@ -719,8 +726,8 @@ a reading becomes available. When direct access is
 unavailable, the widget can use a previously configured and verified built-in
 local ADB connection for both CPU temperature and load. Missing temperatures
 are hidden, while missing load readings appear as “—” or **Unavailable**.
-After a pause, CPU load appears on the second successful sample, after the
-selected interval.
+After a pause, the last CPU load reading stays visible while the widget
+collects a new pair of samples.
 
 Readings refresh at the selected interval while the widget or its menu is visible.
 Charts show minute averages and peak markers on a 0–100% scale. Other apps,
@@ -1030,10 +1037,11 @@ traffic needs usage access, and inputs need support for the relevant TV API.
 
 Path: **Widgets and panels → Widget settings → Clock, date and weather → Weather settings**.
 
-After wake or restart, Home immediately shows the last weather the launcher received
-if it is less than 12 hours old. It stays visible during the refresh. Once it is
-12 hours old, or if a refresh fails, Home hides weather from the panel and wallpaper
-until the next successful update.
+When you return to Home, including after wake or restart, it immediately shows the
+last weather the launcher received if it is less than 12 hours old. The weather
+widget and adaptive landscape keep showing those conditions during a refresh.
+Once the data is 12 hours old or a refresh fails, the widget hides weather and the
+landscape shows clear skies until the next successful update.
 
 **Auto** is the default source. Choose a city or get the coordinates.
 The launcher requests the forecast from MET Norway, falling back to Open-Meteo
@@ -1409,6 +1417,7 @@ ADB connection, home app selection, and Home interception are under
   Home can open CuteLauncher with the stock launcher still enabled if the firmware
   passes the button press to the service.
 - **Accessibility** lets you open Android’s accessibility settings or enable the CuteLauncher service through an authorized ADB connection. Choose **Open Android settings** in the explanation to continue, or press Back to dismiss it. Features that need the service or local ADB link to **Accessibility** or **ADB connection** and return you to the original setting.
+  If Android opens the main settings menu, find **Accessibility** there. On Formuler Z10 Pro MAX, go to **Device Preferences → Accessibility**.
 - Launch an app or switch once to HDMI after TV boot or wake, with event and delay settings.
   To start after sleep, CuteLauncher needs to receive the Android wake event
   and gain focus within one minute of its delivery.

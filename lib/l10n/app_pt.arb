@@ -1,4 +1,8 @@
 {
+  "smoothRowScroll": "Rolagem suave nas linhas",
+  "rowScrollSpeed": "Velocidade de rolagem nas linhas",
+  "smoothSectionScroll": "Rolagem suave entre seções",
+  "sectionScrollSpeed": "Velocidade de rolagem entre seções",
   "replaceAppLayoutPending": "O aplicativo está instalado. Suas posições serão restauradas na próxima atualização da lista de aplicativos.",
   "replaceApp": "Substituir a partir de um APK",
   "replaceInSection": "Substituir na seção",
@@ -1957,7 +1961,7 @@
   "networkSpeedTitle": "Velocidade da rede",
   "networkSpeedSettings": "Definições de velocidade da rede",
   "networkSpeedInterval": "Intervalo de atualização",
-  "networkSpeedHelp": "Taxas médias de recepção e envio nas interfaces de rede do dispositivo. É o tráfego atual, não um teste da conexão. As leituras pausam quando o widget está oculto, em segundo plano ou com a tela desligada. A primeira leitura após uma pausa mostra —.",
+  "networkSpeedHelp": "Taxas médias de recepção e envio nas interfaces de rede do dispositivo. É o tráfego atual, não um teste da conexão. As leituras pausam quando o widget está oculto, em segundo plano ou com a tela desligada. Ao retomar as medições, a última leitura permanece visível até que uma nova esteja disponível.",
   "networkSpeedUnit": "{unit}/s",
   "customDateFormat": "Formato personalizado",
   "customDateFormatError": "Use os símbolos de data da ajuda. Coloque o texto entre aspas simples e feche-as.",

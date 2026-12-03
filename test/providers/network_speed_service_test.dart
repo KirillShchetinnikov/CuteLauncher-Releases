@@ -114,7 +114,7 @@ void main() {
     },
   );
   check(
-    'screen, background, hide and disposal stop reads; resume resets baseline',
+    'screen, background and hide keep the last speed until a new measurement',
     (tester) async {
       final owner = Object();
       service.setVisible(owner, true);
@@ -128,22 +128,28 @@ void main() {
       await screen(true);
       await tester.pump();
       expect(reads, 3);
-      expect(service.state, unknownNetworkSpeed);
+      expect(service.state, (received: 1000, sent: 2000));
       service.didChangeAppLifecycleState(AppLifecycleState.paused);
       await tester.pump(const Duration(seconds: 20));
       expect(reads, 3);
       service.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await tester.pump();
       expect(reads, 4);
+      expect(service.state, (received: 1000, sent: 2000));
       service.setVisible(owner, false);
       await tester.pump(const Duration(seconds: 20));
       expect(reads, 4);
       service.setVisible(owner, true);
       await tester.pump();
       expect(reads, 5);
+      expect(service.state, (received: 1000, sent: 2000));
+      snapshot = {'rxBytes': 13000, 'txBytes': 11000, 'elapsedMs': 7000};
+      await tester.pump(const Duration(seconds: 3));
+      expect(reads, 6);
+      expect(service.state, (received: 3000, sent: 1000));
       service.dispose();
       await tester.pump(const Duration(seconds: 20));
-      expect(reads, 5);
+      expect(reads, 6);
     },
   );
   check(

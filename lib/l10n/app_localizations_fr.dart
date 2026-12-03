@@ -10,6 +10,18 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Défilement fluide des rangées';
+
+  @override
+  String get rowScrollSpeed => 'Vitesse de défilement des rangées';
+
+  @override
+  String get smoothSectionScroll => 'Défilement fluide entre les sections';
+
+  @override
+  String get sectionScrollSpeed => 'Vitesse de défilement entre les sections';
+
+  @override
   String get replaceAppLayoutPending =>
       'L’application est installée. Ses positions seront restaurées à la prochaine actualisation de la liste des applications.';
 
@@ -5876,7 +5888,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Débits moyens de réception et d’envoi sur les interfaces réseau de l’appareil. Il s’agit du trafic actuel, pas d’un test de connexion. Les relevés s’arrêtent lorsque le widget est masqué, en arrière-plan ou écran éteint. Le premier relevé après une pause affiche —.';
+      'Débits moyens de réception et d’envoi sur les interfaces réseau de l’appareil. Il s’agit du trafic actuel, pas d’un test de connexion. Les relevés s’arrêtent lorsque le widget est masqué, en arrière-plan ou écran éteint. À la reprise des relevés, la dernière valeur reste affichée jusqu’à la suivante.';
 
   @override
   String networkSpeedUnit(String unit) {

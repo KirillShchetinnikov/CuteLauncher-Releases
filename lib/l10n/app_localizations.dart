@@ -122,6 +122,30 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @smoothRowScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth row scrolling'**
+  String get smoothRowScroll;
+
+  /// No description provided for @rowScrollSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Row scrolling speed'**
+  String get rowScrollSpeed;
+
+  /// No description provided for @smoothSectionScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth scrolling between sections'**
+  String get smoothSectionScroll;
+
+  /// No description provided for @sectionScrollSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Section scrolling speed'**
+  String get sectionScrollSpeed;
+
   /// No description provided for @replaceAppLayoutPending.
   ///
   /// In en, this message translates to:
@@ -10601,7 +10625,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkSpeedHelp.
   ///
   /// In en, this message translates to:
-  /// **'Average receive and send rates across the device’s network interfaces. This is current traffic, not a connection speed test. Readings pause when hidden, in the background or while the screen is off. The first reading after a pause is shown as —.'**
+  /// **'Average receive and send rates across the device’s network interfaces. This is current traffic, not a connection speed test. Readings pause when hidden, in the background or while the screen is off. When sampling resumes, the last reading stays visible until a new one is available.'**
   String get networkSpeedHelp;
 
   /// No description provided for @networkSpeedUnit.

@@ -10,6 +10,18 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get smoothRowScroll => 'Smooth row scrolling';
+
+  @override
+  String get rowScrollSpeed => 'Row scrolling speed';
+
+  @override
+  String get smoothSectionScroll => 'Smooth scrolling between sections';
+
+  @override
+  String get sectionScrollSpeed => 'Section scrolling speed';
+
+  @override
   String get replaceAppLayoutPending =>
       'The app is installed. Its section positions will be restored the next time the app list refreshes.';
 
@@ -5795,7 +5807,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkSpeedHelp =>
-      'Average receive and send rates across the device’s network interfaces. This is current traffic, not a connection speed test. Readings pause when hidden, in the background or while the screen is off. The first reading after a pause is shown as —.';
+      'Average receive and send rates across the device’s network interfaces. This is current traffic, not a connection speed test. Readings pause when hidden, in the background or while the screen is off. When sampling resumes, the last reading stays visible until a new one is available.';
 
   @override
   String networkSpeedUnit(String unit) {
