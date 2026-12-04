@@ -10,6 +10,31 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get aerialCollection => '컬렉션';
+
+  @override
+  String get aerialShuffle => '모두 섞기';
+
+  @override
+  String get aerialHint =>
+      '동영상은 소리 없이 반복 재생됩니다. 현재 동영상은 오프라인에서도 재생할 수 있습니다. 다운로드 한도는 동영상당 256 MiB입니다.';
+
+  @override
+  String get aerialUnavailable => '새 동영상을 불러올 수 없습니다.';
+
+  @override
+  String get aerialDownload => '동영상 다운로드';
+
+  @override
+  String get aerialValidation => '재생 확인';
+
+  @override
+  String get weatherWindDirection => '풍향';
+
+  @override
+  String get weatherPrecipitationProbability => '강수 확률';
+
+  @override
   String get smoothRowScroll => '행 내부 부드러운 스크롤';
 
   @override
@@ -4269,7 +4294,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => '날씨 애니메이션';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      '현재 날씨에 따라 비와 눈을 표시합니다. 동영상 재생 중에는 애니메이션이 일시 중지됩니다.';
 
   @override
   String get landscapeSunrise => '일출';

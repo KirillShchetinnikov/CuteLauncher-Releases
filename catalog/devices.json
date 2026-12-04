@@ -860,6 +860,32 @@
           "evidenceSection": "Vontar X5 — запуск приложений и двойное нажатие Home, 28 ноября 2026"
         }
       ]
+    },
+    {
+      "id": "changhong-ai-pont-android11-20261203",
+      "label": "Changhong AI PONT — Android 11, RTO2.230323.001",
+      "kind": "physical",
+      "exactMatch": false,
+      "identity": {
+        "manufacturer": "Changhong",
+        "model": "AI PONT",
+        "device": null,
+        "fingerprint": null,
+        "firmware": "RTO2.230323.001",
+        "android": "11",
+        "sdk": "30",
+        "abis": null
+      },
+      "results": [
+        {
+          "feature": "home-section-background-spacing",
+          "status": "unverified",
+          "date": "2026-12-03",
+          "appBuild": "1.9.0-test.5+327",
+          "summary": "Пользователь прислал фото с разными зазорами между подложками разделов и базовый отчёт. Разницу воспроизвёл локальный тест Flutter. Аппаратной проверки не было.",
+          "evidenceSection": "Changhong AI PONT: интервалы между подложками разделов — 3 декабря 2026"
+        }
+      ]
     }
   ]
 }

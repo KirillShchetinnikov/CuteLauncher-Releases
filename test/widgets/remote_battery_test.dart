@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flauncher/l10n/app_localizations.dart';
+import 'package:flauncher/home_widget_lifecycle.dart';
 import 'package:flauncher/providers/foreground_work.dart';
 import 'package:flauncher/providers/remote_battery_service.dart';
 import 'package:flauncher/providers/remote_panel_service.dart';
@@ -13,6 +14,7 @@ import 'package:flauncher/widgets/remote_battery_widget.dart';
 import 'package:flauncher/widgets/remote_battery_summary.dart';
 import 'package:flauncher/widgets/settings/remote_battery_settings_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
+import 'package:flauncher/widgets/settings/settings_section.dart';
 import 'package:flauncher/widgets/settings/settings_slider_tile.dart';
 import 'package:flauncher/widgets/settings/widget_placement_page.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +27,50 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('cutelauncher/remote_battery');
   const debounce = Duration(milliseconds: 150);
+
+  testWidgets('HOME leaves the displayed charge, subscription and polling deadline intact', (tester) async {
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final host = Object();
+    HomeWidgetLifecycle.attachHome(host);
+    final service = RemoteBatteryService(channel: channel, interval: const Duration(seconds: 1));
+    final calls = <String>[];
+    final nextRead = Completer<Map<String, int>>();
+    var reads = 0;
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method != 'snapshot') return null;
+      return ++reads == 1 ? {'percent': 41} : nextRead.future;
+    });
+    addTearDown(() {
+      service.dispose();
+      HomeWidgetLifecycle.detachHome(host);
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+    });
+    service.setVisible('home', true);
+    await tester.pump(debounce);
+    expect(service.percent, 41);
+    expect(calls, ['watch', 'snapshot']);
+    await tester.pump(const Duration(milliseconds: 600));
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(service.percent, 41);
+    HomeWidgetLifecycle.homeIntent();
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(debounce);
+    expect(calls, ['watch', 'snapshot']);
+    expect(service.percent, 41);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(debounce);
+    expect(calls, ['watch', 'snapshot', 'snapshot']);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    HomeWidgetLifecycle.homeIntent();
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(service.percent, 41);
+    nextRead.complete({'percent': 40});
+    await tester.pump();
+    expect(service.percent, 40);
+    expect(calls, ['watch', 'snapshot', 'snapshot']);
+    service.setVisible('home', false);
+  });
 
   testWidgets('battery menu progresses from held level to loss and forecast', (
     tester,
@@ -156,6 +202,59 @@ void main() {
     await tester.pump(queueDelay);
     expect(reads, 3);
     expect(notifications, 1);
+    service.setVisible('home', false);
+  });
+
+  testWidgets('a validated recent reading appears before live data and expires on disconnect', (tester) async {
+    final service = RemoteBatteryService(channel: channel);
+    final messenger = binding.defaultBinaryMessenger;
+    final live = Completer<Map<String, dynamic>>();
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'watch' && call.arguments == true) return 33;
+      if (call.method == 'snapshot') return live.future;
+      return null;
+    });
+    addTearDown(() {
+      service.dispose();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    service.setVisible('home', true);
+    await tester.pump();
+    expect(service.percent, 33);
+    await tester.pump(debounce);
+    live.complete({'percent': 32});
+    await tester.pump();
+    expect(service.percent, 32);
+    await messenger.handlePlatformMessage(channel.name,
+      channel.codec.encodeMethodCall(const MethodCall('changed', 'invalidate')), (_) {});
+    expect(service.percent, isNull);
+    service.setVisible('home', false);
+  });
+
+  testWidgets('only a returning known remote gets the earlier queue slot', (tester) async {
+    final work = ForegroundWork(now: tester.binding.clock.now)..homeReady();
+    final service = RemoteBatteryService(channel: channel, work: work);
+    final messenger = binding.defaultBinaryMessenger;
+    var reads = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method != 'snapshot') return null;
+      reads++;
+      return {'percent': 50, 'activeId': 'a', 'devices': [{'id': 'a', 'name': 'Remote'}]};
+    });
+    addTearDown(() {
+      service.dispose();
+      work.dispose();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    service.setVisible('home', true);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(reads, 0);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(reads, 1);
+    service.didChangeAppLifecycleState(AppLifecycleState.paused);
+    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(reads, 2);
     service.setVisible('home', false);
   });
 
@@ -431,9 +530,7 @@ void main() {
     service.setVisible('home', false);
   });
 
-  testWidgets('battery settings open a separate placement submenu', (
-    tester,
-  ) async {
+  testWidgets('battery settings groups work with the remote', (tester) async {
     SharedPreferences.setMockInitialValues({
       'remote_panel_configuration': '{"hidden":[],"leftOrder":["settings"]}',
     });
@@ -441,7 +538,7 @@ void main() {
     final settings = SettingsService(prefs);
     final remote = RemotePanelService(prefs);
     final battery = RemoteBatteryService(channel: channel);
-    var permission = false;
+    bool? permission = false;
     var permissionRequests = 0;
     String? selected;
     final messenger = binding.defaultBinaryMessenger;
@@ -497,27 +594,61 @@ void main() {
       tester.element(find.byType(RemoteBatterySettingsPage)),
     )!;
     await tester.pumpAndSettle();
+    final settingsList = find.descendant(
+      of: find.byType(RemoteBatterySettingsPage),
+      matching: find.byType(ListView),
+    );
+    final sections =
+        tester.widget<ListView>(settingsList).childrenDelegate
+            as SliverChildListDelegate;
+    expect(sections.children.map((child) => (child as SettingsSection).title), [
+      l.settingsGroupDisplay,
+      l.settingsGroupSource,
+      l.groupLowBattery,
+    ]);
+
+    void expectFocus(String label, String section) {
+      final row = find.text(label).hitTestable();
+      expect(row, findsOneWidget);
+      final element = tester.element(row);
+      expect(
+        element.findAncestorWidgetOfExactType<SettingsSection>()?.title,
+        section,
+        reason: label,
+      );
+      expect(Focus.of(element).hasPrimaryFocus, isTrue, reason: label);
+    }
+
+    Future<void> moveDownTo(String label, String section) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expectFocus(label, section);
+    }
+
     expect(find.text(l.remoteBatteryBluetoothPermission), findsOneWidget);
     expect(find.text(l.requestPermission), findsOneWidget);
     expect(find.text(l.homeAuto), findsOneWidget);
-    await tester.tap(find.text(l.remoteBatteryDevice));
+    expectFocus(l.informationObjectPlacement, l.settingsGroupDisplay);
+    await moveDownTo(l.remoteBatteryShowPercent, l.settingsGroupDisplay);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(settings.showRemoteBatteryPercent, isFalse);
+    await moveDownTo(l.remoteBatteryDevice, l.settingsGroupSource);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     await tester.tap(find.text('UR02 Keyboard'));
     await tester.pumpAndSettle();
     expect(selected, 'keyboard');
     expect(find.text('UR02 Keyboard'), findsOneWidget);
-    await tester.tap(find.text(l.remoteBatteryShowPercent));
-    await tester.pumpAndSettle();
-    expect(settings.showRemoteBatteryPercent, isFalse);
+    expectFocus(l.remoteBatteryDevice, l.settingsGroupSource);
+    await moveDownTo(l.remoteBatteryBluetoothPermission, l.settingsGroupSource);
+    await moveDownTo(l.remoteBatteryColorLowCharge, l.groupLowBattery);
+    await moveDownTo(l.remoteBatteryLowThreshold, l.groupLowBattery);
     final slider = find.byType(SettingsSliderTile);
     expect(
       tester.widget<SettingsSliderTile>(slider).options,
       List<int>.generate(30, (i) => i + 1),
     );
-    final sliderTitle = find.text(l.remoteBatteryLowThreshold);
-    await tester.ensureVisible(sliderTitle);
-    Focus.of(tester.element(sliderTitle)).requestFocus();
-    await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
     expect(settings.remoteBatteryLowThreshold, 11);
@@ -536,8 +667,11 @@ void main() {
     expect(find.text(l.topPanel), findsNothing);
     expect(find.text(l.remotePanel), findsNothing);
     final placementLink = find.text(l.informationObjectPlacement);
-    await tester.scrollUntilVisible(placementLink, -150,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      placementLink,
+      -150,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     final placementFocus = Focus.of(tester.element(placementLink));
     await tester.tap(placementLink);
@@ -572,6 +706,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(permissionRequests, 1);
     expect(find.text(l.granted), findsOneWidget);
+    permission = null;
+    await battery.refreshBluetoothPermission();
+    await tester.pumpAndSettle();
+    expect(find.text(l.remoteBatteryBluetoothPermission), findsNothing);
+    final device = find.text(l.remoteBatteryDevice);
+    await tester.ensureVisible(device);
+    Focus.of(tester.element(device)).requestFocus();
+    await tester.pumpAndSettle();
+    await moveDownTo(l.remoteBatteryColorLowCharge, l.groupLowBattery);
     await tester.pumpWidget(const SizedBox());
   });
 }

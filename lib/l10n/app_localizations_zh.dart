@@ -10,6 +10,30 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get aerialCollection => '合集';
+
+  @override
+  String get aerialShuffle => '全部随机播放';
+
+  @override
+  String get aerialHint => '视频静音循环播放，当前视频可离线播放。每次下载上限为 256 MiB。';
+
+  @override
+  String get aerialUnavailable => '无法加载新视频。';
+
+  @override
+  String get aerialDownload => '视频下载';
+
+  @override
+  String get aerialValidation => '播放检查';
+
+  @override
+  String get weatherWindDirection => '风向';
+
+  @override
+  String get weatherPrecipitationProbability => '降水概率';
+
+  @override
   String get smoothRowScroll => '行内平滑滚动';
 
   @override
@@ -4191,7 +4215,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => '天气动画';
+
+  @override
+  String get wallpaperPrecipitationHelp => '根据当前天气显示雨雪。播放视频时暂停动画。';
 
   @override
   String get landscapeSunrise => '日出';

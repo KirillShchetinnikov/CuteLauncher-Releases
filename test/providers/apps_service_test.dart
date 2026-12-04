@@ -165,6 +165,13 @@ void main() {
     when(channel.addAppsChangedListener(any)).thenReturn(null);
     final system = Completer<List<Map<dynamic, dynamic>>>();
     when(channel.getApplications()).thenAnswer((_) => system.future);
+    final iconRequested = Completer<void>();
+    final icon = Completer<Uint8List>();
+    when(channel.getApplicationBanner('cached.app')).thenAnswer((_) async => Uint8List(0));
+    when(channel.getApplicationIcon('cached.app')).thenAnswer((_) {
+      iconRequested.complete();
+      return icon.future;
+    });
     final work = ForegroundWork();
     final service = AppsService(channel, db, catalogCache: cache, work: work);
     try {
@@ -174,6 +181,11 @@ void main() {
       verifyNever(channel.getApplications());
       expect(service.applications.single.sideloaded, true);
       expect(service.applications.single.launchCount, 17);
+      await iconRequested.future.timeout(const Duration(seconds: 2));
+      final tileRead = service.getAppIcon('cached.app');
+      icon.complete(Uint8List.fromList([42]));
+      expect(await tileRead, [42]);
+      verify(channel.getApplicationIcon('cached.app')).called(1);
       work.homeReady();
       await Future<void>.delayed(const Duration(milliseconds: 400));
       verify(channel.getApplications()).called(1);

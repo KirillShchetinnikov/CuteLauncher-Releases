@@ -383,6 +383,8 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
     WeatherTextField.conditions => l.weatherTemplateDescription,
     WeatherTextField.icon => l.weatherTemplateIcon,
     WeatherTextField.wind => l.weatherWind,
+    WeatherTextField.windDirection => l.weatherWindDirection,
+    WeatherTextField.precipProbability => l.weatherPrecipitationProbability,
     WeatherTextField.humidity => l.weatherTextHumidity,
     WeatherTextField.text => l.weatherTextLiteral,
   };
@@ -463,7 +465,6 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
         const SizedBox(height: 6),
         Column(
           key: const Key('weather_format_legend'),
-          spacing: 2,
           children: [
             for (var index = 0; index < fields.length; index += 2)
               Row(
@@ -517,7 +518,14 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
           feelsLikeTemp: 2,
           currentConditionCode: 803,
           windSpeed: 4,
+          windDirection: 270,
           currentHumidity: 82,
+          forecasts: [
+            WeatherForecastItem(
+              date: weatherCalendarDay(DateTime.now(), null),
+              precipProbability: 40,
+            ),
+          ],
           location: l.weatherTextSampleCity,
           todayMinTemp: 3,
           todayMaxTemp: 8,
@@ -536,8 +544,13 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
     final keyboardOpen =
         _nativeKeyboardVisible || MediaQuery.viewInsetsOf(context).bottom > 0;
     if (keyboardOpen) _finishKeyboardOpening();
+    final dialogInsets = theme.dialogTheme.insetPadding ??
+        const EdgeInsets.symmetric(horizontal: 40, vertical: 24);
     final dialog = Dialog(
       alignment: keyboardOpen ? Alignment.topCenter : null,
+      insetPadding: keyboardOpen
+          ? dialogInsets
+          : dialogInsets.copyWith(top: 8, bottom: 8),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 300 || keyboardOpen;
@@ -597,7 +610,7 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
                                     inlineIcon: WeatherGlyph(
                                       condition: sample.getCondition(),
                                       pack: WeatherIconPack.outline,
-                                      size: theme.textTheme.bodyLarge?.fontSize,
+                                      textStyle: theme.textTheme.bodyLarge,
                                     ),
                                   ),
                           ),

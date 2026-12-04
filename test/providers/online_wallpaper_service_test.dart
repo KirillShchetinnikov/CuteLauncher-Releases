@@ -11,6 +11,9 @@ import 'package:flauncher/bing_wallpaper.dart';
 import 'package:flauncher/reddit_wallpaper.dart';
 import 'package:flauncher/wallhaven_wallpaper.dart';
 import 'package:flauncher/apod_wallpaper.dart';
+import 'package:flauncher/aerial_wallpaper.dart';
+import 'package:flauncher/local_background_media.dart';
+import 'package:flauncher/online_wallpaper_failure.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +29,185 @@ void main() {
   Future<void> initialized(OnlineWallpaperService service) async {
     while (!service.initialized) { await Future<void>.delayed(Duration.zero); }
   }
+  test('Aerial parses playable SDR variants and skips the current clip', () {
+    final clips = aerialVideos({'assets': [
+      {'url-1080-H264': 'https://example.com/old.mov'},
+      {'url-1080-SDR': 'https://example.com/clip.mp4', 'title': 'Fisk Train'},
+      {'url-4K-SDR': 'https://example.com/4k.mp4'},
+      {'url-1080-SDR': 'http://example.com/insecure.mp4'},
+    ]}, 'amazon', 'https://example.com/old.mov');
+    expect(clips.single.uri.path, '/clip.mp4');
+    expect(clips.single.credit, 'Amazon · Fisk Train');
+  });
+
+  test('a previously frozen Jetson clip cannot be restored from shuffle', () async {
+    final oldClip = File('${root.path}/online-wallpaper.video0');
+    await oldClip.writeAsBytes([1]);
+    await preferences.setString(onlineWallpaperCacheKey, jsonEncode({
+      'url': 'aerial:all', 'imageUrl': 'https://example.com/old.mov',
+      'videoSlot': 0, 'bytes': 1, 'frozen': true, 'copyright': 'Jetson Creative · Miami',
+    }));
+    final service = OnlineWallpaperService(preferences, directory: () async => root);
+    addTearDown(service.dispose);
+    await initialized(service);
+    expect(service.frozen, isFalse);
+    expect(await oldClip.exists(), isFalse);
+    expect(validAerialCollection('jetson'), isFalse);
+  });
+
+  test('Aerial keeps validated video across failed replacement, freeze and restart', () async {
+    var count = 0;
+    var reject = false;
+    final service = OnlineWallpaperService(preferences, directory: () async => root,
+      aerialLookup: (collection, previous) async {
+        expect(collection, 'robin');
+        return [(uri: Uri.parse('https://example.com/${++count}.m4v'), credit: 'Robin Fourcade')];
+      },
+      videoDownload: (_, file, _) async { await file.writeAsBytes([count]); },
+      validateVideo: (_) async {
+        if (reject) throw const BackgroundMediaException(BackgroundMediaFailure.videoCodec);
+      },
+      download: (_) async => image,
+    );
+    await initialized(service);
+    const config = OnlineWallpaperConfiguration(enabled: true, source: 'aerial', aerialCollection: 'robin', intervalHours: 6);
+    expect(validOnlineWallpaperConfiguration(config.encode()), isTrue);
+    expect(OnlineWallpaperConfiguration.decode(config.encode()).aerialCollection, 'robin');
+    await service.configure(config);
+    expect(service.wallpaper, isNull);
+    expect(await service.video!.readAsBytes(), [1]);
+    await service.setFrozen(true);
+    await service.refresh();
+    expect(count, 1);
+    reject = true;
+    await service.refresh(force: true);
+    expect(service.failure?.reason, WallpaperFailureReason.invalidVideo);
+    expect(await service.video!.readAsBytes(), [1]);
+    expect(await root.list().length, 1);
+    reject = false;
+    await service.refresh(force: true);
+    expect(await service.video!.readAsBytes(), [3]);
+    expect(await root.list().length, 1);
+    expect(service.frozen, isTrue);
+    service.dispose();
+    final restored = OnlineWallpaperService(preferences, directory: () async => root,
+      aerialLookup: (_, _) => throw StateError('offline'), download: (_) async => image);
+    addTearDown(restored.dispose);
+    await initialized(restored);
+    expect(restored.frozen, isTrue);
+    expect(await restored.video!.readAsBytes(), [3]);
+    await restored.configure(const OnlineWallpaperConfiguration(enabled: true, url: 'https://example.com/test.png'));
+    await restored.refresh(force: true);
+    expect(restored.video, isNull);
+    expect(restored.wallpaper, isNotNull);
+    expect(await root.list().length, 1);
+  });
+
+  test('changing collection discards a late video download and loads the new choice', () async {
+    final started = Completer<void>();
+    final proceed = Completer<void>();
+    final service = OnlineWallpaperService(preferences, directory: () async => root,
+      aerialLookup: (id, _) async => [(uri: Uri.parse('https://example.com/$id.mp4'), credit: id)],
+      videoDownload: (uri, file, _) async {
+        if (uri.path == '/amazon.mp4') {
+          started.complete();
+          await proceed.future;
+        }
+        await file.writeAsString(uri.path);
+      },
+      validateVideo: (_) async {},
+    );
+    addTearDown(service.dispose);
+    await initialized(service);
+    const config = OnlineWallpaperConfiguration(enabled: true, source: 'aerial', aerialCollection: 'amazon');
+    final first = service.configure(config);
+    await started.future;
+    await service.configure(config.copyWith(aerialCollection: 'robin'));
+    proceed.complete();
+    await first;
+    expect(service.copyright, 'robin');
+    expect(await service.video!.readAsString(), '/robin.mp4');
+    expect(await root.list().length, 1);
+  });
+
+  test('Aerial reconnects to the same clip and commits only the successful download', () async {
+    final clients = <HttpClient>[];
+    var lookups = 0;
+    final service = OnlineWallpaperService(preferences, directory: () async => root,
+      aerialLookup: (_, _) async {
+        if (++lookups == 1) throw const WallpaperException(WallpaperFailureReason.http, httpStatus: 503);
+        return [(uri: Uri.parse('https://example.com/clip.mp4'), credit: 'Amazon')];
+      },
+      videoDownload: (uri, candidate, client) async {
+        clients.add(client);
+        expect(uri.path, '/clip.mp4');
+        if (clients.length == 1) {
+          await candidate.writeAsBytes([1, 2, 3]);
+          throw const HttpException('Incomplete body');
+        }
+        await candidate.writeAsBytes([42]);
+      },
+      validateVideo: (_) async {},
+    );
+    addTearDown(service.dispose);
+    await initialized(service);
+    await service.configure(const OnlineWallpaperConfiguration(enabled: true, source: 'aerial', aerialCollection: 'amazon'));
+    expect(lookups, 2);
+    expect(clients.toSet(), hasLength(2));
+    expect(await service.video!.readAsBytes(), [42]);
+    expect(service.failed, isFalse);
+    expect(aerialCollections.keys.toSet(), {'amazon', 'apple', 'robin'});
+  });
+
+  test('shuffle reconnects before trying the next collection when a host is offline', () async {
+    final attempts = <String>[];
+    final service = OnlineWallpaperService(preferences, directory: () async => root,
+      aerialLookup: (id, _) async {
+        attempts.add(id);
+        if (attempts.toSet().length < aerialCollections.length) throw const SocketException('offline');
+        return [(uri: Uri.parse('https://example.com/large.mp4'), credit: id),
+          (uri: Uri.parse('https://example.com/ok.mp4'), credit: id)];
+      },
+      videoDownload: (uri, file, _) async {
+        if (uri.path == '/large.mp4') throw const WallpaperException(WallpaperFailureReason.tooLarge);
+        await file.writeAsBytes([42]);
+      },
+      validateVideo: (_) async {},
+    );
+    addTearDown(service.dispose);
+    await initialized(service);
+    await service.configure(const OnlineWallpaperConfiguration(enabled: true, source: 'aerial'));
+    expect(attempts.toSet(), aerialCollections.keys.toSet());
+    expect(attempts, [attempts[0], attempts[0], attempts[2], attempts[2], attempts[4]]);
+    expect(await service.video!.readAsBytes(), [42]);
+  });
+
+  test('Aerial cancels a pending retry on pause and leaves a 404 for manual refresh', () async {
+    final firstAttempt = Completer<void>();
+    var calls = 0;
+    final service = OnlineWallpaperService(preferences, directory: () async => root,
+      aerialLookup: (_, _) async {
+        calls++;
+        if (!firstAttempt.isCompleted) {
+          firstAttempt.complete();
+          throw const SocketException('Disconnected');
+        }
+        throw const WallpaperException(WallpaperFailureReason.http, httpStatus: 404);
+      });
+    addTearDown(service.dispose);
+    await initialized(service);
+    final refresh = service.configure(const OnlineWallpaperConfiguration(enabled: true, source: 'aerial', aerialCollection: 'apple'));
+    await firstAttempt.future;
+    service.didChangeAppLifecycleState(AppLifecycleState.paused);
+    await refresh;
+    expect(calls, 1);
+    expect(service.failed, isFalse);
+    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    while (service.loading) { await Future<void>.delayed(Duration.zero); }
+    expect(calls, 2);
+    expect(service.failure?.httpStatus, 404);
+  });
+
   test('APOD checks hourly, reuses unchanged image, keeps offline cache and restores it', () async {
     var now = DateTime.utc(2026, 11, 4);
     var lookups = 0, downloads = 0;

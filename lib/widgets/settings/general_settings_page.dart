@@ -76,7 +76,6 @@ class GeneralSettingsPage extends StatelessWidget {
               ...appearanceSettingsTiles(context),
             ],
           ),
-          const MemorySettingsSection(),
           SettingsSection(
             title: l.settingsMaintenanceGroup,
             children: [
@@ -111,6 +110,7 @@ class GeneralSettingsPage extends StatelessWidget {
               ),
             ],
           ),
+          const MemorySettingsSection(),
           const SettingsManagementSection(),
           SettingsSection(
             title: l.fileSettingsGroup,

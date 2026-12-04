@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -38,7 +39,7 @@ class _NetworkSummaryDialogState extends State<NetworkSummaryDialog>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     _start();
   }
 
@@ -106,7 +107,7 @@ class _NetworkSummaryDialogState extends State<NetworkSummaryDialog>
     _generation++;
     _timer?.cancel();
     _scrollController.dispose();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 

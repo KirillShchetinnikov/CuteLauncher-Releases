@@ -189,6 +189,8 @@ Links point to locked versions with authors, source repositories and licenses. F
 
 ## Images
 
+Video wallpapers use catalogs from [Aerial Views](https://github.com/theothernt/AerialViews). Clips download from the content providers. The respective rights holders retain the rights to their footage.
+
 The [NASA Astronomy Picture of the Day (APOD)](https://science.nasa.gov/apod/)
 online source displays author credits and the original publication link. APOD
 includes images by third-party authors; publication on NASA does not automatically

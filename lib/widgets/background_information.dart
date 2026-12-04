@@ -207,7 +207,7 @@ class _BackgroundWeather extends StatelessWidget {
     final icon = WeatherGlyph(
       condition: weather?.getCondition() ?? WeatherCondition.unknown,
       pack: appearance.weatherIconPack,
-      size: style.fontSize,
+      textStyle: textStyle,
       color: appearance.weatherIconColor ?? textStyle.color,
       shadows: style.shadows,
     );

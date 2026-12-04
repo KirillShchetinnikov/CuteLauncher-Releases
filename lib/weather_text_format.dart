@@ -18,6 +18,8 @@ enum WeatherTextField {
   feelsLike,
   conditions,
   wind,
+  windDirection,
+  precipProbability,
   humidity,
   city,
   low,
@@ -147,6 +149,7 @@ class WeatherTextFormat {
     String? temperature(int? value) => value == null
         ? null
         : WeatherData.formatDegrees(value, useFahrenheit: fahrenheit);
+    String? percent(int? value) => value == null ? null : '$value%';
     final text = StringBuffer();
     for (final block in blocks) {
       final value = switch (block.field) {
@@ -172,11 +175,11 @@ class WeatherTextFormat {
                         now ?? DateTime.now(),
                       ))
               : null,
-        WeatherTextField.wind => _wind(weather.windSpeed, l),
-        WeatherTextField.humidity =>
-          weather.currentHumidity == null
-              ? null
-              : '${weather.currentHumidity}%',
+        WeatherTextField.wind => formatWeatherWind(weather, l),
+        WeatherTextField.windDirection => weatherWindArrow(weather),
+        WeatherTextField.precipProbability =>
+          percent(weather.todayPrecipProbability(now ?? DateTime.now())),
+        WeatherTextField.humidity => percent(weather.currentHumidity),
         WeatherTextField.city => weather.location,
         WeatherTextField.low => temperature(weather.todayMinTemp),
         WeatherTextField.high => temperature(weather.todayMaxTemp),
@@ -204,11 +207,30 @@ class WeatherTextFormat {
 
   static String _singleLine(String value) =>
       value.replaceAll(weatherTextLineBreak, ' ').trim();
+}
 
-  static String? _wind(double? speed, AppLocalizations? l) {
-    if (speed == null || !speed.isFinite) return null;
-    final value = NumberFormat.decimalPattern(l?.localeName)
-        .format((speed * 10).roundToDouble() / 10);
-    return l?.weatherTextMetersPerSecond(value) ?? '$value m/s';
+String? formatWeatherWind(
+  WeatherData? weather,
+  AppLocalizations? l, {
+  bool showDirection = false,
+}) {
+  final speed = weather?.windSpeed;
+  if (speed == null || !speed.isFinite || speed < 0) return null;
+  final value = NumberFormat.decimalPattern(l?.localeName)
+      .format((speed * 10).roundToDouble() / 10);
+  final text = l?.weatherTextMetersPerSecond(value) ?? '$value m/s';
+  final arrow = showDirection ? weatherWindArrow(weather) : null;
+  return arrow == null ? text : '$text $arrow';
+}
+
+String? weatherWindArrow(WeatherData? weather) {
+  final direction = weather?.windDirection;
+  if (weather?.windSpeed == 0 ||
+      direction == null ||
+      !(direction >= 0 && direction <= 360)) {
+    return null;
   }
+  // The bearing names the source of the wind. The arrow shows its movement.
+  const arrows = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘'];
+  return arrows[(direction / 45).round() % arrows.length];
 }

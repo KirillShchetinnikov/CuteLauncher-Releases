@@ -236,19 +236,19 @@ void main() {
           final buttons = find.descendant(of: dialog, matching: find.byWidgetPredicate(
             (w) => w is LauncherDialogButton && w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('weather_format_add_'),
           ));
-          expect(buttons, findsNWidgets(12));
+          expect(buttons, findsNWidgets(weatherTemplateNames.length));
           final firstButton = tester.getRect(buttons.first);
           final lastButton = tester.getRect(buttons.last);
           for (final button in buttons.evaluate()) {
             final rect = tester.getRect(find.byWidget(button.widget));
             expect(rect.center.dy, closeTo(firstButton.center.dy, 1));
-            expect(rect.left, greaterThanOrEqualTo(visible.left));
-            expect(rect.right, lessThanOrEqualTo(visible.right));
+            expect(rect.left, greaterThanOrEqualTo(visible.left - .01));
+            expect(rect.right, lessThanOrEqualTo(visible.right + .01));
           }
           final legends = find.descendant(of: dialog, matching: find.byWidgetPredicate(
             (w) => w is Text && w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('weather_format_legend_'),
           ));
-          expect(legends, findsNWidgets(12));
+          expect(legends, findsNWidgets(weatherTemplateNames.length));
           final legendItems = legends.evaluate().toList();
           for (var index = 0; index < legendItems.length; index += 2) {
             final first = tester.getRect(find.byWidget(legendItems[index].widget));

@@ -44,8 +44,8 @@ class DocumentFiles {
         });
   static Future<String?> saveBackupDownloads(File file) =>
       _channel.invokeMethod<String>('saveBackupDownloads', {'path': file.path});
-  static Future<String?> saveWallpaperDownloads(File file) =>
-      _channel.invokeMethod<String>('saveWallpaperDownloads', {'path': file.path});
+  static Future<String?> saveWallpaperDownloads(File file, {String? videoExtension}) =>
+      _channel.invokeMethod<String>('saveWallpaperDownloads', {'path': file.path, 'videoExtension': ?videoExtension});
   static const _channel = BridgeChannel('me.efesser.flauncher/method');
 
   static Future<XFile?> pickImage({

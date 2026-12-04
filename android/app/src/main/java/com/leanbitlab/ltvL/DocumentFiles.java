@@ -110,24 +110,31 @@ final class DocumentFiles {
         } catch (Exception error) { result.error("document_failed", "Unable to export document", DiagnosticErrorDetails.from(error)); }
     }
 
-    void saveDownloads(String source, boolean wallpaper, MethodChannel.Result result) {
-        storageAccess.run(true, result, () -> saveDownloadsGranted(source, wallpaper, result));
+    void saveDownloads(String source, boolean wallpaper, String videoExtension, MethodChannel.Result result) {
+        storageAccess.run(true, result, () -> saveDownloadsGranted(source, wallpaper, videoExtension, result));
     }
 
     @SuppressWarnings("deprecation") // Public Downloads on Android 9, gated by storage permission.
-    private void saveDownloadsGranted(String source, boolean wallpaper, MethodChannel.Result result) {
+    private void saveDownloadsGranted(String source, boolean wallpaper, String videoExtension, MethodChannel.Result result) {
         executor.execute(() -> {
             Uri uri = null;
             try {
                 File file = new File(source).getCanonicalFile();
                 String root = new File(activity.getApplicationInfo().dataDir).getCanonicalPath() + File.separator;
-                long maximumBytes = (wallpaper ? 8L : 64L) * 1024 * 1024;
+                boolean video = wallpaper && videoExtension != null;
+                boolean validWallpaper = video
+                    ? file.getName().matches("online-wallpaper[.]video[01]") && videoExtension.matches("mov|mp4|m4v")
+                    : file.getName().equals("online-wallpaper.export");
+                long maximumBytes = (video ? 256L : wallpaper ? 8L : 64L) * 1024 * 1024;
                 if (!file.getPath().startsWith(root) || !file.isFile() || file.length() > maximumBytes
-                    || wallpaper && (!file.getName().equals("online-wallpaper.export") || file.length() == 0))
+                    || wallpaper && (!validWallpaper || file.length() == 0))
                     throw new IllegalArgumentException("Invalid export file");
                 String mime = "application/json";
                 String extension = "json";
-                if (wallpaper) {
+                if (video) {
+                    extension = videoExtension;
+                    mime = "mov".equals(extension) ? "video/quicktime" : "video/mp4";
+                } else if (wallpaper) {
                     BitmapFactory.Options image = new BitmapFactory.Options();
                     image.inJustDecodeBounds = true;
                     BitmapFactory.decodeFile(file.getPath(), image);
@@ -138,7 +145,7 @@ final class DocumentFiles {
                 String name = (wallpaper ? "cutelauncher_wallpaper_" : "cutelauncher_backup_")
                     + System.currentTimeMillis() + "_" + java.util.UUID.randomUUID() + "." + extension;
                 if (Build.VERSION.SDK_INT < 29) {
-                    new LegacyBackupFiles(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)).export(name, file);
+                    new LegacyBackupFiles(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)).export(name, file, maximumBytes);
                     new Handler(Looper.getMainLooper()).post(() -> result.success("Download/" + name));
                     return;
                 }

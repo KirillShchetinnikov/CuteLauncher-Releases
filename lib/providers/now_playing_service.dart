@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import 'package:flauncher/bridge_result.dart';
 import 'dart:async';
@@ -53,7 +54,7 @@ class NowPlayingService extends ChangeNotifier with ServiceLifecycle, WidgetsBin
   NowPlayingService(this.settings, {this.transport = const PlatformMediaTransport()}) {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     settings.addListener(_sync);
     _sync();
   }
@@ -138,7 +139,7 @@ class NowPlayingService extends ChangeNotifier with ServiceLifecycle, WidgetsBin
   }
   @override void dispose() {
     settings.removeListener(_sync);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _foreground = false;
     _sync();
     super.dispose();

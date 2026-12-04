@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import '../diagnostics/poster_loads.dart';
 import 'service_lifecycle.dart';
@@ -78,7 +79,7 @@ class WatchNextService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
     if (!_isTest) {
       final lifecycle = WidgetsBinding.instance.lifecycleState;
       _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
-      WidgetsBinding.instance.addObserver(this);
+      HomeWidgetLifecycle.addObserver(this);
     }
     DiagnosticsStore.instance.activePosterLoads?.lifecycle(PosterSource.watchNext,
         WidgetsBinding.instance.lifecycleState?.name ?? 'resumed');
@@ -475,7 +476,7 @@ class WatchNextService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
     _hasPendingRefresh = false;
     _hasPendingPosterReload = false;
     if (!_isTest) {
-      WidgetsBinding.instance.removeObserver(this);
+      HomeWidgetLifecycle.removeObserver(this);
     }
     _watchNextSubscription?.cancel();
     _refreshTimer?.cancel();

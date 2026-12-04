@@ -44,7 +44,14 @@ class InformationPreview extends StatelessWidget {
           feelsLikeTemp: 2,
           currentConditionCode: 803,
           windSpeed: 4,
+          windDirection: 270,
           currentHumidity: 82,
+          forecasts: [
+            WeatherForecastItem(
+              date: weatherCalendarDay(DateTime.now(), null),
+              precipProbability: 40,
+            ),
+          ],
           location: l.weatherTextSampleCity,
           todayMinTemp: 3,
           todayMaxTemp: 8,
@@ -75,11 +82,12 @@ class InformationPreview extends StatelessWidget {
         !options.format.explicitLayout && options.warnings && weatherService?.stale != true && weather.hasWarning
         ? localizedWeatherWarning(weather, l, now)
         : null;
+    final weatherStyle = appearance.weatherTextStyle(text);
     final icon = WeatherGlyph(
       condition: weather.getCondition(),
       pack: appearance.weatherIconPack,
-      size: text.fontSize,
-      color: appearance.weatherIconColor ?? appearance.weatherTextStyle(text).color,
+      textStyle: weatherStyle,
+      color: appearance.weatherIconColor ?? weatherStyle.color,
     );
     Widget weatherText() => Row(
       mainAxisSize: MainAxisSize.min,
@@ -90,7 +98,7 @@ class InformationPreview extends StatelessWidget {
             options.format.format(weather, l, fahrenheit: options.fahrenheit, missingAsDash: options.missingAsDash, warningsAvailable: weatherService?.stale != true, now: now),
             ?warning,
           ].join(' · '),
-          style: appearance.weatherTextStyle(text),
+          style: weatherStyle,
           inlineIcon: icon,
           alignment: background ? appearance.backgroundInformationAlignment : options.panelAlignment,
           maxWidth: weatherTextMaxWidth(options.format,

@@ -51,8 +51,10 @@ class WeatherDisplayText extends StatelessWidget {
             for (var i = 0; i < parts.length; i++) ...[
               if (i > 0 && inlineIcon != null)
                 WidgetSpan(
-                  child: inlineIcon!,
-                  alignment: PlaceholderAlignment.middle,
+                  // WidgetSpan scales its child using the enclosing text size.
+                  child: MediaQuery.withNoTextScaling(child: inlineIcon!),
+                  alignment: PlaceholderAlignment.aboveBaseline,
+                  baseline: TextBaseline.alphabetic,
                 ),
               TextSpan(text: parts[i]),
             ],

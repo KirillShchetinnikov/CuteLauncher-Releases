@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -39,7 +40,7 @@ class _TrafficUsageMenuState extends State<TrafficUsageMenu>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
   }
 
   @override
@@ -67,7 +68,7 @@ class _TrafficUsageMenuState extends State<TrafficUsageMenu>
   @override
   void dispose() {
     _network?.setTrafficVisible(this, false);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _settingsNode.dispose();
     _scrollController.dispose();
     super.dispose();

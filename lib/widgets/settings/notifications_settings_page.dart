@@ -1,3 +1,4 @@
+import '../../home_widget_lifecycle.dart';
 import 'settings_section.dart';
 import 'widget_placement_page.dart';
 
@@ -49,7 +50,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final service = context.read<NotificationsService>();
@@ -61,7 +62,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 

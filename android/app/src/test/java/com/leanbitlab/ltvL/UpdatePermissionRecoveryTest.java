@@ -19,10 +19,10 @@ public class UpdatePermissionRecoveryTest {
     private static final long NOW = 1_000_000L;
     private static class Access implements UpdatePermissionRecovery.Access {
         final Set<String> grants = new HashSet<>();
-        boolean connected, unavailable, bind = true;
+        boolean connected, unavailable, listed, requireEnabled, bind = true;
         int opened, restored;
         public Set<String> granted() { return new HashSet<>(grants); }
-        public boolean accessibilityEnabled() { return grants.contains("accessibility"); }
+        public boolean accessibilityListed() { return listed || grants.contains("accessibility"); }
         public boolean connected() { return connected; }
         public boolean supported(String action) { return true; }
         public UpdatePermissionRecovery.Session open() throws Exception {
@@ -30,7 +30,8 @@ public class UpdatePermissionRecoveryTest {
             if (unavailable) throw new IOException("temporary failure");
             return new UpdatePermissionRecovery.Session() {
                 public String restore(String action, boolean requireEnabled) {
-                    if (requireEnabled && !grants.contains(action)) throw new AssertionError("Manual revoke overwritten");
+                    Access.this.requireEnabled = requireEnabled;
+                    if (requireEnabled && !accessibilityListed()) throw new AssertionError("Manual revoke overwritten");
                     restored++; grants.add(action); connected = bind; return "success";
                 }
                 public void close() { }
@@ -40,6 +41,21 @@ public class UpdatePermissionRecoveryTest {
     private void baseline(Context c) {
         UpdatePermissionRecovery.saved(c).edit().clear().putLong("installation", 100)
                 .putStringSet("granted", Set.of("accessibility")).commit();
+    }
+    @Test public void visibleHomeRebindsOnlyAnEnabledServiceAndKeepsFailureBackoff() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var c = controller.get(); baseline(c);
+            var access = new Access();
+            UpdatePermissionRecovery.health(c, NOW, access, true);
+            assertEquals(0, access.opened);
+            access.listed = true;
+            access.bind = false;
+            UpdatePermissionRecovery.health(c, NOW + 3000, access, true);
+            assertEquals(1, access.restored);
+            assertTrue(access.requireEnabled);
+            UpdatePermissionRecovery.health(c, NOW + 6000, access, true);
+            assertEquals(1, access.opened);
+        }
     }
     @Test public void failedConnectionRetainsConsentAndRetriesAfterProcessRestart() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {

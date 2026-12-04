@@ -10,6 +10,31 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get aerialCollection => 'Koleksiyon';
+
+  @override
+  String get aerialShuffle => 'Tümünü karıştır';
+
+  @override
+  String get aerialHint =>
+      'Videolar sessizce döngüde oynatılır. Geçerli video çevrimdışı kullanılabilir. Her indirme 256 MiB ile sınırlıdır.';
+
+  @override
+  String get aerialUnavailable => 'Yeni video yüklenemedi.';
+
+  @override
+  String get aerialDownload => 'Video indirme';
+
+  @override
+  String get aerialValidation => 'Oynatma denetimi';
+
+  @override
+  String get weatherWindDirection => 'Rüzgâr yönü';
+
+  @override
+  String get weatherPrecipitationProbability => 'Yağış olasılığı';
+
+  @override
   String get smoothRowScroll => 'Satır içinde yumuşak kaydırma';
 
   @override
@@ -4395,7 +4420,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => 'Hava durumu animasyonu';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      'Güncel hava durumuna göre yağmur ve kar gösterilir. Videolar sırasında animasyon duraklatılır.';
 
   @override
   String get landscapeSunrise => 'Gün doğumu';

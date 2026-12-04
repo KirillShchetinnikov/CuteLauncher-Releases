@@ -22,6 +22,7 @@ import 'package:flauncher/widgets/settings/status_bar_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/settings/settings_section.dart';
 import 'package:flauncher/widgets/settings/misc_panel_page.dart';
+import 'package:flauncher/widgets/settings/memory_settings_page.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/settings/settings_value_stepper.dart';
@@ -80,6 +81,8 @@ void main() {
   Future<void> resetSection(WidgetTester tester) async {
     final reset = find.text('Reset this section');
     await tester.scrollUntilVisible(reset, 160);
+    await Scrollable.ensureVisible(tester.element(reset), alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.tap(reset);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Reset this section'));
@@ -126,11 +129,22 @@ void main() {
     expect(find.descendant(of: maintenance, matching: find.text('Разрешения приложениям')), findsOneWidget);
   });
 
-  testWidgets('launcher settings exposes all four backup actions directly', (tester) async {
+  testWidgets('launcher settings orders maintenance, memory and backup actions', (tester) async {
     await pump(tester, const SettingsPanel(initialRoute: GeneralSettingsPage.routeName), language: 'ru');
+    final page = find.byType(GeneralSettingsPage);
+    final l = AppLocalizations.of(tester.element(page))!;
+    final list = tester.widget<ListView>(
+      find.descendant(of: page, matching: find.byType(ListView)),
+    );
+    final groups = (list.childrenDelegate as SliverChildListDelegate).children;
+    final maintenance = groups.indexWhere(
+      (widget) => widget is SettingsSection && widget.title == l.settingsMaintenanceGroup,
+    );
+    expect(maintenance, 1);
+    expect(groups[maintenance + 1], isA<MemorySettingsSection>());
+    expect(groups[maintenance + 2], isA<SettingsManagementSection>());
     final section = find.byType(SettingsManagementSection);
     await tester.scrollUntilVisible(section, 180);
-    final l = AppLocalizations.of(tester.element(section))!;
     for (final title in [l.backupSaveMode, l.backupSyncMode, l.exportBackup, l.importBackup]) {
       expect(find.descendant(of: section, matching: find.text(title)), findsOneWidget);
     }

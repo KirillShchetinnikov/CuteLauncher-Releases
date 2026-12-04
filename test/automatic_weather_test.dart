@@ -60,7 +60,17 @@ class _Transport implements WeatherTransport {
                 'time': now.toIso8601String(),
                 'data': {
                   'instant': {
-                    'details': {'air_temperature': 8.2},
+                    'details': {
+                      'air_temperature': 8.2,
+                      'wind_speed': 2.1,
+                      'wind_from_direction': 271.5,
+                    },
+                  },
+                  'next_1_hours': {
+                    'details': {'probability_of_precipitation': 0},
+                  },
+                  'next_6_hours': {
+                    'details': {'probability_of_precipitation': 61.6},
                   },
                 },
               },
@@ -139,6 +149,8 @@ void main() {
     final weather = WeatherData.fromJson(data);
     expect(weatherDataSource(_city.source, weather), WeatherSource.metNorway);
     expect(weather.location, 'Москва');
+    expect(weather.windDirection, 271.5);
+    expect(weather.forecasts.first.precipProbability, 62);
     expect(transport.requests.map((uri) => uri.host), ['api.met.no']);
   });
 
@@ -160,7 +172,7 @@ void main() {
     expect(data['source'], 'gismeteo');
     expect(data['currentTemp'], 4);
     expect(transport.requests.map((uri) => uri.path), [
-      '/weatherapi/locationforecast/2.0/compact',
+      '/weatherapi/locationforecast/2.0/complete',
       '/v1/forecast',
       '/inform-service/inf_chrome/cities/',
       '/inform-service/inf_chrome/forecast/',

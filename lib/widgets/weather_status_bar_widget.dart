@@ -51,7 +51,7 @@ class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
             final icon = WeatherGlyph(
               condition: weather?.getCondition() ?? WeatherCondition.unknown,
               pack: appearance.weatherIconPack,
-              size: base.fontSize,
+              textStyle: textStyle,
               color: appearance.weatherIconColor ?? textStyle.color,
               shadows: base.shadows,
             );

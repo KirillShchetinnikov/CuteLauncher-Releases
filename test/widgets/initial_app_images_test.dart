@@ -5,6 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('a queued layout check can outlive the home screen', (tester) async {
+    await tester.pumpWidget(const InitialAppImages(child: SizedBox()));
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('skeleton mode is visible and ready without an image answer', (tester) async {
     var calls = 0;
     await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr,
@@ -14,6 +20,7 @@ void main() {
           return const SizedBox();
         }))));
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1);
+    expect(calls, 1, reason: 'Visible skeletons can take focus after their first layout');
     await tester.pumpAndSettle();
     expect(calls, 1);
     expect(tester.widget<IgnorePointer>(find.byType(IgnorePointer)).ignoring, isFalse);

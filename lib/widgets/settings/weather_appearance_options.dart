@@ -178,7 +178,6 @@ class _IconPackSample extends StatelessWidget {
             WeatherGlyph(
               condition: condition,
               pack: pack,
-              size: 20,
               color: color,
             ),
         ],

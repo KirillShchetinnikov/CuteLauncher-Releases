@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/weather_data.dart';
+import '../weather_text_format.dart';
 import '../providers/appearance_service.dart';
 import '../providers/settings_service.dart';
 import '../providers/weather_service.dart';
@@ -180,6 +181,7 @@ class WeatherForecastContent extends StatelessWidget {
     final fahrenheit = context.watch<SettingsService>().useFahrenheit;
     final weather = service.weatherData;
     final feelsLike = weather?.feelsLikeTemp;
+    final wind = formatWeatherWind(weather, l, showDirection: true);
     final count = appearance.forecastDays;
     final days =
         weather
@@ -247,6 +249,12 @@ class WeatherForecastContent extends StatelessWidget {
                       useFahrenheit: fahrenheit,
                     ),
                   ),
+                  style: appearance.weatherTextColor == null
+                      ? null : TextStyle(color: appearance.weatherTextColor),
+                ),
+              if (wind != null)
+                Text(
+                  '${l.weatherWind}: $wind',
                   style: appearance.weatherTextColor == null
                       ? null : TextStyle(color: appearance.weatherTextColor),
                 ),
@@ -351,6 +359,9 @@ class WeatherForecastContent extends StatelessWidget {
         ? '—'
         : WeatherData.formatDegrees(value, useFahrenheit: fahrenheit);
     final condition = localizedWeatherCondition(code, l) ?? '—';
+    final probability = day.precipProbability;
+    final precipitation = '${l.weatherPrecipitation}: '
+        '${probability == null ? '—' : '$probability%'}';
     return Container(
       key: ValueKey('forecast_${weatherDateString(day.date!)}'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -389,23 +400,36 @@ class WeatherForecastContent extends StatelessWidget {
               WeatherGlyph(
                 condition: WeatherData(currentConditionCode: code).getCondition(),
                 pack: appearance.weatherIconPack,
-                size: detailed ? 18 : 24,
+                textStyle: dataStyle,
                 color: appearance.weatherIconColor ?? dataStyle.color ?? inherited.color,
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  detailed
-                      ? condition
-                      : '${temperature(day.minTemp)} / ${temperature(day.maxTemp)}',
-                  style: dataStyle,
-                ),
+                child: detailed
+                    ? Text(condition, style: dataStyle)
+                    : Wrap(
+                        spacing: 8,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '${temperature(day.minTemp)} / ${temperature(day.maxTemp)}',
+                            style: dataStyle,
+                          ),
+                          if (probability != null)
+                            Semantics(
+                              label: precipitation,
+                              excludeSemantics: true,
+                              child: Text('$probability%', style: small),
+                            ),
+                        ],
+                      ),
               ),
               if (detailed) ...[
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    '${l.weatherPrecipitation}: ${day.precipProbability == null ? '—' : '${day.precipProbability}%'}',
+                    precipitation,
                     style: small,
                     textAlign: TextAlign.end,
                   ),

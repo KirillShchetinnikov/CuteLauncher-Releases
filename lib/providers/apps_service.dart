@@ -97,6 +97,7 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
   int _imageGeneration = 0;
 
   bool _initialized = false;
+  late final Future<void> initialLoad;
   bool _refreshAfterInit = false;
   StreamSubscription<dynamic>? _appsSubscription;
 
@@ -264,7 +265,7 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
     _iconPack = _settingsService?.appIconPack;
     _settingsService?.addListener(_notifyImages);
     WidgetsBinding.instance.addObserver(this);
-    _init().catchError((Object error) {
+    initialLoad = _init().catchError((Object error) {
       debugPrint('Unable to initialize apps: $error');
     });
   }
@@ -521,7 +522,24 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
       sections.add(_displayCategory(preview, savedApps));
     }
     _startupSections = sections..sort((a, b) => a.order.compareTo(b.order));
+    final first = sections.whereType<Category>().where((section) => section.visible &&
+        (section.isAppChannels || section.applications.isNotEmpty)).firstOrNull;
+    if (first != null && !first.isAppChannels && _settingsService?.cardFocusMode != CardFocusMode.settings) {
+      unawaited(_warmEntryArtwork(first.applications.first.packageName));
+    }
     notifyListeners();
+  }
+
+  Future<void> _warmEntryArtwork(String package) async {
+    try {
+      final revision = imageRevisionFor(package);
+      if ((await getAppBanner(package)).isEmpty && !isDisposed && revision == imageRevisionFor(package)) {
+        await getAppIcon(package);
+      }
+    } catch (error) {
+      // The card retries through the ordinary cache when it is mounted.
+      debugPrint('Startup artwork read failed: $error');
+    }
   }
 
   AppsCompanion _buildAppCompanion(dynamic data) {
@@ -1075,6 +1093,7 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
       return false;
     }
     if (!launched || isDisposed) return false;
+    if (!_initialized) await initialLoad;
     await recordAppLaunch(app.packageName, fallback: app);
     return true;
   }

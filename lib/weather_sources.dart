@@ -312,7 +312,7 @@ class DirectWeatherProvider {
       return _fetchGismeteo(config, locationLabel, isCurrent: isCurrent);
     }
     if (config.source == WeatherSource.metNorway) {
-      final data = await transport.request(Uri.https('api.met.no', '/weatherapi/locationforecast/2.0/compact', {
+      final data = await transport.request(Uri.https('api.met.no', '/weatherapi/locationforecast/2.0/complete', {
         'lat': config.latitude!.toStringAsFixed(4), 'lon': config.longitude!.toStringAsFixed(4),
       }));
       try {
@@ -335,7 +335,7 @@ class DirectWeatherProvider {
       } catch (_) { throw const WeatherException(WeatherFailure.invalidResponse); }
     }
     final query = {'latitude': '${config.latitude}', 'longitude': '${config.longitude}',
-      'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m',
+      'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m',
       'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,relative_humidity_2m_mean',
       'timezone': 'auto', 'timeformat': 'unixtime', 'wind_speed_unit': 'ms', 'forecast_days': '7'};
     final uri = config.source == WeatherSource.yandex
@@ -387,7 +387,7 @@ class DirectWeatherProvider {
     final uri = base.replace(path: '${base.path}/v1/forecast', queryParameters: {
       'timezone': 'auto', 'temperature_unit': 'celsius', 'wind_speed_unit': 'ms',
       'timeformat': 'iso8601', 'forecast_days': '${const [3, 5, 7].contains(forecastDays) ? forecastDays : 5}',
-      'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m',
+      'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m',
       'daily': 'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,relative_humidity_2m_mean',
     });
     final data = await transport.request(uri, customServer: true, bearerToken: token);
@@ -487,6 +487,7 @@ Map<String, dynamic> _normalizeGismeteo(
   final cityName = location.getAttribute('name')?.trim();
   final humidity = int.tryParse(values.getAttribute('hum') ?? '');
   final wind = double.tryParse(values.getAttribute('ws') ?? '');
+  final direction = int.tryParse(values.getAttribute('wd') ?? '');
   return {
     'timestamp': timestamp,
     'utcOffsetSeconds': offset,
@@ -497,6 +498,8 @@ Map<String, dynamic> _normalizeGismeteo(
     'currentConditionCode': _gismeteoCondition(values),
     if (humidity != null && humidity >= 0 && humidity <= 100) 'currentHumidity': humidity,
     if (wind != null && wind.isFinite && wind >= 0) 'windSpeed': wind,
+    if (direction != null && direction >= 1 && direction <= 8)
+      'windDirection': (direction - 1) * 45,
     if (sunrise != null && sunset != null && sunrise < sunset)
       'isDay': timestamp >= sunrise && timestamp < sunset,
     'todayMinTemp': today?['minTemp'],
@@ -610,6 +613,7 @@ Map<String, dynamic> _normalizeWttrIn(String body, String locationLabel) {
     'currentConditionCode': _wttrInCondition(current['weatherCode']),
     'currentCondition': description(current['weatherDesc']),
     'windSpeed': wind == null ? null : wind / 3.6,
+    'windDirection': number(current['winddirDegree'], 0, 360),
     'todayMinTemp': today?['minTemp'],
     'todayMaxTemp': today?['maxTemp'],
     'forecasts': [for (final date in dates) forecasts[date]!],
@@ -718,6 +722,7 @@ Map<String, dynamic> normalizeOpenWeather(Map<String, dynamic> current, Map<Stri
     },
     'currentConditionCode': condition(current), 'currentHumidity': _finiteNumber(main['humidity'])?.round(),
     'windSpeed': _finiteNumber((current['wind'] as Map?)?['speed'])?.toDouble(),
+    'windDirection': _finiteNumber((current['wind'] as Map?)?['deg']),
     'todayMinTemp': days[today]?['minTemp'], 'todayMaxTemp': days[today]?['maxTemp'], 'forecasts': forecasts};
 }
 
@@ -794,12 +799,13 @@ Map<String, dynamic> normalizeOpenMeteo(Map<String, dynamic> data, {bool isoTime
     'currentConditionCode': wmoCondition(current['weather_code']), 'currentHumidity': integer(current['relative_humidity_2m']),
     'isDay': switch (current['is_day']) { 0 => false, 1 => true, _ => null },
     'windSpeed': _finiteNumber(current['wind_speed_10m']),
+    'windDirection': _finiteNumber(current['wind_direction_10m']),
     'todayMaxTemp': _finiteNumber(item('temperature_2m_max', 0)), 'todayMinTemp': _finiteNumber(item('temperature_2m_min', 0)),
     'forecasts': [for (var i = 0; i < count && i < 7; i++)
       if (!isoTime || date(i) != null) {'date': date(i), 'conditionCode': wmoCondition(item('weather_code', i)),
         'minTemp': _finiteNumber(item('temperature_2m_min', i)), 'maxTemp': _finiteNumber(item('temperature_2m_max', i)),
         'humidity': integer(item('relative_humidity_2m_mean', i)),
-        'precipProbability': integer(item('precipitation_probability_max', i))}]};
+        'precipProbability': weatherProbability(item('precipitation_probability_max', i))}]};
 }
 Map<String, dynamic> normalizeYandex(Map<String, dynamic> data) {
   final fact = data['fact'] as Map;
@@ -807,7 +813,10 @@ Map<String, dynamic> normalizeYandex(Map<String, dynamic> data) {
   for (final day in (data['forecasts'] as List? ?? []).take(7)) {
     final parts = (day as Map)['parts'] as Map? ?? {};
     final part = parts['day_short'] as Map? ?? parts['day'] as Map? ?? {};
-    forecasts.add({'date': day['date'], 'conditionCode': yandexCondition(part['condition']), 'minTemp': part['temp_min'], 'maxTemp': part['temp_max'], 'precipProbability': part['prec_prob'], 'humidity': part['humidity'] ?? (parts['day'] as Map?)?['humidity']});
+    final probability = _maxWeatherProbability(
+      parts.values.whereType<Map>().map((part) => part['prec_prob']),
+    );
+    forecasts.add({'date': day['date'], 'conditionCode': yandexCondition(part['condition']), 'minTemp': part['temp_min'], 'maxTemp': part['temp_max'], 'precipProbability': probability, 'humidity': part['humidity'] ?? (parts['day'] as Map?)?['humidity']});
   }
   final info = data['info'] as Map?;
   final tz = info?['tzinfo'] as Map?;
@@ -816,11 +825,26 @@ Map<String, dynamic> normalizeYandex(Map<String, dynamic> data) {
     'latitude': info?['lat'], 'longitude': info?['lon'], 'timezone': tz?['name'],
     'isDay': switch (fact['daytime']) { 'd' => true, 'n' => false, _ => null },
     'currentHumidity': fact['humidity'], 'windSpeed': fact['wind_speed'],
+    'windDirection': const {
+      'n': 0, 'ne': 45, 'e': 90, 'se': 135,
+      's': 180, 'sw': 225, 'w': 270, 'nw': 315,
+    }[fact['wind_dir']],
     'todayMinTemp': forecasts.isEmpty ? null : forecasts.first['minTemp'], 'todayMaxTemp': forecasts.isEmpty ? null : forecasts.first['maxTemp'], 'forecasts': forecasts};
 }
 
 int? _meanHumidity(List<num>? values) => values == null || values.isEmpty
     ? null : (values.reduce((a, b) => a + b) / values.length).round();
+
+int? _maxWeatherProbability(Iterable<Object?> values) {
+  int? max;
+  for (final value in values) {
+    final probability = weatherProbability(value);
+    if (probability != null && (max == null || probability > max)) {
+      max = probability;
+    }
+  }
+  return max;
+}
 
 /// MET timestamps are UTC; forecast calendar days use the TV time zone.
 Map<String, dynamic> normalizeMetNorway(Map<String, dynamic> data, {DateTime? now}) {
@@ -858,6 +882,12 @@ Map<String, dynamic> normalizeMetNorway(Map<String, dynamic> data, {DateTime? no
     if (temp < daily['minTemp']) daily['minTemp'] = temp;
     if (temp > daily['maxTemp']) daily['maxTemp'] = temp;
     if (severity(c) > severity(daily['conditionCode'] as int?)) daily['conditionCode'] = c;
+    final periods = e['data'] as Map;
+    daily['precipProbability'] = _maxWeatherProbability([
+      daily['precipProbability'],
+      for (final key in ['next_1_hours', 'next_6_hours', 'next_12_hours'])
+        ((periods[key] as Map?)?['details'] as Map?)?['probability_of_precipitation'],
+    ]);
   }
   final values = details(current);
   final coordinates = (data['geometry'] as Map?)?['coordinates'] as List?;
@@ -874,6 +904,7 @@ Map<String, dynamic> normalizeMetNorway(Map<String, dynamic> data, {DateTime? no
     'currentTemp': number(values['air_temperature']), 'currentConditionCode': code(current),
     'currentHumidity': values['relative_humidity'] == null ? null : number(values['relative_humidity']).round(),
     'windSpeed': values['wind_speed'] == null ? null : number(values['wind_speed']).toDouble(),
+    'windDirection': _finiteNumber(values['wind_from_direction']),
     'todayMinTemp': days[today]?['minTemp'], 'todayMaxTemp': days[today]?['maxTemp'],
     'forecasts': [for (var i = 0; i < 7; i++) {
       ...?days[DateTime(today.year, today.month, today.day + i)],

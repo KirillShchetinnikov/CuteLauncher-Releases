@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flauncher/home_widget_lifecycle.dart';
 
 import 'package:flauncher/providers/vpn_service.dart';
 import 'package:flauncher/providers/foreground_work.dart';
@@ -258,6 +259,10 @@ void main() {
   testWidgets('Happ confirmation survives its brief no-UI activity pause', (
     tester,
   ) async {
+    final host = Object();
+    HomeWidgetLifecycle.attachHome(host);
+    addTearDown(() => HomeWidgetLifecycle.detachHome(host));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     state.addAll({
       'target': 'com.happproxy',
       'profile': '',
@@ -273,11 +278,11 @@ void main() {
     final vpn = VpnService(MockNetworkService());
     await vpn.initialLoad;
     final pending = vpn.toggle();
-    vpn.didChangeAppLifecycleState(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
     expect(vpn.busy, isTrue);
-    vpn.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump();

@@ -19,6 +19,8 @@ class ReorderingTileViewport extends StatefulWidget {
   final String? requested;
   final bool animate;
   final bool keyByPosition;
+  /// The provisional Home layout requests artwork inside the screen first.
+  final bool prefetch;
   final double rowLookaheadScreens;
   final ScrollPhysics? physics;
   // Diagnostic A/B switch: materialize the entire configured Home, including
@@ -36,6 +38,7 @@ class ReorderingTileViewport extends StatefulWidget {
     this.requested,
     this.animate = true,
     this.keyByPosition = false,
+    this.prefetch = true,
     this.rowLookaheadScreens = 1.0,
     this.physics,
     this.materializeAll = const bool.fromEnvironment('CUTE_HOME_MATERIALIZE_ALL'),
@@ -49,6 +52,7 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
     with SingleTickerProviderStateMixin {
   ScrollPosition? _outer;
   bool _nearScreen = false, _visibilityScheduled = false;
+  (int, int)? _screenRows;
 
   @override
   void didChangeDependencies() {
@@ -75,10 +79,22 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
       // A 120 dp entry margin created whole feeds during the transition frame.
       // Keep visited rows for twice the entry distance on a short reversal.
       final lookahead = screen.height * widget.rowLookaheadScreens;
-      final margin = math.max(120.0, lookahead * (_nearScreen ? 2 : 1));
+      final margin = widget.prefetch ? math.max(120.0, lookahead * (_nearScreen ? 2 : 1)) : 0.0;
       final visible = (box.localToGlobal(Offset.zero) & box.size)
           .overlaps(screen.inflate(margin));
-      if (visible != _nearScreen) setState(() => _nearScreen = visible);
+      // An unlimited grid is as tall as its contents. Its own viewport cannot
+      // tell which rows the outer Home scroll has actually brought on screen.
+      final step = widget.layout.stepY;
+      final screenRows = visible && widget.layout.mode == 'grid' && box.size.height > screen.height
+          ? ((box.globalToLocal(screen.topLeft).dy / step).floor(),
+              (box.globalToLocal(screen.bottomRight).dy / step).ceil())
+          : null;
+      if (visible != _nearScreen || screenRows != _screenRows) {
+        setState(() {
+          _nearScreen = visible;
+          _screenRows = screenRows;
+        });
+      }
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
@@ -115,13 +131,15 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
   late Map<String, Offset> _targets;
   double get _progress => Curves.easeInOutCubic.transform(_motion.value);
 
-  Map<String, Offset> _positions() => {
-    for (var i = 0; i < widget.packages.length; i++)
-      widget.packages[i]: Offset(
-        widget.layout.cell(i).$2 * widget.layout.stepX,
-        widget.layout.cell(i).$1 * widget.layout.stepY,
-      ),
-  };
+  Map<String, Offset> _positions() {
+    final layout = widget.layout;
+    var index = 0;
+    return {
+      for (var row = 0; row < layout.rows; row++)
+        for (var col = 0; col < layout.lengths[row]; col++)
+          widget.packages[index++]: Offset(col * layout.stepX, row * layout.stepY),
+    };
+  }
 
   Offset _position(String package) => Offset.lerp(
     _origins[package] ?? _targets[package],
@@ -181,12 +199,18 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
           final scroll = widget.controller.hasClients
               ? widget.controller.offset
               : 0.0;
-          final viewport = Rect.fromLTWH(
+          var viewport = Rect.fromLTWH(
             vertical ? 0 : scroll,
             vertical ? scroll : 0,
             bounds.maxWidth,
             bounds.maxHeight,
-          ).inflate(math.max(l.stepX, l.stepY));
+          );
+          final screenRows = _screenRows;
+          if (vertical && screenRows != null) {
+            viewport = viewport.intersect(Rect.fromLTRB(0, scroll + screenRows.$1 * l.stepY,
+                bounds.maxWidth, scroll + screenRows.$2 * l.stepY));
+          }
+          if (widget.prefetch) viewport = viewport.inflate(math.max(l.stepX, l.stepY));
           final size = Size(l.width, l.height + l.labelHeight);
           // Pin the real focused tile while the strip slides under it. Keep
           // pointer scrolling and tile-reorder animations in normal layout.

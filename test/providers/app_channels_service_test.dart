@@ -399,7 +399,7 @@ void main() {
         time.flushMicrotasks();
         expect(channel.requests, isEmpty);
         work.homeReady();
-        time.elapse(const Duration(milliseconds: 300));
+        time.elapse(const Duration(milliseconds: 100));
         work.deferForInput();
         time.elapse(const Duration(milliseconds: 300));
         expect(channel.requests, isEmpty);
@@ -414,6 +414,10 @@ void main() {
         time.flushMicrotasks();
         expect(channel.requests, hasLength(2));
         service.didChangeAppLifecycleState(AppLifecycleState.paused);
+        service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        time.elapse(const Duration(seconds: 1));
+        expect(channel.requests, hasLength(2));
+        service.didChangeAppLifecycleState(AppLifecycleState.paused);
         channel.events.add(true);
         time.elapse(const Duration(seconds: 3));
         time.flushMicrotasks();
@@ -422,6 +426,11 @@ void main() {
         time.elapse(const Duration(milliseconds: 400));
         time.flushMicrotasks();
         expect(channel.requests, hasLength(3));
+        service.didChangeAppLifecycleState(AppLifecycleState.paused);
+        time.elapse(const Duration(minutes: 2));
+        service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        time.elapse(const Duration(seconds: 1));
+        expect(channel.requests, hasLength(4));
         service.dispose();
         work.dispose();
       });

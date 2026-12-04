@@ -94,6 +94,18 @@ public class PermissionRecoveryAccessTest {
             assertTrue(shell.commands.stream().noneMatch(command -> command.startsWith("settings put")));
         }
     }
+    @Test public void rebindsSelectedServiceWhenAndroidClearsItsAggregateFlag() throws Exception {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var c = controller.get();
+            var own = new ComponentName(c, LauncherAccessibilityService.class).flattenToString();
+            var shell = new Shell(own);
+            shell.enabled = "0";
+            assertEquals("success", PermissionRecoveryAccess.reconnect(c, shell, true));
+            assertEquals(own, shell.services);
+            assertTrue(shell.commands.stream().noneMatch(command ->
+                    command.startsWith("appops") || command.startsWith("settings put secure accessibility_enabled")));
+        }
+    }
     @Test public void interruptionStillRestoresOnlyTheOwnEnabledComponent() throws Exception {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             var c = controller.get(); String own = new ComponentName(c, LauncherAccessibilityService.class).flattenToString();

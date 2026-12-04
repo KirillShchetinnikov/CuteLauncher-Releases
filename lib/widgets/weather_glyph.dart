@@ -1,8 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'dart:math' as math;
-
+import '../app_fonts.dart';
 import '../models/weather_data.dart';
 import '../tile_appearance.dart';
 
@@ -12,45 +13,65 @@ class WeatherGlyph extends StatelessWidget {
     super.key,
     required this.condition,
     required this.pack,
-    this.size,
+    this.textStyle,
     this.color,
     this.shadows,
   });
 
   final WeatherCondition condition;
   final WeatherIconPack pack;
-  final double? size;
+  final TextStyle? textStyle;
   final Color? color;
   final List<Shadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style.merge(textStyle);
+    final height =
+        MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
+        AppFonts.capHeightRatio(style.fontFamily);
+    final bounds = _glyphBounds(pack, condition);
+    final scale = height / bounds.height;
+    final size = Size(bounds.width * scale, height);
     if (pack == WeatherIconPack.standard) {
-      return Icon(
-        condition.standardIcon,
-        size: size,
-        color: color,
-        shadows: shadows,
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox.fromSize(
+          size: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: -bounds.left * scale,
+                top: -bounds.top * scale,
+                child: Icon(
+                  condition.standardIcon,
+                  size: 24 * scale,
+                  applyTextScaling: false,
+                  color: color,
+                  shadows: shadows,
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
     final theme = IconTheme.of(context);
-    final nominalSize = size ?? theme.size ?? 24;
-    final extent = theme.applyTextScaling == true
-        ? MediaQuery.textScalerOf(context).scale(nominalSize)
-        : nominalSize;
     final baseColor =
         color ??
         theme.color ??
-        DefaultTextStyle.of(context).style.color ??
+        style.color ??
         Colors.white;
     final tint = baseColor.withValues(
       alpha: baseColor.a * (theme.opacity ?? 1),
     );
     return CustomPaint(
-      size: Size.square(extent),
+      size: size,
       painter: _WeatherGlyphPainter(
         condition,
         pack,
+        bounds,
         tint,
         shadows ?? theme.shadows,
       ),
@@ -62,21 +83,33 @@ class _WeatherGlyphPainter extends CustomPainter {
   const _WeatherGlyphPainter(
     this.condition,
     this.pack,
+    this.bounds,
     this.color,
     this.shadows,
   );
 
   final WeatherCondition condition;
   final WeatherIconPack pack;
+  final Rect bounds;
   final Color color;
   final List<Shadow>? shadows;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final scale = math.min(
+      size.width / bounds.width,
+      size.height / bounds.height,
+    );
     void draw(Color tint, {Shadow? shadow}) {
       canvas.save();
       if (shadow != null) canvas.translate(shadow.offset.dx, shadow.offset.dy);
-      canvas.scale(size.width / 24, size.height / 24);
+      canvas.translate(
+        (size.width - bounds.width * scale) / 2,
+        (size.height - bounds.height * scale) / 2,
+      );
+      canvas.scale(scale);
+      canvas.translate(-bounds.left, -bounds.top);
       final ink = Paint()
         ..color = tint
         ..strokeCap = StrokeCap.round
@@ -133,6 +166,84 @@ class _WeatherGlyphPainter extends CustomPainter {
       color != oldDelegate.color ||
       !listEquals(shadows, oldDelegate.shadows);
 }
+
+// Painted bounds in the source 24 × 24 coordinates, ordered by WeatherCondition.
+// The bounds include the outline strokes and both layers of the duotone pack.
+Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (pack) {
+  WeatherIconPack.standard => const [
+    Rect.fromLTRB(0, 4, 24, 20.04), // unknown
+    Rect.fromLTRB(1, .54, 23, 22.46), // sun
+    Rect.fromLTRB(4, 2.04, 18.96, 22), // moon
+    Rect.fromLTRB(0, 4, 24, 20.04), // partlyCloudy
+    Rect.fromLTRB(0, 4, 24, 20.04), // cloudy
+    Rect.fromLTRB(4, 4, 20, 20), // rain
+    Rect.fromLTRB(2, 2, 22, 22), // snow
+    Rect.fromLTRB(7, 2, 17, 21.92), // storm
+    Rect.fromLTRB(2, 3.67, 22, 20.33), // fog
+    Rect.fromLTRB(2, 3, 22, 20), // wind
+  ][condition.index],
+  WeatherIconPack.outline => const [
+    Rect.fromLTRB(1.92, 4.17, 22.38, 20.83), // unknown
+    Rect.fromLTRB(1.17, 1.17, 22.83, 22.83), // sun
+    Rect.fromLTRB(2.5, 2.46, 21.21, 21.75), // moon
+    Rect.fromLTRB(1.46, 1.38, 22.38, 20.83), // partlyCloudy
+    Rect.fromLTRB(1.92, 5.17, 22.38, 17.83), // cloudy
+    Rect.fromLTRB(1.92, 2.67, 22.38, 21.83), // rain
+    Rect.fromLTRB(1.92, 2.17, 22.38, 23.33), // snow
+    Rect.fromLTRB(1.92, 1.17, 22.38, 23.42), // storm
+    Rect.fromLTRB(1.92, 1.17, 22.38, 21.33), // fog
+    Rect.fromLTRB(1.96, 2.42, 22.38, 22.29), // wind
+  ][condition.index],
+  WeatherIconPack.solid => const [
+    Rect.fromLTRB(2, 4, 22, 21.21), // unknown
+    Rect.fromLTRB(1.04, 1.04, 22.96, 22.96), // sun
+    Rect.fromLTRB(2, 3.71, 21.58, 22.29), // moon
+    Rect.fromLTRB(1.33, 1.04, 22, 20.5), // partlyCloudy
+    Rect.fromLTRB(1.29, 5, 22.71, 19), // cloudy
+    Rect.fromLTRB(1.79, 3, 22.21, 23.04), // rain
+    Rect.fromLTRB(2.75, 1.67, 21.25, 22.33), // snow
+    Rect.fromLTRB(1.79, 2.29, 22.21, 22.96), // storm
+    Rect.fromLTRB(1.5, 4.5, 22, 19.71), // fog
+    Rect.fromLTRB(2, 3.58, 21.96, 19.67), // wind
+  ][condition.index],
+  WeatherIconPack.duotone => const [
+    Rect.fromLTRB(2.08, 4, 21.92, 18), // unknown
+    Rect.fromLTRB(.88, .88, 23.13, 23.13), // sun
+    Rect.fromLTRB(2.5, 3.71, 22.29, 20.5), // moon
+    Rect.fromLTRB(2, 1.79, 21.5, 20.5), // partlyCloudy
+    Rect.fromLTRB(1.5, 3, 22.29, 20.83), // cloudy
+    Rect.fromLTRB(2.08, 2.5, 21.92, 23.04), // rain
+    Rect.fromLTRB(2.08, 2.5, 21.92, 22.88), // snow
+    Rect.fromLTRB(1.71, 2.71, 22.29, 21.5), // storm
+    Rect.fromLTRB(1.79, 3.13, 22.21, 21.88), // fog
+    Rect.fromLTRB(1.58, 5.5, 22, 18.5), // wind
+  ][condition.index],
+  WeatherIconPack.pixel => const [
+    Rect.fromLTRB(2, 4, 22, 20), // unknown
+    Rect.fromLTRB(2, 2, 22, 22), // sun
+    Rect.fromLTRB(4, 2, 20, 20), // moon
+    Rect.fromLTRB(2, 2, 22, 20), // partlyCloudy
+    Rect.fromLTRB(2, 4, 22, 18), // cloudy
+    Rect.fromLTRB(2, 2, 22, 22), // rain
+    Rect.fromLTRB(4, 2, 22, 24), // snow
+    Rect.fromLTRB(4, 2, 22, 24), // storm
+    Rect.fromLTRB(2, 2, 22, 20), // fog
+    Rect.fromLTRB(2, 2, 22, 22), // wind
+  ][condition.index],
+  WeatherIconPack.geometric => const [
+    Rect.fromLTRB(2, 4, 23, 21), // unknown
+    Rect.fromLTRB(1.17, 1.17, 22.83, 22.83), // sun
+    Rect.fromLTRB(2, 2.04, 21.96, 23), // moon
+    Rect.fromLTRB(1.5, 1.5, 23, 21), // partlyCloudy
+    Rect.fromLTRB(2, 8, 23, 19), // cloudy
+    Rect.fromLTRB(2, 2, 23, 22), // rain
+    Rect.fromLTRB(2, 2, 23, 22.38), // snow
+    Rect.fromLTRB(2, 2, 23, 22.96), // storm
+    Rect.fromLTRB(2, 5, 20, 19.5), // fog
+    Rect.fromLTRB(2, 5, 21.96, 21), // wind
+  ][condition.index],
+  WeatherIconPack.circled => const Rect.fromLTRB(.6, .6, 23.4, 23.4),
+};
 
 // Paths share a 24 × 24 box. The outline set uses thin, rounded strokes.
 final _outlinePaths = {

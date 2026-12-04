@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import '../diagnostics/poster_loads.dart';
 import 'dart:async';
@@ -149,6 +150,8 @@ class AppChannelsService extends ChangeNotifier
   late int _cardLimit;
   int get cardLimit => _cardLimit;
   String? _snapshot;
+  DateTime? _lastRead;
+  DateTime get _now => work?.now() ?? DateTime.now();
   int _catalogUsers = 0;
   bool _wasGroupVisible = true;
   bool get _groupVisible =>
@@ -175,7 +178,7 @@ class AppChannelsService extends ChangeNotifier
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     DiagnosticsStore.instance.activePosterLoads?.lifecycle(PosterSource.appChannels,
         WidgetsBinding.instance.lifecycleState?.name ?? 'resumed');
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     settings.addListener(_settingsChanged);
     _wasGroupVisible = _groupVisible;
     apps?.addListener(_appsChanged);
@@ -231,6 +234,7 @@ class AppChannelsService extends ChangeNotifier
     _selection = selected;
     ++_generation;
     _snapshot = null;
+    _lastRead = null;
     notifyListeners();
     if (!_needed) {
       _stop();
@@ -241,6 +245,7 @@ class AppChannelsService extends ChangeNotifier
 
   void _stop() {
     ++_generation;
+    _lastRead = null;
     work?.cancel(this);
     unawaited(_subscription?.cancel());
     _subscription = null;
@@ -267,19 +272,26 @@ class AppChannelsService extends ChangeNotifier
     if (!_needed) _stop();
   }
 
-  void _listenAndRefresh() {
+  void _listenAndRefresh({bool resuming = false}) {
     if (!_foreground || isDisposed || !_needed) return;
     _subscription ??= channel.addAppChannelsChangedListener((_) {
+      _lastRead = null;
       _invalidatePosters(refreshDisk: true);
       _schedule();
     });
+    if (resuming) {
+      final age = _lastRead == null ? null : _now.difference(_lastRead!);
+      if (age != null && !age.isNegative && age < const Duration(seconds: 30)) return;
+      _invalidatePosters();
+    }
     _schedule();
   }
 
   void _schedule() {
     if (!_foreground || isDisposed || apps != null && !_needed) return;
+    final firstVisible = !initialized && _groupVisible && _selection.isNotEmpty;
     unawaited(
-      (work?.schedule(this, refresh) ?? refresh()).catchError((Object _) {}),
+      (work?.schedule(this, refresh, priority: firstVisible ? 2 : 0) ?? refresh()).catchError((Object _) {}),
     );
   }
 
@@ -328,6 +340,7 @@ class AppChannelsService extends ChangeNotifier
         }
       }
       _snapshot = snapshot;
+      _lastRead = _now;
       unavailable = false;
       initialized = true;
       posterRefreshes.value = _posterEpoch;
@@ -343,6 +356,7 @@ class AppChannelsService extends ChangeNotifier
       }
       changed = !unavailable || !initialized;
       unavailable = true;
+      _lastRead = null;
       initialized = true;
     } finally {
       loading = false;
@@ -521,12 +535,10 @@ class AppChannelsService extends ChangeNotifier
     _foreground = state == AppLifecycleState.resumed;
     if (!_foreground) {
       ++_generation;
+      if (loading) _lastRead = null;
       work?.cancel(this);
-      unawaited(_subscription?.cancel());
-      _subscription = null;
     } else if (_needed) {
-      _invalidatePosters();
-      _listenAndRefresh();
+      _listenAndRefresh(resuming: true);
     }
   }
 
@@ -537,7 +549,7 @@ class AppChannelsService extends ChangeNotifier
     ++_generation;
     settings.removeListener(_settingsChanged);
     apps?.removeListener(_appsChanged);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     unawaited(_subscription?.cancel());
     memory?.unregister(this);
     _posters.clear();

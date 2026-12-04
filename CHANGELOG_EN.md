@@ -2,6 +2,36 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.6 — 2026-12-04
+
+### Wallpapers
+
+- **Aerial Views video wallpapers.** Online wallpapers offer Apple Aerial, Amazon, Robin Fourcade, and a mixed collection. Videos play without sound, pause when you leave the home screen, and can be frozen, changed manually while staying frozen, or saved to Downloads. A temporary network error triggers a retry. If the new video fails to download or play, the previous wallpaper stays in place.
+- **Weather animation on regular wallpapers.** Photos and gradients can show rain, snow, and sleet based on the current weather. The option is under Home screen → Background → Wallpaper display and works independently of the weather widget.
+
+### Weather
+
+- **Chance of precipitation.** The forecast shows it when the provider supplies it. Today’s chance of precipitation can also be added to your custom weather text.
+- **Wind direction.** The forecast menu has an arrow showing which way the wind is blowing. You can also add it to your custom weather text.
+- **Icon size.** Icons in every set now scale with the weather text font and size.
+
+### Home screen and feeds
+
+- Saved tiles can receive focus and launch while the app list is being refreshed in the background. Visible artwork appears sooner on a cold start.
+- Feeds load sooner on the first read. When you return quickly to the home screen, cards that have already loaded are retained.
+- The gaps between the backgrounds of app sections, feeds, and Continue Watching are now consistent.
+
+### Widgets and settings
+
+- On launch and when returning to the home screen, the remote battery widget shows the last verified reading while a fresh reading is retrieved.
+- Pressing HOME again on the open home screen keeps the widget readings and avoids another refresh.
+- Remote battery settings are grouped into display, source, and low battery.
+- Maintenance now appears above Memory in the launcher settings.
+
+### ADB
+
+- If the button remapping service is selected in Accessibility but has not connected, recovery via local ADB can begin after three seconds on the open home screen.
+
 ## v1.9.0-test.5 — 2026-12-03
 
 Full list of changes since `v1.9.0-test.3`.

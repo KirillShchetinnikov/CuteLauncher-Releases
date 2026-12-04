@@ -369,7 +369,7 @@ class WallpaperService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
         if (staging != null && await staging.exists()) await staging.delete();
       } finally {
         _picking = false;
-        if (validatingVideo && !isDisposed) videoImport.end();
+        if (validatingVideo) videoImport.end();
       }
     }
   }

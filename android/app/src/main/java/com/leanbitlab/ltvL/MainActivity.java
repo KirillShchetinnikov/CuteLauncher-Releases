@@ -46,6 +46,9 @@ public class MainActivity extends Activity {
         next.setClass(this, LauncherActivity.class);
         next.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(next); finish();
+        // Overlap native library loading with the transition to the Flutter activity.
+        // Recovery never reaches this path.
+        io.flutter.FlutterInjector.instance().flutterLoader().startInitialization(getApplicationContext());
     }
     private void recovery() {
         ScrollView scroll = new ScrollView(this);

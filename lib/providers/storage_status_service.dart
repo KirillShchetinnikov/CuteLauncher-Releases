@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import '../bridge_result.dart';
 import 'dart:async';
@@ -31,7 +32,7 @@ class StorageStatusService extends ChangeNotifier with WidgetsBindingObserver {
     _foreground =
         binding.lifecycleState == null ||
         binding.lifecycleState == AppLifecycleState.resumed;
-    binding.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     channel.setMethodCallHandler((call) async {
       if (call.method != 'changed' || !_enabled) return;
       _screenOn = call.arguments != false;
@@ -182,7 +183,7 @@ class StorageStatusService extends ChangeNotifier with WidgetsBindingObserver {
     _timer?.cancel();
     work?.cancel(this);
     _owners.clear();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     channel.setMethodCallHandler(null);
     unawaited(_watch(false));
     super.dispose();

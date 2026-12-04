@@ -21,7 +21,6 @@ import '../l10n/app_localizations.dart';
 import '../section_names.dart';
 import '../tile_appearance.dart';
 import 'app_card.dart';
-import 'home_skeleton.dart';
 import 'category_container_common.dart';
 import 'category_focus.dart';
 import 'home_scroll_motion.dart';
@@ -601,12 +600,6 @@ class _HomeSectionState extends State<HomeSection> {
                     }
                     Widget card(int index) {
                       final a = _apps[index];
-                      if (widget.loading) {
-                        return Align(alignment: Alignment.topCenter,
-                          child: SizedBox(width: l.width, height: l.height,
-                            child: HomeSkeletonBlock(radius: LauncherStyle.of(context).tileCorners(
-                              context.read<SettingsService>().themes, radius: style.number('radius')))));
-                      }
                       final (r, c) = l.cell(index);
                       return SizedBox(
                         width: l.width,
@@ -616,6 +609,7 @@ class _HomeSectionState extends State<HomeSection> {
                           index: index,
                           category: widget.category,
                           application: a,
+                          preview: widget.loading,
                           autofocus: false,
                           handleUpNavigationToSettings: widget.first && r == 0,
                           isFirstInRow: c == 0,
@@ -635,6 +629,7 @@ class _HomeSectionState extends State<HomeSection> {
                     final height = l.windowHeight(maxRows) -
                         2 * l.inset + _verticalTileInsets;
                     final child = ReorderingTileViewport(
+                      prefetch: !widget.loading,
                       layout: l,
                       packages: _apps.map((app) => app.packageName).toList(),
                       controller: _scroll,

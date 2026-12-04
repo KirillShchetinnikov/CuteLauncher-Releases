@@ -16,6 +16,8 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/online_wallpaper_service.dart';
 import '../../reddit_wallpaper.dart';
+import '../../aerial_wallpaper.dart';
+import '../../online_wallpaper_failure.dart';
 import '../../wallhaven_wallpaper.dart';
 import 'focusable_settings_tile.dart';
 
@@ -27,7 +29,8 @@ class OnlineWallpaperPage extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final service = context.watch<OnlineWallpaperService>();
     final config = service.configuration;
-    final sourceName = switch (config.source) {
+    String sourceName(String id) => switch (id) {
+      'aerial' => 'Aerial Views',
       'bing' => l.bingWallpaper,
       'wallhaven' => 'Wallhaven',
       'apod' => l.apodWallpaper,
@@ -37,10 +40,19 @@ class OnlineWallpaperPage extends StatelessWidget {
     String errorTextForFailure() {
       final failure = service.failure;
       if (failure == null) return l.onlineWallpaperError;
+      final aerial = config.source == 'aerial';
+      final stage = switch (failure.stage) {
+        WallpaperStage.download when aerial => l.aerialDownload,
+        WallpaperStage.validation when aerial => l.aerialValidation,
+        _ => l.onlineWallpaperFailureStage(failure.stage.name),
+      };
       return [
-        l.onlineWallpaperError,
-        '$sourceName: ${l.onlineWallpaperFailureStage(failure.stage.name)}.',
-        l.onlineWallpaperFailureReason(failure.reason.name),
+        aerial ? l.aerialUnavailable : l.onlineWallpaperError,
+        '${sourceName(config.source)}: $stage.',
+        if (failure.reason == WallpaperFailureReason.invalidVideo)
+          l.backgroundVideoCodecError
+        else if (failure.reason != WallpaperFailureReason.noVideo)
+          l.onlineWallpaperFailureReason(failure.reason.name),
         if (failure.httpStatus != null) 'HTTP ${failure.httpStatus}',
       ].join('\n');
     }
@@ -55,12 +67,11 @@ class OnlineWallpaperPage extends StatelessWidget {
         children: [
           SettingsChoiceTile<String>(
             autofocus: true,
-            title: l.onlineWallpaperSource,
+            title: l.settingsGroupSource,
             value: config.source,
-            options: const ['bing', 'wallhaven', 'apod', 'url', if (redditWallpapersAvailable) 'reddit'],
-            busy: service.loading,
-            label: (v) =>
-                v == 'apod' ? l.apodWallpaper : v == 'wallhaven' ? 'Wallhaven' : v == 'reddit' ? 'Reddit' : v == 'bing' ? l.bingWallpaper : l.onlineWallpaperUrlSource,
+            options: const ['bing', 'wallhaven', 'apod', 'url', 'aerial', if (redditWallpapersAvailable) 'reddit'],
+            busy: service.loading && config.source != 'aerial',
+            label: sourceName,
             onChanged: (v) => service.configure(config.copyWith(source: v)),
           ),
           if (config.source == 'url')
@@ -74,7 +85,15 @@ class OnlineWallpaperPage extends StatelessWidget {
               busy: service.loading,
               onPressed: () => _source(context, service),
             ),
-          if (config.source == 'wallhaven') ...[
+          if (config.source == 'aerial')
+            SettingsChoiceTile<String>(
+              title: l.aerialCollection,
+              value: config.aerialCollection,
+              options: ['all', ...aerialCollections.keys],
+              label: (id) => id == 'all' ? l.aerialShuffle : aerialCollections[id]!.name,
+              onChanged: (id) => service.configure(config.copyWith(aerialCollection: id)),
+            ),
+          if (config.source == 'wallhaven')
             SettingsChoiceTile<String>(
               title: l.redditWallpaperTheme,
               value: config.wallhavenTheme,
@@ -89,6 +108,7 @@ class OnlineWallpaperPage extends StatelessWidget {
               },
               onChanged: (v) => service.configure(config.copyWith(wallhavenTheme: v)),
             ),
+          if (config.source == 'wallhaven' || config.source == 'aerial')
             SettingsChoiceTile<int>(
               title: l.onlineWallpaperInterval,
               value: config.intervalHours,
@@ -97,7 +117,6 @@ class OnlineWallpaperPage extends StatelessWidget {
               label: (v) => '$v ${l.onlineWallpaperHours}',
               onChanged: (v) => service.configure(config.copyWith(intervalHours: v)),
             ),
-          ],
           if (redditWallpapersAvailable && config.source == 'reddit') ...[
             SettingsChoiceTile<String>(
               title: l.redditWallpaperTheme,
@@ -209,11 +228,11 @@ class OnlineWallpaperPage extends StatelessWidget {
               child: Text(errorText),
             ),
           SettingsHelp(title: l.wallpaper, text: [
-            if (['bing', 'wallhaven', 'apod'].contains(config.source) && service.copyright.isNotEmpty)
+            if (['bing', 'wallhaven', 'apod', 'aerial'].contains(config.source) && service.copyright.isNotEmpty)
               service.copyright,
             if (config.source == 'wallhaven') l.wallhavenWallpaperHint,
             if (config.source == 'apod') l.apodWallpaperHint,
-            config.source == 'reddit' ? l.redditWallpaperHint : l.onlineWallpaperHint,
+            config.source == 'aerial' ? l.aerialHint : config.source == 'reddit' ? l.redditWallpaperHint : l.onlineWallpaperHint,
           ].join('\n\n')),
           ResetStyleTile(onReset: () => service.configure(OnlineWallpaperConfiguration(
             enabled: config.enabled, source: 'bing'))),
@@ -280,6 +299,7 @@ class OnlineWallpaperPage extends StatelessWidget {
             redditTheme: service.configuration.redditTheme,
             redditResolution: service.configuration.redditResolution,
             wallhavenTheme: service.configuration.wallhavenTheme,
+            aerialCollection: service.configuration.aerialCollection,
           ),
         );
       }

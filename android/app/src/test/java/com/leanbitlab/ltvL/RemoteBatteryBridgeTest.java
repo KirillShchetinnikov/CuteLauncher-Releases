@@ -182,7 +182,7 @@ public class RemoteBatteryBridgeTest {
         var worker = Executors.newSingleThreadExecutor();
         var messenger = new BatteryMessenger();
         try (var bridge = new RemoteBatteryBridge(app, messenger, worker)) {
-            messenger.call("watch", true).get(1, TimeUnit.SECONDS);
+            watch(messenger, worker);
             var denied = messenger.call("snapshot", null);
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
             deliverSnapshot(worker);
@@ -210,6 +210,21 @@ public class RemoteBatteryBridgeTest {
             assertEquals(java.util.List.of(Map.of("id", "device-7", "name", inputName,
                 "address", "00:11:22:33:44:55")), ((Map<?, ?>) reading.get()).get("devices"));
             assertTrue(shadowOf(gatt).isClosed());
+            assertEquals(89, watch(messenger, worker));
+            shadowOf(app).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT);
+            assertNull(watch(messenger, worker));
+            shadowOf(app).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);
+            assertEquals(89, watch(messenger, worker));
+            assertEquals(true, messenger.call("selectDevice", "device-7").get(1, TimeUnit.SECONDS));
+            assertNull(watch(messenger, worker));
+            assertEquals(true, messenger.call("selectDevice", null).get(1, TimeUnit.SECONDS));
+            var selection = app.getSharedPreferences("remote_battery_selection", Context.MODE_PRIVATE);
+            long sampledAt = selection.getLong("sampleTime", 0);
+            selection.edit().putLong("sampleTime", sampledAt - TimeUnit.MINUTES.toMillis(6)).apply();
+            assertNull(watch(messenger, worker));
+            selection.edit().putLong("sampleTime", sampledAt).apply();
+            shadowOf(app.getSystemService(InputManager.class)).removeInputDevice(7);
+            assertNull(watch(messenger, worker));
         } finally {
             worker.shutdownNow();
         }
@@ -246,7 +261,7 @@ public class RemoteBatteryBridgeTest {
         var worker = Executors.newSingleThreadExecutor();
         var messenger = new BatteryMessenger();
         try (var bridge = new RemoteBatteryBridge(app, messenger, worker)) {
-            messenger.call("watch", true).get(1, TimeUnit.SECONDS);
+            watch(messenger, worker);
             assertNull(snapshot(messenger, worker).get("activeId"));
             assertEquals(true, messenger.call("selectDevice", "keyboard").get(1, TimeUnit.SECONDS));
             assertEquals("keyboard", snapshot(messenger, worker).get("activeId"));
@@ -279,7 +294,7 @@ public class RemoteBatteryBridgeTest {
         var worker = Executors.newSingleThreadExecutor();
         var messenger = new BatteryMessenger();
         try (var bridge = new RemoteBatteryBridge(app, messenger, worker)) {
-            messenger.call("watch", true).get(1, TimeUnit.SECONDS);
+            watch(messenger, worker);
             var reading = messenger.call("snapshot", null);
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
             assertEquals(1, shadowOf(keyboard).getBluetoothGatts().size());
@@ -314,7 +329,7 @@ public class RemoteBatteryBridgeTest {
         var worker = Executors.newSingleThreadExecutor();
         var messenger = new BatteryMessenger();
         try (var bridge = new RemoteBatteryBridge(app, messenger, worker)) {
-            messenger.call("watch", true).get(1, TimeUnit.SECONDS);
+            watch(messenger, worker);
             var first = messenger.call("snapshot", null);
             worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
             assertTrue(shadowOf(keyboard).getBluetoothGatts().isEmpty());
@@ -373,6 +388,13 @@ public class RemoteBatteryBridgeTest {
         worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
         deliverSnapshot(worker);
         return (Map<?, ?>) result.get(1, TimeUnit.SECONDS);
+    }
+
+    private static Object watch(BatteryMessenger messenger, ExecutorService worker) throws Exception {
+        var result = messenger.call("watch", true);
+        worker.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idle();
+        return result.get(1, TimeUnit.SECONDS);
     }
 
     private static void deliverSnapshot(ExecutorService worker) throws Exception {

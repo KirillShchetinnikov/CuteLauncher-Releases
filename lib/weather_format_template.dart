@@ -15,7 +15,9 @@ const weatherTemplateNames = <WeatherTextField, (String, String)>{
   WeatherTextField.conditions: ('ОПИС', 'DESC'),
   WeatherTextField.icon: ('ЗНАЧ', 'ICON'),
   WeatherTextField.wind: ('ВЕТЕР', 'WIND'),
+  WeatherTextField.windDirection: ('НАПР', 'WDIR'),
   WeatherTextField.humidity: ('ВЛАЖ', 'HUM'),
+  WeatherTextField.precipProbability: ('ОСАД', 'POP'),
 };
 
 String weatherTemplateToken(WeatherTextField field, {required bool russian}) {

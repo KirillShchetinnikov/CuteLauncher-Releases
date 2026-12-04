@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import 'package:flauncher/bridge_result.dart';
 /*
@@ -98,7 +99,7 @@ class BrightnessService extends ChangeNotifier with ServiceLifecycle, WidgetsBin
     this.nightMode,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     nightMode?.addListener(_nightChanged);
     checkPermission();
     // Start the scheduler if enabled
@@ -535,7 +536,7 @@ class BrightnessService extends ChangeNotifier with ServiceLifecycle, WidgetsBin
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     nightMode?.removeListener(_nightChanged);
     _stopScheduler();
     super.dispose();

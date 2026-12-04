@@ -1637,6 +1637,7 @@ class LandscapeEffectsPainter extends CustomPainter {
   final LandscapeWeatherDetail detail;
   final LandscapeSeason season;
   final bool animateWeather;
+  final bool lightning;
   final bool cloudsMoveLeft;
   final LandscapeCloudCache? cloudCache;
   final double pixelRatio;
@@ -1661,6 +1662,7 @@ class LandscapeEffectsPainter extends CustomPainter {
     this.previewSeconds,
     this.season = LandscapeSeason.summer,
     this.animateWeather = true,
+    this.lightning = true,
   }) : super(repaint: previewSeconds == null ? frame : null);
   @override
   void paint(Canvas canvas, Size size) {
@@ -1804,7 +1806,7 @@ class LandscapeEffectsPainter extends CustomPainter {
         );
         canvas.restore();
       }
-      if (detail.storm && moving) _lightning(canvas, size, t);
+      if (lightning && detail.storm && moving) _lightning(canvas, size, t);
     }
     if (config.fog && weather == LandscapeWeather.fog) {
       // Fog is static; retain exact compositing for its varying alpha gradient.
@@ -1921,6 +1923,7 @@ class LandscapeEffectsPainter extends CustomPainter {
       old.detail != detail ||
       old.previewSeconds != previewSeconds ||
       old.animateWeather != animateWeather ||
+      old.lightning != lightning ||
       old.season != season ||
       old.phase != phase ||
       old.colors != colors ||

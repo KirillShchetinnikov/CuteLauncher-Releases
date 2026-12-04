@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'package:flutter/widgets.dart';
 
 import '../bridge_result.dart';
@@ -30,7 +31,7 @@ class ScreensaverService extends ChangeNotifier
   ScreensaverCapabilities get capabilities => _capabilities;
 
   ScreensaverService({this.work}) {
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
   }
 
   Future<void> refresh() async {
@@ -79,7 +80,7 @@ class ScreensaverService extends ChangeNotifier
   @override
   void dispose() {
     work?.cancel(this);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     ++_generation;
     super.dispose();
   }

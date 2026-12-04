@@ -1,5 +1,3 @@
-import 'settings_section.dart';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +9,7 @@ import '../remote_battery_widget.dart';
 import '../rounded_switch_list_tile.dart';
 import 'focusable_settings_tile.dart';
 import 'settings_page_layout.dart';
+import 'settings_section.dart';
 import 'settings_value_stepper.dart';
 import 'widget_placement_page.dart';
 
@@ -26,13 +25,26 @@ class RemoteBatterySettingsPage extends StatelessWidget {
       title: Text(l.remoteBatteryTitle),
       child: ListView(
         children: [
-          WidgetPlacementLink(id: 'remoteBattery', title: l.remoteBatteryTitle),
-          const RemoteBatteryDeviceButton(),
-          const _RemoteBatteryPermission(),
-          RoundedSwitchListTile(
-            title: Text(l.remoteBatteryShowPercent),
-            value: settings.showRemoteBatteryPercent,
-            onChanged: settings.setShowRemoteBatteryPercent,
+          SettingsSection(
+            title: l.settingsGroupDisplay,
+            children: [
+              WidgetPlacementLink(
+                id: 'remoteBattery',
+                title: l.remoteBatteryTitle,
+              ),
+              RoundedSwitchListTile(
+                title: Text(l.remoteBatteryShowPercent),
+                value: settings.showRemoteBatteryPercent,
+                onChanged: settings.setShowRemoteBatteryPercent,
+              ),
+            ],
+          ),
+          SettingsSection(
+            title: l.settingsGroupSource,
+            children: [
+              const RemoteBatteryDeviceButton(),
+              const _RemoteBatteryPermission(),
+            ],
           ),
           SettingsSection(
             title: l.groupLowBattery,

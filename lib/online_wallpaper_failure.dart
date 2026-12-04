@@ -17,6 +17,8 @@ enum WallpaperFailureReason {
   dimensions,
   invalidResponse,
   noImage,
+  noVideo,
+  invalidVideo,
   invalidImage,
   storage,
   unknown,

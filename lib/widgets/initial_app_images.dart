@@ -7,9 +7,10 @@ import '../diagnostics/startup_trace.dart';
 class InitialAppImages extends StatefulWidget {
   final Widget child;
   final Future<void> Function()? onReady;
+  final VoidCallback? onPreviewReady;
   final bool showSkeletons;
   final bool loadingLayout;
-  const InitialAppImages({super.key, required this.child, this.onReady,
+  const InitialAppImages({super.key, required this.child, this.onReady, this.onPreviewReady,
     this.showSkeletons = false, this.loadingLayout = false});
 
   @override
@@ -37,16 +38,17 @@ class _InitialAppImagesState extends State<InitialAppImages> {
   }
 
   void _checkReady() {
-    if (widget.loadingLayout || _ready || _checkScheduled || !mounted) return;
+    if (!mounted || widget.loadingLayout || _ready || _checkScheduled) return;
     _checkScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _checkScheduled = false;
-      if (!_layoutSettled) {
+      if (!mounted || widget.loadingLayout) return;
+      if (!widget.showSkeletons && !_layoutSettled) {
         _layoutSettled = true;
         _checkReady();
         return;
       }
-      if (mounted && !_ready && !_revealing && (_timedOut || !_hasVisiblePending)) {
+      if (!_ready && !_revealing && (_timedOut || !_hasVisiblePending)) {
         _revealing = true;
         if (!_focused) {
           _focused = true;
@@ -72,6 +74,7 @@ class _InitialAppImagesState extends State<InitialAppImages> {
   @override
   void didUpdateWidget(InitialAppImages oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.onPreviewReady == null && widget.onPreviewReady != null) _focusPreview();
     if (oldWidget.loadingLayout && !widget.loadingLayout) _checkReady();
   }
 
@@ -87,6 +90,7 @@ class _InitialAppImagesState extends State<InitialAppImages> {
   @override
   void initState() {
     super.initState();
+    if (widget.onPreviewReady != null) _focusPreview();
     if (!widget.showSkeletons) {
       _timeout = Timer(const Duration(milliseconds: 1200), () {
         _timedOut = true;
@@ -94,6 +98,12 @@ class _InitialAppImagesState extends State<InitialAppImages> {
       });
     }
     _checkReady();
+  }
+
+  void _focusPreview() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.loadingLayout) widget.onPreviewReady?.call();
+    });
   }
 
   @override

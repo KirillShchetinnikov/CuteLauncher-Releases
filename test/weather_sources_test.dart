@@ -30,6 +30,27 @@ Map<String, dynamic> payload() => {
 const config = WeatherConfiguration(source: WeatherSource.openMeteo, latitude: 55.75, longitude: 37.62, location: 'Москва');
 
 void main() {
+  test('Yandex reads probability from day parts and handles calm wind', () {
+    final weather = WeatherData.fromJson(normalizeYandex({
+      'fact': {'wind_dir': 'nw', 'wind_speed': 3},
+      'forecasts': [
+        {
+          'date': '2026-12-04',
+          'parts': {
+            'day_short': {'temp_min': 0},
+            'day': {'prec_prob': 0},
+            'night': {'prec_prob': 61.5},
+          },
+        },
+      ],
+    }));
+    expect(weather.windDirection, 315);
+    expect(weather.forecasts.single.precipProbability, 62);
+    expect(
+      normalizeYandex({'fact': {'wind_dir': 'c'}})['windDirection'],
+      isNull,
+    );
+  });
   test(
     'providers preserve current precipitation intensity for the landscape',
     () {
@@ -66,7 +87,7 @@ void main() {
     final transport = FakeTransport(() async => response);
     final data = WeatherData.fromJson(await DirectWeatherProvider(transport).fetch(config));
     expect(transport.uri!.queryParameters['current']!.split(','), containsAll([
-      'temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'weather_code', 'is_day', 'wind_speed_10m',
+      'temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'weather_code', 'is_day', 'wind_speed_10m', 'wind_direction_10m',
     ]));
     expect(transport.uri!.queryParameters['daily'], contains('relative_humidity_2m_mean'));
     expect(data.isDay, isFalse); expect(data.forecasts.first.humidity, 61);

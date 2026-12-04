@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import 'dart:convert';
 import 'dart:async';
@@ -44,7 +45,7 @@ class TvInputsService extends ChangeNotifier
     settings?.addListener(_reloadConfiguration);
     final binding = WidgetsBinding.instance;
     _foreground = binding.lifecycleState == null || binding.lifecycleState == AppLifecycleState.resumed;
-    binding.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     if (_foreground) {
       _listen();
       (work?.schedule(this, _refreshSafely) ?? _refreshSafely());
@@ -130,7 +131,7 @@ class TvInputsService extends ChangeNotifier
   @override
   void dispose() {
     work?.cancel(this);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _subscription?.cancel();
     _refreshTimer?.cancel();
     settings?.removeListener(_reloadConfiguration);

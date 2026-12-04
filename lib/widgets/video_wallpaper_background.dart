@@ -267,7 +267,7 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
         }
       });
     }
-    if (!identical(oldWidget.clip, widget.clip)) {
+    if (oldWidget.file?.path != widget.file?.path || !identical(oldWidget.clip, widget.clip)) {
       unawaited(_switchClip());
     } else if (oldWidget.enabled != widget.enabled) {
       unawaited(_syncPlayback());

@@ -1,11 +1,18 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import '../widgets/app_card.dart';
 
 /// Opt-in measurements of the real launcher, without writing user data.
 class StartupTrace {
   static const enabled = bool.fromEnvironment('CUTE_STARTUP_PROBE');
   static final _clock = Stopwatch()..start();
+  static bool _firstTileReported = false;
+  static void firstTileFrame() {
+    if (!enabled || _firstTileReported) return;
+    _firstTileReported = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => mark('firstTileFrame'));
+  }
   static void mark(String phase, [Map<String, Object?> details = const {}]) {
     if (!enabled) return;
     debugPrint('CUTE_STARTUP ${jsonEncode({
@@ -39,7 +46,7 @@ class _StartupDiagnosticsState extends State<StartupDiagnostics>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       String? focused;
       FocusManager.instance.primaryFocus?.context?.visitAncestorElements((element) {
-        if (element.widget.runtimeType.toString() == 'AppCard') {
+        if (element.widget is AppCard) {
           final key = element.widget.key;
           focused = key is ValueKey ? key.value.toString() : null;
           return false;

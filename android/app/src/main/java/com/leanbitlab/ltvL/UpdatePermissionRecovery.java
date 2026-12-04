@@ -18,7 +18,7 @@ final class UpdatePermissionRecovery {
     }
     interface Access {
         Set<String> granted();
-        boolean accessibilityEnabled();
+        boolean accessibilityListed();
         boolean connected();
         boolean supported(String action);
         Session open() throws Exception;
@@ -28,7 +28,10 @@ final class UpdatePermissionRecovery {
         return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
     }
     static boolean accessibility(Context c) {
-        if (Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0) != 1) return false;
+        return Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
+                && accessibilityListed(c);
+    }
+    static boolean accessibilityListed(Context c) {
         String value = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         ComponentName own = new ComponentName(c, LauncherAccessibilityService.class);
         if (value != null) for (String item : value.split(":"))
@@ -177,6 +180,9 @@ final class UpdatePermissionRecovery {
     }
     // Retry previously observed grants indefinitely, with a bounded burst and cooldown.
     static void health(Context c, long now, Access access) {
+        health(c, now, access, false);
+    }
+    static void health(Context c, long now, Access access, boolean afterForegroundGrace) {
         synchronized (AdbBridge.LOCK) {
             var p = saved(c);
             Set<String> actual = access.granted();
@@ -190,15 +196,19 @@ final class UpdatePermissionRecovery {
             }
             if (!p.contains("disconnected_since")) {
                 p.edit().putLong("disconnected_since", now).putLong("health_retry_at", now + 30_000L).commit();
-                status(p, "health_status", "binding_grace", now); return;
+                status(p, "health_status", "binding_grace", now);
             }
-            if (now < p.getLong("health_retry_at", 0)) return;
+            // Home has already allowed Android time to bind. Reconnect only a
+            // currently enabled service, without shortening failed-attempt backoff.
+            boolean rebindEnabled = afterForegroundGrace && missing.equals(Set.of("accessibility"))
+                    && "binding_grace".equals(p.getString("health_status", "")) && access.accessibilityListed();
+            if (!rebindEnabled && now < p.getLong("health_retry_at", 0)) return;
             int attempt = p.getInt("health_attempts", 0) + 1;
             p.edit().putInt("health_attempts", attempt >= 3 ? 0 : attempt)
                     .putLong("health_retry_at", now + (attempt >= 3 ? 3_600_000L : attempt * 60_000L)).commit();
             try (Session session = access.open()) {
                 for (String action : missing) {
-                    if (!complete(action, access.granted(), access)) session.restore(action, false);
+                    if (!complete(action, access.granted(), access)) session.restore(action, rebindEnabled);
                 }
                 Set<String> remaining = UpdatePermissionPolicy.missing(desired, access.granted(), access.connected());
                 remaining.retainAll(missing);

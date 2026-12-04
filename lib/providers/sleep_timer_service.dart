@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import 'package:flauncher/bridge_result.dart';
 import '../sleep_timer_configuration.dart';
@@ -30,7 +31,7 @@ class SleepTimerService extends ChangeNotifier with WidgetsBindingObserver {
     _foreground =
         binding.lifecycleState == null ||
         binding.lifecycleState == AppLifecycleState.resumed;
-    binding.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
   }
 
   int get _elapsed => elapsedMilliseconds?.call() ?? _clock.elapsedMilliseconds;
@@ -162,7 +163,7 @@ class SleepTimerService extends ChangeNotifier with WidgetsBindingObserver {
     ++_revision;
     _ticker?.cancel();
     _clock.stop();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 }

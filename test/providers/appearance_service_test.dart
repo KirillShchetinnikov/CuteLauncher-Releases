@@ -11,6 +11,24 @@ import 'package:flauncher/category_appearance.dart';
 import 'package:flauncher/models/category.dart';
 
 void main() {
+  test('home widgets share the decoded appearance until a source setting changes', () async {
+    SharedPreferences.setMockInitialValues({
+      tileAppearanceKey: '{"size":144,"panelButtonsOrder":["settings"]}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final service = AppearanceService(prefs);
+    addTearDown(service.dispose);
+    final first = service.appearance;
+    expect(service.appearance, same(first));
+    expect(first.tileSize, 144);
+    expect(() => (first.values['panelButtonsOrder'] as List).clear(), throwsUnsupportedError);
+    await prefs.setBool('show_category_titles', false);
+    expect(service.appearance.sectionTitles, isFalse);
+    await prefs.setString(tileAppearanceKey, '{"size":96}');
+    expect(service.appearance.tileSize, 96);
+    expect(first.tileSize, 144);
+  });
+
   test('content sections opt into app tiles independently and keep local previews', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

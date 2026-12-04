@@ -10,6 +10,31 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get aerialCollection => 'コレクション';
+
+  @override
+  String get aerialShuffle => 'すべてシャッフル';
+
+  @override
+  String get aerialHint =>
+      '動画は無音で繰り返し再生されます。現在の動画はオフラインでも利用できます。ダウンロードの上限は1本につき256 MiBです。';
+
+  @override
+  String get aerialUnavailable => '新しい動画を読み込めませんでした。';
+
+  @override
+  String get aerialDownload => '動画のダウンロード';
+
+  @override
+  String get aerialValidation => '再生の確認';
+
+  @override
+  String get weatherWindDirection => '風向';
+
+  @override
+  String get weatherPrecipitationProbability => '降水確率';
+
+  @override
   String get smoothRowScroll => '行内を滑らかにスクロール';
 
   @override
@@ -4266,7 +4291,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => '天気のアニメーション';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      '現在の天気に合わせて雨や雪を表示します。動画の再生中はアニメーションを一時停止します。';
 
   @override
   String get landscapeSunrise => '日の出';

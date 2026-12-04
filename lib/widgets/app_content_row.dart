@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'dart:async';
 import '../poster_queue.dart';
 import '../launcher_image_cache.dart';
@@ -476,174 +477,171 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
     final width = height * ratio;
     _extent = width + style.horizontalGap;
     _focus?.gap = style.horizontalGap;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: style.sectionGap / 2),
-      child: LayoutBuilder(
-        builder: (_, constraints) {
-          final layoutStyle = TileAppearance({
-            ...style.values,
-            'aspectRatio': ratio,
-            'size': height,
-          });
-          double focusScale(double width) => launcherStyle.tileFocusScale(
-            settings.themes,
-            style,
-            width: width,
-            focused: true,
-          );
-          final result = HomeLayout.withFocusReserve(
-            availableWidth: constraints.maxWidth,
-            focusScale: focusScale,
-            glow: style.focusBorderStyle() == 'glow',
-            layoutForWidth: (width) => HomeLayout(
-              mode: 'row',
-              count: card == null ? 1 : widget.programs.length,
-              availableWidth: width,
-              labelHeight: textHeight,
-              style: layoutStyle,
-              fixedTileSize: matchedSize,
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        final layoutStyle = TileAppearance({
+          ...style.values,
+          'aspectRatio': ratio,
+          'size': height,
+        });
+        double focusScale(double width) => launcherStyle.tileFocusScale(
+          settings.themes,
+          style,
+          width: width,
+          focused: true,
+        );
+        final result = HomeLayout.withFocusReserve(
+          availableWidth: constraints.maxWidth,
+          focusScale: focusScale,
+          glow: style.focusBorderStyle() == 'glow',
+          layoutForWidth: (width) => HomeLayout(
+            mode: 'row',
+            count: card == null ? 1 : widget.programs.length,
+            availableWidth: width,
+            labelHeight: textHeight,
+            style: layoutStyle,
+            fixedTileSize: matchedSize,
+          ),
+        );
+        final layout = result.layout;
+        _horizontalInset = result.horizontalInset;
+        final scale = result.focusScale;
+        final focusGrowth = layout.height * (scale - 1);
+        final lift = style.focusEffect == 'lift' ? style.focusLift : 0.0;
+        final centered = appTiles && !showBelow;
+        final topInset = style.contentRowTopInset(
+          focusGrowth: focusGrowth,
+          lift: lift,
+          centered: centered,
+        );
+        final bottomInset = style.compactSectionInset(
+          8,
+          focusReserve: (centered ? focusGrowth / 2 : -textHeight) + 2,
+        );
+        _extent = layout.stepX;
+        Widget placeholder(bool focused) => HomeSkeletonBlock(
+            radius: launcherStyle.tileCorners(
+              settings.themes,
+              radius: style.number('radius'),
             ),
-          );
-          final layout = result.layout;
-          _horizontalInset = result.horizontalInset;
-          final scale = result.focusScale;
-          final focusGrowth = layout.height * (scale - 1);
-          final lift = style.focusEffect == 'lift' ? style.focusLift : 0.0;
-          final centered = appTiles && !showBelow;
-          final topInset = style.contentRowTopInset(
-            focusGrowth: focusGrowth,
-            lift: lift,
-            centered: centered,
-          );
-          final bottomInset = style.compactSectionInset(
-            8,
-            focusReserve: (centered ? focusGrowth / 2 : -textHeight) + 2,
-          );
-          _extent = layout.stepX;
-          Widget placeholder(bool focused) => HomeSkeletonBlock(
-              radius: launcherStyle.tileCorners(
-                settings.themes,
-                radius: style.number('radius'),
-              ),
-              focused: focused,
-          );
-          final tiles = SizedBox(
-            key: _bounds,
-            height: layout.height + textHeight + topInset + bottomInset,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                _horizontalInset,
-                topInset,
-                _horizontalInset,
-                bottomInset,
-              ),
-              child: card == null
-                  ? HomeSkeletonRow(
-                        width: layout.width, height: layout.height,
-                        gap: layout.gapX, labelHeight: textHeight,
-                        radius: launcherStyle.tileCorners(settings.themes,
-                          radius: style.number('radius')),
-                        card: (first) => first && widget.focusLoading
-                            ? _FocusableLoadingCard(builder: placeholder)
-                            : placeholder(false),
-                    )
-                  : Focus(
-                    canRequestFocus: false,
-                    onFocusChange: (focused) => focused ? _schedulePreload() : _resetPreload(),
-                    child: ReorderingTileViewport(
-                      rowLookaheadScreens: settings.memorySaverEnabled ? 0.3 : 1.0,
-                      keyByPosition: widget.displayedPrograms != null,
-                      layout: layout,
-                      packages: widget.programs
-                          .map((p) => p.id.toString())
-                          .toList(),
-                      controller: _focus!.scrollController,
-                      selected: _focus?.lastPackage,
-                      selection: _focus?.selected,
-                      requested: _pending,
-                      animate: false,
-                      physics: const ClampingScrollPhysics(),
-                      itemBuilder: (_, i) => card(
-                        widget.programs[i],
-                        Size(layout.width, layout.height),
-                      ),
-                    )),
+            focused: focused,
+        );
+        final tiles = SizedBox(
+          key: _bounds,
+          height: layout.height + textHeight + topInset + bottomInset,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              _horizontalInset,
+              topInset,
+              _horizontalInset,
+              bottomInset,
             ),
-          );
-          final showSelected = appTiles && style.labels == 'selected';
-          final title = Text(
-            widget.title,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontSize: style.number('sectionTitleSize')),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          );
-          Widget selectedLabel(String? selectedId) {
-            final index = widget.programs.indexWhere((p) => p.id.toString() == selectedId);
-            final text = index < 0 ? '' :
-                (widget.displayedPrograms ?? widget.programs)[index].displayTitle;
-            final node = style.scrollContentLabels
-                ? _focus?.nodeFor(selectedId)
-                : null;
-            if (node == null) {
-              return ContentCardLabel(
-                text,
-                style: style.labelStyle,
-                scroll: false,
-              );
-            }
-            return ListenableBuilder(
-              listenable: node,
-              builder: (_, _) => ContentCardLabel(
-                text,
-                style: style.labelStyle,
-                scroll: node.hasPrimaryFocus,
-                loop: style.loopContentLabels,
-              ),
+            child: card == null
+                ? HomeSkeletonRow(
+                      width: layout.width, height: layout.height,
+                      gap: layout.gapX, labelHeight: textHeight,
+                      radius: launcherStyle.tileCorners(settings.themes,
+                        radius: style.number('radius')),
+                      card: (first) => first && widget.focusLoading
+                          ? _FocusableLoadingCard(builder: placeholder)
+                          : placeholder(false),
+                  )
+                : Focus(
+                  canRequestFocus: false,
+                  onFocusChange: (focused) => focused ? _schedulePreload() : _resetPreload(),
+                  child: ReorderingTileViewport(
+                    rowLookaheadScreens: settings.memorySaverEnabled ? 0.3 : 1.0,
+                    keyByPosition: widget.displayedPrograms != null,
+                    layout: layout,
+                    packages: widget.programs
+                        .map((p) => p.id.toString())
+                        .toList(),
+                    controller: _focus!.scrollController,
+                    selected: _focus?.lastPackage,
+                    selection: _focus?.selected,
+                    requested: _pending,
+                    animate: false,
+                    physics: const ClampingScrollPhysics(),
+                    itemBuilder: (_, i) => card(
+                      widget.programs[i],
+                      Size(layout.width, layout.height),
+                    ),
+                  )),
+          ),
+        );
+        final showSelected = appTiles && style.labels == 'selected';
+        final title = Text(
+          widget.title,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontSize: style.number('sectionTitleSize')),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+        Widget selectedLabel(String? selectedId) {
+          final index = widget.programs.indexWhere((p) => p.id.toString() == selectedId);
+          final text = index < 0 ? '' :
+              (widget.displayedPrograms ?? widget.programs)[index].displayTitle;
+          final node = style.scrollContentLabels
+              ? _focus?.nodeFor(selectedId)
+              : null;
+          if (node == null) {
+            return ContentCardLabel(
+              text,
+              style: style.labelStyle,
+              scroll: false,
             );
           }
+          return ListenableBuilder(
+            listenable: node,
+            builder: (_, _) => ContentCardLabel(
+              text,
+              style: style.labelStyle,
+              scroll: node.hasPrimaryFocus,
+              loop: style.loopContentLabels,
+            ),
+          );
+        }
 
-          Widget heading(String? selectedId) => Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: style.sectionTitleAligned ? _horizontalInset : 16,
-              end: style.sectionTitleAligned ? _horizontalInset : 0,
-              bottom: style.sectionTitles ? style.sectionTitleGap : 8,
-            ),
-            child: Row(
-              children: [
-                if (style.sectionTitles) ...[
-                  if (widget.titleIcon case final icon? when style.sectionIcons) ...[
-                    SectionHeadingIcon(icon),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(child: title),
-                ],
-                if (showSelected) ...[
-                  if (style.sectionTitles)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('·', style: style.labelStyle),
-                    ),
-                  Expanded(child: selectedLabel(selectedId)),
-                ],
-              ],
-            ),
-          );
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Widget heading(String? selectedId) => Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: style.sectionTitleAligned ? _horizontalInset : 16,
+            end: style.sectionTitleAligned ? _horizontalInset : 0,
+            bottom: style.sectionTitles ? style.sectionTitleGap : 8,
+          ),
+          child: Row(
             children: [
-              if (showSelected && _focus != null)
-                ValueListenableBuilder<String?>(
-                  valueListenable: _focus!.selected,
-                  builder: (_, selected, _) => heading(selected),
-                )
-              else if (style.sectionTitles || showSelected)
-                heading(null),
-              tiles,
+              if (style.sectionTitles) ...[
+                if (widget.titleIcon case final icon? when style.sectionIcons) ...[
+                  SectionHeadingIcon(icon),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(child: title),
+              ],
+              if (showSelected) ...[
+                if (style.sectionTitles)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('·', style: style.labelStyle),
+                  ),
+                Expanded(child: selectedLabel(selectedId)),
+              ],
             ],
-          );
-        },
-      ),
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showSelected && _focus != null)
+              ValueListenableBuilder<String?>(
+                valueListenable: _focus!.selected,
+                builder: (_, selected, _) => heading(selected),
+              )
+            else if (style.sectionTitles || showSelected)
+              heading(null),
+            tiles,
+          ],
+        );
+      },
     );
   }
 }
@@ -832,7 +830,7 @@ class _ContentPreviewCardState extends State<ContentPreviewCard>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     widget.posterRefreshes?.addListener(_loadPoster);
     _posterBytes = widget.cachedPoster?.call();
     _posterSource = _posterBytes == null ? null : _source;
@@ -970,7 +968,7 @@ class _ContentPreviewCardState extends State<ContentPreviewCard>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _cancelRetry();
     ++_posterRequest;
     widget.posterRefreshes?.removeListener(_loadPoster);

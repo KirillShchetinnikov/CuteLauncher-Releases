@@ -15,7 +15,7 @@ final class PermissionRecoveryAccess implements UpdatePermissionRecovery.Access 
     }
     PermissionRecoveryAccess(Context context) { this.context = context; }
     public Set<String> granted() { return UpdatePermissionRecovery.granted(context); }
-    public boolean accessibilityEnabled() { return UpdatePermissionRecovery.accessibility(context); }
+    public boolean accessibilityListed() { return UpdatePermissionRecovery.accessibilityListed(context); }
     public boolean connected() { return LauncherAccessibilityService.connected(); }
     public boolean supported(String action) {
         return UpdatePermissionPolicy.ACTIONS.contains(action)
@@ -61,7 +61,9 @@ final class PermissionRecoveryAccess implements UpdatePermissionRecovery.Access 
         boolean listed = false;
         for (String item : current.split(":")) if (component.equals(ComponentName.unflattenFromString(item))) listed = true;
         boolean enabled = listed && shell.execute("settings get secure accessibility_enabled").equals("1");
-        if (requireEnabled && !enabled) return "revoked";
+        // Android can clear its aggregate flag when the sole selected service dies.
+        // Only the component list identifies the service the user selected.
+        if (requireEnabled && !listed) return "revoked";
         // Recovery carries remembered consent to restore disabled access. On Android
         // 13+, restricted settings can block restoring a service after a sideloaded update.
         if (!requireEnabled && android.os.Build.VERSION.SDK_INT >= 33) {
@@ -76,7 +78,7 @@ final class PermissionRecoveryAccess implements UpdatePermissionRecovery.Access 
             }
         }
         try {
-            if (enabled) {
+            if (enabled || requireEnabled) {
                 shell.execute("settings put secure enabled_accessibility_services '" + without + "'");
                 Thread.sleep(250);
             }
@@ -84,7 +86,7 @@ final class PermissionRecoveryAccess implements UpdatePermissionRecovery.Access 
             String latest = shell.execute("settings get secure enabled_accessibility_services");
             String restored = UpdatePermissionPolicy.serviceList(latest, own, true);
             shell.execute("settings put secure enabled_accessibility_services '" + restored + "'");
-            shell.execute("settings put secure accessibility_enabled 1");
+            if (!requireEnabled) shell.execute("settings put secure accessibility_enabled 1");
             if (!shell.execute("settings get secure enabled_accessibility_services").equals(restored))
                 throw new Unavailable("permission_rejected");
         }

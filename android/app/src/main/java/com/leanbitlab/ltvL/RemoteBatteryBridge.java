@@ -30,6 +30,7 @@ import androidx.core.content.ContextCompat;
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodChannel;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -86,7 +87,7 @@ final class RemoteBatteryBridge implements AutoCloseable {
 
     private void invalidateDevices() {
         if (active != null) active.finish(null, true, "cancelled");
-        devicesChanged();
+        if (watching) channel.invokeMethod("changed", "invalidate");
     }
 
     RemoteBatteryBridge(Context context, BinaryMessenger messenger, ExecutorService worker) {
@@ -101,8 +102,14 @@ final class RemoteBatteryBridge implements AutoCloseable {
                 case "requestBluetoothPermission" -> requestBluetoothPermission(result);
                 case "selectDevice" -> result.success(selectDevice(call.arguments));
                 case "watch" -> {
-                    watch(Boolean.TRUE.equals(call.arguments));
-                    result.success(null);
+                    boolean enabled = Boolean.TRUE.equals(call.arguments);
+                    watch(enabled);
+                    if (enabled) {
+                        worker.execute(() -> {
+                            Integer level = recentLevel();
+                            main.post(() -> result.success(level));
+                        });
+                    } else result.success(null);
                 }
                 case "snapshot" -> {
                     if (!watching || active != null) {
@@ -136,6 +143,22 @@ final class RemoteBatteryBridge implements AutoCloseable {
         String permission = Build.VERSION.SDK_INT >= 31
             ? Manifest.permission.BLUETOOTH_CONNECT : Manifest.permission.BLUETOOTH;
         return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Nullable private Integer recentLevel() {
+        try {
+            long age = System.currentTimeMillis() - selection.getLong("sampleTime", 0);
+            if (age < 0 || age >= 300_000L || inputs == null
+                || hasBluetoothPermission() != selection.getBoolean("samplePermission", false)
+                || !Arrays.toString(inputs.getInputDeviceIds()).equals(selection.getString("sampleInputs", ""))
+                || !selection.getString("id", "").equals(selection.getString("sampleSelection", ""))) return null;
+            var source = inputs.getInputDevice(selection.getInt("sampleInputId", -1));
+            if (source == null || !source.getDescriptor().equals(selection.getString("sampleDescriptor", ""))) return null;
+            int level = selection.getInt("sampleLevel", -1);
+            return level >= 0 && level <= 100 ? level : null;
+        } catch (RuntimeException unavailable) {
+            return null;
+        }
     }
 
     private void requestBluetoothPermission(MethodChannel.Result result) {
@@ -307,6 +330,7 @@ final class RemoteBatteryBridge implements AutoCloseable {
         private volatile boolean finished;
         private volatile int inputCandidates = -1;
         private volatile List<Target> targets;
+        private String inputIdsAtRead = "";
         private volatile Map<String, Object> deviceInfo = Map.of();
         private volatile Target manualTarget;
         private volatile Probe knownCharge;
@@ -329,6 +353,7 @@ final class RemoteBatteryBridge implements AutoCloseable {
 
                 String selected = selection.getString("id", null);
                 var inputs = devices();
+                inputIdsAtRead = Arrays.toString(inputs.stream().mapToInt(InputDevice::getId).toArray());
                 var bonded = inputs.isEmpty() ? new BondedDevices(List.of(), "noInputRemote") : bondedDevices();
                 var entries = new ArrayList<Target>();
                 var descriptions = new ArrayList<Map<String, Object>>();
@@ -549,6 +574,16 @@ final class RemoteBatteryBridge implements AutoCloseable {
                     }
                     String id = shown != null ? shown.id() : (String) snapshot.get("selectedId");
                     worker.execute(() -> {
+                        if (level != null && shown != null) {
+                            selection.edit().putLong("sampleTime", System.currentTimeMillis())
+                                .putString("sampleSelection", (String) snapshot.getOrDefault("selectedId", ""))
+                                .putString("sampleInputs", inputIdsAtRead)
+                                .putString("sampleDescriptor", shown.id()).putInt("sampleInputId", shown.input().getId())
+                                .putBoolean("samplePermission", Boolean.TRUE.equals(snapshot.get("bluetoothPermission")))
+                                .putInt("sampleLevel", level).apply();
+                        } else {
+                            selection.edit().remove("sampleTime").apply();
+                        }
                         var prefs = context.getSharedPreferences("remote_battery_history", Context.MODE_PRIVATE);
                         String address = shown != null && shown.matches().size() == 1
                             ? shown.matches().get(0).device().getAddress() : null;

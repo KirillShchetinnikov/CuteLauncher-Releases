@@ -232,8 +232,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Настройки источника'));
     await tester.pumpAndSettle();
-    expect(ModalRoute.of(tester.element(find.text('Источник изображения')))!.transitionDuration, Duration.zero);
-    expect(ModalRoute.of(tester.element(find.text('Источник изображения')))!.reverseTransitionDuration, Duration.zero);
+    expect(ModalRoute.of(tester.element(find.text('Источник')))!.transitionDuration, Duration.zero);
+    expect(ModalRoute.of(tester.element(find.text('Источник')))!.reverseTransitionDuration, Duration.zero);
     expect(find.textContaining('Интервал загрузки'), findsNothing);
     expect(find.text('Использовать онлайн-обои'), findsNothing);
     expect(tester.takeException(), isNull);

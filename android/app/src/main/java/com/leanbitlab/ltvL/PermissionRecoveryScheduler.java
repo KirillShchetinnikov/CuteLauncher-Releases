@@ -28,7 +28,7 @@ final class PermissionRecoveryScheduler {
     static void foreground(Context context) {
         try {
             UpdatePermissionRecovery.afterUpdate(context);
-            UpdatePermissionRecovery.health(context, System.currentTimeMillis(), new PermissionRecoveryAccess(context));
+            UpdatePermissionRecovery.health(context, System.currentTimeMillis(), new PermissionRecoveryAccess(context), true);
             AppPermissions.health(context);
             ensure(context);
             if (UpdatePermissionRecovery.nextCheck(context) > 0 || AppPermissions.nextCheck(context) > 0) enqueue(context, 15);

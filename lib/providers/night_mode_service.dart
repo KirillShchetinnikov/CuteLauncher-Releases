@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../city_search.dart';
 import '../diagnostics_store.dart';
 import '../location_coordinates.dart';
@@ -235,7 +236,7 @@ class NightModeService extends ChangeNotifier with WidgetsBindingObserver {
       configuration = NightModeConfiguration.decode(
         preferences.getString(nightModeKey),
       ) {
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     _visibility = EventChannel(remotePanel
         ? 'cutelauncher/night_panel_state' : 'cutelauncher/night_visibility')
         .receiveBroadcastStream()
@@ -529,7 +530,7 @@ class NightModeService extends ChangeNotifier with WidgetsBindingObserver {
     _nativeCheck?.cancel();
     _pictureCheck?.cancel();
     _visibility?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 }

@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ class _VpnMenuState extends State<VpnMenu> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _start();
     });
@@ -70,7 +71,7 @@ class _VpnMenuState extends State<VpnMenu> with WidgetsBindingObserver {
     _poll?.cancel();
     _settingsNode.dispose();
     _scroll.dispose();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 

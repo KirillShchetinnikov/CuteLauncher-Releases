@@ -74,21 +74,36 @@ class AppearanceService extends ChangeNotifier {
   }
   final SharedPreferences preferences;
   AppearanceService(this.preferences);
+  (String?, Object?, bool, bool?, bool?)? _appearanceInputs;
+  late TileAppearance _cachedAppearance;
+
   TileAppearance get appearance {
-    final stored = TileAppearance.decode(preferences.getString(tileAppearanceKey));
-    final clockBehavior = decodeInformationClockBehavior(
+    // Imports and secondary engines can refresh preferences outside our setters.
+    final inputs = (
+      preferences.getString(tileAppearanceKey),
       preferences.get(sharedInformationClockBehaviorKey),
-    ) ?? legacyInformationClockBehavior(
-      stored,
-      showTime: preferences.getBool('show_time_in_status_bar') ?? true,
+      preferences.getBool('show_time_in_status_bar') ?? true,
+      preferences.getBool('show_app_names_below_icons'),
+      preferences.getBool('show_category_titles'),
     );
-    return TileAppearance({
-      if (preferences.containsKey('show_app_names_below_icons'))
-        'labels': preferences.getBool('show_app_names_below_icons') == true ? 'all' : 'none',
-      if (preferences.containsKey('show_category_titles'))
-        'sectionTitles': preferences.getBool('show_category_titles'),
-      ...stored.values,
-    }, clockBehavior);
+    if (_appearanceInputs == inputs) return _cachedAppearance;
+    final (encoded, clock, showTime, labels, titles) = inputs;
+    final stored = TileAppearance.decode(encoded);
+    final behavior = decodeInformationClockBehavior(clock) ??
+        legacyInformationClockBehavior(stored, showTime: showTime);
+    _cachedAppearance = TileAppearance(Map.unmodifiable({
+      if (labels != null) 'labels': labels ? 'all' : 'none',
+      'sectionTitles': ?titles,
+      for (final entry in stored.values.entries)
+        entry.key: switch (entry.value) {
+          List<String> list => List<String>.unmodifiable(list),
+          Map<String, String> map => Map<String, String>.unmodifiable(map),
+          Map<String, dynamic> map => Map<String, dynamic>.unmodifiable(map),
+          final value => value,
+        },
+    }), behavior);
+    _appearanceInputs = inputs;
+    return _cachedAppearance;
   }
 
   InformationClockBehavior get informationClockBehavior =>

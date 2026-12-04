@@ -30,6 +30,7 @@ const response = <String, dynamic>{
     'weather_code': 61,
     'is_day': null,
     'wind_speed_10m': 3.2,
+    'wind_direction_10m': 315,
   },
   'daily': {
     'time': ['2026-11-05', '2026-11-06'],
@@ -117,7 +118,7 @@ void main() {
         'wind_speed_unit': 'ms',
         'timeformat': 'iso8601',
         'forecast_days': '7',
-        'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m',
+        'current': 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m',
         'daily': 'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,relative_humidity_2m_mean',
       });
       expect(token, 'fixture-token');
@@ -127,6 +128,7 @@ void main() {
       expect(data.source, 'Тестовый сервер');
       expect(data.currentTemp, 4);
       expect(data.windSpeed, 3.2);
+      expect(data.windDirection, 315);
       expect(data.feelsLikeTemp, isNull);
       expect(data.isDay, isNull);
       expect(

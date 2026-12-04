@@ -122,6 +122,54 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @aerialCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get aerialCollection;
+
+  /// No description provided for @aerialShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle all collections'**
+  String get aerialShuffle;
+
+  /// No description provided for @aerialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos play silently on a loop. The current clip stays available offline. Each download is limited to 256 MiB.'**
+  String get aerialHint;
+
+  /// No description provided for @aerialUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load a new video.'**
+  String get aerialUnavailable;
+
+  /// No description provided for @aerialDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Video download'**
+  String get aerialDownload;
+
+  /// No description provided for @aerialValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback check'**
+  String get aerialValidation;
+
+  /// No description provided for @weatherWindDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind direction'**
+  String get weatherWindDirection;
+
+  /// No description provided for @weatherPrecipitationProbability.
+  ///
+  /// In en, this message translates to:
+  /// **'Precipitation probability'**
+  String get weatherPrecipitationProbability;
+
   /// No description provided for @smoothRowScroll.
   ///
   /// In en, this message translates to:
@@ -8149,6 +8197,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Animate weather'**
   String get landscapeMotion;
+
+  /// No description provided for @wallpaperPrecipitationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show rain and snow based on the current weather. The animation pauses during videos.'**
+  String get wallpaperPrecipitationHelp;
 
   /// No description provided for @landscapeSunrise.
   ///

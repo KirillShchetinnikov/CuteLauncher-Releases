@@ -10,6 +10,31 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get aerialCollection => 'संग्रह';
+
+  @override
+  String get aerialShuffle => 'सभी संग्रह मिलाएँ';
+
+  @override
+  String get aerialHint =>
+      'वीडियो बिना आवाज़ के बार-बार चलता है। मौजूदा वीडियो ऑफ़लाइन उपलब्ध रहता है। हर डाउनलोड की सीमा 256 MiB है।';
+
+  @override
+  String get aerialUnavailable => 'नया वीडियो लोड नहीं हो सका।';
+
+  @override
+  String get aerialDownload => 'वीडियो डाउनलोड';
+
+  @override
+  String get aerialValidation => 'प्लेबैक की जाँच';
+
+  @override
+  String get weatherWindDirection => 'हवा की दिशा';
+
+  @override
+  String get weatherPrecipitationProbability => 'वर्षा की संभावना';
+
+  @override
   String get smoothRowScroll => 'पंक्तियों में सहज स्क्रॉलिंग';
 
   @override
@@ -4379,7 +4404,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => 'मौसम का ऐनिमेशन';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      'मौजूदा मौसम के अनुसार बारिश और बर्फ़ दिखाएँ। वीडियो के दौरान ऐनिमेशन रुक जाता है।';
 
   @override
   String get landscapeSunrise => 'सूर्योदय';

@@ -41,6 +41,18 @@ class AppFonts {
   ];
   static const _latin = {'en', 'de', 'es', 'fr', 'it', 'pt', 'tr'};
 
+  /// Cap height divided by units per em, from the bundled fonts' OpenType tables.
+  static double capHeightRatio(String? family) => switch (family) {
+    'Medeo Sans' || 'Medeo Mono' || 'Medeo Serif' => .710,
+    'Google Sans' => .716,
+    'Manrope' => .720,
+    'Onest' => .707,
+    'Outfit' => .676,
+    'PanelSerif' => .714,
+    // PanelSans, PanelCondensed, PanelMono, and the Android TV Roboto default.
+    _ => 1456 / 2048,
+  };
+
   static bool supports(String id, Locale locale) {
     if (id == 'system') return true;
     if (!families.containsKey(id)) return false;

@@ -26,6 +26,7 @@ import 'dart:async';
 import '../app_focus_color.dart';
 import '../content_image.dart';
 import '../diagnostics_store.dart';
+import '../diagnostics/startup_trace.dart';
 import '../home_tile_diagnostics.dart';
 import '../providers/appearance_service.dart';
 import '../tile_appearance.dart';
@@ -57,6 +58,7 @@ class AppCard extends StatefulWidget
   final App application;
   final Category category;
   final bool autofocus;
+  final bool preview;
   final void Function(AxisDirection) onMove;
   final VoidCallback onMoveEnd;
   final VoidCallback? onMoveCancel;
@@ -70,6 +72,7 @@ class AppCard extends StatefulWidget
     required this.application,
     required this.category,
     required this.autofocus,
+    this.preview = false,
     required this.onMove,
     required this.onMoveEnd,
     this.onMoveCancel,
@@ -118,6 +121,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    if (StartupTrace.enabled) StartupTrace.firstTileFrame();
     _focusNode = TileFocusNode(() => context);
 
     _appsService = Provider.of<AppsService>(context, listen: false);
@@ -702,15 +706,9 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
     } else if (key == null || AppCardKeys.validationKeys.contains(key)) {
       if (!_clicked) {
         setState(() => _clicked = true);
-        Future.delayed(const Duration(milliseconds: 150), () {
-          if (!mounted || !context.mounted) return;
-          context.read<AppsService>().launchApp(widget.application);
-          // Reset after a short delay so it looks normal when user returns
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (mounted) {
-              setState(() => _clicked = false);
-            }
-          });
+        unawaited(context.read<AppsService>().launchApp(widget.application));
+        Future.delayed(const Duration(milliseconds: 650), () {
+          if (mounted) setState(() => _clicked = false);
         });
       }
       return KeyEventResult.handled;
@@ -730,6 +728,14 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   }
 
   Future<void> _showPanel(BuildContext context) async {
+    if (widget.preview) {
+      final apps = context.read<AppsService>();
+      await apps.initialLoad;
+      if (!mounted || !context.mounted || !apps.initialized) return;
+      WidgetsBinding.instance.ensureVisualUpdate();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !context.mounted || !_focusNode.hasFocus || widget.preview) return;
+    }
     final controller = _categoryFocus?.root;
     final application = widget.application;
     final category = widget.category;

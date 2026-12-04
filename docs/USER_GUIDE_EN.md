@@ -185,9 +185,9 @@ one selection applies to all feed headings.
 
 Choose rows or grids, sorting, column and visible-row counts, scrolling, active
 category pinning, sizes, spacing, headings, backgrounds, and margins. To bring
-sections closer, lower **Space between sections** under **Home screen → Section appearance → Layout**. The scale starts at 0. After updating, the
-old 0 maps to 32 and the old default of 24 maps to 56, preserving the actual
-spacing. Some
+sections closer, lower **Space between sections** under **Home screen → Section appearance → Layout**. The gap between backgrounds is the same for
+app sections, the feed group, and Continue Watching. The scale starts at 0.
+On the new scale, the old 0 maps to 32 and the old default of 24 maps to 56. Some
 appearance settings are shared, while others can be overridden per category.
 Shared settings can be changed even if all categories use their own values.
 Settings incompatible with the current mode remain disabled, such as blur
@@ -504,7 +504,7 @@ Background sources:
   When the slide changes, the previous wallpaper stays visible until the next
   image is ready to display.
 
-- Bing, Wallhaven or NASA APOD online wallpapers, or an image URL with available update options. On failure, settings show the source, loading stage and cause, including the HTTP status when available; the diagnostic report also includes these details. Previously downloaded wallpapers are preserved.
+- Bing, Wallhaven, NASA APOD, Aerial Views videos, or an image URL with available update options. On failure, settings show the source, loading stage and cause, including the HTTP status when available; the diagnostic report also includes these details. Previously downloaded wallpapers are preserved.
 - Selected app colors: a soft background derived from the focused tile's banner or icon.
 - Adaptive landscape: an illustrated valley or realistic nature with four seasons. Spring has fresh light greenery and a flowering meadow, plus blossoming trees in the illustrated valley; summer has deep greenery and warm golden grasses.
 
@@ -512,12 +512,16 @@ For online wallpapers, day and night images, slideshows, and photos in a folder,
 the previous picture fades out as the next one fades in. In memory saver mode or
 when system animations are disabled, the picture switches as soon as it loads.
 
+Under **Home screen → Background → Wallpaper display**, turn on **Animate weather** to show rain, snow or sleet over photos and gradients. The intensity follows the current weather. This switch is off by default and works independently of the weather widget. Precipitation pauses during videos, in memory saver mode and when system animations are disabled.
+
 In the realistic landscape, clouds drift over the mountains with the wind. Gaps reveal the sky in light cloud cover, while downpours and thunderstorms bring denser, darker clouds. Six-armed snowflakes of different sizes fall at different speeds. Sleet mixes the flakes with raindrops.
 
-In online wallpaper settings, **Freeze wallpaper** keeps the current image
+For videos, open **Home screen → Background**, select **Online wallpaper**, then open **Source settings → Source → Aerial Views**. Under **Collection**, choose Apple Aerial, Amazon, Robin Fourcade or **Shuffle all collections**. Each clip downloads in full (up to 256 MiB), loops silently and pauses when you leave Home. Choose a rotation interval of 1, 6, 12 or 24 hours. After a temporary network failure, the launcher reconnects and retries the request once. If the new clip cannot be downloaded or played, your previous online wallpaper is kept.
+
+In online wallpaper settings, **Freeze wallpaper** keeps the current image or clip
 and stops automatic rotation even after a restart. **Unfreeze wallpaper**
 starts a new update interval. **Refresh wallpaper** in Quick Actions can
-replace the image manually and keeps rotation frozen.
+replace the wallpaper manually and keeps rotation frozen.
 **Download wallpaper** saves the current file to **Downloads**, even offline.
 Android 9 may ask for storage permission before saving.
 
@@ -744,9 +748,10 @@ are shared with the top panel.
 
 For USB and network storage, open **Storage devices** in Widget settings. The storage page shows its status alongside separate visibility switches for the top panel and quick settings panel.
 
-In **Sound and inputs**, open **Remote battery → Placement** and enable it on the panels
-where you want it to appear. The widget is off by default. Select **Device
-to display** to open the choices. **Auto** looks for a readable battery level
+In **Sound and inputs**, open **Remote battery**. Under **Display**, select **Placement**
+and enable the widget on the panels where you want it to appear. The widget is off
+by default. Under **Source**, select **Device to display** to open the choices.
+**Auto** looks for a readable battery level
 on a remote first, then on a keyboard. You can also pin a connected device.
 Press **OK** on the battery icon to see the charge and a graph of readings
 from the last eight weeks. At first, the menu shows how long the current charge
@@ -760,11 +765,12 @@ The gear opens the widget settings. An X appears if the pinned device disconnect
 When you return to the home screen, the widget shows the last reading while
 the battery level updates in the background. The widget shows
 “—” when a percentage is unavailable. The icon fills to match the charge.
-Turn off **Show battery percentage** to show only the icon. The icon and
-percentage turn red below the **Low battery threshold**. The default is 10%.
+Under **Display**, turn off **Show battery percentage** to show only the icon.
+Under **Low battery**, set the **Low battery threshold**. The icon and
+percentage turn red below that threshold. The default is 10%.
 Choose any whole percentage from 1% to 30%. Turn off **Color widget when
 battery is low** to disable the warning and keep your threshold.
-On Android 12 or later, select
+On Android 12 or later, under **Source**, select
 **Bluetooth access** and allow **Nearby devices**. This lets the widget
 identify the paired Bluetooth device and use its standard Battery Service
 when Android does not report a battery percentage.
@@ -1104,7 +1110,9 @@ the last available data from that server and when it was updated.
 Press OK or click the weather to open **Weather forecast**. **Widget settings** offer
 **3, 5, or 7 days**, including today (5 by default), and a choice of
 **Compact cards** with the date, icon and minimum/maximum temperatures or a
-**Detailed list** with conditions and precipitation probability. Units follow
+**Detailed list** with conditions. Both views show precipitation probability
+when the source provides it. Current wind appears above the forecast, with an
+arrow showing where it is blowing. Units follow
 the panel's °C/°F setting. If the source returns fewer days, their number is
 shown; unavailable values use “—” and stale data is marked. The menu shows
 the location, source and update time. If the source provides a feels-like
@@ -1115,6 +1123,8 @@ sources without time zone information are identified as using TV time.
 In the selected profile, open **Colors and effects → Weather icon set**, preview seven sets:
 Standard, Outline, Filled, Two-tone, Pixel, Geometric, and Circled.
 Geometric uses angular silhouettes; Circled places weather symbols inside a round frame.
+Icons in every set match the height of a capital letter in the weather text
+and resize with its font and text size.
 Outline icons are used by default. Your previously selected set is kept.
 The wallpaper set is independent; the forecast
 and quick settings use the top-panel set. The selected set is visible and focused
@@ -1153,8 +1163,9 @@ Choose °C/°F separately in **Object formats → Temperature unit**.
 Tokens are case-insensitive: `{TEMP}` is temperature, `{FEELS}` is feels-like temperature,
 `{MAX}` and `{MIN}` are today’s high and low, `{WARN}` is a warning,
 `{CITY}` is the city, `{COND}` is the weather description with an icon, `{DESC}` is
-the description without an icon, `{ICON}` is just the icon, `{WIND}` is wind,
-and `{HUM}` is humidity. `{BR}` inserts the single allowed line break; in a combined
+the description without an icon, `{ICON}` is just the icon, `{WIND}` is wind speed,
+`{WDIR}` is the direction arrow, `{HUM}` is humidity, and `{POP}` is today's
+precipitation probability. `{BR}` inserts the single allowed line break; in a combined
 panel with the date, it appears as a space while staying saved in the template.
 A regular keyboard line break also works. Russian token aliases are supported too. For example:
 
@@ -1194,7 +1205,11 @@ New combined blocks show weather and calendar together; an explicitly saved
 calendar enable/disable choice is respected until a new block action is selected.
 
 Breezy Weather requires a compatible installed app with a configured provider.
-MET Norway needs no key: data by MET Norway under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted from https://api.met.no/. Forecast days use the TV time zone; min/max cover available periods and precipitation probability is unavailable. OpenWeather and Yandex require their respective personal keys. Cached data helps during temporary
+MET Norway needs no key. Forecast days use the TV time zone, and min/max cover
+the available periods. MET Norway provides precipitation probability for the
+Nordic region. Data is adapted from [MET Norway](https://api.met.no/) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). OpenWeather and Yandex
+require their respective personal keys. Cached data helps during temporary
 outages, but does not make an old forecast current.
 OpenWeather's minimum and maximum for today cover the current observation and
 available three-hour forecasts, not a full day's history. Late in the day, when no

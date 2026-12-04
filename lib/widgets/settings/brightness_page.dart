@@ -1,3 +1,4 @@
+import '../../home_widget_lifecycle.dart';
 import 'settings_information.dart';
 import 'settings_section.dart';
 import 'settings_slider_tile.dart';
@@ -29,7 +30,7 @@ class _BrightnessPageState extends State<BrightnessPage>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     context.read<BrightnessService>().checkPermission();
   }
 
@@ -42,7 +43,7 @@ class _BrightnessPageState extends State<BrightnessPage>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 

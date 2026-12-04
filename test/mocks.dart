@@ -24,6 +24,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/network_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
+import 'package:flauncher/providers/video_folder_service.dart';
 import 'package:flauncher/providers/notifications_service.dart';
 import 'package:flauncher/providers/tv_inputs_service.dart';
 import 'package:flauncher/providers/watch_next_service.dart';
@@ -38,6 +39,7 @@ import 'package:flauncher/models/category.dart';
 @GenerateMocks([
   FLauncherChannel,
   WallpaperService,
+  VideoFolderService,
   AppsService,
   SettingsService,
   NetworkService,

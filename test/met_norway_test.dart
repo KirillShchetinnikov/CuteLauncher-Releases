@@ -65,7 +65,7 @@ void main() {
     expect(restored.source, WeatherSource.metNorway);
     await DirectWeatherProvider(transport).fetch(config);
     expect(transport.uri!.host, 'api.met.no');
-    expect(transport.uri!.path, '/weatherapi/locationforecast/2.0/compact');
+    expect(transport.uri!.path, '/weatherapi/locationforecast/2.0/complete');
     expect(transport.uri!.queryParameters, {'lat': '55.7558', 'lon': '37.6173'});
   });
 }

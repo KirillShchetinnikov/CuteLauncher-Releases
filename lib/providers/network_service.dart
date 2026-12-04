@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 // Historical constants and enum names are preserved for upstream and serialized data compatibility.
 // ignore_for_file: constant_identifier_names
@@ -122,7 +123,7 @@ class NetworkService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     initialNetworkLoad = _readInitialNetwork(initialRevision);
 
     initialLoad = Future.wait([initialNetworkLoad, refreshPermissionAndUsage(force: false)]);
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
   }
 
   Future<void> _readInitialNetwork(int revision) async {
@@ -340,7 +341,7 @@ class NetworkService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
     ++_callCount;
     ++_usageCallCount;
     _networkSubscription?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _usageTimer?.cancel();
     _trafficOwners.clear();
     super.dispose();

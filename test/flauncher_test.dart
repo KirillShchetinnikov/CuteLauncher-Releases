@@ -16,6 +16,11 @@ import 'package:flauncher/sleep_timer_configuration.dart';
 import 'package:flauncher/adaptive_landscape.dart';
 import 'package:flauncher/widgets/settings/appearance_page.dart';
 import 'package:flauncher/widgets/wallpaper_background.dart';
+import 'package:flauncher/widgets/wallpaper_precipitation.dart';
+import 'package:flauncher/local_background_media.dart';
+import 'package:flauncher/providers/video_folder_service.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+import 'fake_background_video.dart';
 import 'package:flauncher/widgets/app_artwork_background.dart';
 import 'package:flauncher/providers/remote_panel_service.dart';
 import 'package:flauncher/widgets/settings/remote_panel_page.dart';
@@ -60,7 +65,6 @@ import 'package:flauncher/providers/watch_next_service.dart';
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/home_section.dart';
-import 'package:flauncher/widgets/home_skeleton.dart';
 import 'package:flauncher/section_icons.dart';
 import 'package:flauncher/widgets/section_heading_icon.dart';
 import 'package:flauncher/widgets/category_focus.dart';
@@ -94,7 +98,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 
 void main() {
-  testWidgets('Home waits for the saved layout before showing any tile rows', (tester) async {
+  testWidgets('saved tiles request artwork before the catalog opens and keep their positions', (tester) async {
     SharedPreferences.setMockInitialValues({'tile_appearance': '{"sectionPosition":0.7}'});
     final appearance = AppearanceService(await SharedPreferences.getInstance());
     addTearDown(appearance.dispose);
@@ -111,10 +115,12 @@ void main() {
     expect(find.byType(WallpaperBackground), findsOneWidget);
     expect(find.byType(FocusAwareAppBar), findsOneWidget);
     expect(find.byType(ContentPreviewRow), findsNothing);
-    expect(find.byType(AppCard), findsNothing);
-    final shapes = find.descendant(of: find.byType(HomeSection), matching: find.byType(HomeSkeletonBlock));
-    expect(shapes, findsNWidgets(2));
-    final positions = [for (var i = 0; i < 2; i++) tester.getTopLeft(shapes.at(i))];
+    final cards = find.byType(AppCard);
+    expect(cards, findsNWidgets(2));
+    verify(apps.getAppBanner('first')).called(1);
+    verify(apps.getAppBanner('second')).called(1);
+    expect(isAppCardFocused(tester, 'first'), isTrue);
+    final positions = [for (var i = 0; i < 2; i++) tester.getTopLeft(cards.at(i))];
     expect(positions.first.dy, greaterThan(720));
     when(apps.initialized).thenReturn(true);
     await _pumpWidgetWithProviders(tester, wallpaper, apps, settings, appearance: appearance);
@@ -123,6 +129,8 @@ void main() {
     for (var i = 0; i < positions.length; i++) {
       expect(tester.getTopLeft(find.byType(AppCard).at(i)), positions[i]);
     }
+    verifyNever(apps.getAppBanner('first'));
+    verifyNever(apps.getAppBanner('second'));
   });
   testWidgets('a leading saved feed keeps its screen position when the catalog opens', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -574,6 +582,7 @@ void main() {
   testWidgets('scheduled photos use the Home wallpaper crossfade', (tester) async {
     final settings = mkSettingsService();
     when(settings.backgroundSource).thenReturn('scheduled');
+    when(settings.wallpaperPrecipitation).thenReturn(true);
     final wallpaper = mkWallpaperService();
     when(wallpaper.wallpaper).thenReturn(const AssetImage('assets/about-icon.png'));
     final apps = mkAppService();
@@ -581,14 +590,41 @@ void main() {
     await _pumpWidgetWithProviders(tester, wallpaper, apps, settings);
     final transition = find.byType(WallpaperCrossfade);
     expect(tester.widget<WallpaperCrossfade>(transition).animate, isTrue);
+    expect(find.byType(WallpaperPrecipitation), findsOneWidget);
 
     when(settings.memorySaverEnabled).thenReturn(true);
     await _pumpWidgetWithProviders(tester, wallpaper, apps, settings);
     expect(tester.widget<WallpaperCrossfade>(transition).animate, isFalse);
+    expect(find.byType(WallpaperPrecipitation), findsNothing);
 
     when(settings.backgroundSource).thenReturn('picture');
     await _pumpWidgetWithProviders(tester, wallpaper, apps, settings);
     expect(transition, findsNothing);
+  });
+  testWidgets('mixed folder pauses precipitation on video and resumes on the next photo', (tester) async {
+    final previous = VideoPlayerPlatform.instance;
+    VideoPlayerPlatform.instance = FakeBackgroundVideo();
+    addTearDown(() => VideoPlayerPlatform.instance = previous);
+    final settings = mkSettingsService();
+    when(settings.backgroundSource).thenReturn(mediaFolderSource);
+    when(settings.wallpaperPrecipitation).thenReturn(true);
+    final wallpaper = mkWallpaperService();
+    final videoImport = WallpaperVideoImport();
+    addTearDown(videoImport.dispose);
+    when(wallpaper.videoImport).thenReturn(videoImport);
+    final folder = MockVideoFolderService();
+    when(folder.failed).thenReturn(false);
+    final apps = mkAppService();
+    when(apps.launcherSections).thenReturn([]);
+    for (final photo in [true, false, true]) {
+      when(folder.clip).thenReturn(VideoFolderClip.fromMap({
+        'name': 'item', 'uri': 'content://folder/item', 'modified': 0, 'size': 100, 'image': photo,
+      }));
+      when(folder.image).thenReturn(photo ? MemoryImage(kTransparentImage) : null);
+      await _pumpWidgetWithProviders(tester, wallpaper, apps, settings, mediaFolder: folder);
+      expect(find.byType(WallpaperPrecipitation), photo ? findsOneWidget : findsNothing);
+    }
+    await tester.pumpWidget(const SizedBox());
   });
   testWidgets('wallpaper information never changes tile viewport or remote navigation', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -1914,6 +1950,82 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
     appearance.dispose();
+  });
+
+  testWidgets('all home section backgrounds share the same gap', (tester) async {
+    const backgroundColor = Color(0xff123456);
+    SharedPreferences.setMockInitialValues({
+      'tile_appearance': '{"sectionSpacing":56,"sectionScroll":"free",'
+          '"sectionBackground":${backgroundColor.toARGB32()},'
+          '"sectionRadius":16,"size":64,"focusPulse":false}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final appearance = AppearanceService(prefs);
+    final settings = SettingsService(prefs);
+    final channel = FeedChannel()..data = [feed(1), feed(2)];
+    final feeds = AppChannelsService(channel, settings);
+    final watch = mkWatchNextService();
+    addTearDown(() async {
+      watch.dispose();
+      feeds.dispose();
+      settings.dispose();
+      appearance.dispose();
+      await channel.events.close();
+    });
+    await settings.setSelectedAppChannels(['video.app:1', 'video.app:2']);
+    await settings.setShowContinueWatching(true);
+    await settings.setContinueWatchingOrder(2);
+    when(watch.hasPermission).thenReturn(true);
+    when(watch.programs).thenReturn([
+      WatchNextProgram.fromMap({'id': 1, 'title': 'Movie'}),
+    ]);
+    await tester.runAsync(feeds.refresh);
+    final apps = mkAppService();
+    final sections = [
+      for (final (index, name) in ['TV', 'Tools', 'Games'].indexed)
+        fakeCategory(name: name, order: index + 1)
+          ..applications.add(fakeApp(packageName: 'test.app.$index')),
+    ];
+    when(apps.applications).thenReturn([
+      for (final section in sections) ...section.applications,
+    ]);
+    when(apps.launcherSections).thenReturn([appChannelsGroup(), ...sections]);
+    await _pumpWidgetWithProviders(
+      tester, mkWallpaperService(), apps, settings,
+      appearance: appearance, feeds: feeds, watchNext: watch, pixelRatio: 2,
+    );
+
+    final backgrounds = find.byWidgetPredicate((widget) =>
+        widget is DecoratedBox &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration as BoxDecoration).color == backgroundColor);
+    expect(backgrounds, findsNWidgets(5));
+    List<double> backgroundGaps() {
+      final bounds = [for (var index = 0; index < 5; index++)
+        tester.getRect(backgrounds.at(index))];
+      return [for (var index = 1; index < bounds.length; index++)
+        bounds[index].top - bounds[index - 1].bottom];
+    }
+
+    final feedRows = find.byType(AppContentRow);
+    double feedRowPitch() {
+      double cardTop(int row) => tester.getTopLeft(find.descendant(
+        of: feedRows.at(row), matching: find.byType(ContentPreviewCard),
+      ).first).dy;
+      return cardTop(1) - cardTop(0);
+    }
+
+    expect(backgroundGaps(), everyElement(closeTo(24, .001)));
+    final rowPitch = feedRowPitch();
+    await appearance.set('sectionSpacing', 80);
+    await tester.pumpAndSettle();
+    expect(backgroundGaps(), everyElement(closeTo(48, .001)));
+    expect(feedRowPitch(), closeTo(rowPitch + 24, .001));
+    await appearance.set('sectionSpacing', 32);
+    await tester.pumpAndSettle();
+    expect(backgroundGaps(), everyElement(closeTo(0, .001)));
+    expect(feedRowPitch(), closeTo(rowPitch - 24, .001));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('compact section spacing brings apps and feeds closer', (tester) async {
@@ -3757,6 +3869,30 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('one early arrow moves on the saved layout and keeps its target', (tester) async {
+    final apps = mkAppService() as MockAppsService;
+    final listeners = <VoidCallback>{};
+    when(apps.addListener(any)).thenAnswer((call) {
+      listeners.add(call.positionalArguments.single as VoidCallback);
+    });
+    final row = fakeCategory(type: CategoryType.row)..applications.addAll([
+      fakeApp(packageName: 'early.first'), fakeApp(packageName: 'early.second'),
+    ]);
+    when(apps.initialized).thenReturn(false);
+    when(apps.launcherSections).thenReturn([row]);
+    final settings = mkSettingsService();
+    when(settings.cardFocusMode).thenReturn(CardFocusMode.first);
+    await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings);
+    expect(isAppCardFocused(tester, 'early.first'), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(isAppCardFocused(tester, 'early.second'), isTrue);
+    when(apps.initialized).thenReturn(true);
+    for (final listener in listeners.toList()) { listener(); }
+    await tester.pumpAndSettle();
+    expect(isAppCardFocused(tester, 'early.second'), isTrue);
+  });
+
   for (final type in CategoryType.values) {
     testWidgets('startup focuses first usable category: $type', (tester) async {
       final strategy = FocusManager.instance.highlightStrategy;
@@ -4607,6 +4743,7 @@ SettingsService mkSettingsService() {
   when(settingsService.wallpaperBrightness).thenReturn(1);
   when(settingsService.wallpaperSaturation).thenReturn(1);
   when(settingsService.wallpaperDimming).thenReturn(1);
+  when(settingsService.wallpaperPrecipitation).thenReturn(false);
   when(settingsService.memorySaverEnabled).thenReturn(false);
   when(settingsService.memoryLimit(MemoryLimit.preload)).thenAnswer((_) =>
       settingsService.memorySaverEnabled ? MemoryLimit.preload.economy : MemoryLimit.preload.normal);
@@ -4720,7 +4857,7 @@ Future<void> _pumpWidgetWithProviders(
   WallpaperService wallpaperService,
   AppsService appsService,
   SettingsService settingsService,
-  {AppearanceService? appearance, UpdateService? updates, RemotePanelService? remotePanel, WatchNextService? watchNext, AppChannelsService? feeds, double pixelRatio = 1, Locale? locale, bool useLauncherApp = false, Duration initialPump = const Duration(seconds: 30)}) async {
+  {AppearanceService? appearance, UpdateService? updates, RemotePanelService? remotePanel, WatchNextService? watchNext, AppChannelsService? feeds, VideoFolderService? mediaFolder, double pixelRatio = 1, Locale? locale, bool useLauncherApp = false, Duration initialPump = const Duration(seconds: 30)}) async {
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = pixelRatio;
   final network = MockNetworkService();
@@ -4740,6 +4877,7 @@ Future<void> _pumpWidgetWithProviders(
         if (updates != null) ChangeNotifierProvider<UpdateService>.value(value: updates),
         if (appearance != null) ChangeNotifierProvider<AppearanceService>.value(value: appearance),
         ChangeNotifierProvider<WallpaperService>.value(value: wallpaperService),
+        if (mediaFolder != null) ChangeNotifierProvider<VideoFolderService>.value(value: mediaFolder),
         ChangeNotifierProvider<AppsService>.value(value: appsService),
         ChangeNotifierProvider<SettingsService>.value(value: settingsService),
         ChangeNotifierProvider<TvInputsService>.value(value: mkTvInputsService()),

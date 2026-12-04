@@ -20,6 +20,9 @@ enum WeatherCondition {
   final IconData standardIcon;
 }
 
+int? weatherProbability(Object? value) =>
+    value is num && value >= 0 && value <= 100 ? value.round() : null;
+
 class WeatherForecastItem {
   /// Calendar date in the forecast's time zone, without a time component.
   final DateTime? date;
@@ -50,7 +53,7 @@ class WeatherForecastItem {
       maxTemp: WeatherData.parseTemperature(json['maxTemp']),
       conditionCode: json['conditionCode'] as int?,
       humidity: json['humidity'] as int?,
-      precipProbability: json['precipProbability'] as int?,
+      precipProbability: weatherProbability(json['precipProbability']),
     );
   }
 }
@@ -70,6 +73,9 @@ class WeatherData {
   final String? currentCondition;
   final int? currentHumidity;
   final double? windSpeed;
+
+  /// Bearing in degrees clockwise from north, where the wind comes from.
+  final double? windDirection;
   final int? todayMaxTemp;
   final int? todayMinTemp;
   final List<WeatherForecastItem> forecasts;
@@ -97,6 +103,7 @@ class WeatherData {
     this.currentCondition,
     this.currentHumidity,
     this.windSpeed,
+    this.windDirection,
     this.todayMaxTemp,
     this.todayMinTemp,
     this.forecasts = const [],
@@ -233,6 +240,11 @@ class WeatherData {
       windSpeed: (json['windSpeed'] is num)
           ? (json['windSpeed'] as num).toDouble()
           : null,
+      windDirection: switch (json['windDirection']) {
+        final num degrees when degrees >= 0 && degrees <= 360 =>
+          degrees.toDouble() % 360,
+        _ => null,
+      },
       todayMaxTemp: parseTemperature(json['todayMaxTemp']),
       todayMinTemp: parseTemperature(json['todayMinTemp']),
       forecasts: forecasts,
@@ -243,6 +255,14 @@ class WeatherData {
       warningPrecipProbability: warningPrecipProbability,
       warningDayIndex: warningDayIndex,
     );
+  }
+
+  int? todayPrecipProbability(DateTime now) {
+    final today = weatherCalendarDay(now, utcOffsetSeconds);
+    for (final item in forecasts) {
+      if (DateUtils.isSameDay(item.date, today)) return item.precipProbability;
+    }
+    return null;
   }
 
   /// The requested calendar horizon, including today; expired days are omitted.

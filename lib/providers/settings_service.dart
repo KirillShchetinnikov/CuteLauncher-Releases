@@ -165,6 +165,7 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
     'wallpaper_brightness',
     'wallpaper_saturation',
     'wallpaper_dimming',
+    wallpaperPrecipitationKey,
   ];
   final landscapeDemo = ValueNotifier<LandscapeDemoFrame?>(null);
   ScreenshotScene? _screenshotScene = screenshotBuild
@@ -263,6 +264,12 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
       _storedWallpaperBrightness.clamp(0.0, wallpaperBrightnessMax);
   double get wallpaperSaturation => _sharedPreferences.getDouble('wallpaper_saturation') ?? 1;
   double get wallpaperDimming => _sharedPreferences.getDouble('wallpaper_dimming') ?? 1;
+  bool get wallpaperPrecipitation => _sharedPreferences.getBool(wallpaperPrecipitationKey) ?? false;
+
+  Future<void> setWallpaperPrecipitation(bool enabled) async {
+    await _sharedPreferences.setBool(wallpaperPrecipitationKey, enabled);
+    notifyListeners();
+  }
 
   Future<void> setWallpaperFit(String value) async {
     if (!['cover', 'contain', 'blurred'].contains(value)) return;
@@ -1072,6 +1079,7 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
       'wallpaper_brightness': _storedWallpaperBrightness,
       'wallpaper_saturation': wallpaperSaturation,
       'wallpaper_dimming': wallpaperDimming,
+      wallpaperPrecipitationKey: wallpaperPrecipitation,
       _hideHighlightOutlineOnHomescreenKey: _hideHighlightOutlineOnHomescreen,
       _appSelectorTransitionAnimationEnabledKey: _appSelectorTransitionAnimationEnabled,
       _showDateInStatusBarKey: _showDateInStatusBar,

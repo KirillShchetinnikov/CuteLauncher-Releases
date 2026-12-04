@@ -24,26 +24,26 @@ final class LegacyBackupFiles {
         return child;
     }
 
-    private static void copy(InputStream input, OutputStream output) throws IOException {
+    private static void copy(InputStream input, OutputStream output, long limit) throws IOException {
         byte[] buffer = new byte[16384];
         long size = 0;
         int count;
         while ((count = input.read(buffer)) != -1) {
-            if (Thread.currentThread().isInterrupted() || (size += count) > LIMIT) throw new IOException("Transfer limit");
+            if (Thread.currentThread().isInterrupted() || (size += count) > limit) throw new IOException("Transfer limit");
             output.write(buffer, 0, count);
         }
     }
 
-    private void publish(String name, File source) throws IOException {
+    private void publish(String name, File source, long limit) throws IOException {
         File target = child(name);
         if (target.exists()) throw new IOException("Backup already exists");
-        if (source != null && (!source.isFile() || source.length() > LIMIT)) throw new IOException("Invalid source");
+        if (source != null && (!source.isFile() || source.length() > limit)) throw new IOException("Invalid source");
         File partial = child(name + ".partial");
         if (!partial.createNewFile()) throw new IOException("Temporary file exists");
         try {
             try (OutputStream output = new FileOutputStream(partial)) {
                 if (source == null) output.write(new byte[]{123, 125});
-                else try (InputStream input = new FileInputStream(source)) { copy(input, output); }
+                else try (InputStream input = new FileInputStream(source)) { copy(input, output, limit); }
             }
             Files.move(partial.toPath(), target.toPath()); // No REPLACE_EXISTING: immutable backups.
         } finally { Files.deleteIfExists(partial.toPath()); }
@@ -52,7 +52,7 @@ final class LegacyBackupFiles {
     synchronized Object operate(String operation, String name, File staging) throws IOException {
         if ("verify".equals(operation)) {
             String probe = "cute-probe-" + UUID.randomUUID() + ".check";
-            publish(probe, null);
+            publish(probe, null, LIMIT);
             Files.delete(child(probe).toPath());
             return true;
         }
@@ -75,13 +75,13 @@ final class LegacyBackupFiles {
         switch (operation) {
             case "upload" -> {
                 if (staging == null) throw new IOException("Missing staging file");
-                publish(name, staging);
+                publish(name, staging, LIMIT);
             }
             case "download" -> {
                 if (staging == null) throw new IOException("Missing staging file");
                 if (!file.isFile() || file.length() > LIMIT) throw new IOException("Invalid backup");
                 try (InputStream input = new FileInputStream(file); OutputStream output = new FileOutputStream(staging)) {
-                    copy(input, output);
+                    copy(input, output, LIMIT);
                 }
             }
             case "delete", "deleteTemporary" -> Files.deleteIfExists(file.toPath());
@@ -91,8 +91,12 @@ final class LegacyBackupFiles {
     }
 
     synchronized void export(String name, File source) throws IOException {
+        export(name, source, LIMIT);
+    }
+
+    synchronized void export(String name, File source, long limit) throws IOException {
         if (name == null || !name.matches("cutelauncher_(backup_[0-9]+_[a-f0-9-]+\\.json|wallpaper_[0-9]+_[a-f0-9-]+\\.[a-z0-9]+)"))
             throw new IOException("Invalid export name");
-        publish(name, source);
+        publish(name, source, limit);
     }
 }

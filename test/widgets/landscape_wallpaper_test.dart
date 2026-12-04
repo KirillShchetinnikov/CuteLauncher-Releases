@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flauncher/adaptive_landscape.dart';
 import 'package:flauncher/widgets/adaptive_landscape_background.dart';
 import 'package:flauncher/widgets/landscape_wallpaper.dart';
+import 'package:flauncher/widgets/wallpaper_precipitation.dart';
 import 'package:flauncher/widgets/wallpaper_background.dart';
 import 'package:flauncher/widgets/background_raster_cache.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -23,6 +24,53 @@ import 'package:flauncher/weather_sources.dart';
 import '../mocks.mocks.dart';
 
 void main() {
+  testWidgets('ordinary wallpaper animates only current precipitation while visible', (tester) async {
+    final service = MockWeatherService();
+    Future<void> show(int? code, {bool hidden = false, bool reduceMotion = false, bool enabled = true}) async {
+      when(service.hideHomeWeather).thenReturn(hidden);
+      when(service.weatherData).thenReturn(code == null ? null : WeatherData(currentConditionCode: code));
+      await tester.pumpWidget(ChangeNotifierProvider<WeatherService>.value(
+        value: service,
+        child: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduceMotion),
+          child: TickerMode(enabled: enabled, child: WallpaperPrecipitation(
+            key: ValueKey((code, hidden, reduceMotion, enabled)),
+            colors: const LandscapeEffectsColors(brightness: 1, saturation: 1, dimming: 1),
+          )),
+        ),
+      ));
+    }
+    final paint = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is LandscapeEffectsPainter);
+    for (final code in [null, 800, 804, 741]) {
+      await show(code);
+      expect(paint, findsNothing);
+    }
+    for (final code in [300, 502, 211, 602, 611]) {
+      await show(code);
+      final painter = tester.widget<CustomPaint>(paint).painter! as LandscapeEffectsPainter;
+      expect(painter.detail.code, code);
+      expect(painter.detail.sleet, code == 611);
+      expect(painter.lightning, isFalse);
+      final start = painter.frame.value;
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(painter.frame.value, greaterThan(start));
+    }
+    final frame = (tester.widget<CustomPaint>(paint).painter! as LandscapeEffectsPainter).frame;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    final paused = frame.value;
+    await tester.pump(const Duration(seconds: 10));
+    expect(frame.value, paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(frame.value - paused, closeTo(.032, .001));
+    await show(502, hidden: true);
+    expect(paint, findsNothing);
+    await show(502, reduceMotion: true);
+    expect(paint, findsNothing);
+    await show(502, enabled: false);
+    expect(paint, findsNothing);
+  });
   testWidgets('recent clouds stay visible on Home until refresh fails', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = SettingsService(await SharedPreferences.getInstance());

@@ -45,6 +45,8 @@ void main() {
       WeatherData.fromJson({
         'location': 'Moscow',
         'timestamp': now.millisecondsSinceEpoch ~/ 1000,
+        'windSpeed': 3.5,
+        'windDirection': 270,
         'forecasts': [
           {'minTemp': 0, 'maxTemp': 10, 'conditionCode': 800},
           {
@@ -128,6 +130,8 @@ void main() {
       expect(find.textContaining('Ощущается как'), findsNothing);
       expect(find.byKey(const ValueKey('forecast_2026-10-29')), findsOneWidget);
       expect(find.text('— / 12°C'), findsOneWidget);
+      expect(find.text('0%'), findsOneWidget);
+      expect(find.text('Ветер: 3,5 м/с →'), findsOneWidget);
       await appearance.set('panelForecastView', 'list');
       await tester.pumpAndSettle();
       expect(find.text('Осадки: 0%'), findsOneWidget);

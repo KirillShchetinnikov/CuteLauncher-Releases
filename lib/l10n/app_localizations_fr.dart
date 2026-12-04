@@ -10,6 +10,31 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get aerialCollection => 'Collection';
+
+  @override
+  String get aerialShuffle => 'Mélanger toutes les collections';
+
+  @override
+  String get aerialHint =>
+      'Les vidéos tournent en boucle sans son. La vidéo actuelle reste disponible hors ligne. Chaque téléchargement est limité à 256 Mio.';
+
+  @override
+  String get aerialUnavailable => 'Impossible de charger une nouvelle vidéo.';
+
+  @override
+  String get aerialDownload => 'Téléchargement de la vidéo';
+
+  @override
+  String get aerialValidation => 'Vérification de la lecture';
+
+  @override
+  String get weatherWindDirection => 'Direction du vent';
+
+  @override
+  String get weatherPrecipitationProbability => 'Probabilité de précipitations';
+
+  @override
   String get smoothRowScroll => 'Défilement fluide des rangées';
 
   @override
@@ -4446,7 +4471,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => 'Animer la météo';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      'Afficher la pluie et la neige selon la météo actuelle. L’animation se met en pause pendant les vidéos.';
 
   @override
   String get landscapeSunrise => 'Lever du soleil';

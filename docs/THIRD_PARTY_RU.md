@@ -189,6 +189,8 @@ Medeo Serif также использует Geist Serif, PT Serif (ParaType) и 
 
 ## Изображения
 
+Для видеообоев используются каталоги [Aerial Views](https://github.com/theothernt/AerialViews). Ролики загружаются с серверов источников. Права на видеозаписи принадлежат их правообладателям.
+
 Онлайн-источник [NASA Astronomy Picture of the Day (APOD)](https://science.nasa.gov/apod/)
 показывает авторство и ссылку на исходную публикацию. Материалы APOD включают
 изображения сторонних авторов; размещение на NASA не делает их автоматически

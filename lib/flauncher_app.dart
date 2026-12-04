@@ -43,6 +43,7 @@ import 'widgets/settings/settings_panel.dart';
 import 'widgets/settings/adb_page.dart';
 import 'widgets/settings/accessibility_page.dart';
 import 'dart:async';
+import 'home_widget_lifecycle.dart';
 import 'theme/launcher_colors.dart';
 
 class FLauncherApp extends StatefulWidget
@@ -71,6 +72,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
   void initState() {
     super.initState();
     if (widget.remotePanel) return;
+    HomeWidgetLifecycle.attachHome(this);
     _homeSubscription = const EventChannel('me.efesser.flauncher/event_home')
         .receiveBroadcastStream().listen((event) async {
       if (!mounted) return;
@@ -137,6 +139,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
         return;
       }
       if (event != true && event != 'open_all_apps') return;
+      if (event == true) HomeWidgetLifecycle.homeIntent();
       final request = ++_settingsRequest;
       context.read<SettingsService>().landscapeDemo.value = null;
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -155,6 +158,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
   @override
   void dispose() {
     _homeSubscription?.cancel();
+    HomeWidgetLifecycle.detachHome(this);
     super.dispose();
   }
   static const PrioritizedIntents _backIntents = PrioritizedIntents(orderedIntents: [

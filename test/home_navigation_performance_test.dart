@@ -115,6 +115,13 @@ void main() {
         await tester.pumpAndSettle();
         unawaited(focus.focusPackage('grid.0'));
         await tester.pumpAndSettle();
+        expect(focus.hasMountedPackage('grid.47'), isFalse,
+            reason: 'Cold startup should not build the bottom of a tall grid');
+        outer.jumpTo(outer.position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(focus.hasMountedPackage('grid.47'), isTrue);
+        outer.jumpTo(0);
+        await tester.pumpAndSettle();
         // Entering a section whose destination is mounted must apply focus
         // before another frame, just like entering a recommendation row.
         final nextCard = find.byWidgetPredicate((widget) =>

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'adaptive_landscape.dart' show wallpaperPrecipitationKey;
 import 'weather_text_format.dart';
 import 'information_formats.dart';
 import 'file_browser_options.dart';
@@ -80,6 +81,7 @@ const syncSettingsKeys = <String>{
   'wallpaper_brightness',
   'wallpaper_saturation',
   'wallpaper_dimming',
+  wallpaperPrecipitationKey,
   'tile_appearance',
 };
 

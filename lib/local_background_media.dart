@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -21,10 +22,11 @@ class BackgroundMediaException implements Exception {
 class WallpaperVideoImport extends ChangeNotifier {
   final _players = <Future<bool> Function()>{};
   final _releases = <Future<bool>>{};
-  bool _validating = false;
+  Completer<void>? _validation;
   bool _releaseFailed = false;
+  bool _disposed = false;
 
-  bool get allowsPlayback => !_validating && !_releaseFailed;
+  bool get allowsPlayback => _validation == null && !_releaseFailed;
 
   void attach(Future<bool> Function() release) => _players.add(release);
   void detach(Future<bool> Function() release) => _players.remove(release);
@@ -38,7 +40,10 @@ class WallpaperVideoImport extends ChangeNotifier {
   }
 
   Future<void> begin() async {
-    _validating = true;
+    while (_validation != null) {
+      await _validation!.future;
+    }
+    _validation = Completer<void>();
     final releases = {
       ..._releases,
       for (final release in _players.toList()) release(),
@@ -49,8 +54,15 @@ class WallpaperVideoImport extends ChangeNotifier {
   }
 
   void end() {
-    _validating = false;
-    notifyListeners();
+    _validation?.complete();
+    _validation = null;
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 
@@ -90,6 +102,7 @@ void validateBackgroundVideoMetadata(VideoPlayerValue value) {
 Future<void> validateBackgroundVideo(
   File file, {
   WallpaperVideoImport? videoImport,
+  bool checkPlayback = false,
 }) async {
   if (await file.length() > maximumBackgroundVideoBytes) {
     throw const BackgroundMediaException(BackgroundMediaFailure.videoSize);
@@ -110,6 +123,30 @@ Future<void> validateBackgroundVideo(
       await controller.initialize().timeout(const Duration(seconds: 20));
       stage = 'videoMetadata';
       validateBackgroundVideoMetadata(controller.value);
+      if (checkPlayback) {
+        stage = 'videoPlay';
+        await controller.setVolume(0);
+        await controller.play().timeout(const Duration(seconds: 5));
+        final started = Completer<void>();
+        void checkPosition() {
+          if (started.isCompleted) return;
+          if (controller.value.hasError) {
+            started.completeError(
+              const BackgroundMediaException(BackgroundMediaFailure.videoCodec),
+            );
+          } else if (controller.value.position > Duration.zero) {
+            started.complete();
+          }
+        }
+
+        controller.addListener(checkPosition);
+        try {
+          checkPosition();
+          await started.future.timeout(const Duration(seconds: 5));
+        } finally {
+          controller.removeListener(checkPosition);
+        }
+      }
       if (attempt == 1) {
         recordBackgroundVideoRecovery(diagnostics.attempt, 'succeeded');
       }

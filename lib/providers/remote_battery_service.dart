@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../bridge_result.dart';
+import '../diagnostics/startup_trace.dart';
 import '../diagnostics_store.dart';
 import '../remote_battery_history.dart';
 import 'foreground_work.dart';
@@ -21,6 +23,7 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
   bool _disposed = false, _foreground = true, _screenOn = true;
   bool _reading = false, _readAgain = false;
   int _generation = 0;
+  int _previewRequest = 0;
   int? _percent;
   bool? _bluetoothPermission;
   List<RemoteBatteryDevice> _devices = const [];
@@ -29,7 +32,7 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
   String? _encodedHistory;
   RemoteBatteryHistory? _history;
 
-  RemoteBatteryHistory? get history => _history;
+  RemoteBatteryHistory? get history => _history ??= RemoteBatteryHistory.parse(_encodedHistory);
   int? get percent => _percent;
   bool? get bluetoothPermission => _bluetoothPermission;
   List<RemoteBatteryDevice> get devices => _devices;
@@ -48,10 +51,11 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
     _foreground =
         binding.lifecycleState == null ||
         binding.lifecycleState == AppLifecycleState.resumed;
-    binding.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     channel.setMethodCallHandler((call) async {
       if (call.method != 'changed' || !_active) return;
       if (call.arguments case final bool screenOn) _screenOn = screenOn;
+      if (call.arguments == 'invalidate') _setPercent(null);
       if (_screenOn) {
         _generation++;
         _schedule();
@@ -76,7 +80,8 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_watch(_active));
     if (_active) {
       _screenOn = true;
-      _schedule();
+      if (StartupTrace.enabled) StartupTrace.mark('batteryVisible', {'hasValue': _percent != null});
+      _schedule(returningToKnownRemote: _activeId != null);
     }
   }
 
@@ -88,8 +93,17 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _watch(bool enabled) async {
+    final request = ++_previewRequest;
+    final generation = _generation;
     try {
-      await channel.invokeMethod<void>('watch', enabled);
+      final level = await channel.invokeMethod<int>('watch', enabled);
+      if (!enabled || !_canRead || generation != _generation || request != _previewRequest) return;
+      if (level != null && level >= 0 && level <= 100) {
+        final wasUnavailable = _selectedUnavailable;
+        _selectedUnavailable = false;
+        _setPercent(level, detailsChanged: wasUnavailable);
+        if (StartupTrace.enabled) StartupTrace.mark('batteryCached');
+      }
     } on Object catch (error, stack) {
       DiagnosticsStore.instance.recordException('remoteBattery', error, stack);
     }
@@ -100,8 +114,13 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
       final granted = await channel.invokeMethod<bool>('bluetoothPermission');
       if (_disposed || granted == _bluetoothPermission) return;
       _bluetoothPermission = granted;
+      if (granted == false) {
+        _previewRequest++;
+        _generation++;
+        _percent = null;
+      }
       notifyListeners();
-      if (granted == true) _schedule();
+      _schedule();
     } on Object catch (error, stack) {
       DiagnosticsStore.instance.recordException('remoteBattery', error, stack);
     }
@@ -141,13 +160,16 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  void _schedule() {
+  void _schedule({bool returningToKnownRemote = false}) {
     if (!_canRead) return;
     _timer?.cancel();
     if (_reading) {
       _readAgain = true;
     } else if (work case final work?) {
-      unawaited(work.schedule(this, _sample, priority: -1));
+      unawaited(work.schedule(this, _sample,
+        delay: Duration(milliseconds: returningToKnownRemote ? 150 : 350),
+        priority: returningToKnownRemote ? 1 : -1,
+      ));
     } else {
       _timer = Timer(const Duration(milliseconds: 150), _sample);
     }
@@ -162,16 +184,21 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
           .invokeMapMethod<String, dynamic>('snapshot')
           .timeout(const Duration(seconds: 8));
       if (!_canRead || generation != _generation) return;
+      _previewRequest++;
       _screenOn = data?['screenOn'] != false;
       if (!_screenOn || data?['batteryRead'] == 'cancelled') return;
       final raw = data?['percent'];
+      if (StartupTrace.enabled) StartupTrace.mark('batteryFresh', {'hasValue': raw is int && raw >= 0 && raw <= 100});
       _setPercent(
         raw is int && raw >= 0 && raw <= 100 ? raw : null,
         detailsChanged: _updateDevices(data),
       );
     } on Object catch (error, stack) {
       DiagnosticsStore.instance.recordException('remoteBattery', error, stack);
-      if (_canRead && generation == _generation) _setPercent(null);
+      if (_canRead && generation == _generation) {
+        _previewRequest++;
+        _setPercent(null);
+      }
     } finally {
       _reading = false;
       if (_canRead) {
@@ -204,7 +231,7 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
     final historyChanged = encoded != _encodedHistory;
     if (historyChanged) {
       _encodedHistory = encoded;
-      _history = RemoteBatteryHistory.parse(encoded);
+      _history = null;
     }
     final changed =
         historyChanged ||
@@ -245,7 +272,7 @@ class RemoteBatteryService extends ChangeNotifier with WidgetsBindingObserver {
     _cancel();
     _owners.clear();
     channel.setMethodCallHandler(null);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 }

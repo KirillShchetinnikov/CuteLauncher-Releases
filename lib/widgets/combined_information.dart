@@ -64,7 +64,7 @@ class CombinedInformation extends StatelessWidget {
     final icon = WeatherGlyph(
       condition: current?.getCondition() ?? WeatherCondition.unknown,
       pack: appearance.weatherIconPack,
-      size: size * .75,
+      textStyle: weatherStyle,
       color: appearance.weatherIconColor ?? weatherStyle.color,
       shadows: clock.shadows,
     );

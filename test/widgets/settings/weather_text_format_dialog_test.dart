@@ -86,6 +86,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('inserts wind direction and precipitation independently', (tester) async {
+    await mount(tester);
+    final controller = tester.widget<TextField>(
+      find.byKey(const Key('weather_format_input')),
+    ).controller!;
+    for (final (field, token) in [
+      ('windDirection', '{НАПР}'),
+      ('precipProbability', '{ОСАД}'),
+    ]) {
+      final button = find.byKey(ValueKey('weather_format_add_$field'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(controller.text, contains(token));
+    }
+    expect(find.byKey(const Key('weather_format_error')), findsNothing);
+  });
+
   testWidgets('keyboard accepts parentheses and punctuation without extra controls', (tester) async {
     await mount(tester);
     final input = find.byKey(const Key('weather_format_input'));

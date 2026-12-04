@@ -14,6 +14,10 @@ WeatherFieldUnavailable? weatherFieldUnavailable(
       (source == WeatherSource.metNorway || source == WeatherSource.gismeteo)) {
     return WeatherFieldUnavailable.unsupported;
   }
+  if (field == WeatherTextField.precipProbability &&
+      source == WeatherSource.gismeteo) {
+    return WeatherFieldUnavailable.unsupported;
+  }
   if (weather == null) return null;
   final present = switch (field) {
     WeatherTextField.temperature => weather.currentTemp != null,
@@ -21,6 +25,9 @@ WeatherFieldUnavailable? weatherFieldUnavailable(
     WeatherTextField.low => weather.todayMinTemp != null,
     WeatherTextField.high => weather.todayMaxTemp != null,
     WeatherTextField.wind => weather.windSpeed?.isFinite == true,
+    WeatherTextField.windDirection => weatherWindArrow(weather) != null,
+    WeatherTextField.precipProbability =>
+      weather.todayPrecipProbability(DateTime.now()) != null,
     WeatherTextField.humidity => weather.currentHumidity != null,
     WeatherTextField.city => weather.location?.trim().isNotEmpty == true,
     WeatherTextField.conditions || WeatherTextField.conditionsIcon =>

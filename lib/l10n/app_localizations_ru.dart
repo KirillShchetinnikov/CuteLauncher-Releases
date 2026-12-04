@@ -10,6 +10,31 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get aerialCollection => 'Подборка';
+
+  @override
+  String get aerialShuffle => 'Все вперемешку';
+
+  @override
+  String get aerialHint =>
+      'Видео повторяется без звука. Текущий ролик доступен без интернета. Размер одной загрузки — до 256 МиБ.';
+
+  @override
+  String get aerialUnavailable => 'Не удалось загрузить новый ролик.';
+
+  @override
+  String get aerialDownload => 'Скачивание видео';
+
+  @override
+  String get aerialValidation => 'Проверка воспроизведения';
+
+  @override
+  String get weatherWindDirection => 'Направление ветра';
+
+  @override
+  String get weatherPrecipitationProbability => 'Вероятность осадков';
+
+  @override
   String get smoothRowScroll => 'Плавное листание лент';
 
   @override
@@ -4396,6 +4421,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get landscapeMotion => 'Анимация погоды';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      'Показывать дождь и снег по текущей погоде. Во время видео анимация приостанавливается.';
 
   @override
   String get landscapeSunrise => 'Восход';

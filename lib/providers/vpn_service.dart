@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../bridge_result.dart';
 import '../diagnostics_store.dart';
 import 'dart:async';
@@ -46,7 +47,8 @@ class VpnService extends ChangeNotifier with WidgetsBindingObserver {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     network.addListener(_networkChanged);
-    WidgetsBinding.instance.addObserver(this);
+    // A user-started VPN confirmation may run in a translucent external activity.
+    HomeWidgetLifecycle.addObserver(this, needsFocusLoss: () => busy);
     // First frame and overlay readiness depend only on local configuration/connectivity.
     initialLoad = refresh(identify: false);
     unawaited(initialLoad.then((_) => _networkChanged()));
@@ -281,7 +283,7 @@ class VpnService extends ChangeNotifier with WidgetsBindingObserver {
     _debounce?.cancel();
     work?.cancel(this);
     network.removeListener(_networkChanged);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     super.dispose();
   }
 }

@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import 'service_lifecycle.dart';
 import 'dart:async';
@@ -56,7 +57,7 @@ class NotificationsService extends ChangeNotifier with ServiceLifecycle, Widgets
 
   NotificationsService(this._channel) {
     _initialization = _init();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
   }
 
   Map<String, int> get notificationCounts => Map.unmodifiable(_notificationCounts);
@@ -372,7 +373,7 @@ class NotificationsService extends ChangeNotifier with ServiceLifecycle, Widgets
   void dispose() {
     ++_callCount;
     ++_overlayCallCount;
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _subscription?.cancel();
     super.dispose();
   }

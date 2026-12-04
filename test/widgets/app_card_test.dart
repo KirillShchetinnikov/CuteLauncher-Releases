@@ -820,10 +820,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pump(const Duration(milliseconds: 200));
-
     verify(mockAppsService.launchApp(mockApp)).called(1);
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(milliseconds: 700));
+    verifyNever(mockAppsService.launchApp(any));
   });
 
   testWidgets('AppCard launches application with Gamepad A and Gamepad Select', (WidgetTester tester) async {

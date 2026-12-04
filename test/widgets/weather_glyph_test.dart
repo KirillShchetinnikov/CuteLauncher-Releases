@@ -1,14 +1,122 @@
-import 'dart:ui' as ui;
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flauncher/models/weather_data.dart';
 import 'package:flauncher/tile_appearance.dart';
+import 'package:flauncher/weather_text_format.dart';
+import 'package:flauncher/widgets/weather_display_text.dart';
 import 'package:flauncher/widgets/weather_glyph.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../support/design_fixture.dart';
 
 void main() {
+  testWidgets('all weather drawings track the rendered capital height', (tester) async {
+    await loadDesignFonts(tester);
+    for (final (family, size, scale) in [
+      ('Outfit', 20.0, 1.0),
+      ('PanelSans', 30.0, 1.4),
+    ]) {
+      final style = TextStyle(
+        fontFamily: family,
+        fontSize: size,
+        color: Colors.white,
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: DefaultTextStyle(
+              style: style,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Wrap(
+                  children: [
+                    const RepaintBoundary(
+                      key: ValueKey('capital'),
+                      child: Text('H'),
+                    ),
+                    for (final pack in WeatherIconPack.values)
+                      for (final condition in WeatherCondition.values)
+                        RepaintBoundary(
+                          key: ValueKey((pack, condition)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: WeatherGlyph(
+                              condition: condition,
+                              pack: pack,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.runAsync(() async {
+        final capital = await _paintedHeight(tester, const ValueKey('capital'));
+        for (final pack in WeatherIconPack.values) {
+          for (final condition in WeatherCondition.values) {
+            final glyph = await _paintedHeight(
+              tester,
+              ValueKey((pack, condition)),
+            );
+            // Text hinting and antialiasing can round the painted edges differently.
+            expect(
+              glyph,
+              closeTo(capital, 1),
+              reason: '$family at $scale: $pack $condition',
+            );
+          }
+        }
+      });
+    }
+  });
+
+  testWidgets('inline and standalone weather glyphs scale once', (tester) async {
+    const inline = ValueKey('inline');
+    const standalone = ValueKey('standalone');
+    const style = TextStyle(fontFamily: 'Outfit', fontSize: 24);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          child: const Column(
+            children: [
+              WeatherGlyph(
+                key: standalone,
+                condition: WeatherCondition.sun,
+                pack: WeatherIconPack.standard,
+                textStyle: style,
+              ),
+              WeatherDisplayText(
+                '$weatherInlineIcon H',
+                style: style,
+                inlineIcon: WeatherGlyph(
+                  key: inline,
+                  condition: WeatherCondition.sun,
+                  pack: WeatherIconPack.standard,
+                  textStyle: style,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final size = tester.getRect(find.byKey(standalone)).size;
+    expect(tester.getRect(find.byKey(inline)).height, closeTo(size.height, .01));
+    expect(tester.getRect(find.byKey(inline)).width, closeTo(size.width, .01));
+  });
+
   testWidgets(
     'every custom set paints distinct conditions using the selected tint',
     (tester) async {
@@ -28,7 +136,7 @@ void main() {
                     key: ValueKey((pack, condition)),
                     condition: condition,
                     pack: pack,
-                    size: 24,
+                    textStyle: const TextStyle(fontSize: 24),
                     color: tint,
                   ),
             ],
@@ -139,4 +247,29 @@ void main() {
       });
     },
   );
+}
+
+Future<double> _paintedHeight(WidgetTester tester, Key key) async {
+  const pixelRatio = 4.0;
+  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+  final image = boundary.toImageSync(pixelRatio: pixelRatio);
+  try {
+    final pixels = (await image.toByteData())!;
+    var top = image.height;
+    var bottom = -1;
+    for (var y = 0; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        if (pixels.getUint8((y * image.width + x) * 4 + 3) < 32) {
+          continue;
+        }
+        if (y < top) top = y;
+        bottom = y;
+        break;
+      }
+    }
+    expect(bottom, greaterThanOrEqualTo(top), reason: '$key must paint');
+    return (bottom - top + 1) / pixelRatio;
+  } finally {
+    image.dispose();
+  }
 }

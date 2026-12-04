@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'package:flauncher/bridge_result.dart';
 import 'service_lifecycle.dart';
 import 'foreground_work.dart';
@@ -289,7 +290,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
         _direct = DirectWeatherProvider(transport ?? HttpWeatherTransport(), citySearch: citySearch) {
     _restoreCache();
     if (!_isTest) {
-      WidgetsBinding.instance.addObserver(this);
+      HomeWidgetLifecycle.addObserver(this);
     }
     // Breezy may have delivered a newer broadcast while the launcher was stopped.
     // Reading it is local. Network providers stay behind the Home startup queue.
@@ -541,7 +542,7 @@ class WeatherService extends ChangeNotifier with ServiceLifecycle, WidgetsBindin
   void dispose() {
     work?.cancel(this);
     if (!_isTest) {
-      WidgetsBinding.instance.removeObserver(this);
+      HomeWidgetLifecycle.removeObserver(this);
     }
     _refreshTimer?.cancel();
     _homeExpiryTimer?.cancel();

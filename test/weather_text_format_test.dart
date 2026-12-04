@@ -7,6 +7,73 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('wind arrows follow the air flow and are omitted in calm weather', () {
+    for (final (bearing, arrow) in [
+      (0, '↓'),
+      (45, '↙'),
+      (90, '←'),
+      (135, '↖'),
+      (180, '↑'),
+      (225, '↗'),
+      (270, '→'),
+      (315, '↘'),
+      (360, '↓'),
+    ]) {
+      final weather = WeatherData.fromJson({
+        'windSpeed': 2,
+        'windDirection': bearing,
+      });
+      expect(weatherWindArrow(weather), arrow);
+    }
+    expect(
+      formatWeatherWind(const WeatherData(windSpeed: 0, windDirection: 90), null),
+      '0 m/s',
+    );
+    expect(
+      formatWeatherWind(
+        WeatherData.fromJson({'windSpeed': 2, 'windDirection': -1}),
+        null,
+      ),
+      '2 m/s',
+    );
+  });
+
+  test('template uses precipitation probability for the current city date', () {
+    final previous = DateTime.utc(2026, 12, 4, 20);
+    final current = previous.add(const Duration(hours: 2));
+    final weather = WeatherData.fromJson({
+      'utcOffsetSeconds': 10800,
+      'windSpeed': 2,
+      'windDirection': 270,
+      'forecasts': [
+        {'date': '2026-12-04', 'precipProbability': 80},
+        {'date': '2026-12-05', 'precipProbability': 0},
+      ],
+    });
+    final format = WeatherTextFormat.fromBlocks(const [
+      WeatherTextBlock(WeatherTextField.wind),
+      WeatherTextBlock(WeatherTextField.windDirection, before: ' '),
+      WeatherTextBlock(WeatherTextField.precipProbability, before: ' / '),
+    ])!;
+    expect(
+      format.format(weather, null, fahrenheit: false, now: previous),
+      '2 m/s → / 80%',
+    );
+    expect(
+      format.format(weather, null, fahrenheit: false, now: current),
+      '2 m/s → / 0%',
+    );
+    expect(
+      format.format(
+        weather,
+        null,
+        fahrenheit: false,
+        now: current.add(const Duration(days: 1)),
+      ),
+      '2 m/s →',
+    );
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final l = AppLocalizationsRu();
   final format = WeatherTextFormat.fromBlocks(const [

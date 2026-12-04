@@ -323,7 +323,7 @@ class DiagnosticsStore {
   static const _detailEnums = {
     'recovery': {'enabled', 'unavailable', 'succeeded', 'failed'},
     'availability': {'unsupported'},
-    'wallpaperSource': {'bing', 'wallhaven', 'reddit', 'url', 'apod'},
+    'wallpaperSource': {'aerial', 'bing', 'wallhaven', 'reddit', 'url', 'apod'},
     'stage': {
       'wallpaper_initialize',
       'wallpaper_metadata',
@@ -371,6 +371,8 @@ class DiagnosticsStore {
       'wallpaper_dimensions',
       'wallpaper_invalidResponse',
       'wallpaper_noImage',
+      'wallpaper_noVideo',
+      'wallpaper_invalidVideo',
       'wallpaper_invalidImage',
       'wallpaper_storage',
       'wallpaper_unknown',

@@ -26,7 +26,7 @@ final _forecastXml =
 <weather>
   <location id="4368" name="Moscow" tzone="180">
     <fact valid="2026-11-06T01:00:00" sunrise="1793951152" sunset="1793983179">
-      <values t="2" cl="2" pt="3" pr="1" ts="0" hum="70" ws="2"/>
+      <values t="2" cl="2" pt="3" pr="1" ts="0" hum="70" ws="2" wd="7"/>
     </fact>
     <day date="2026-11-06" tmin="1" tmax="4" cl="3" pt="3" pr="1">
       <forecast valid="2026-11-06T01:00:00"/>
@@ -108,6 +108,8 @@ void main() {
       expect(weather.currentConditionCode, 611);
       expect(weather.currentHumidity, 70);
       expect(weather.windSpeed, 2);
+      expect(weather.windDirection, 270);
+      expect(weather.forecasts.first.precipProbability, isNull);
       expect(weather.isDay, isFalse);
       expect(weather.todayMinTemp, 1);
       expect(weather.todayMaxTemp, 4);

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import '../home_widget_lifecycle.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class _DateTimeWidgetState extends State<DateTimeWidget>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     _startTimer();
   }
 
@@ -138,7 +139,7 @@ class _DateTimeWidgetState extends State<DateTimeWidget>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }

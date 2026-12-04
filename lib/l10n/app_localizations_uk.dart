@@ -10,6 +10,31 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get aerialCollection => 'Добірка';
+
+  @override
+  String get aerialShuffle => 'Усі впереміш';
+
+  @override
+  String get aerialHint =>
+      'Відео повторюється без звуку. Поточний ролик доступний без інтернету. Розмір одного завантаження — до 256 МіБ.';
+
+  @override
+  String get aerialUnavailable => 'Не вдалося завантажити нове відео.';
+
+  @override
+  String get aerialDownload => 'Завантаження відео';
+
+  @override
+  String get aerialValidation => 'Перевірка відтворення';
+
+  @override
+  String get weatherWindDirection => 'Напрямок вітру';
+
+  @override
+  String get weatherPrecipitationProbability => 'Імовірність опадів';
+
+  @override
   String get smoothRowScroll => 'Плавне гортання стрічок';
 
   @override
@@ -4402,7 +4427,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => 'Анімація погоди';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      'Показувати дощ і сніг відповідно до поточної погоди. Під час відтворення відео анімація призупиняється.';
 
   @override
   String get landscapeSunrise => 'Схід сонця';

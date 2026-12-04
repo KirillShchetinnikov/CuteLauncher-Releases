@@ -90,7 +90,7 @@ void main() {
       locale: Locale('ru'), localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: OnlineWallpaperPage()))));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Источник изображения'));
+    await tester.tap(find.text('Источник'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('NASA APOD — астрономическая картинка дня'));
     await tester.pumpAndSettle();
@@ -101,6 +101,29 @@ void main() {
     await toggleSettingsHelp(tester, 'Ежедневное изображение NASA APOD');
     expect(find.textContaining('Ежедневное изображение NASA APOD'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    service.dispose();
+    await tester.runAsync(() => root.delete(recursive: true));
+  });
+  testWidgets('Aerial collection and shuffle choices persist', (tester) async {
+    final root = (await tester.runAsync(() => Directory.systemTemp.createTemp('cute-aerial-ui-')))!;
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final service = OnlineWallpaperService(prefs, directory: () async => root);
+    await service.configure(const OnlineWallpaperConfiguration(source: 'aerial'));
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: service, child: const MaterialApp(
+      locale: Locale('ru'), localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: OnlineWallpaperPage()))));
+    await tester.pumpAndSettle();
+    for (final (label, id) in [('Amazon', 'amazon'), ('Apple Aerial', 'apple'),
+        ('Robin Fourcade', 'robin'), ('Все вперемешку', 'all')]) {
+      await tester.tap(find.text('Подборка'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(label).last);
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(OnlineWallpaperConfiguration.decode(prefs.getString(onlineWallpaperKey)).aerialCollection, id);
+    }
     await tester.pumpWidget(const SizedBox());
     service.dispose();
     await tester.runAsync(() => root.delete(recursive: true));
@@ -269,6 +292,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Прямая HTTPS-ссылка').last);
     await tester.tap(find.text('Прямая HTTPS-ссылка').last);
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);

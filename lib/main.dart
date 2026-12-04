@@ -167,7 +167,11 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
     );
   };
 
-  final sharedPreferences = await SharedPreferences.getInstance();
+  final fLauncherChannel = FLauncherChannel();
+  final (sharedPreferences, ownPackageName) = await (
+    SharedPreferences.getInstance(),
+    fLauncherChannel.getPackageName(),
+  ).wait;
   FLauncherDatabase? database;
   FLauncherDatabase launcherDatabase() => database ??= FLauncherDatabase(connect());
   // A secondary engine neither creates the profile nor opens the database.
@@ -204,8 +208,6 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
           ? 'contain' : settingsService.wallpaperFit,
     },
   };
-  final fLauncherChannel = FLauncherChannel();
-  final ownPackageName = await fLauncherChannel.getPackageName();
   final work = remotePanel ? null : ForegroundWork();
   PosterDiskCache posterDisk(String name) => PosterDiskCache(() async =>
       Directory('${(await getApplicationCacheDirectory()).path}/$name'));
@@ -286,7 +288,7 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
           onAppLaunched: context.read<AppsService>().recordAppLaunch, memory: context.read<MemoryResources>(), work: work,
           disk: disks[MemoryCacheKind.appChannelPosters])),
         ChangeNotifierProvider(create: (_) => WeatherService(fLauncherChannel, preferences: sharedPreferences, work: work)),
-        ChangeNotifierProvider(create: (_) => OnlineWallpaperService(sharedPreferences, work: work)),
+        ChangeNotifierProvider(create: (context) => OnlineWallpaperService(sharedPreferences, work: work, videoImport: context.read<WallpaperService>().videoImport)),
         ChangeNotifierProvider(create: (context) => SlideshowService(sharedPreferences, context.read<SettingsService>())),
         ChangeNotifierProvider(create: (context) => VideoFolderService(
             sharedPreferences, context.read<SettingsService>(), context.read<LauncherState>())),

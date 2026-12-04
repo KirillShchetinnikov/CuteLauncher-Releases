@@ -10,6 +10,31 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get aerialCollection => 'المجموعة';
+
+  @override
+  String get aerialShuffle => 'خلط كل المجموعات';
+
+  @override
+  String get aerialHint =>
+      'تتكرر مقاطع الفيديو بدون صوت. يبقى المقطع الحالي متاحًا دون اتصال. الحد الأقصى لكل تنزيل هو 256 ميبي بايت.';
+
+  @override
+  String get aerialUnavailable => 'تعذّر تحميل مقطع فيديو جديد.';
+
+  @override
+  String get aerialDownload => 'تنزيل الفيديو';
+
+  @override
+  String get aerialValidation => 'اختبار التشغيل';
+
+  @override
+  String get weatherWindDirection => 'اتجاه الرياح';
+
+  @override
+  String get weatherPrecipitationProbability => 'احتمال الهطول';
+
+  @override
   String get smoothRowScroll => 'تمرير سلس داخل الصفوف';
 
   @override
@@ -4361,7 +4386,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landscapeFog => 'Fog';
 
   @override
-  String get landscapeMotion => 'Animate weather';
+  String get landscapeMotion => 'تحريك الطقس';
+
+  @override
+  String get wallpaperPrecipitationHelp =>
+      'عرض المطر والثلج حسب الطقس الحالي. تتوقف الحركة مؤقتًا أثناء عرض الفيديو.';
 
   @override
   String get landscapeSunrise => 'الشروق';

@@ -9,12 +9,45 @@ import 'package:flauncher/adaptive_landscape.dart';
 import 'package:flauncher/widgets/settings/settings_value_stepper.dart';
 import 'package:flauncher/settings_import.dart';
 import 'package:flauncher/widgets/wallpaper_background.dart';
+import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flauncher/widgets/settings/wallpaper_display_page.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('wallpaper weather switch follows the photo source and survives video and economy', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: settings,
+      child: const MaterialApp(locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: WallpaperDisplayPage()))));
+    final tile = find.byType(RoundedSwitchListTile);
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(settings.wallpaperPrecipitation, isTrue);
+    for (final source in ['landscape', 'videoFolder', 'app']) {
+      await settings.setBackgroundSource(source);
+      await tester.pumpAndSettle();
+      expect(tile, findsNothing);
+    }
+    for (final source in ['online', 'scheduled', 'mediaFolder', 'gradient', 'picture']) {
+      await settings.setBackgroundSource(source);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RoundedSwitchListTile>(tile).value, isTrue);
+    }
+    await settings.setMemorySaverEnabled(true);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RoundedSwitchListTile>(tile).enabled, isFalse);
+    expect(settings.wallpaperPrecipitation, isTrue);
+    await settings.resetAppearanceSection('wallpaperDisplay');
+    expect(settings.wallpaperPrecipitation, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('removing the identity filter preserves rendered pixels and alpha', (tester) async {
     const key = ValueKey('pixels');
     Future<List<int>> capture(bool identity) async {
@@ -111,10 +144,14 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final settings = SettingsService(prefs);
     expect(settings.wallpaperFit, 'cover');
+    expect(settings.wallpaperPrecipitation, isFalse);
+    await settings.setWallpaperPrecipitation(true);
     await settings.setWallpaperFit('blurred');
     await settings.setWallpaperAdjustment('wallpaper_saturation', 0);
     await settings.setWallpaperAdjustment('wallpaper_brightness', double.nan);
     final restored = SettingsService(prefs);
+    expect(restored.wallpaperPrecipitation, isTrue);
+    expect(restored.exportSettingsMap()[wallpaperPrecipitationKey], isTrue);
     expect(restored.wallpaperFit, 'blurred');
     expect(restored.wallpaperSaturation, 0);
     expect(restored.wallpaperBrightness, 1);
@@ -124,6 +161,7 @@ void main() {
     expect(compatibleSettings({'wallpaper_fit': 'contain', 'wallpaper_dimming': 0}, {}),
       {'wallpaper_fit': 'contain', 'wallpaper_dimming': 0});
     await settings.resetAppearanceSettings();
+    expect(settings.wallpaperPrecipitation, isFalse);
     expect(settings.wallpaperFit, 'cover');
     expect(settings.wallpaperSaturation, 1);
     settings.dispose(); restored.dispose();

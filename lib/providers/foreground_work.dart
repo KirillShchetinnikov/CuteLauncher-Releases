@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -31,7 +32,7 @@ class ForegroundWork with WidgetsBindingObserver {
       : now = now ?? DateTime.now {
     final binding = WidgetsBinding.instance;
     _foreground = binding.lifecycleState == null || binding.lifecycleState == AppLifecycleState.resumed;
-    binding.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     HardwareKeyboard.instance.addHandler(_input);
     // Recovery/empty screens must not leave optional work permanently gated.
     _startupTimeout = Timer(const Duration(seconds: 3), homeReady);
@@ -112,6 +113,12 @@ class ForegroundWork with WidgetsBindingObserver {
     _pending.remove(job.owner);
     _running[job.owner] = job;
     final watch = Stopwatch()..start();
+    if (StartupTrace.enabled) {
+      StartupTrace.mark('workStart', {
+        'owner': job.owner.runtimeType.toString(),
+        'waitUs': now().difference(job.queuedAt).inMicroseconds,
+      });
+    }
     Future<void>.sync(job.action).then((_) {
       if (!_disposed && !job.cancelled) _completed[job.owner] = now();
       job.done.complete();
@@ -119,7 +126,11 @@ class ForegroundWork with WidgetsBindingObserver {
       job.done.completeError(error, stack);
     }).whenComplete(() {
       _running.remove(job.owner);
-      StartupTrace.mark('backgroundWork', {'durationUs': watch.elapsedMicroseconds});
+      if (StartupTrace.enabled) {
+        StartupTrace.mark('backgroundWork', {
+          'owner': job.owner.runtimeType.toString(), 'durationUs': watch.elapsedMicroseconds,
+        });
+      }
       _pump();
     });
     _pump();
@@ -146,7 +157,7 @@ class ForegroundWork with WidgetsBindingObserver {
     for (final job in _pending.values) { job.done.complete(); }
     _pending.clear();
     _completed.clear();
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     HardwareKeyboard.instance.removeHandler(_input);
   }
 }

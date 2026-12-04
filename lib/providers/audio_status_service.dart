@@ -1,3 +1,4 @@
+import '../home_widget_lifecycle.dart';
 import '../diagnostics_store.dart';
 import '../bridge_result.dart';
 import 'dart:async';
@@ -45,7 +46,7 @@ class AudioStatusService extends ChangeNotifier with WidgetsBindingObserver {
     _foreground =
         binding.lifecycleState == null ||
         binding.lifecycleState == AppLifecycleState.resumed;
-    binding.addObserver(this);
+    HomeWidgetLifecycle.addObserver(this);
     settings?.addListener(_settingsChanged);
     channel.setMethodCallHandler((call) async {
       if (call.method != 'changed' || !_enabled || _disposed) return;
@@ -187,7 +188,7 @@ class AudioStatusService extends ChangeNotifier with WidgetsBindingObserver {
     _timer?.cancel();
     _owners.clear();
     settings?.removeListener(_settingsChanged);
-    WidgetsBinding.instance.removeObserver(this);
+    HomeWidgetLifecycle.removeObserver(this);
     channel.setMethodCallHandler(null);
     unawaited(_watch(false));
     super.dispose();

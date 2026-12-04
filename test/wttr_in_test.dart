@@ -24,7 +24,7 @@ const _forecast = '''
 {
   "current_condition": [{
     "temp_C": "-7", "FeelsLikeC": "-12", "humidity": "84", "weatherCode": "119",
-    "weatherDesc": [{"value": "Cloudy"}], "windspeedKmph": "18"
+    "weatherDesc": [{"value": "Cloudy"}], "windspeedKmph": "18", "winddirDegree": "90"
   }],
   "nearest_area": [{
     "areaName": [{"value": "Moscow"}], "latitude": "55.752", "longitude": "37.616"
@@ -89,6 +89,7 @@ void main() {
       expect(weather.currentHumidity, 84);
       expect(weather.currentConditionCode, 803);
       expect(weather.windSpeed, 5);
+      expect(weather.windDirection, 90);
       expect(weather.todayMinTemp, -8);
       expect(weather.todayMaxTemp, -5);
       expect(weather.utcOffsetSeconds, isNull);

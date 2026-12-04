@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'information_placement.dart';
@@ -5,6 +6,9 @@ import 'diagnostics_store.dart';
 import 'key_sounds.dart';
 import 'widgets/wallpaper_background.dart';
 import 'widgets/landscape_wallpaper.dart';
+import 'adaptive_landscape.dart' show supportsWallpaperPrecipitation;
+import 'widgets/adaptive_landscape_background.dart' show LandscapeEffectsColors;
+import 'widgets/wallpaper_precipitation.dart';
 import 'widgets/video_wallpaper_background.dart';
 import 'widgets/app_artwork_background.dart';
 import 'providers/remote_panel_service.dart';
@@ -92,6 +96,11 @@ class FLauncherState extends State<FLauncher> {
   bool _lastWasWatchNext = false;
   ({double offset, GlobalKey? anchor, double? anchorTop})? _sectionPreviewOrigin;
   bool _homeReady = false;
+  bool get _hasHomeFocus {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    return focused?.getInheritedWidgetOfExactType<CategoryFocus>() != null ||
+        focused?.findAncestorStateOfType<FocusAwareAppBarState>() != null;
+  }
   int? _allAppsFocusRequest;
   int? _temporaryAllAppsId;
 
@@ -431,6 +440,9 @@ class FLauncherState extends State<FLauncher> {
                   builder: (context, appsService, _) {
                     final loading = !appsService.initialized;
                     final saved = appsService.launcherSections;
+                    final previewInteractive = loading && saved.whereType<Category>().any(
+                      (section) => section.visible && section.applications.isNotEmpty,
+                    );
                     if (loading && saved.isEmpty) {
                       return Semantics(label: AppLocalizations.of(context)!.loading, child: const SizedBox.expand());
                     }
@@ -480,21 +492,23 @@ class FLauncherState extends State<FLauncher> {
                           );
                         }),
                       );
-                    return InitialAppImages(showSkeletons: true, loadingLayout: loading, onReady: () async {
+                    return InitialAppImages(showSkeletons: true, loadingLayout: loading,
+                      onPreviewReady: previewInteractive ? () {
+                        if (_allAppsFocusRequest == null && !_hasHomeFocus) unawaited(_focusHomeEntry());
+                      } : null,
+                      onReady: () async {
                       final firstReady = !_homeReady;
                       _homeReady = true;
                       final allAppsRequest = _allAppsFocusRequest;
-                      final focused = FocusManager.instance.primaryFocus?.context;
-                      final alreadyNavigated = focused?.getInheritedWidgetOfExactType<CategoryFocus>() != null ||
-                          focused?.findAncestorStateOfType<FocusAwareAppBarState>() != null;
                       if (firstReady && allAppsRequest != null) {
                         await _focusAllApps(allAppsRequest);
-                      } else if (allAppsRequest == null && !alreadyNavigated) {
+                      } else if (allAppsRequest == null && !_hasHomeFocus) {
                         await _focusHomeEntry();
                       }
                       if (context.mounted) context.read<ForegroundWork?>()?.homeReady();
-                    }, child: Semantics(label: loading ? AppLocalizations.of(context)!.loading : null,
-                      excludeSemantics: loading, child: ExcludeFocus(excluding: loading, child: body)));
+                    }, child: Semantics(label: loading && !previewInteractive ? AppLocalizations.of(context)!.loading : null,
+                      excludeSemantics: loading && !previewInteractive,
+                      child: ExcludeFocus(excluding: loading && !previewInteractive, child: body)));
                   }
                 )
               )
@@ -527,6 +541,7 @@ class FLauncherState extends State<FLauncher> {
     }
     final appearanceService = context.watch<AppearanceService?>();
     final appearance = appearanceService?.appearance ?? const TileAppearance();
+    final sectionMargin = EdgeInsets.symmetric(vertical: appearance.sectionGap / 2);
     var previewShift = Offset.zero;
     if (previewId != null && Directionality.of(context) == TextDirection.rtl) {
       final style = LauncherStyle.of(context);
@@ -692,6 +707,7 @@ class FLauncherState extends State<FLauncher> {
       };
       Widget feedRows(String? activeFeed) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: style.sectionGap,
         children: [
           for (final entry in rowContent.entries)
             if (fadeFeeds)
@@ -707,6 +723,7 @@ class FLauncherState extends State<FLauncher> {
       );
       return Container(key: const ValueKey('app-channels-group'),
         decoration: style.sectionDecoration(),
+        margin: sectionMargin,
         padding: EdgeInsets.all(style.number('sectionPadding') ?? 0),
         child: fadeFeeds
             ? ListenableBuilder(
@@ -737,12 +754,15 @@ class FLauncherState extends State<FLauncher> {
           child: alignStartupRow(_watchSectionKey, contentSectionOpacity(
             id,
             !firstCategoryFound,
-            ContinueWatchingRow(
-              isFirstSection: !firstCategoryFound,
-              programs: continueWatchingPrograms,
-              focusLoading: focusLoading,
-              appearance: appearanceService == null ? null : style,
-              appTileSize: size,
+            Padding(
+              padding: sectionMargin,
+              child: ContinueWatchingRow(
+                isFirstSection: !firstCategoryFound,
+                programs: continueWatchingPrograms,
+                focusLoading: focusLoading,
+                appearance: appearanceService == null ? null : style,
+                appTileSize: size,
+              ),
             ),
           )),
         ),
@@ -818,7 +838,7 @@ class FLauncherState extends State<FLauncher> {
 
       children.add(Padding(
           key: _sectionKeys.putIfAbsent(category.id, GlobalKey.new),
-          padding: EdgeInsets.symmetric(vertical: appearance.sectionGap / 2),
+          padding: sectionMargin,
           child: Transform.translate(
             offset: previewOffset(category.id),
             child: CategoryFocus(controller: focus, child: categoryWidget),
@@ -917,7 +937,7 @@ class FLauncherState extends State<FLauncher> {
         ? context.watch<VideoFolderService?>()
         : null;
     final clip = folder?.clip;
-    final localVideo = source == 'picture' ? wallpaperService.video : null;
+    final localVideo = source == 'picture' ? wallpaperService.video : source == 'online' ? online?.video : null;
     final visible = context.select((LauncherState state) => state.launcherVisible);
     final still = folder != null ? folder.image : localVideo != null ? null : image;
     final rotatesPhotos = const {
@@ -953,12 +973,22 @@ class FLauncherState extends State<FLauncher> {
               mode: settings.wallpaperFit, memorySaver: settings.memorySaverEnabled)
           : null,
     );
-    if (rotatesPhotos && still != null) {
-      return WallpaperCrossfade(
+    final base = rotatesPhotos && still != null
+      ? WallpaperCrossfade(
         key: ValueKey(source), image: still, background: background,
         animate: visible && !settings.memorySaverEnabled && !MediaQuery.disableAnimationsOf(context),
-      );
-    }
-    return background(still);
+      )
+      : background(still);
+    return Stack(fit: StackFit.expand, children: [
+      base,
+      if (visible && !settings.memorySaverEnabled && supportsWallpaperPrecipitation(source) &&
+          localVideo == null && (source != mediaFolderSource || clip?.isImage == true) &&
+          settings.wallpaperPrecipitation)
+        WallpaperPrecipitation(colors: LandscapeEffectsColors(
+          brightness: settings.wallpaperBrightness,
+          saturation: settings.wallpaperSaturation,
+          dimming: settings.wallpaperDimming,
+        )),
+    ]);
   }
 }

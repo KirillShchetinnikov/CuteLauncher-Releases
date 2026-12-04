@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../adaptive_landscape.dart';
+import '../rounded_switch_list_tile.dart';
 import '../../providers/settings_service.dart';
 import 'settings_page_layout.dart';
 import 'settings_help.dart';
@@ -62,6 +64,15 @@ class WallpaperDisplayPage extends StatelessWidget {
                   s.setWallpaperAdjustment(item.$1, (v as num).toDouble()),
             ),
           SettingsHelp(title: l.wallpaperDimming, text: l.wallpaperDimmingHelp),
+          if (supportsWallpaperPrecipitation(s.backgroundSource)) ...[
+            RoundedSwitchListTile(
+              title: Text(l.landscapeMotion),
+              enabled: !s.memorySaverEnabled,
+              value: !s.memorySaverEnabled && s.wallpaperPrecipitation,
+              onChanged: s.setWallpaperPrecipitation,
+            ),
+            SettingsHelp(title: l.landscapeMotion, text: l.wallpaperPrecipitationHelp),
+          ],
           ResetStyleTile(onReset: () => s.resetAppearanceSection('wallpaperDisplay')),
         ],
       ),

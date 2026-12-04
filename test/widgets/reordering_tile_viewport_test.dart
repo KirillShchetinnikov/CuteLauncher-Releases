@@ -7,6 +7,44 @@ import 'package:flauncher/widgets/reordering_tile_viewport.dart';
 import 'package:flauncher/widgets/tile_paint_layer.dart';
 
 void main() {
+  testWidgets('saved layout loads visible artwork before neighboring rows and columns', (tester) async {
+    final controller = ScrollController();
+    final outer = ScrollController();
+    final nextRow = ScrollController();
+    final layout = HomeLayout(mode: 'row', count: 20, availableWidth: 800,
+        style: const TileAppearance({'size': 100}));
+    final packages = List.generate(20, (index) => '$index');
+    final prefetch = ValueNotifier(false);
+    await tester.pumpWidget(MaterialApp(home: SingleChildScrollView(
+      controller: outer,
+      child: ValueListenableBuilder<bool>(valueListenable: prefetch, builder: (_, ready, _) =>
+        Column(children: [
+          for (final (row, scroll) in [controller, nextRow].indexed) ...[
+            SizedBox(height: 180, child: ReorderingTileViewport(
+              prefetch: ready, layout: layout, packages: packages, controller: scroll,
+              itemBuilder: (_, i) => Text('row $row tile $i'),
+            )),
+            if (row == 0) const SizedBox(height: 500),
+          ],
+        ]),
+      ),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.text('row 0 tile 0'), findsOneWidget);
+    expect(find.text('row 1 tile 0'), findsNothing);
+    final visible = find.byType(Text).evaluate().length;
+    expect(find.text('row 0 tile $visible'), findsNothing);
+    prefetch.value = true;
+    await tester.pumpAndSettle();
+    expect(find.text('row 0 tile $visible'), findsOneWidget);
+    expect(find.text('row 1 tile 0'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    prefetch.dispose();
+    outer.dispose();
+    controller.dispose();
+    nextRow.dispose();
+  });
+
   testWidgets('neighboring feeds are mounted before fast downward navigation', (tester) async {
     final outer = ScrollController();
     final rows = List.generate(12, (_) => ScrollController());
