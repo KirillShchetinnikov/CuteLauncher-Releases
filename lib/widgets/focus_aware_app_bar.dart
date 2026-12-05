@@ -434,7 +434,10 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
         useSafeArea: false,
         styleDialog: false,
         barrierColor: Colors.transparent,
-        builder: (_) => QuickActionsMenu(anchor: anchor),
+        builder: (_) => QuickActionsMenu(
+          anchor: anchor,
+          remotePanel: widget.remotePanel != null,
+        ),
       );
     } finally {
       if (mounted) {
@@ -496,7 +499,8 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
     final showTraffic = widget.remotePanel?.visible('traffic') ?? settings.showDataWidgetInStatusBar;
     final trafficVisible = showTraffic && (_activeWidget == 'traffic' ||
         context.select<NetworkService, bool>((service) => service.hasUsageStatsPermission));
-    final quickActionsVisible = widget.remotePanel == null && settings.showQuickActionsInStatusBar;
+    final quickActionsVisible = widget.remotePanel?.visible(PanelLayout.quickActions) ??
+        settings.showQuickActionsInStatusBar;
     final remoteBatteryVisible = widget.remotePanel?.visible('remoteBattery') ?? settings.showRemoteBatteryInStatusBar;
     _restoreFocusWhenHidden([
       (quickActionsVisible, _quickActionsFocusNode),
@@ -698,6 +702,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
           weatherTextFormat: settings.weatherTextFormat,
           weatherMissingAsDash: settings.informationWeather().missingAsDash,
           weatherAlignment: settings.informationWeather().panelAlignment,
+          weatherIconScale: settings.informationWeather().iconScale,
           showWarnings: settings.showWeatherWarnings && weather?.stale == false,
           weatherStale: weather?.stale ?? false,
           useFahrenheit: settings.useFahrenheit,

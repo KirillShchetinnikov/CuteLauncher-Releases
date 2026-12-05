@@ -48,6 +48,7 @@ final class RemoteButtonsBridge implements AutoCloseable {
                         break;
                     }
                     capture.start(SystemClock.elapsedRealtime());
+                    LauncherAccessibilityService.keyFilterDemandChanged();
                     sessionRequested = true;
                     sessionStarted = java.time.Instant.now().toString();
                     handler.removeCallbacks(timeout);
@@ -87,6 +88,7 @@ final class RemoteButtonsBridge implements AutoCloseable {
     private void stop() {
         handler.removeCallbacks(timeout);
         capture.stop();
+        LauncherAccessibilityService.keyFilterDemandChanged();
         if (sessionRequested) {
             sessionRequested = false;
             List<Map<String, Object>> history = capture.snapshot();

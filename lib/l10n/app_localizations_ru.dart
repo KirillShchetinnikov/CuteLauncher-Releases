@@ -1156,7 +1156,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'В режиме экономии:\n\n• Уменьшаются кэши изображений и окно предзагрузки постеров.\n• Отключаются размытие плиток, панели и фона обоев, а также пульсация рамки.\n• Ограничиваются тени невыбранных плиток.\n• Кэши очищаются при уходе приложения в фон.\n\nЭти эффекты недоступны в настройках, пока включена экономия. Их сохранённые значения восстанавливаются после отключения режима. Изображения могут загружаться чаще.';
+      'В режиме экономии:\n\n• Уменьшаются кэши изображений и окно предзагрузки постеров.\n• Отключаются размытие плиток, панели и фона обоев, а также пульсация рамки.\n• Ограничиваются тени невыбранных плиток.\n• Кэши очищаются при уходе приложения в фон.\n• Через 6 секунд в фоне главный экран выгружается из памяти. При возврате плитки загружаются заново.\n\nЭти эффекты недоступны в настройках, пока включена экономия. Их сохранённые значения восстанавливаются после отключения режима. Изображения могут загружаться чаще.';
 
   @override
   String get memoryPss => 'Доля памяти процесса (PSS)';
@@ -6093,6 +6093,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weatherIconPack => 'Набор значков погоды';
 
   @override
+  String get weatherIconSize => 'Размер значков погоды';
+
+  @override
   String get weatherIconsStandard => 'Стандартные';
 
   @override
@@ -6716,7 +6719,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Фото сменяются через выбранный интервал, видео — после окончания.';
+      'Фото сменяются по таймеру. Включите «Смена видео», чтобы ролики повторялись до истечения того же интервала. Если настройка выключена, видео сменяются после окончания.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Смена видео';
 
   @override
   String get mediaFolderNext => 'Следующий файл';
@@ -6822,6 +6828,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Настройки раздела';
+
+  @override
+  String get appFeedShowGenre => 'Показывать жанр';
+
+  @override
+  String get appFeedRatingFormat => 'Формат рейтинга';
 
   @override
   String get settingsLoadFailed => 'Не удалось загрузить настройки.';

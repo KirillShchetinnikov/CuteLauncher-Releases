@@ -95,61 +95,11 @@ class FLauncherState extends State<FLauncher> {
   int? _lastCategoryId;
   bool _lastWasWatchNext = false;
   ({double offset, GlobalKey? anchor, double? anchorTop})? _sectionPreviewOrigin;
-  bool _homeReady = false;
   bool get _hasHomeFocus {
     final focused = FocusManager.instance.primaryFocus?.context;
     return focused?.getInheritedWidgetOfExactType<CategoryFocus>() != null ||
         focused?.findAncestorStateOfType<FocusAwareAppBarState>() != null;
   }
-  int? _allAppsFocusRequest;
-  int? _temporaryAllAppsId;
-
-  Future<void> openAllApps() async {
-    final request = _allAppsFocusRequest = ++_focusRequest;
-    context.read<LauncherState>().showLauncher();
-    if (_homeReady) await _focusAllApps(request);
-  }
-
-  Future<void> _focusAllApps(int request) async {
-    bool isCurrent() => mounted && request == _focusRequest &&
-        ModalRoute.of(context)?.isCurrent != false;
-    try {
-      if (!isCurrent()) return;
-      final category = context.read<AppsService>().launcherSections
-          .whereType<Category>().where((s) => s.systemKey == 'all_apps').firstOrNull;
-      if (category == null) return;
-      final temporaryId = category.visible ? null : category.id;
-      if (_temporaryAllAppsId != temporaryId) {
-        setState(() => _temporaryAllAppsId = temporaryId);
-      }
-      // The target may have just been inserted or the clock view dismissed.
-      WidgetsBinding.instance.ensureVisualUpdate();
-      await WidgetsBinding.instance.endOfFrame;
-      if (!isCurrent()) return;
-      final focus = _categoryFocus[category.id];
-      if (focus == null) return;
-      focus.rememberLast = false;
-      await focus.focusEntry(isCurrent: isCurrent);
-    } finally {
-      if (_allAppsFocusRequest == request) _allAppsFocusRequest = null;
-    }
-  }
-
-  bool dismissTemporaryAllApps() {
-    if (ModalRoute.of(context)?.isCurrent == false) return false;
-    return _clearTemporaryAllApps();
-  }
-
-  bool _clearTemporaryAllApps() {
-    if (_allAppsFocusRequest != null) {
-      _allAppsFocusRequest = null;
-      ++_focusRequest;
-    }
-    if (_temporaryAllAppsId == null) return false;
-    setState(() => _temporaryAllAppsId = null);
-    return true;
-  }
-
   Future<void> _focusHomeEntry({bool returningHome = false}) async {
     final request = ++_focusRequest;
     final settings = context.read<SettingsService>();
@@ -344,7 +294,6 @@ class FLauncherState extends State<FLauncher> {
       DiagnosticsStore.instance.homeTiles.returnHome();
     }
     _sectionPreviewOrigin = null;
-    _clearTemporaryAllApps();
     context.read<LauncherState>().showLauncher();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -461,8 +410,7 @@ class FLauncherState extends State<FLauncher> {
                             previous.order != next.order || !listEquals(previous.programs, next.programs),
                         builder: (context, watchNext, _) => LayoutBuilder(builder: (context, constraints) {
                           final sections = _sections(
-                            saved.where((s) => s is! Category || s.visible ||
-                                s.id == _temporaryAllAppsId && s.systemKey == 'all_apps').toList(),
+                            saved.where((s) => s is! Category || s.visible).toList(),
                             loadingTiles: loading,
                             continueWatchingPrograms: watchNext.programs,
                             continueWatchingLoading: watchNext.loading,
@@ -494,15 +442,10 @@ class FLauncherState extends State<FLauncher> {
                       );
                     return InitialAppImages(showSkeletons: true, loadingLayout: loading,
                       onPreviewReady: previewInteractive ? () {
-                        if (_allAppsFocusRequest == null && !_hasHomeFocus) unawaited(_focusHomeEntry());
+                        if (!_hasHomeFocus) unawaited(_focusHomeEntry());
                       } : null,
                       onReady: () async {
-                      final firstReady = !_homeReady;
-                      _homeReady = true;
-                      final allAppsRequest = _allAppsFocusRequest;
-                      if (firstReady && allAppsRequest != null) {
-                        await _focusAllApps(allAppsRequest);
-                      } else if (allAppsRequest == null && !_hasHomeFocus) {
+                      if (!_hasHomeFocus) {
                         await _focusHomeEntry();
                       }
                       if (context.mounted) context.read<ForegroundWork?>()?.homeReady();
@@ -961,7 +904,9 @@ class FLauncherState extends State<FLauncher> {
               queueFailed: folder.failed,
               enabled: visible,
               mode: settings.wallpaperFit, memorySaver: settings.memorySaverEnabled,
-              onCompleted: () { if (clip != null) folder.completed(clip); },
+              onCompleted: clip == null || clip.isImage || folder.changeVideoByInterval
+                  ? null
+                  : () => folder.completed(clip),
               onFailure: (released) {
                 if (clip != null) folder.playbackFailed(clip, released);
               },

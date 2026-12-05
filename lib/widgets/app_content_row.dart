@@ -125,6 +125,10 @@ class _AppContentRowState extends State<AppContentRow> {
           settings.showAppNameInFeedTitles;
       return showAppName ? '$name · ${channel.appName}' : name;
     });
+    final (format, showGenre) = context.select(
+      (SettingsService settings) =>
+          (settings.appFeedRatingFormat, settings.showGenreInAppFeeds),
+    );
     final ratingFormat = NumberFormat(
       '0.0',
       Localizations.localeOf(context).toLanguageTag(),
@@ -145,7 +149,11 @@ class _AppContentRowState extends State<AppContentRow> {
         return ContentPreviewCard(
           program: program,
           title: shown.title,
-          subtitle: shown.formatFeedSubtitle(ratingFormat),
+          subtitle: shown.formatFeedSubtitle(
+            ratingFormat,
+            format: format,
+            showGenre: showGenre,
+          ),
           onReplacementReady: identical(shown, program) ? null : () {
             if (!mounted || index >= widget.programs.length ||
                 !identical(widget.programs[index], program)) {

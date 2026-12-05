@@ -198,6 +198,9 @@ class _BackgroundWeather extends StatelessWidget {
       (s) => s.showWeatherWarnings,
     );
     final missingAsDash = context.select<SettingsService, bool>((s) => s.informationWeather().missingAsDash);
+    final iconScale = context.select<SettingsService, double>(
+      (settings) => settings.informationWeather().iconScale,
+    );
     final l = AppLocalizations.of(context)!;
     final textStyle = appearance.weatherTextStyle(style);
     final warning =
@@ -207,6 +210,7 @@ class _BackgroundWeather extends StatelessWidget {
     final icon = WeatherGlyph(
       condition: weather?.getCondition() ?? WeatherCondition.unknown,
       pack: appearance.weatherIconPack,
+      scale: iconScale,
       textStyle: textStyle,
       color: appearance.weatherIconColor ?? textStyle.color,
       shadows: style.shadows,
@@ -217,15 +221,18 @@ class _BackgroundWeather extends StatelessWidget {
         key: const Key('background_weather'),
         mainAxisSize: MainAxisSize.min,
         textDirection: TextDirection.ltr,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           if (!format.explicitLayout) ...[icon, const SizedBox(width: 8)],
           WeatherDisplayText(
             [
-              format.format(weather, l, fahrenheit: fahrenheit, missingAsDash: missingAsDash, warningsAvailable: !stale),
+              format.format(weather, l, fahrenheit: fahrenheit, missingAsDash: missingAsDash, warningsAvailable: !stale, markWindDirection: iconScale != 1),
               ?warning,
             ].join(' • '),
             style: textStyle,
             inlineIcon: icon,
+            iconScale: iconScale,
             alignment: appearance.backgroundInformationAlignment,
             maxWidth: weatherTextMaxWidth(format,
               backgroundScreenWidth: MediaQuery.sizeOf(context).width),

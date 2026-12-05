@@ -2237,7 +2237,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorySaverDescription.
   ///
   /// In en, this message translates to:
-  /// **'Memory saving mode:\n\n• Reduces image caches and the poster preload window.\n• Disables tile, panel and wallpaper background blur, and outline pulsing.\n• Limits shadows on unfocused tiles.\n• Clears caches when the app goes into the background.\n\nThese effects are unavailable in settings while memory saving is enabled. Their saved values return when the mode is disabled. Images may reload more often.'**
+  /// **'Memory saving mode:\n\n• Reduces image caches and the poster preload window.\n• Disables tile, panel and wallpaper background blur, and outline pulsing.\n• Limits shadows on unfocused tiles.\n• Clears caches when the app goes into the background.\n• After 6 seconds in the background, the Home screen is unloaded from memory. Tiles reload when you return.\n\nThese effects are unavailable in settings while memory saving is enabled. Their saved values return when the mode is disabled. Images may reload more often.'**
   String get memorySaverDescription;
 
   /// No description provided for @memoryPss.
@@ -11108,6 +11108,12 @@ abstract class AppLocalizations {
   /// **'Weather icon set'**
   String get weatherIconPack;
 
+  /// No description provided for @weatherIconSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather icon size'**
+  String get weatherIconSize;
+
   /// No description provided for @weatherIconsStandard.
   ///
   /// In en, this message translates to:
@@ -12257,8 +12263,14 @@ abstract class AppLocalizations {
   /// No description provided for @mediaFolderHelp.
   ///
   /// In en, this message translates to:
-  /// **'Photos advance after the selected interval; videos advance when playback ends.'**
+  /// **'Photos change after the selected interval. Turn on Video rotation to loop each video until the same interval expires. When it’s off, videos change at the end of playback.'**
   String get mediaFolderHelp;
+
+  /// No description provided for @mediaFolderTimedVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video rotation'**
+  String get mediaFolderTimedVideo;
 
   /// No description provided for @mediaFolderNext.
   ///
@@ -12457,6 +12469,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Section settings'**
   String get appChannelsSectionSettings;
+
+  /// No description provided for @appFeedShowGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Show genre'**
+  String get appFeedShowGenre;
+
+  /// No description provided for @appFeedRatingFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating format'**
+  String get appFeedRatingFormat;
 
   /// No description provided for @settingsLoadFailed.
   ///

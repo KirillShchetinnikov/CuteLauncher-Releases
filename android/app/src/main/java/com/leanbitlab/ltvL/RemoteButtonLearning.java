@@ -18,11 +18,17 @@ final class RemoteButtonLearning {
     static boolean active() { return listener != null && SystemClock.elapsedRealtime() < deadline; }
     static void start(Consumer<Integer> result) {
         if (SystemClock.elapsedRealtime() >= deadline) code = 0;
-        cancel(); listener = result; deadline = SystemClock.elapsedRealtime() + 30_000;
+        Consumer<Integer> previous = listener;
+        listener = result; deadline = SystemClock.elapsedRealtime() + 30_000;
+        if (previous != null) previous.accept(null);
+        LauncherAccessibilityService.keyFilterDemandChanged();
     }
     static void cancel() {
         Consumer<Integer> callback = listener; listener = null;
-        if (callback != null) callback.accept(null);
+        if (callback != null) {
+            LauncherAccessibilityService.keyFilterDemandChanged();
+            callback.accept(null);
+        }
     }
     static void reset() { cancel(); code = 0; lastConfirmRelease = null; }
     static boolean event(KeyEvent event) {
@@ -36,6 +42,7 @@ final class RemoteButtonLearning {
                 int learned = code; code = 0;
                 Consumer<Integer> callback = active() && !event.isCanceled() ? listener : null;
                 Consumer<Integer> cancelled = listener; listener = null;
+                LauncherAccessibilityService.keyFilterDemandChanged();
                 if (callback != null) callback.accept(learned);
                 else if (cancelled != null) cancelled.accept(null);
             }

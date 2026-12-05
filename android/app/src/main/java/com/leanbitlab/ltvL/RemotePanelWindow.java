@@ -58,6 +58,7 @@ final class RemotePanelWindow implements AutoCloseable {
             });
             view = new FlutterView(service, new FlutterTextureView(service)) {
                 @Override public boolean dispatchKeyEvent(KeyEvent event) {
+                    RemoteKeyRepeatGuard.INSTANCE.observeRelease(event);
                     if (RemoteKeyRepeatGuard.INSTANCE.isRepeatAfterRelease(event)) return true;
                     // Injected/OEM Back events may reach the focused overlay
                     // without passing through AccessibilityService.onKeyEvent.

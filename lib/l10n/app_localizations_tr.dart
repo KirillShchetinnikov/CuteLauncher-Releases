@@ -1154,7 +1154,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Bellek tasarrufu modu:\n\n• Görüntü önbelleklerini ve poster önyükleme penceresini azaltır.\n• Döşeme, panel ve duvar kağıdı arka plan bulanıklığını ve ana hatların yanıp sönmesini devre dışı bırakır.\n• Odaklanmamış döşemelerdeki gölgeleri sınırlar.\n• Uygulama arka plana geçtiğinde önbellekleri temizler.\n\nBellek tasarrufu etkinken bu efektler ayarlarda kullanılamaz. Mod devre dışı bırakıldığında kayıtlı değerleri geri döner. Resimler daha sık yeniden yüklenebilir.';
+      'Bellek tasarrufu modu:\n\n• Görüntü önbelleklerini ve poster önyükleme penceresini azaltır.\n• Döşeme, panel ve duvar kağıdı arka plan bulanıklığını ve ana hatların yanıp sönmesini devre dışı bırakır.\n• Odaklanmamış döşemelerdeki gölgeleri sınırlar.\n• Uygulama arka plana geçtiğinde önbellekleri temizler.\n• Ana ekran, arka planda 6 saniye kaldıktan sonra bellekten kaldırılır. Geri döndüğünüzde kutucuklar yeniden yüklenir.\n\nBellek tasarrufu etkinken bu efektler ayarlarda kullanılamaz. Mod devre dışı bırakıldığında kayıtlı değerleri geri döner. Resimler daha sık yeniden yüklenebilir.';
 
   @override
   String get memoryPss => 'İşlem paylaşımı (PSS)';
@@ -6067,6 +6067,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get weatherIconPack => 'Hava durumu simge seti';
 
   @override
+  String get weatherIconSize => 'Hava durumu simgesi boyutu';
+
+  @override
   String get weatherIconsStandard => 'Standart';
 
   @override
@@ -6686,7 +6689,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Fotoğraflar seçilen aralıktan sonra, videolar oynatma bitince değişir.';
+      'Fotoğraflar seçilen aralık dolduğunda değişir. Video değiştirme açıkken her video aynı süre dolana kadar döngüde oynar. Kapalıyken video, oynatma bittiğinde değişir.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Video değiştirme';
 
   @override
   String get mediaFolderNext => 'Sonraki dosya';
@@ -6792,6 +6798,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Bölüm ayarları';
+
+  @override
+  String get appFeedShowGenre => 'Türü göster';
+
+  @override
+  String get appFeedRatingFormat => 'Puan biçimi';
 
   @override
   String get settingsLoadFailed => 'Ayarlar yüklenemedi.';

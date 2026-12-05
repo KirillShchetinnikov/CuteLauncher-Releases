@@ -87,6 +87,7 @@ void main() {
               'intentUri': 'video://$title',
               'reviewRating': title == 'old' ? '3.625' : '4.1',
               'reviewRatingStyle': 0,
+              'providerGenre': 'Drama · Mystery',
             });
             return row;
           }
@@ -136,7 +137,8 @@ void main() {
 
           Future<void> verifyCard(String title) async {
             expect(find.text(title), findsOneWidget);
-            expect(find.text(title == 'old' ? '7.3/10' : '8.2/10'), findsOneWidget);
+            final score = title == 'old' ? '7.3' : '8.2';
+            expect(find.text('$score/10 · Drama · Mystery'), findsOneWidget);
             expect(find.byIcon(Icons.movie_outlined), findsNothing);
             final provider = tileStyle
                 ? tester.widget<TileArtwork>(find.byType(TileArtwork)).image
@@ -190,6 +192,20 @@ void main() {
               .requestFocus();
           await frames();
           await verifyCard('old');
+          if (replaceId && !tileStyle) {
+            final requestsBefore = channel.requests.length;
+            await settings.setAppFeedRatingFormat(FeedRatingFormat.stars);
+            await frames();
+            expect(find.text('★ 7.3 · Drama · Mystery'), findsOneWidget);
+            await settings.setShowGenreInAppFeeds(false);
+            await settings.setAppFeedRatingFormat(FeedRatingFormat.number);
+            await frames();
+            expect(find.text('7.3'), findsOneWidget);
+            expect(channel.requests.length, requestsBefore);
+            await settings.setShowGenreInAppFeeds(true);
+            await settings.setAppFeedRatingFormat(FeedRatingFormat.outOfTen);
+            await frames();
+          }
           tester.binding.handleAppLifecycleStateChanged(
             AppLifecycleState.paused,
           );

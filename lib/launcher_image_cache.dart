@@ -48,6 +48,21 @@ class LauncherImageCache extends ImageCache {
   final _posters = ImageCache();
   int _applicationShare = 40;
 
+  /// Evict older decoded entries without cancelling pending loads or removing
+  /// live image streams. Each partition keeps up to 4 MiB for a warm return.
+  bool trimForBackground() {
+    const warmBytes = 4 * 1024 * 1024;
+    var trimmed = false;
+    for (final cache in [_applications, _posters]) {
+      if (cache.currentSizeBytes <= warmBytes) continue;
+      final foregroundBudget = cache.maximumSizeBytes;
+      cache.maximumSizeBytes = warmBytes;
+      cache.maximumSizeBytes = foregroundBudget;
+      trimmed = true;
+    }
+    return trimmed;
+  }
+
   ImageCache _cacheFor(Object key) =>
       key is PosterCacheKey ? _posters : _applications;
 

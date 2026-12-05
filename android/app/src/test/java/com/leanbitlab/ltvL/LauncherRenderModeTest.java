@@ -1,7 +1,10 @@
 package com.leanbitlab.ltvL;
 
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.os.Build;
+import android.view.WindowManager;
 import io.flutter.embedding.android.RenderMode;
 import io.flutter.embedding.android.TransparencyMode;
 import org.junit.Test;
@@ -36,6 +39,22 @@ public class LauncherRenderModeTest {
         assertEquals(RenderMode.surface, launcher("SEI Robotics", "Other", "amlogic").getRenderMode());
         assertEquals(RenderMode.surface, launcher("Other", "KP1", "amlogic").getRenderMode());
         assertEquals(RenderMode.surface, launcher("SEI Robotics", "KP1", "other").getRenderMode());
+    }
+
+    @Test public void onlyTextureRenderingRequestsAnAcceleratedWindow() throws Exception {
+        var surface = launcher("TCL", "TCL TV", "amlogic");
+        for (Class<?> host : new Class<?>[] {MainActivity.class, LauncherActivity.class}) {
+            var info = surface.getPackageManager().getActivityInfo(new ComponentName(surface, host), 0);
+            assertEquals(0, info.flags & ActivityInfo.FLAG_HARDWARE_ACCELERATED);
+        }
+        surface.configureRenderWindow();
+        int accelerated = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+        assertEquals(0, surface.getWindow().getAttributes().flags & accelerated);
+
+        RenderCompatibility.save(surface, true);
+        var texture = launcher("TCL", "TCL TV", "amlogic");
+        texture.configureRenderWindow();
+        assertEquals(accelerated, texture.getWindow().getAttributes().flags & accelerated);
     }
 
     @Test public void explicitTransparentLaunchStillUsesFlutterDefault() {

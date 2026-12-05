@@ -7,6 +7,7 @@ import android.os.PowerManager;
 import java.io.File;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -19,6 +20,8 @@ import io.flutter.plugin.common.MethodChannel;
 /** Explicit power requests; only fixed commands over the existing local ADB trust. */
 final class TvPowerBridge {
     private static final AtomicBoolean busy = new AtomicBoolean();
+    // A confirmed request must finish even if the overlay closes.
+    private static final ExecutorService menuWorker = Executors.newSingleThreadExecutor();
     enum Operation {
         SLEEP, REBOOT, SHUTDOWN, TCL_SCREEN_OFF;
 
@@ -32,14 +35,14 @@ final class TvPowerBridge {
         }
     }
 
-    static void register(Context activity, BinaryMessenger messenger, ExecutorService worker) {
+    static void register(Context activity, BinaryMessenger messenger) {
         Context c = activity.getApplicationContext();
         new MethodChannel(messenger, "cutelauncher/tv_power").setMethodCallHandler((call, result) -> {
             Operation operation = Operation.fromMethod(call.method);
             if (operation == null) {
                 result.notImplemented(); return;
             }
-            request(c, operation, worker, status -> {
+            request(c, operation, menuWorker, status -> {
                 if (status.equals("success")) result.success(true);
                 else result.error(status, "Power request " + status, null);
             });

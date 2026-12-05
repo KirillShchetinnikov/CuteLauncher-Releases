@@ -20,6 +20,7 @@ const mediaFolderKey = 'wallpaper_media_folder';
 const mediaFolderOrderKey = 'wallpaper_media_order';
 const mediaFolderRecursiveKey = 'wallpaper_media_recursive';
 const mediaFolderIntervalKey = 'wallpaper_media_interval';
+const mediaFolderTimedVideoKey = 'wallpaper_media_timed_video';
 const videoFolderKey = 'wallpaper_video_folder';
 const videoFolderOrderKey = 'wallpaper_video_order';
 
@@ -57,6 +58,7 @@ class VideoFolderService extends ChangeNotifier
   bool _visible = false;
   bool _selected = false;
   bool _reading = false;
+  bool _advanceOnResume = false;
   bool _failed = false;
   bool _blocked = false;
   bool _changingSettings = false;
@@ -66,8 +68,9 @@ class VideoFolderService extends ChangeNotifier
   bool _mixed = false;
   bool _recursive = false;
   int _interval = 300;
-  Timer? _photoTimer;
-  DateTime? _photoDeadline;
+  bool _changeVideoByInterval = false;
+  Timer? _advanceTimer;
+  DateTime? _advanceDeadline;
   MemoryImage? _image;
 
   String get folder => _folder;
@@ -78,6 +81,7 @@ class VideoFolderService extends ChangeNotifier
   bool get mixed => _mixed;
   bool get recursive => _recursive;
   int get interval => _interval;
+  bool get changeVideoByInterval => _changeVideoByInterval;
   MemoryImage? get image => _image;
   bool get canAdvance => _active && !_reading && !_blocked && folder.isNotEmpty;
   bool get _active =>
@@ -103,6 +107,8 @@ class VideoFolderService extends ChangeNotifier
     _recursive =
         mixed && (_preferences.getBool(mediaFolderRecursiveKey) ?? true);
     _interval = _preferences.getInt(mediaFolderIntervalKey) ?? 300;
+    _changeVideoByInterval =
+        mixed && (_preferences.getBool(mediaFolderTimedVideoKey) ?? false);
     final value = _preferences.getString(
       mixed ? mediaFolderOrderKey : videoFolderOrderKey,
     );
@@ -119,6 +125,7 @@ class VideoFolderService extends ChangeNotifier
     final previousMode = mixed;
     final previousRecursive = recursive;
     final previousInterval = interval;
+    final previousTimedVideo = changeVideoByInterval;
     final wasSelected = _selected;
     _selected = [
       videoFolderSource,
@@ -136,42 +143,50 @@ class VideoFolderService extends ChangeNotifier
       _failedUris.clear();
       _last = null;
       _clip = null;
+      _advanceOnResume = false;
       _clearImage();
       _failed = false;
       if (!_selected) _blocked = false;
       notifyListeners();
     }
-    if (previousInterval != interval) {
-      _photoDeadline = null;
+    final intervalChanged = previousInterval != interval;
+    final timedVideoChanged = previousTimedVideo != changeVideoByInterval;
+    if (intervalChanged || (timedVideoChanged && _clip?.isImage == false)) {
+      _advanceDeadline = null;
+    }
+    if (intervalChanged || timedVideoChanged) {
       notifyListeners();
     }
     _resume();
   }
 
   void _resume() {
-    if (canAdvance && _clip == null && !_failed) unawaited(_advance());
-    _schedulePhoto();
+    if (canAdvance && (_clip == null || _advanceOnResume) && !_failed) {
+      unawaited(_advance());
+    }
+    _scheduleAdvance();
   }
 
   void _clearImage() {
-    _photoTimer?.cancel();
-    _photoDeadline = null;
+    _advanceTimer?.cancel();
+    _advanceDeadline = null;
     final old = _image;
     _image = null;
     if (old != null) unawaited(old.evict());
   }
 
-  void _schedulePhoto() {
-    _photoTimer?.cancel();
+  void _scheduleAdvance() {
+    _advanceTimer?.cancel();
     final current = _clip;
-    if (!_active || current?.isImage != true || _image == null) return;
+    if (!_active || _reading || current == null) return;
+    if (current.isImage ? _image == null : !changeVideoByInterval) return;
     final now = DateTime.now();
-    final remaining = (_photoDeadline ??= now.add(
+    final remaining = (_advanceDeadline ??= now.add(
       Duration(seconds: interval),
     )).difference(now);
-    _photoTimer = Timer(
+    _advanceTimer = Timer(
       remaining.isNegative ? Duration.zero : remaining,
-      () => completed(current!),
+      () => _complete(current),
     );
   }
 
@@ -218,6 +233,8 @@ class VideoFolderService extends ChangeNotifier
       _changeSettings(() => _write({mediaFolderRecursiveKey: value}));
   Future<void> setInterval(int value) =>
       _changeSettings(() => _write({mediaFolderIntervalKey: value}));
+  Future<void> setChangeVideoByInterval(bool value) =>
+      _changeSettings(() => _write({mediaFolderTimedVideoKey: value}));
 
   Future<void> reset({bool all = false}) => _changeSettings(() async {
     final old = folder;
@@ -230,6 +247,7 @@ class VideoFolderService extends ChangeNotifier
               mediaFolderOrderKey: null,
               mediaFolderRecursiveKey: null,
               mediaFolderIntervalKey: null,
+              mediaFolderTimedVideoKey: null,
               videoFolderKey: null,
               videoFolderOrderKey: null,
             }
@@ -239,6 +257,7 @@ class VideoFolderService extends ChangeNotifier
               mediaFolderOrderKey: null,
               mediaFolderRecursiveKey: null,
               mediaFolderIntervalKey: null,
+              mediaFolderTimedVideoKey: null,
             }
           : {videoFolderKey: null, videoFolderOrderKey: null},
     );
@@ -332,26 +351,30 @@ class VideoFolderService extends ChangeNotifier
   }
 
   void completed(VideoFolderClip clip) {
-    if (!identical(_clip, clip)) return;
+    if (!clip.isImage && changeVideoByInterval) return;
+    _complete(clip);
+  }
+
+  void _complete(VideoFolderClip clip) {
+    if (_reading || !identical(_clip, clip)) return;
     _failedUris.clear();
-    _clip = null;
-    _photoTimer?.cancel();
-    _photoDeadline = null;
+    _advanceTimer?.cancel();
+    _advanceDeadline = null;
     if (_active) {
       unawaited(_advance());
     } else {
-      notifyListeners();
+      _advanceOnResume = true;
     }
   }
 
   void playbackFailed(VideoFolderClip clip, bool released) {
     if (!identical(_clip, clip)) return;
     _failedUris.add(clip.uri);
-    _clip = null;
     _blocked = !released;
     if (_active && released) {
       unawaited(_advance());
     } else {
+      _clip = null;
       _failed = !released;
       notifyListeners();
     }
@@ -362,8 +385,9 @@ class VideoFolderService extends ChangeNotifier
     final generation = _generation;
     bool current() => _active && generation == _generation;
     _reading = true;
-    _photoTimer?.cancel();
-    _photoDeadline = null;
+    _advanceOnResume = false;
+    _advanceTimer?.cancel();
+    _advanceDeadline = null;
     _failed = false;
     notifyListeners();
     try {
@@ -374,7 +398,7 @@ class VideoFolderService extends ChangeNotifier
         if (!current()) return;
         _fillQueue(clips);
       }
-      _clip = null;
+      VideoFolderClip? next;
       var attempts = 0;
       while (_remaining.isNotEmpty && current()) {
         if (attempts == 20) {
@@ -386,7 +410,7 @@ class VideoFolderService extends ChangeNotifier
         final candidate = _remaining.removeFirst();
         if (!candidate.isImage) {
           _clearImage();
-          _clip = candidate;
+          next = candidate;
           break;
         }
         try {
@@ -400,7 +424,7 @@ class VideoFolderService extends ChangeNotifier
           if (!current()) return;
           _clearImage();
           _image = MemoryImage(bytes);
-          _clip = candidate;
+          next = candidate;
           break;
         } catch (error, stack) {
           if (!current()) return;
@@ -412,8 +436,10 @@ class VideoFolderService extends ChangeNotifier
           _failedUris.add(candidate.uri);
         }
       }
-      if (_clip case final clip?) _last = clip.uri;
-      _failed = _clip == null;
+      if (!current()) return;
+      _clip = next;
+      if (next != null) _last = next.uri;
+      _failed = next == null;
     } catch (error, stack) {
       DiagnosticsStore.instance.recordException(
         'listWallpaperVideos',
@@ -426,8 +452,11 @@ class VideoFolderService extends ChangeNotifier
       }
     } finally {
       _reading = false;
+      if (!_active && generation == _generation && _clip != null) {
+        _advanceOnResume = true;
+      }
       notifyListeners();
-      _schedulePhoto();
+      _scheduleAdvance();
       if (generation != _generation || !current()) _resume();
     }
   }

@@ -1166,7 +1166,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Modo de economia de memória:\n\n• Reduz caches de imagens e a janela de pré-carregamento do pôster.\n• Desativa o desfoque de fundo do bloco, do painel e do papel de parede e a pulsação do contorno.\n• Limita sombras em blocos desfocados.\n• Limpa caches quando o aplicativo entra em segundo plano.\n\nEsses efeitos não estão disponíveis nas configurações enquanto a economia de memória está ativada. Seus valores salvos retornam quando o modo é desabilitado. As imagens podem ser recarregadas com mais frequência.';
+      'Modo de economia de memória:\n\n• Reduz caches de imagens e a janela de pré-carregamento do pôster.\n• Desativa o desfoque de fundo do bloco, do painel e do papel de parede e a pulsação do contorno.\n• Limita sombras em blocos desfocados.\n• Limpa caches quando o aplicativo entra em segundo plano.\n• Após 6 segundos em segundo plano, a tela inicial é removida da memória. Os blocos são carregados novamente ao voltar.\n\nEsses efeitos não estão disponíveis nas configurações enquanto a economia de memória está ativada. Seus valores salvos retornam quando o modo é desabilitado. As imagens podem ser recarregadas com mais frequência.';
 
   @override
   String get memoryPss => 'Compartilhamento de processo (PSS)';
@@ -6146,6 +6146,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weatherIconPack => 'Conjunto de ícones meteorológicos';
 
   @override
+  String get weatherIconSize => 'Tamanho dos ícones do tempo';
+
+  @override
   String get weatherIconsStandard => 'Padrão';
 
   @override
@@ -6769,7 +6772,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'As fotos mudam após o intervalo escolhido; os vídeos, ao terminar a reprodução.';
+      'As fotos mudam após o intervalo escolhido. Ative «Rotação de vídeos» para repetir cada vídeo até terminar esse mesmo intervalo. Se estiver desativada, o vídeo muda no fim da reprodução.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Rotação de vídeos';
 
   @override
   String get mediaFolderNext => 'Próximo arquivo';
@@ -6877,6 +6883,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Definições da secção';
+
+  @override
+  String get appFeedShowGenre => 'Mostrar género';
+
+  @override
+  String get appFeedRatingFormat => 'Formato da classificação';
 
   @override
   String get settingsLoadFailed =>

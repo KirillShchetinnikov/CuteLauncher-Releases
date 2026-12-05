@@ -23,6 +23,11 @@ public class MainActivity extends Activity {
     @Override protected void onStop() { remotePanelPolicy.stopped(this); super.onStop(); }
     @Override protected void onDestroy() { worker.shutdown(); super.onDestroy(); }
     private void check() {
+        if (Intent.ACTION_ALL_APPS.equals(getIntent().getAction())) {
+            AllAppsActivity.open(this);
+            finish();
+            return;
+        }
         if (checking) return;
         Boolean blocked = CrashLoopGuard.inspectedState();
         if (blocked != null) {
@@ -40,9 +45,7 @@ public class MainActivity extends Activity {
         });
     }
     private void launch() {
-        Intent incoming = getIntent();
-        Intent next = Intent.ACTION_ALL_APPS.equals(incoming.getAction())
-                ? new Intent(Intent.ACTION_ALL_APPS) : new Intent(incoming);
+        Intent next = new Intent(getIntent());
         next.setClass(this, LauncherActivity.class);
         next.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(next); finish();

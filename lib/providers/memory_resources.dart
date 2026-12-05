@@ -155,11 +155,18 @@ class MemoryResources extends ChangeNotifier
       // A background transition may deliver both hidden and paused.
       if (wasForeground) {
         _traceLifecycle();
-        if (_settings?.clearCachesOnBackground ?? _economy) {
+        final clearAll = _settings?.clearCachesOnBackground ?? _economy;
+        final cache = PaintingBinding.instance.imageCache;
+        final releaseDecoded = !secondaryEngine && cache is LauncherImageCache &&
+            (clearAll ? cache.currentSize > 0 : cache.trimForBackground());
+        if (clearAll) {
           _clearRecoverableCaches(_economy ? HomeTileCacheClear.backgroundEconomy : HomeTileCacheClear.background);
         } else {
           notifyListeners();
         }
+        // Flutter releases evicted image handles in a post-frame callback.
+        // The hidden Home may not get another vsync until the user returns.
+        if (releaseDecoded) WidgetsBinding.instance.scheduleWarmUpFrame();
       }
     } else if (state == AppLifecycleState.resumed) {
       final wasForeground = _foreground;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:provider/provider.dart';
 
 import '../../feed_format.dart';
@@ -38,6 +39,14 @@ class AppChannelsSectionSettingsPage extends StatelessWidget {
     final showAppName = context.select(
       (SettingsService settings) => settings.showAppNameInFeedTitles,
     );
+    final (ratingFormat, showGenre) = context.select(
+      (SettingsService settings) =>
+          (settings.appFeedRatingFormat, settings.showGenreInAppFeeds),
+    );
+    final exampleScore = NumberFormat(
+      '0.0',
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(7.4);
     return SettingsPageLayout(
       title: Text(l.appChannelsSectionSettings),
       child: ListView(
@@ -63,6 +72,24 @@ class AppChannelsSectionSettingsPage extends StatelessWidget {
                 onChanged: (value) => _saveSetting(
                   context,
                   (settings) => settings.setShowAppNameInFeedTitles(value),
+                ),
+              ),
+              RoundedSwitchListTile(
+                title: Text(l.appFeedShowGenre),
+                value: showGenre,
+                onChanged: (value) => _saveSetting(
+                  context,
+                  (settings) => settings.setShowGenreInAppFeeds(value),
+                ),
+              ),
+              SettingsChoiceTile<FeedRatingFormat>(
+                title: l.appFeedRatingFormat,
+                value: ratingFormat,
+                options: FeedRatingFormat.values,
+                label: (format) => format.label(exampleScore),
+                onChanged: (value) => _saveSetting(
+                  context,
+                  (settings) => settings.setAppFeedRatingFormat(value),
                 ),
               ),
               const PosterMemoryLink(PosterCacheSection.appChannels, fromSection: true),

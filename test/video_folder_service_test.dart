@@ -223,6 +223,48 @@ void main() {
     expect(scans, 1);
   });
 
+  testWidgets('timed video advances by interval until the option is disabled', (
+    tester,
+  ) async {
+    await start(tester, source: mediaFolderSource);
+    final first = service.clip!;
+    expect(service.changeVideoByInterval, isFalse);
+    await service.setChangeVideoByInterval(true);
+    expect(preferences.getBool(mediaFolderTimedVideoKey), isTrue);
+
+    await tester.pump(const Duration(seconds: 10));
+    service.completed(first);
+    await tester.pump(const Duration(seconds: 19));
+    expect(service.clip, same(first));
+    await tester.pump(const Duration(seconds: 1));
+    expect(service.clip?.name, '02.mp4');
+
+    await service.next();
+    expect(service.clip?.name, '03.mp4');
+    await service.setChangeVideoByInterval(false);
+    await tester.pump(const Duration(seconds: 30));
+    expect(service.clip?.name, '03.mp4');
+    service.completed(service.clip!);
+    await tester.pump();
+    expect(service.clip?.name, '01.mp4');
+  });
+
+  testWidgets('the previous video stays selected while the folder is rescanned', (
+    tester,
+  ) async {
+    final rescan = Completer<Object?>();
+    final entries = [rows.first];
+    await start(tester, list: () async => scans == 1 ? entries : rescan.future);
+    final previous = service.clip!;
+    service.completed(previous);
+    expect(service.loading, isTrue);
+    expect(service.clip, same(previous));
+    rescan.complete(entries);
+    await tester.pump();
+    expect(service.clip?.uri, previous.uri);
+    expect(service.clip, isNot(same(previous)));
+  });
+
   testWidgets('a completed photo stays visible until its replacement is decoded', (tester) async {
     final gate = Completer<Object?>();
     await start(tester, source: mediaFolderSource, list: () async => [

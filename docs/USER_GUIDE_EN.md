@@ -293,13 +293,16 @@ replacement artwork loads. The artwork, title and OK action change together.
 Individual feed titles can be enabled here independently
 of the shared section-title setting. Previews always use a single horizontal
 row with a uniform format within each feed and titles below the artwork; there is no grid.
-Below the title, a card can show a movie's year, rating, and first genre, or a
+Below the title, a card can show a movie's year, rating, and genre, or a
 video's duration and channel name. The line depends on what the app publishes
 in its feed. A short description can serve as the second line when it is the only
 detail available. The line is visible when labels are shown below the artwork.
-Ratings from NUM and ratings on a five-point scale are displayed on a ten-point
-scale, for example `7.0/10`. Percentage ratings appear as `95%`. Ratings with
-an unknown scale are hidden.
+In **Section settings**, **Show genre** controls genre labels across all feeds
+and is on by default. In **Rating format**, choose `7.4/10` (the default),
+`★ 7.4`, or `7.4`. Five-point ratings, including those from NUM and KinoTrend,
+are converted to a ten-point scale. Percentage ratings and the share of
+positive votes display with a `%` sign. Numeric ratings with an unknown scale
+are shown as supplied.
 On the feed selection page, each enabled feed has an **Artwork format** choice:
 **Auto**, **Landscape** (16:9), or **Portrait** (2:3). Auto uses app metadata or,
 when absent, the first three loaded covers. Ties use landscape. The result is
@@ -544,7 +547,7 @@ For better compatibility, MP4 with H.264 is preferred.
 
 If video initialization or playback fails, the launcher automatically tries a compatible output mode when available on the TV. It retries once; if that also fails, an error message appears. This does not add support for a missing codec.
 
-For a folder containing photos and videos, choose **Photos or videos from a folder → Source settings**. Photos advance after the selected interval; videos advance at the end of playback. The queue repeats silently and pauses outside Home. Subfolders, sorting by name or modification date, random order, and Next file are available. Unsupported or damaged files are skipped. Photos are limited to 8 MiB and 48 megapixels; MP4/M4V, WebM and MKV to 256 MiB and 3840×2160. Previously active slideshow and video-folder sources automatically become mixed queues while keeping the folder, sorting and photo settings. Select the folder again after moving settings to another device.
+For a folder containing photos and videos, choose **Photos or videos from a folder → Source settings**. Photos advance after the selected interval. By default, videos advance at the end of playback. Turn on **Video rotation** to loop each video until the shared **Change interval** expires. The queue repeats silently. File changes and video playback pause outside Home. Subfolders, sorting by name or modification date, random order, and Next file are available. Unsupported or damaged files are skipped. Photos are limited to 8 MiB and 48 megapixels; MP4/M4V, WebM and MKV to 256 MiB and 3840×2160. Previously active slideshow and video-folder sources automatically become mixed queues while keeping the folder, sorting and photo settings. Select the folder again after moving settings to another device.
 
 The **Day/Night image** source accepts images only: the day image is used from
 06:00 to 18:00, and the night image at other times.
@@ -693,6 +696,10 @@ Path: **Widgets and panels → Top panel → Items and order**. The CuteLauncher
 It is hidden by default. Use **Quick action settings** or the gear in the menu to
 choose and reorder the visible commands. In the order editor, press OK to select
 a command, move it with ↑/↓, then press OK again. Hidden commands keep their place.
+
+The lightning button appears in the **Quick settings panel** by default. You can
+hide or move it under **Widgets and panels → Quick settings panel → Items and order**.
+Both panels share the command settings. Refresh wallpaper is available from the home screen.
 
 **Sleep** puts the device on standby using CuteLauncher's accessibility service
 or local ADB. **Turn off device** requests a full shutdown. Shutdown and restart
@@ -934,7 +941,8 @@ The **Appearance** group starts with the shared **Object formats** page, followe
 by **Panel appearance** and **Wallpaper appearance**. Both appearance pages
 remain available for hidden objects.
 **Object formats** contains **Time format**, **Show colon**, **Animate digits**,
-**Date format**, **Temperature unit** and **Weather text format**. When you
+**Date format**, **Temperature unit**, **Weather text format** and
+**Weather icon size**. When you
 update, each object keeps the settings from where it was displayed. Moving an
 object between the wallpaper and the panel keeps those settings.
 Both appearance pages contain **Font and digits** and **Colors and effects**.
@@ -1123,8 +1131,12 @@ sources without time zone information are identified as using TV time.
 In the selected profile, open **Colors and effects → Weather icon set**, preview seven sets:
 Standard, Outline, Filled, Two-tone, Pixel, Geometric, and Circled.
 Geometric uses angular silhouettes; Circled places weather symbols inside a round frame.
-Icons in every set match the height of a capital letter in the weather text
-and resize with its font and text size.
+Under **Object formats → Weather → Weather icon size**, choose ×1.0 to ×2.0
+in increments of 0.1. At ×1.0, the main part of an icon matches the height of a
+capital letter. The cloud stays the same size in cloudy and rainy weather, with
+raindrops below the text baseline. The multiplier applies to all icons in the weather
+format, including the wind arrow, on the top panel, in quick settings and on the
+wallpaper.
 Outline icons are used by default. Your previously selected set is kept.
 The wallpaper set is independent; the forecast
 and quick settings use the top-panel set. The selected set is visible and focused
@@ -1435,6 +1447,9 @@ ADB connection, home app selection, and Home interception are under
 - Open **Default launcher and ADB → Home button and startup**. Select **Accessibility** to enable the CuteLauncher service. Return and turn on **Override the Home button**.
   Home can open CuteLauncher with the stock launcher still enabled if the firmware
   passes the button press to the service.
+  Home override is off by default. The accessibility service requests ongoing
+  key filtering when the remapper or Home override is on. Button learning and
+  remote button recording request the filter for the duration of the session.
 - **Accessibility** lets you open Android’s accessibility settings or enable the CuteLauncher service through an authorized ADB connection. Choose **Open Android settings** in the explanation to continue, or press Back to dismiss it. Features that need the service or local ADB link to **Accessibility** or **ADB connection** and return you to the original setting.
   If Android opens the main settings menu, find **Accessibility** there. On Formuler Z10 Pro MAX, go to **Device Preferences → Accessibility**.
 - Launch an app or switch once to HDMI after TV boot or wake, with event and delay settings.
@@ -1536,6 +1551,11 @@ Choose Save to apply the selection to the step, or Cancel to keep the previous
 action. An ADB badge beside a name means the action requires an ADB connection.
 “Ignore button” can only be the sole action for a short press or hold.
 To add more actions, first replace it with another action.
+
+Choose “Launcher features → All applications” to open the app list from settings
+over the current app. Press Back from the list to return to the current app.
+An Android request to open all apps (`android.intent.action.ALL_APPS`) sent to
+CuteLauncher opens the same menu.
 
 Use “Add action” to append a step. A short press and a hold can each have up to
 10 steps. Select a row to edit it. “Delete” beside “Cancel” removes that step.
@@ -2081,6 +2101,11 @@ expandable help. Do not add PSS, RSS, graphics, and caches together: they overla
 Cache sizes are not the complete memory usage of individual features.
 
 Memory saving reduces caches and limits demanding visual effects.
+When another app hides the Home screen for six seconds, the launcher releases
+it from memory. Returning sooner keeps the tiles ready. After the screen has
+been released, Home recreates it and the artwork takes a little longer to appear.
+Open settings, diagnostic recordings and backup operations are protected from
+interruption. With memory saving off, the launcher keeps the hidden screen in memory.
 It prepares feed cards closer to when they appear on screen and loads
 the realistic landscape photo at a lower resolution. Text and tiles retain their
 usual sharpness. Turning memory saving off restores the full-resolution landscape,

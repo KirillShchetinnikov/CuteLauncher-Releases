@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:video_player/video_player.dart';
 
 import '../l10n/app_localizations.dart';
@@ -56,7 +58,18 @@ class VideoWallpaperBackground extends StatefulWidget {
 }
 
 class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  final _textureKey = GlobalKey();
+  late final _outgoingOpacity = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+    value: 1,
+  )..addStatusListener((status) {
+    if (status == AnimationStatus.dismissed) setState(_clearHeldFrame);
+  });
+  ui.Image? _heldFrame;
+  Size? _heldSize;
+  Timer? _firstFrameProbe;
   VideoPlayerController? _controller;
   bool _ready = false;
   bool _failed = false;
@@ -181,6 +194,7 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
     );
     final mayRetry = !_retried && canRecoverBackgroundVideo(_stage);
     _initializationTimer?.cancel();
+    _firstFrameProbe?.cancel();
     controller.removeListener(_onValue);
     setState(() {
       _ready = false;
@@ -235,10 +249,18 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
       return;
     }
     try {
+      final looping = widget.onCompleted == null;
+      if (controller.value.isLooping != looping) {
+        _stage = 'videoConfigure';
+        await controller.setLooping(looping);
+        if (!_active(controller) || _completed) return;
+      }
       if (widget.enabled && _resumed) {
         _stage = 'videoPlay';
         await controller.play();
+        _probeFirstFrame(controller);
       } else {
+        _firstFrameProbe?.cancel();
         _stage = 'videoPause';
         await controller.pause();
       }
@@ -268,18 +290,148 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
       });
     }
     if (oldWidget.file?.path != widget.file?.path || !identical(oldWidget.clip, widget.clip)) {
-      unawaited(_switchClip());
-    } else if (oldWidget.enabled != widget.enabled) {
+      final previous = oldWidget.clip;
+      final current = widget.clip;
+      final controller = _controller;
+      if (previous != null && current != null &&
+          _sameFile(previous, current) &&
+          controller != null && _ready && _active(controller)) {
+        unawaited(_restartClip(controller, current));
+      } else {
+        unawaited(_switchClip());
+      }
+    } else if (oldWidget.enabled != widget.enabled ||
+        (oldWidget.onCompleted == null) != (widget.onCompleted == null)) {
       unawaited(_syncPlayback());
     }
+  }
+
+  bool _sameFile(VideoFolderClip a, VideoFolderClip b) =>
+      a.uri == b.uri && a.modified == b.modified && a.size == b.size;
+
+  Future<void> _restartClip(
+    VideoPlayerController controller,
+    VideoFolderClip clip,
+  ) async {
+    _switching = true;
+    try {
+      await controller.seekTo(Duration.zero);
+    } catch (error, stack) {
+      _switching = false;
+      _fail(error, stack, controller);
+      return;
+    }
+    _switching = false;
+    if (!mounted || !identical(_controller, controller)) return;
+    final next = widget.clip;
+    if (next == null || !_sameFile(clip, next)) {
+      await _switchClip();
+      return;
+    }
+    _completed = false;
+    await _syncPlayback();
+  }
+
+  Future<ui.Image?> _captureFrame(int maxEdge) async {
+    final boundary = _textureKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary ||
+        !boundary.hasSize ||
+        boundary.size.isEmpty) {
+      return null;
+    }
+    final size = boundary.size;
+    var expired = false;
+    try {
+      // Rasterization may complete after Home has been hidden.
+      return await boundary.toImage(
+        pixelRatio: math.min(1, maxEdge / math.max(size.width, size.height)),
+      ).then<ui.Image?>((image) {
+        if (!expired) return image;
+        image.dispose();
+        return null;
+      }).timeout(const Duration(milliseconds: 160), onTimeout: () {
+        expired = true;
+        return null;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _probeFirstFrame(VideoPlayerController controller, [int attempt = 0]) {
+    _firstFrameProbe?.cancel();
+    if (_heldFrame == null || !_active(controller) || !widget.enabled ||
+        !_resumed || _outgoingOpacity.isAnimating) {
+      return;
+    }
+    _firstFrameProbe = Timer(const Duration(milliseconds: 32), () async {
+      final frame = await _captureFrame(4);
+      bool visible = false;
+      if (frame != null) {
+        try {
+          final rgba = await frame.toByteData(format: ui.ImageByteFormat.rawRgba);
+          // A texture with no frame is transparent. A black video frame is opaque.
+          visible = rgba != null && rgba.lengthInBytes >= 4 &&
+              rgba.getUint8(3) != 0;
+        } catch (_) {
+          // Retry when the texture becomes drawable.
+        } finally {
+          frame.dispose();
+        }
+      }
+      if (!mounted || !_active(controller) || _heldFrame == null ||
+          !widget.enabled || !_resumed || _outgoingOpacity.isAnimating) {
+        return;
+      }
+      if (visible) {
+        if (MediaQuery.disableAnimationsOf(context) || widget.memorySaver) {
+          setState(_clearHeldFrame);
+        } else {
+          _outgoingOpacity.reverse();
+        }
+      } else if (attempt < 59) {
+        _probeFirstFrame(controller, attempt + 1);
+      } else {
+        _fail(
+          TimeoutException('No drawable video frame after initialization'),
+          StackTrace.current,
+          controller,
+        );
+      }
+    });
+  }
+
+  void _clearHeldFrame() {
+    _heldFrame?.dispose();
+    _heldFrame = null;
+    _heldSize = null;
   }
 
   Future<void> _switchClip() async {
     if (_switching) return;
     _switching = true;
-    _ready = false;
+    _firstFrameProbe?.cancel();
     _initializationTimer?.cancel();
     final controller = _controller;
+    if (_ready && controller != null && widget.clip != null && widget.enabled &&
+        _resumed && (_heldFrame == null || _outgoingOpacity.isAnimating)) {
+      final frame = await _captureFrame(widget.memorySaver ? 480 : 768);
+      if (!mounted || !identical(_controller, controller)) {
+        frame?.dispose();
+        _switching = false;
+        return;
+      }
+      if (frame != null) {
+        _clearHeldFrame();
+        _heldFrame = frame;
+        _heldSize = controller.value.size;
+        _outgoingOpacity.value = 1;
+      }
+    }
+    setState(() {
+      _ready = false;
+      if (widget.clip == null) _clearHeldFrame();
+    });
     if (controller != null) {
       controller.removeListener(_onValue);
       final released = await _disposePlayer(controller);
@@ -308,6 +460,9 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
 
   @override
   void dispose() {
+    _firstFrameProbe?.cancel();
+    _outgoingOpacity.dispose();
+    _clearHeldFrame();
     WidgetsBinding.instance.removeObserver(this);
     widget.videoImport?.detach(_releaseForImport);
     widget.videoImport?.removeListener(_resumeAfterImport);
@@ -324,6 +479,7 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
     final controller = _controller;
     if (controller == null) return true;
     _initializationTimer?.cancel();
+    _firstFrameProbe?.cancel();
     controller.removeListener(_onValue);
     setState(() {
       _controller = null;
@@ -331,6 +487,7 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
       _recovering = false;
       _retried = false;
       _completed = false;
+      _clearHeldFrame();
     });
     return _disposePlayer(controller);
   }
@@ -365,44 +522,66 @@ class _VideoWallpaperBackgroundState extends State<VideoWallpaperBackground>
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    if (controller == null || !_ready || _failed) return widget.background;
-    Widget video(BoxFit fit) => SizedBox.expand(
-      child: FittedBox(
-        fit: fit,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: controller.value.size.width,
-          height: controller.value.size.height,
-          child: VideoPlayer(controller),
-        ),
-      ),
-    );
+    final playing = controller != null && _ready && !_failed;
+    final held = _heldFrame;
+    if (!playing && held == null) return widget.background;
     return IgnorePointer(
       child: LayoutBuilder(
         builder: (context, constraints) {
           final viewport = constraints.biggest;
-          final coversViewport =
-              viewport.isFinite &&
-              viewport.height > 0 &&
-              (viewport.aspectRatio - controller.value.aspectRatio).abs() <
-                  1e-9;
+          Widget artwork(Size size, Widget Function(bool) video) {
+            Widget fitted(BoxFit fit, {bool primary = false}) => SizedBox.expand(
+              child: FittedBox(
+                fit: fit,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: size.width,
+                  height: size.height,
+                  child: video(primary),
+                ),
+              ),
+            );
+            final coversViewport = viewport.isFinite && viewport.height > 0 &&
+                (viewport.aspectRatio - size.aspectRatio).abs() < 1e-9;
+            final blurred = widget.mode == 'blurred' && !widget.memorySaver;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                if (widget.mode != 'cover' && !coversViewport && !blurred)
+                  widget.background,
+                if (blurred && !coversViewport)
+                  ClipRect(
+                    child: ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: fitted(BoxFit.cover),
+                    ),
+                  ),
+                fitted(
+                  widget.mode == 'cover' ? BoxFit.cover : BoxFit.contain,
+                  primary: true,
+                ),
+              ],
+            );
+          }
           return Stack(
             fit: StackFit.expand,
             children: [
-              if (widget.mode != 'cover' &&
-                  !coversViewport &&
-                  (widget.mode != 'blurred' || widget.memorySaver))
-                widget.background,
-              if (widget.mode == 'blurred' &&
-                  !widget.memorySaver &&
-                  !coversViewport)
-                ClipRect(
-                  child: ImageFiltered(
-                    imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: video(BoxFit.cover),
-                  ),
+              if (playing)
+                artwork(controller.value.size, (primary) {
+                  final video = VideoPlayer(controller);
+                  return primary && widget.file == null
+                      ? RepaintBoundary(key: _textureKey, child: video)
+                      : video;
+                }),
+              if (held != null)
+                FadeTransition(
+                  opacity: _outgoingOpacity,
+                  child: artwork(_heldSize!, (_) => RawImage(
+                    image: held,
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.low,
+                  )),
                 ),
-              video(widget.mode == 'cover' ? BoxFit.cover : BoxFit.contain),
             ],
           );
         },

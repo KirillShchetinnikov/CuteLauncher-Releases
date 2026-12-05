@@ -1,12 +1,15 @@
 package com.leanbitlab.ltvL;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.view.KeyEvent;
 import androidx.annotation.NonNull;
 
 public class LauncherAccessibilityService extends AccessibilityService {
+    static final String HOME_CONTROL = "launcher_control", OVERRIDE_HOME = "override_home";
     private RemoteButtonRemapper remapper;
     private VolumeOverlay volumeOverlay;
     private SleepTimerOverlay sleepTimerOverlay;
@@ -14,14 +17,31 @@ public class LauncherAccessibilityService extends AccessibilityService {
     private VolumeKeyFilterPause volumePause;
     private VolumeKeyRepeater volumeRepeater;
     private int volumeWindowId = -1;
-    private boolean volumeWatchEnabled;
+    private boolean volumeWatchEnabled, remapperEnabled;
+    private SharedPreferences homeControl;
+    private final SharedPreferences.OnSharedPreferenceChangeListener homeControlChanged = (preferences, key) -> {
+        if (key == null || OVERRIDE_HOME.equals(key)) refreshKeyFilter();
+    };
     private final java.util.Map<String, Boolean> systemPackages = new java.util.LinkedHashMap<>();
     static void volumeConfigured(RemoteMappingConfiguration config) {
         var service = active.get();
         if (service == null || service.volumePause == null) return;
+        service.remapperEnabled = config.enabled;
+        service.refreshKeyFilter();
         service.volumePause.configure(config);
         service.volumeRepeater.configure(config);
         service.volumeWatchEnabled = config.enabled && (config.volumeMode.equals("auto") || config.volumeMode.equals("timed"));
+    }
+    static boolean homeOverrideEnabled(Context context) {
+        return context.getSharedPreferences(HOME_CONTROL, MODE_PRIVATE).getBoolean(OVERRIDE_HOME, false);
+    }
+    static void keyFilterDemandChanged() {
+        var service = active.get();
+        if (service != null) service.refreshKeyFilter();
+    }
+    private void refreshKeyFilter() {
+        if (volumePause != null) volumePause.setDemand(remapperEnabled || homeOverrideEnabled(this),
+            RemoteButtonLearning.active() || RemoteButtonsBridge.capturing());
     }
     private Boolean volumeVisible() {
         if (volumeWindowId < 0 || (getServiceInfo().getCapabilities()
@@ -82,13 +102,16 @@ public class LauncherAccessibilityService extends AccessibilityService {
         return service != null && service.togglePanel() == RemotePanelLaunchPolicy.ToggleResult.TOGGLED;
     }
     void dismissPanel() { if (panel != null) panel.requestClose(); if (recents != null) recents.requestClose(); }
+    static void homeOpened() {
+        var service = active.get();
+        if (service != null) service.dismissPanel();
+    }
     private static volatile java.lang.ref.WeakReference<LauncherAccessibilityService> active = new java.lang.ref.WeakReference<>(null);
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
+        disconnectKeyHandling();
         active = new java.lang.ref.WeakReference<>(this);
         PermissionRecoveryScheduler.serviceConnected(this);
-        if (volumePause != null) volumePause.close();
-        if (volumeRepeater != null) volumeRepeater.close();
         var info = getServiceInfo();
         info.eventTypes |= android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
             | android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED; // Keep framework window cache current.
@@ -107,8 +130,10 @@ public class LauncherAccessibilityService extends AccessibilityService {
                 android.media.AudioManager.FLAG_SHOW_UI);
         });
         closeOverlays();
-        if (remapper != null) remapper.close();
         remapper = new RemoteButtonRemapper(this);
+        homeControl = getSharedPreferences(HOME_CONTROL, MODE_PRIVATE);
+        homeControl.registerOnSharedPreferenceChangeListener(homeControlChanged);
+        refreshKeyFilter();
         readoutLayout = new OverlayReadoutLayout(this);
         volumeOverlay = new VolumeOverlay(this, this::readoutsBlocked, readoutLayout.volume);
         sleepTimerOverlay = new SleepTimerOverlay(this, this::readoutsBlocked, readoutLayout.timer);
@@ -118,7 +143,10 @@ public class LauncherAccessibilityService extends AccessibilityService {
     static void launcherVisibilityChanged(boolean visible) {
         var service = active.get();
         if (service == null) return;
-        if (visible) service.hideVolumeOverlay();
+        if (visible) {
+            service.dismissPanel();
+            service.hideVolumeOverlay();
+        }
         service.refreshSleepTimerOverlay();
     }
 
@@ -163,22 +191,34 @@ public class LauncherAccessibilityService extends AccessibilityService {
 
     @Override public boolean onUnbind(@NonNull Intent intent) {
         closeOverlays();
-        if (remapper != null) { remapper.close(); remapper = null; }
+        disconnectKeyHandling();
         return super.onUnbind(intent);
+    }
+
+    private void disconnectKeyHandling() {
+        if (homeControl != null) {
+            homeControl.unregisterOnSharedPreferenceChangeListener(homeControlChanged);
+            homeControl = null;
+        }
+        if (active.get() == this) {
+            active.clear();
+            RemoteButtonLearning.reset();
+            RemoteButtonsBridge.serviceChanged();
+        }
+        if (volumePause != null) { volumePause.close(); volumePause = null; }
+        if (volumeRepeater != null) { volumeRepeater.close(); volumeRepeater = null; }
+        if (remapper != null) { remapper.close(); remapper = null; }
+        volumeWatchEnabled = remapperEnabled = false;
+        volumeWindowId = -1;
     }
 
     static boolean connected() { return active.get() != null; }
     @Override public void onDestroy() {
         closeOverlays();
-        if (volumePause != null) { volumePause.close(); volumePause = null; }
-        if (volumeRepeater != null) { volumeRepeater.close(); volumeRepeater = null; }
+        disconnectKeyHandling();
         systemPackages.clear();
         if (recents != null) { recents.close(); recents = null; }
         if (panel != null) { panel.close(); panel = null; }
-        if (remapper != null) { remapper.close(); remapper = null; }
-        RemoteButtonLearning.reset();
-        if (active.get() == this) active.clear();
-        RemoteButtonsBridge.serviceChanged();
         super.onDestroy();
     }
     static boolean canSleep() {
@@ -231,8 +271,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
             if (remapper != null && remapper.event(event)) return true;
             if (RemoteButtonLearning.event(event)) return true;
         }
-        if (getSharedPreferences("launcher_control", MODE_PRIVATE).getBoolean("override_home", true)
-                && event.getKeyCode() == KeyEvent.KEYCODE_HOME) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_HOME && homeOverrideEnabled(this)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.putExtra("return_home", true);

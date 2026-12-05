@@ -1167,7 +1167,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Modo de ahorro de memoria:\n\n• Reduce los cachés de imágenes y la ventana de precarga de carteles.\n• Desactiva el desenfoque del fondo de mosaicos, paneles y fondos de pantalla, y la pulsación del contorno.\n• Limita las sombras en mosaicos desenfocados.\n• Borra los cachés cuando la aplicación pasa a segundo plano.\n\nEstos efectos no están disponibles en la configuración mientras el ahorro de memoria está habilitado. Sus valores guardados regresan cuando el modo está desactivado. Las imágenes pueden recargarse con más frecuencia.';
+      'Modo de ahorro de memoria:\n\n• Reduce los cachés de imágenes y la ventana de precarga de carteles.\n• Desactiva el desenfoque del fondo de mosaicos, paneles y fondos de pantalla, y la pulsación del contorno.\n• Limita las sombras en mosaicos desenfocados.\n• Borra los cachés cuando la aplicación pasa a segundo plano.\n• Tras 6 segundos en segundo plano, la pantalla de inicio se libera de la memoria. Al volver, los mosaicos se cargan de nuevo.\n\nEstos efectos no están disponibles en la configuración mientras el ahorro de memoria está habilitado. Sus valores guardados regresan cuando el modo está desactivado. Las imágenes pueden recargarse con más frecuencia.';
 
   @override
   String get memoryPss => 'Proceso compartido (PSS)';
@@ -6161,6 +6161,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get weatherIconPack => 'Conjunto de iconos del tiempo';
 
   @override
+  String get weatherIconSize => 'Tamaño de los iconos del tiempo';
+
+  @override
   String get weatherIconsStandard => 'Estándar';
 
   @override
@@ -6785,7 +6788,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Las fotos cambian tras el intervalo elegido; los vídeos, al terminar.';
+      'Las fotos cambian tras el intervalo elegido. Si activas «Rotación de vídeos», cada vídeo se repite hasta que termine ese mismo intervalo. Si la desactivas, los vídeos cambian al terminar la reproducción.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Rotación de vídeos';
 
   @override
   String get mediaFolderNext => 'Siguiente archivo';
@@ -6894,6 +6900,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Ajustes de la sección';
+
+  @override
+  String get appFeedShowGenre => 'Mostrar género';
+
+  @override
+  String get appFeedRatingFormat => 'Formato de valoración';
 
   @override
   String get settingsLoadFailed => 'No se pudieron cargar los ajustes.';

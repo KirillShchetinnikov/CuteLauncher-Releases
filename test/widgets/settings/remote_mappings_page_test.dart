@@ -364,6 +364,7 @@ void main() {
   for (final action in {
     ...powerActions,
     'black_overlay': 'Чёрный экран',
+    'all_apps': 'Все приложения',
     'screenshot': 'Сделать скриншот',
     'toggle_night_mode': 'Переключить ночной режим',
     'tcl_screen_off': 'Отключить экран TCL',
@@ -391,7 +392,9 @@ void main() {
           find.text(
             powerActions.containsKey(action.key)
                 ? 'Питание и таймер'
-                : {'screenshot', 'toggle_night_mode'}.contains(action.key) ? 'Функции лаунчера' : 'Телевизор',
+                : {'all_apps', 'screenshot', 'toggle_night_mode'}.contains(action.key)
+                ? 'Функции лаунчера'
+                : 'Телевизор',
           ),
         );
         await tester.pumpAndSettle();

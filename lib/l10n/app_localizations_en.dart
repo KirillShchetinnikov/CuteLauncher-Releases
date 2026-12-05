@@ -1153,7 +1153,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Memory saving mode:\n\n• Reduces image caches and the poster preload window.\n• Disables tile, panel and wallpaper background blur, and outline pulsing.\n• Limits shadows on unfocused tiles.\n• Clears caches when the app goes into the background.\n\nThese effects are unavailable in settings while memory saving is enabled. Their saved values return when the mode is disabled. Images may reload more often.';
+      'Memory saving mode:\n\n• Reduces image caches and the poster preload window.\n• Disables tile, panel and wallpaper background blur, and outline pulsing.\n• Limits shadows on unfocused tiles.\n• Clears caches when the app goes into the background.\n• After 6 seconds in the background, the Home screen is unloaded from memory. Tiles reload when you return.\n\nThese effects are unavailable in settings while memory saving is enabled. Their saved values return when the mode is disabled. Images may reload more often.';
 
   @override
   String get memoryPss => 'Process share (PSS)';
@@ -6070,6 +6070,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherIconPack => 'Weather icon set';
 
   @override
+  String get weatherIconSize => 'Weather icon size';
+
+  @override
   String get weatherIconsStandard => 'Standard';
 
   @override
@@ -6687,7 +6690,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Photos advance after the selected interval; videos advance when playback ends.';
+      'Photos change after the selected interval. Turn on Video rotation to loop each video until the same interval expires. When it’s off, videos change at the end of playback.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Video rotation';
 
   @override
   String get mediaFolderNext => 'Next file';
@@ -6791,6 +6797,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Section settings';
+
+  @override
+  String get appFeedShowGenre => 'Show genre';
+
+  @override
+  String get appFeedRatingFormat => 'Rating format';
 
   @override
   String get settingsLoadFailed => 'Could not load settings.';

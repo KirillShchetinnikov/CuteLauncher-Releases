@@ -102,8 +102,9 @@ import 'package:flutter/material.dart';
 
 class SettingsPanel extends StatefulWidget {
   final String? initialRoute;
+  final VoidCallback? onClose;
 
-  const SettingsPanel({super.key, this.initialRoute});
+  const SettingsPanel({super.key, this.initialRoute, this.onClose});
 
   @override
   State<SettingsPanel> createState() => _SettingsPanelState();
@@ -282,12 +283,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
 
   Widget _buildPanel(BuildContext context, bool onRight) {
     final demoActive = LandscapeDemoScope.activeOf(context);
-    return NavigatorPopHandler(
-      enabled: !demoActive,
-      onPopWithResult: (result) {
-        if (!demoActive) _navigatorKey.currentState!.maybePop();
-      },
-      child: Scaffold(
+    final panel = Scaffold(
         backgroundColor: Colors.transparent,
         body: Stack(
           children: [
@@ -297,7 +293,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             ),
             // Tap outside to close
             GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
+              onTap: widget.onClose ?? () => Navigator.of(context).pop(),
               child: Container(color: Colors.transparent),
             ),
             // The side panel
@@ -614,7 +610,25 @@ class _SettingsPanelState extends State<SettingsPanel> {
             ),
           ],
         ),
-      ),
+    );
+    if (widget.onClose case final close?) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (!didPop && !(await _navigatorKey.currentState!.maybePop(result)) &&
+              mounted) {
+            close();
+          }
+        },
+        child: panel,
+      );
+    }
+    return NavigatorPopHandler(
+      enabled: !demoActive,
+      onPopWithResult: (_) {
+        if (!demoActive) _navigatorKey.currentState!.maybePop();
+      },
+      child: panel,
     );
   }
 }

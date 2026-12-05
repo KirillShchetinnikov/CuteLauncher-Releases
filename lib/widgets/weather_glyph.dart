@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../app_fonts.dart';
 import '../models/weather_data.dart';
@@ -14,6 +15,7 @@ class WeatherGlyph extends StatelessWidget {
     required this.condition,
     required this.pack,
     this.textStyle,
+    this.scale = 1,
     this.color,
     this.shadows,
   });
@@ -21,42 +23,24 @@ class WeatherGlyph extends StatelessWidget {
   final WeatherCondition condition;
   final WeatherIconPack pack;
   final TextStyle? textStyle;
+  final double scale;
   final Color? color;
   final List<Shadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
     final style = DefaultTextStyle.of(context).style.merge(textStyle);
-    final height =
+    final bodyHeight =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
-        AppFonts.capHeightRatio(style.fontFamily);
-    final bounds = _glyphBounds(pack, condition);
-    final scale = height / bounds.height;
-    final size = Size(bounds.width * scale, height);
-    if (pack == WeatherIconPack.standard) {
-      return FittedBox(
-        fit: BoxFit.scaleDown,
-        child: SizedBox.fromSize(
-          size: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: -bounds.left * scale,
-                top: -bounds.top * scale,
-                child: Icon(
-                  condition.standardIcon,
-                  size: 24 * scale,
-                  applyTextScaling: false,
-                  color: color,
-                  shadows: shadows,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+        AppFonts.capHeightRatio(style.fontFamily) *
+        scale;
+    final precipitation = _precipitation[pack]?[condition];
+    final body = precipitation == null ? condition : WeatherCondition.cloudy;
+    final bounds = _glyphBounds(pack, body);
+    final drawingScale = bodyHeight / bounds.height;
+    // Both states reserve the same space so constrained panels fit them equally.
+    final bodyFraction = body == WeatherCondition.cloudy ? 1 / 1.4 : 1.0;
+    final size = Size(bounds.width * drawingScale, bodyHeight / bodyFraction);
     final theme = IconTheme.of(context);
     final baseColor =
         color ??
@@ -66,17 +50,96 @@ class WeatherGlyph extends StatelessWidget {
     final tint = baseColor.withValues(
       alpha: baseColor.a * (theme.opacity ?? 1),
     );
-    return CustomPaint(
-      size: size,
-      painter: _WeatherGlyphPainter(
-        condition,
-        pack,
-        bounds,
-        tint,
-        shadows ?? theme.shadows,
-      ),
+    final painter = _WeatherGlyphPainter(
+      body,
+      pack,
+      bounds,
+      tint,
+      shadows ?? theme.shadows,
+      precipitation,
+      bodyFraction,
+    );
+    final drawing = pack == WeatherIconPack.standard
+        ? SizedBox.fromSize(
+            size: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: -bounds.left * drawingScale,
+                  top: -bounds.top * drawingScale,
+                  child: Icon(
+                    body.standardIcon,
+                    size: 24 * drawingScale,
+                    applyTextScaling: false,
+                    color: color,
+                    shadows: shadows,
+                  ),
+                ),
+                if (precipitation != null)
+                  Positioned.fill(child: CustomPaint(painter: painter)),
+              ],
+            ),
+          )
+        : CustomPaint(size: size, painter: painter);
+    return _WeatherGlyphBaseline(
+      bodyFraction: bodyFraction,
+      child: pack == WeatherIconPack.standard || body == WeatherCondition.cloudy
+          ? FittedBox(fit: BoxFit.scaleDown, child: drawing)
+          : drawing,
     );
   }
+}
+
+/// Aligns the cloud with the text and reserves space for marks below it.
+class _WeatherGlyphBaseline extends SingleChildRenderObjectWidget {
+  const _WeatherGlyphBaseline({
+    required this.bodyFraction,
+    required super.child,
+  });
+
+  final double bodyFraction;
+
+  @override
+  _RenderWeatherGlyphBaseline createRenderObject(BuildContext context) =>
+      _RenderWeatherGlyphBaseline(bodyFraction);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWeatherGlyphBaseline renderObject,
+  ) {
+    renderObject.bodyFraction = bodyFraction;
+  }
+}
+
+class _RenderWeatherGlyphBaseline extends RenderProxyBox {
+  _RenderWeatherGlyphBaseline(this._bodyFraction);
+
+  double _bodyFraction;
+
+  set bodyFraction(double value) {
+    if (_bodyFraction == value) return;
+    _bodyFraction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeDistanceToActualBaseline(TextBaseline baseline) =>
+      size.height * _bodyFraction;
+
+  @override
+  double computeDryBaseline(BoxConstraints constraints, TextBaseline baseline) =>
+      getDryLayout(constraints).height * _bodyFraction;
+}
+
+class _PrecipitationGlyph {
+  _PrecipitationGlyph(this.path, {this.strokeWidth = 0})
+    : bounds = path.getBounds().inflate(strokeWidth / 2);
+
+  final Path path;
+  final Rect bounds;
+  final double strokeWidth;
 }
 
 class _WeatherGlyphPainter extends CustomPainter {
@@ -86,6 +149,8 @@ class _WeatherGlyphPainter extends CustomPainter {
     this.bounds,
     this.color,
     this.shadows,
+    this.precipitation,
+    this.bodyFraction,
   );
 
   final WeatherCondition condition;
@@ -93,20 +158,24 @@ class _WeatherGlyphPainter extends CustomPainter {
   final Rect bounds;
   final Color color;
   final List<Shadow>? shadows;
+  final _PrecipitationGlyph? precipitation;
+  final double bodyFraction;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    final bodyHeight = size.height * bodyFraction;
     final scale = math.min(
       size.width / bounds.width,
-      size.height / bounds.height,
+      bodyHeight / bounds.height,
     );
     void draw(Color tint, {Shadow? shadow}) {
       canvas.save();
       if (shadow != null) canvas.translate(shadow.offset.dx, shadow.offset.dy);
+      canvas.save();
       canvas.translate(
         (size.width - bounds.width * scale) / 2,
-        (size.height - bounds.height * scale) / 2,
+        (bodyHeight - bounds.height * scale) / 2,
       );
       canvas.scale(scale);
       canvas.translate(-bounds.left, -bounds.top);
@@ -123,7 +192,7 @@ class _WeatherGlyphPainter extends CustomPainter {
         case WeatherIconPack.outline:
           ink
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.65;
+            ..strokeWidth = _outlineStrokeWidth;
           final (body, detail) = _outlinePaths[condition]!;
           canvas.drawPath(body, ink);
           canvas.drawPath(detail, ink);
@@ -151,6 +220,23 @@ class _WeatherGlyphPainter extends CustomPainter {
           canvas.drawPath(_solidPaths[condition]!, ink);
       }
       canvas.restore();
+      if (precipitation case final marks?) {
+        final cloudBottom = (bodyHeight + bounds.height * scale) / 2;
+        final gap = bounds.height * scale * .1;
+        final marksScale = math.min(
+          bounds.width * scale / marks.bounds.width,
+          (size.height - bodyHeight - gap) / marks.bounds.height,
+        );
+        canvas.translate(size.width / 2, cloudBottom + gap);
+        canvas.scale(marksScale);
+        canvas.translate(-marks.bounds.center.dx, -marks.bounds.top);
+        ink
+          ..color = tint
+          ..style = marks.strokeWidth == 0 ? PaintingStyle.fill : PaintingStyle.stroke
+          ..strokeWidth = marks.strokeWidth;
+        canvas.drawPath(marks.path, ink);
+      }
+      canvas.restore();
     }
 
     for (final shadow in shadows ?? const <Shadow>[]) {
@@ -163,6 +249,7 @@ class _WeatherGlyphPainter extends CustomPainter {
   bool shouldRepaint(_WeatherGlyphPainter oldDelegate) =>
       condition != oldDelegate.condition ||
       pack != oldDelegate.pack ||
+      precipitation != oldDelegate.precipitation ||
       color != oldDelegate.color ||
       !listEquals(shadows, oldDelegate.shadows);
 }
@@ -176,7 +263,7 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
     Rect.fromLTRB(4, 2.04, 18.96, 22), // moon
     Rect.fromLTRB(0, 4, 24, 20.04), // partlyCloudy
     Rect.fromLTRB(0, 4, 24, 20.04), // cloudy
-    Rect.fromLTRB(4, 4, 20, 20), // rain
+    Rect.zero, // rain uses the cloudy bounds
     Rect.fromLTRB(2, 2, 22, 22), // snow
     Rect.fromLTRB(7, 2, 17, 21.92), // storm
     Rect.fromLTRB(2, 3.67, 22, 20.33), // fog
@@ -188,9 +275,9 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
     Rect.fromLTRB(2.5, 2.46, 21.21, 21.75), // moon
     Rect.fromLTRB(1.46, 1.38, 22.38, 20.83), // partlyCloudy
     Rect.fromLTRB(1.92, 5.17, 22.38, 17.83), // cloudy
-    Rect.fromLTRB(1.92, 2.67, 22.38, 21.83), // rain
-    Rect.fromLTRB(1.92, 2.17, 22.38, 23.33), // snow
-    Rect.fromLTRB(1.92, 1.17, 22.38, 23.42), // storm
+    Rect.zero, // rain
+    Rect.zero, // snow
+    Rect.zero, // storm
     Rect.fromLTRB(1.92, 1.17, 22.38, 21.33), // fog
     Rect.fromLTRB(1.96, 2.42, 22.38, 22.29), // wind
   ][condition.index],
@@ -200,9 +287,9 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
     Rect.fromLTRB(2, 3.71, 21.58, 22.29), // moon
     Rect.fromLTRB(1.33, 1.04, 22, 20.5), // partlyCloudy
     Rect.fromLTRB(1.29, 5, 22.71, 19), // cloudy
-    Rect.fromLTRB(1.79, 3, 22.21, 23.04), // rain
+    Rect.zero, // rain
     Rect.fromLTRB(2.75, 1.67, 21.25, 22.33), // snow
-    Rect.fromLTRB(1.79, 2.29, 22.21, 22.96), // storm
+    Rect.zero, // storm
     Rect.fromLTRB(1.5, 4.5, 22, 19.71), // fog
     Rect.fromLTRB(2, 3.58, 21.96, 19.67), // wind
   ][condition.index],
@@ -212,9 +299,9 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
     Rect.fromLTRB(2.5, 3.71, 22.29, 20.5), // moon
     Rect.fromLTRB(2, 1.79, 21.5, 20.5), // partlyCloudy
     Rect.fromLTRB(1.5, 3, 22.29, 20.83), // cloudy
-    Rect.fromLTRB(2.08, 2.5, 21.92, 23.04), // rain
-    Rect.fromLTRB(2.08, 2.5, 21.92, 22.88), // snow
-    Rect.fromLTRB(1.71, 2.71, 22.29, 21.5), // storm
+    Rect.zero, // rain
+    Rect.zero, // snow
+    Rect.zero, // storm
     Rect.fromLTRB(1.79, 3.13, 22.21, 21.88), // fog
     Rect.fromLTRB(1.58, 5.5, 22, 18.5), // wind
   ][condition.index],
@@ -224,9 +311,9 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
     Rect.fromLTRB(4, 2, 20, 20), // moon
     Rect.fromLTRB(2, 2, 22, 20), // partlyCloudy
     Rect.fromLTRB(2, 4, 22, 18), // cloudy
-    Rect.fromLTRB(2, 2, 22, 22), // rain
-    Rect.fromLTRB(4, 2, 22, 24), // snow
-    Rect.fromLTRB(4, 2, 22, 24), // storm
+    Rect.zero, // rain
+    Rect.zero, // snow
+    Rect.zero, // storm
     Rect.fromLTRB(2, 2, 22, 20), // fog
     Rect.fromLTRB(2, 2, 22, 22), // wind
   ][condition.index],
@@ -236,9 +323,9 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
     Rect.fromLTRB(2, 2.04, 21.96, 23), // moon
     Rect.fromLTRB(1.5, 1.5, 23, 21), // partlyCloudy
     Rect.fromLTRB(2, 8, 23, 19), // cloudy
-    Rect.fromLTRB(2, 2, 23, 22), // rain
-    Rect.fromLTRB(2, 2, 23, 22.38), // snow
-    Rect.fromLTRB(2, 2, 23, 22.96), // storm
+    Rect.zero, // rain
+    Rect.zero, // snow
+    Rect.zero, // storm
     Rect.fromLTRB(2, 5, 20, 19.5), // fog
     Rect.fromLTRB(2, 5, 21.96, 21), // wind
   ][condition.index],
@@ -246,6 +333,7 @@ Rect _glyphBounds(WeatherIconPack pack, WeatherCondition condition) => switch (p
 };
 
 // Paths share a 24 × 24 box. The outline set uses thin, rounded strokes.
+const _outlineStrokeWidth = 1.65;
 final _outlinePaths = {
   for (final condition in WeatherCondition.values)
     condition: _drawOutline(condition),
@@ -304,17 +392,14 @@ final _outlinePaths = {
       cloud(offset: const Offset(0, -1));
       line(9, 20, 15, 20);
     case WeatherCondition.rain:
-      cloud(offset: const Offset(0, -2.5));
       line(8, 17.8, 6.6, 21);
       line(13, 17.8, 11.6, 21);
       line(18, 17.8, 16.6, 21);
     case WeatherCondition.snow:
-      cloud(offset: const Offset(0, -3));
       line(12, 16.5, 12, 22.5);
       line(9.4, 18, 14.6, 21);
       line(9.4, 21, 14.6, 18);
     case WeatherCondition.storm:
-      cloud(offset: const Offset(0, -4));
       body
         ..moveTo(12, 14.8)
         ..lineTo(15, 14.8)
@@ -375,7 +460,6 @@ Path _drawSolid(WeatherCondition condition) {
         _disc(path, x, 20, 1.2);
       }
     case WeatherCondition.rain:
-      _cloud(path, 1.8, 3, 20.4, 10);
       _drop(path, 8, 15.5, 2.15);
       _drop(path, 15, 14.5, 3.05);
     case WeatherCondition.snow:
@@ -389,7 +473,6 @@ Path _drawSolid(WeatherCondition condition) {
         _disc(path, point.dx, point.dy, 1.25);
       }
     case WeatherCondition.storm:
-      _cloud(path, 1.8, 2.3, 20.4, 10.2);
       _bolt(path, 8.2, 13.5);
     case WeatherCondition.fog:
       _pill(path, 3.2, 4.5, 14, 3.2);
@@ -452,17 +535,14 @@ final _duotonePaths = {
       _cloud(soft, 2.1, 4, 19.8, 14);
       _pill(ink, 8.5, 11, 7, 2.4);
     case WeatherCondition.rain:
-      _cloud(soft, 2.1, 2.5, 19.8, 11.8);
       _drop(ink, 6.3, 13.4, 2.0);
       _drop(ink, 12.1, 15.2, 2.8);
       _drop(ink, 18, 13.4, 2.0);
     case WeatherCondition.snow:
-      _cloud(soft, 2.1, 2.5, 19.8, 12);
       _burst(ink, const Offset(12, 17.7), 5.2, 1.9, 6);
       _disc(ink, 5.6, 16.9, 1.2);
       _disc(ink, 18.4, 16.9, 1.2);
     case WeatherCondition.storm:
-      _cloud(soft, 1.7, 2.7, 20.6, 13);
       _bolt(ink, 8.2, 12);
     case WeatherCondition.fog:
       _cloud(soft, 4, 3.1, 15.8, 12.3);
@@ -580,7 +660,6 @@ Path _drawGeometric(WeatherCondition condition) {
         path.addRect(Rect.fromLTWH(x, 19, 2, 2));
       }
     case WeatherCondition.rain:
-      cloud(13);
       for (final x in [7.0, 13.0, 19.0]) {
         path.addPolygon([
           Offset(x, 16), Offset(x + 1.6, 17),
@@ -588,12 +667,10 @@ Path _drawGeometric(WeatherCondition condition) {
         ], true);
       }
     case WeatherCondition.snow:
-      cloud(13);
       diamond(7, 19, 2.4);
       diamond(12, 17.5, 1.6);
       diamond(17, 20, 2.4);
     case WeatherCondition.storm:
-      cloud(13);
       _bolt(path, 8.2, 13.5);
     case WeatherCondition.fog:
       for (var i = 0; i < 3; i++) {
@@ -699,37 +776,15 @@ const _pixelArt = {
 ....####....
 ............
 ............''',
-  WeatherCondition.rain: '''............
-.....###....
-....#####...
-...#######..
-..#########.
-.##########.
-..########..
-............
-....#..#..#.
+  WeatherCondition.rain: '''....#..#..#.
 ...#..#..#..
-..#..#..#...
-............''',
-  WeatherCondition.snow: '''............
-.....###....
-....#####...
-...#######..
-..#########.
-..########..
-............
-...#..#..#..
+..#..#..#...''',
+  WeatherCondition.snow: '''...#..#..#..
 ....#####...
 ...#######..
 ....#####...
 ...#..#..#..''',
-  WeatherCondition.storm: '''............
-.....###....
-....#####...
-...#######..
-..#########.
-..########..
-.....##.....
+  WeatherCondition.storm: '''.....##.....
 ....##......
 ....####....
 ......#.....
@@ -759,4 +814,50 @@ const _pixelArt = {
 .........#..
 .......##...
 ............''',
+};
+
+// Each pack keeps its own marks, sharing its ordinary cloud above them.
+_PrecipitationGlyph _outlinePrecipitation(WeatherCondition condition) {
+  final (body, detail) = _outlinePaths[condition]!;
+  return _PrecipitationGlyph(
+    Path()
+      ..addPath(body, Offset.zero)
+      ..addPath(detail, Offset.zero),
+    strokeWidth: _outlineStrokeWidth,
+  );
+}
+
+const _cloudPrecipitationConditions = [
+  WeatherCondition.rain,
+  WeatherCondition.snow,
+  WeatherCondition.storm,
+];
+
+final _filledPrecipitation = {
+  for (final condition in [WeatherCondition.rain, WeatherCondition.storm])
+    condition: _PrecipitationGlyph(_solidPaths[condition]!),
+};
+
+final _precipitation = {
+  WeatherIconPack.standard: {
+    WeatherCondition.rain: _outlinePrecipitation(WeatherCondition.rain),
+  },
+  WeatherIconPack.outline: {
+    for (final condition in _cloudPrecipitationConditions)
+      condition: _outlinePrecipitation(condition),
+  },
+  WeatherIconPack.solid: _filledPrecipitation,
+  WeatherIconPack.duotone: {
+    for (final condition in _cloudPrecipitationConditions)
+      condition: _PrecipitationGlyph(_duotonePaths[condition]!.$2),
+  },
+  WeatherIconPack.pixel: {
+    for (final condition in _cloudPrecipitationConditions)
+      condition: _PrecipitationGlyph(_pixelPaths[condition]!),
+  },
+  WeatherIconPack.geometric: {
+    for (final condition in _cloudPrecipitationConditions)
+      condition: _PrecipitationGlyph(_geometricPaths[condition]!),
+  },
+  WeatherIconPack.circled: _filledPrecipitation,
 };

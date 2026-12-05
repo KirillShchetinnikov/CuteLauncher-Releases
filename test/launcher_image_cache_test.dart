@@ -17,6 +17,8 @@ class _LauncherTestBinding extends AutomatedTestWidgetsFlutterBinding {
   ImageCache createImageCache() => LauncherImageCache();
 }
 
+class _PosterKey implements PosterCacheKey {}
+
 void main() {
   _LauncherTestBinding();
   final cache = PaintingBinding.instance.imageCache as LauncherImageCache;
@@ -31,6 +33,15 @@ void main() {
 
   Map<String, int> partition(String label) => cache.partitions[label]!;
 
+  ui.Image solidImage(int size) {
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawColor(Colors.white, ui.BlendMode.src);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(size, size);
+    picture.dispose();
+    return image;
+  }
+
   Future<void> insert(Object key) async {
     final recorder = ui.PictureRecorder();
     ui.Canvas(recorder).drawColor(Colors.white, ui.BlendMode.src);
@@ -44,6 +55,79 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(cache.statusForKey(key).keepAlive, isTrue);
   }
+
+  testWidgets(
+    'background trims both LRUs but retains live and pending streams',
+    (tester) async {
+      final resources = MemoryResources();
+      addTearDown(resources.dispose);
+      final image = solidImage(768);
+      addTearDown(image.dispose);
+      ImageStreamCompleter load() => OneFrameImageStreamCompleter(
+        Future.value(ImageInfo(image: image.clone())),
+      );
+      final listener = ImageStreamListener((info, _) => info.dispose());
+      final visible = cache.putIfAbsent('visible', load)!
+        ..addListener(listener);
+      addTearDown(() => visible.removeListener(listener));
+      final oldPoster = _PosterKey(), recentPoster = _PosterKey();
+      final oldImage = image.clone();
+      cache.putIfAbsent('recent', load);
+      cache.putIfAbsent(oldPoster, () => OneFrameImageStreamCompleter(
+        Future.value(ImageInfo(image: oldImage)),
+      ));
+      cache.putIfAbsent(recentPoster, load);
+      final pending = Completer<ImageInfo>();
+      cache.putIfAbsent(
+        'loading',
+        () => OneFrameImageStreamCompleter(pending.future),
+      );
+      await tester.pump();
+      final appBudget = partition('applications')['maximumBytes'];
+      final posterBudget = partition('posters')['maximumBytes'];
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(cache.statusForKey(oldPoster).keepAlive, isTrue);
+      expect(oldImage.debugDisposed, isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(cache.statusForKey(oldPoster).keepAlive, isFalse);
+      expect(oldImage.debugDisposed, isTrue);
+      expect(cache.statusForKey(recentPoster).keepAlive, isTrue);
+      expect(cache.statusForKey('recent').keepAlive, isTrue);
+      expect(cache.statusForKey('visible').keepAlive, isFalse);
+      expect(cache.statusForKey('visible').live, isTrue);
+      expect(cache.statusForKey('loading').pending, isTrue);
+      expect(partition('applications')['maximumBytes'], appBudget);
+      expect(partition('posters')['maximumBytes'], posterBudget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(
+        cache.putIfAbsent('visible', () => fail('visible tile decoded again')),
+        same(visible),
+      );
+      pending.complete(ImageInfo(image: image.clone()));
+      await tester.pump();
+      expect(cache.statusForKey('loading').keepAlive, isTrue);
+    },
+  );
+
+  testWidgets('full background cleanup releases even a small decoded entry', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    await settings.setClearCachesOnBackground(true);
+    final resources = MemoryResources(settings: settings);
+    addTearDown(settings.dispose);
+    addTearDown(resources.dispose);
+    final image = solidImage(10);
+    cache.putIfAbsent('small', () => OneFrameImageStreamCompleter(
+      Future.value(ImageInfo(image: image)),
+    ));
+    await tester.pump();
+    expect(cache.statusForKey('small').keepAlive, isTrue);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    expect(cache.currentSize, 0);
+    expect(image.debugDisposed, isTrue);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  });
 
   test(
     'poster byte pressure evicts only posters, including resized tile styles',

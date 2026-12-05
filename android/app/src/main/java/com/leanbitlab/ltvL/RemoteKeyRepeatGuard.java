@@ -11,9 +11,11 @@ final class RemoteKeyRepeatGuard {
 
     void observeRelease(KeyEvent event) {
         if (event.getAction() != KeyEvent.ACTION_UP || !isNavigationKey(event.getKeyCode())) return;
+        var release = new Release(event.getDeviceId(), event.getSource(), event.getScanCode(),
+            event.getKeyCode(), event.getDownTime(), event.getEventTime());
+        if (release.equals(releases.peekLast())) return;
         if (releases.size() == RELEASE_LIMIT) releases.removeFirst();
-        releases.addLast(new Release(event.getDeviceId(), event.getSource(), event.getScanCode(),
-            event.getKeyCode(), event.getDownTime(), event.getEventTime()));
+        releases.addLast(release);
     }
 
     boolean isRepeatAfterRelease(KeyEvent event) {

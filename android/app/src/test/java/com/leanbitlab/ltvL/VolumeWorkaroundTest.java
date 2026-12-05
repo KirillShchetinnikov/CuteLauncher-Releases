@@ -30,6 +30,7 @@ public class VolumeWorkaroundTest {
         var info = new AccessibilityServiceInfo(); info.flags = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         Boolean[] visible = {true};
         var pause = new VolumeKeyFilterPause(new Handler(Looper.getMainLooper()), () -> info, v -> {}, () -> {}, () -> visible[0]);
+        pause.setDemand(true, false);
         pause.configure(config("auto")); pause.event(panel()); advance(3100); assertTrue(pause.paused());
         visible[0] = false; advance(1000); assertFalse(pause.paused());
         visible[0] = true; pause.event(panel()); advance(60000); assertFalse(pause.paused());
@@ -38,10 +39,46 @@ public class VolumeWorkaroundTest {
     @Test public void unknownVisibilityFallsBackToTimerAndConfigurationChangesRestore() {
         var info = new AccessibilityServiceInfo(); info.flags = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         var pause = new VolumeKeyFilterPause(new Handler(Looper.getMainLooper()), () -> info, v -> {}, () -> {}, () -> null);
+        pause.setDemand(true, false);
         pause.configure(config("auto")); pause.event(panel()); advance(3000); assertFalse(pause.paused());
         pause.event(panel()); pause.configure(config("off")); assertFalse(pause.paused());
         assertTrue((info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0);
         pause.event(panel()); assertFalse(pause.paused()); pause.close();
+    }
+    @Test public void disablingLastConsumerDuringVolumePauseDoesNotRestoreFilter() {
+        var info = new AccessibilityServiceInfo();
+        int filter = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        info.flags = AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+        var pause = new VolumeKeyFilterPause(new Handler(Looper.getMainLooper()), () -> info, v -> {}, () -> {});
+        pause.configure(config("timed"));
+        pause.setDemand(true, false);
+        assertTrue((info.flags & filter) != 0);
+        pause.event(panel());
+        assertTrue(pause.paused());
+        pause.setDemand(false, false);
+        pause.configure(new RemoteMappingConfiguration(false, Map.of(), "timed", 3));
+        advance(60000);
+        assertFalse(pause.paused());
+        assertEquals(AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS, info.flags);
+        pause.close();
+    }
+    @Test public void explicitKeyCaptureCanStartDuringVolumePauseAndEndsWithItsOwnDemand() {
+        var info = new AccessibilityServiceInfo();
+        int filter = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        var pause = new VolumeKeyFilterPause(new Handler(Looper.getMainLooper()), () -> info, v -> {}, () -> {});
+        pause.configure(config("timed"));
+        pause.setDemand(true, false);
+        pause.event(panel());
+        assertTrue(pause.paused());
+        pause.setDemand(true, true);
+        pause.event(panel());
+        assertFalse(pause.paused());
+        assertTrue((info.flags & filter) != 0);
+        pause.setDemand(false, true);
+        assertTrue((info.flags & filter) != 0);
+        pause.setDemand(false, false);
+        assertEquals(0, info.flags & filter);
+        pause.close();
     }
     @Test public void vendorDetectionRequiresSystemOwnershipAndVolumeIdentity() {
         assertTrue(VolumeKeyFilterPause.panel("vendor.ui", "vendor.sound.VolumePanel", null, true));

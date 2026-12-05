@@ -1168,7 +1168,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Modalità di risparmio della memoria:\n\n• Riduce le cache delle immagini e la finestra di precarico dei poster.\n• Disattiva la sfocatura dello sfondo di piastrelle, pannelli e sfondi e la pulsazione dei contorni.\n• Limita le ombre sulle tessere non a fuoco.\n• Cancella le cache quando l\'app passa in background.\n\nQuesti effetti non sono disponibili nelle impostazioni mentre è abilitato il salvataggio della memoria. I loro valori salvati ritornano quando la modalità è disabilitata. Le immagini potrebbero essere ricaricate più spesso.';
+      'Modalità di risparmio della memoria:\n\n• Riduce le cache delle immagini e la finestra di precarico dei poster.\n• Disattiva la sfocatura dello sfondo di piastrelle, pannelli e sfondi e la pulsazione dei contorni.\n• Limita le ombre sulle tessere non a fuoco.\n• Cancella le cache quando l\'app passa in background.\n• Dopo 6 secondi in background, la schermata Home viene rimossa dalla memoria. Al ritorno, i riquadri vengono ricaricati.\n\nQuesti effetti non sono disponibili nelle impostazioni mentre è abilitato il salvataggio della memoria. I loro valori salvati ritornano quando la modalità è disabilitata. Le immagini potrebbero essere ricaricate più spesso.';
 
   @override
   String get memoryPss => 'Condivisione processo (PSS)';
@@ -6159,6 +6159,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get weatherIconPack => 'Set di icone meteo';
 
   @override
+  String get weatherIconSize => 'Dimensione delle icone meteo';
+
+  @override
   String get weatherIconsStandard => 'Standard';
 
   @override
@@ -6783,7 +6786,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Le foto cambiano dopo l’intervallo scelto, i video al termine della riproduzione.';
+      'Le foto cambiano dopo l’intervallo scelto. Attiva «Rotazione dei video» per ripetere ogni video fino allo scadere dello stesso intervallo. Con l’opzione disattivata, il video cambia al termine della riproduzione.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Rotazione dei video';
 
   @override
   String get mediaFolderNext => 'File successivo';
@@ -6890,6 +6896,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Impostazioni della sezione';
+
+  @override
+  String get appFeedShowGenre => 'Mostra genere';
+
+  @override
+  String get appFeedRatingFormat => 'Formato della valutazione';
 
   @override
   String get settingsLoadFailed => 'Impossibile caricare le impostazioni.';

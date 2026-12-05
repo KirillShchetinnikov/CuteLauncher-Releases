@@ -65,7 +65,10 @@ class AppContentChannel {
   }
 
   static final _releaseYear = RegExp(r'^(\d{4})(?:$|-)');
-  static final _ratingNumber = RegExp(r'^\d+(?:[.,]\d+)?$');
+  static final _ratingValue = RegExp(
+    r'^(\d+(?:[.,]\d+)?)\s*(?:%|/\s*(5|10))?$',
+  );
+  static final _voteCounts = RegExp(r'^(\d+)\s*,\s*(\d+)$');
   static final _genreCode = RegExp(r'^[A-Z]+(?:_[A-Z]+)*$');
 
   static FeedSubtitle? _feedSubtitle(
@@ -75,31 +78,22 @@ class AppContentChannel {
     final date = (map['releaseDate'] as String?)?.trim() ?? '';
     final releaseYear = _releaseYear.firstMatch(date)?.group(1);
     final year = releaseYear == '0000' ? null : releaseYear;
-    final rawRating = (map['reviewRating'] as String?)?.trim() ?? '';
-    final rating = _ratingNumber.hasMatch(rawRating)
-        ? double.tryParse(rawRating.replaceAll(',', '.'))
-        : null;
-    final ratingStyle = map['reviewRatingStyle'];
-    // NUM publishes half of its ten-point rating without a TvContract style.
-    final usesStars =
-        ratingStyle == 0 ||
-        (ratingStyle == null && packageName == 'ru.yourok.num');
-    final ratingOutOfTen = usesStars && rating != null && rating <= 5
-        ? rating * 2
-        : null;
-    final genre = (map['genre'] as String?)?.trim() ?? '';
-    final genreLabel = _genreCode.hasMatch(genre)
-        ? genre[0] + genre.substring(1).toLowerCase().replaceAll('_', ' ')
-        : genre;
-    final filmDetails = [
-      if (ratingStyle == 2 && rating != null && rating <= 100) '$rawRating%',
-      if (genreLabel.isNotEmpty) genreLabel,
-    ];
-    if (year != null || ratingOutOfTen != null || filmDetails.isNotEmpty) {
+    final (ratingOutOfTen, ratingLabel) = _feedRating(
+      (map['reviewRating'] as String?)?.trim() ?? '',
+      map['reviewRatingStyle'],
+      packageName,
+    );
+    final genre = _feedGenre(map, packageName);
+    if (year != null ||
+        ratingOutOfTen != null ||
+        ratingLabel != null ||
+        genre != null) {
       return (
         year: year,
         ratingOutOfTen: ratingOutOfTen,
-        details: filmDetails.isEmpty ? null : filmDetails.join(' · '),
+        ratingLabel: ratingLabel,
+        genre: genre,
+        details: null,
       );
     }
 
@@ -116,7 +110,66 @@ class AppContentChannel {
     ];
     return videoDetails.isEmpty
         ? null
-        : (year: null, ratingOutOfTen: null, details: videoDetails.join(' · '));
+        : (
+            year: null,
+            ratingOutOfTen: null,
+            ratingLabel: null,
+            genre: null,
+            details: videoDetails.join(' · '),
+          );
+  }
+
+  static (double?, String?) _feedRating(
+    String raw,
+    Object? style,
+    String packageName,
+  ) {
+    if (style == 1) {
+      final votes = _voteCounts.firstMatch(raw);
+      if (votes == null) return (null, null);
+      final up = double.parse(votes[1]!);
+      final down = double.parse(votes[2]!);
+      final total = up + down;
+      return total.isFinite && total > 0
+          ? (null, '${(up / total * 100).round()}%')
+          : (null, null);
+    }
+
+    final match = _ratingValue.firstMatch(raw);
+    if (match == null) return (null, null);
+    final number = match[1]!;
+    final rating = double.parse(number.replaceAll(',', '.'));
+    final scale = match[2];
+    if (raw.endsWith('%') || style == 2) {
+      return scale == null && rating <= 100
+          ? (null, '$number%')
+          : (null, null);
+    }
+    if (scale == '10') return rating <= 10 ? (rating, null) : (null, null);
+    // Both apps publish half of their ten-point score without a TvContract style.
+    final knownHalfScore = style == null &&
+        (packageName == 'ru.yourok.num' || packageName == 'ru.tiardev.kinotrend');
+    if (scale == '5' || style == 0 || knownHalfScore) {
+      return rating <= 5 ? (rating * 2, null) : (null, null);
+    }
+    return style == null && rating <= 100 ? (null, number) : (null, null);
+  }
+
+  static String? _feedGenre(Map<dynamic, dynamic> map, String packageName) {
+    final canonical = (map['genre'] as String?)?.trim() ?? '';
+    if (canonical.isNotEmpty) {
+      return _genreCode.hasMatch(canonical)
+          ? canonical[0] +
+                canonical.substring(1).toLowerCase().replaceAll('_', ' ')
+          : canonical;
+    }
+    var genre = (map['providerGenre'] as String?)?.trim() ?? '';
+    // KinoTrend prefixes its free-text genre with production countries.
+    final separator = genre.indexOf('·');
+    if (packageName == 'ru.tiardev.kinotrend' && separator >= 0) {
+      genre = genre.substring(separator + 1).trim();
+    }
+    return genre.isEmpty ? null : genre;
   }
 
   static String _videoTime(int seconds) {

@@ -105,7 +105,8 @@ final class AdbBridge {
             if (call.method.equals("homeOverride")) {
                 Boolean enabled = call.argument("enabled");
                 if (enabled == null) { result.success(false); return; }
-                boolean saved = activity.getSharedPreferences("launcher_control",0).edit().putBoolean("override_home",enabled).commit();
+                boolean saved = activity.getSharedPreferences(LauncherAccessibilityService.HOME_CONTROL, 0).edit()
+                    .putBoolean(LauncherAccessibilityService.OVERRIDE_HOME, enabled).commit();
                 if (saved) NativeSyncBridge.changed("native_config_launcher_control");
                 result.success(saved);
                 return;
@@ -117,7 +118,7 @@ final class AdbBridge {
                     "persistentManualSession", LocalAdbSessions.Caller.MANUAL.persistent(saved),
                     "compatibility", AdbCapabilities.info(activity), "launcherStatus", launcherStatus(activity),
                     "connectionSnapshot", saved.getString("connection_snapshot", ""),
-                    "homeOverride", activity.getSharedPreferences("launcher_control",0).getBoolean("override_home",true)));
+                    "homeOverride", LauncherAccessibilityService.homeOverrideEnabled(activity)));
                 return;
             }
             if (Boolean.TRUE.equals(call.argument("tls"))) {

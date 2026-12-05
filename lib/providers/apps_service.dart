@@ -247,7 +247,9 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
     return category.withApps(List.unmodifiable(category.applications.where(_showTile)));
   }
 
-  AppsService(this._fLauncherChannel, this._database, {this._settingsService, this._ownPackageName, this._memoryResources, this.catalogCache, this.work, this.fastInitialCatalog = false}) {
+  final VoidCallback? onAppLaunched;
+
+  AppsService(this._fLauncherChannel, this._database, {this._settingsService, this._ownPackageName, this._memoryResources, this.catalogCache, this.work, this.fastInitialCatalog = false, this.onAppLaunched}) {
     _memoryResources?.register(this, clear: clearImageCaches,
       activity: () => {
         for (final key in ['hits', 'misses', 'writes'])
@@ -1093,8 +1095,12 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
       return false;
     }
     if (!launched || isDisposed) return false;
-    if (!_initialized) await initialLoad;
-    await recordAppLaunch(app.packageName, fallback: app);
+    try {
+      if (!_initialized) await initialLoad;
+      await recordAppLaunch(app.packageName, fallback: app);
+    } finally {
+      onAppLaunched?.call();
+    }
     return true;
   }
 

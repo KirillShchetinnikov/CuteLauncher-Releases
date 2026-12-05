@@ -88,6 +88,7 @@ String _actionLabel(AppLocalizations l, String value) => switch (value) {
   'webhook' => 'Webhook (POST)',
   'panel' => l.remotePanel,
   'recents' => l.remoteMappingRecents,
+  'all_apps' => l.allApplications,
   'sleep_timer' => l.sleepTimer,
   'sleep' => l.remotePowerWithConfirmation(l.quickActionsSleep),
   'sleep_immediate' => l.remotePowerWithoutConfirmation(l.quickActionsSleep),
@@ -746,7 +747,8 @@ class _MappingEditorState extends State<_MappingEditor>
             ],
           ),
           (label: l.launcherFunctions, icon: Icons.home_outlined, compact: false, choices: [
-            choice('recents'), choice('panel'), choice('screenshot', requiresAdb: true), choice('toggle_night_mode'),
+            choice('all_apps'), choice('recents'), choice('panel'),
+            choice('screenshot', requiresAdb: true), choice('toggle_night_mode'),
           ]),
           (
             label: l.remoteMappingAutomationGroup,

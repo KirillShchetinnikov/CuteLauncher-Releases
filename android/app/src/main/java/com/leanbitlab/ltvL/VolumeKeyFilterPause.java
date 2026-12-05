@@ -16,7 +16,7 @@ final class VolumeKeyFilterPause implements AutoCloseable {
     private final Runnable cancelHeldActions;
     private final Supplier<Boolean> visible;
     private final Runnable resume = this::resume;
-    private boolean paused, closed;
+    private boolean requested, temporary, paused, closed;
     private String mode = "off";
     private long duration = PAUSE_MS, deadline;
 
@@ -37,6 +37,15 @@ final class VolumeKeyFilterPause implements AutoCloseable {
             mode = next; duration = nextDuration;
         }
     }
+    void setDemand(boolean persistent, boolean temporary) {
+        requested = persistent || temporary;
+        this.temporary = temporary;
+        if (!requested || temporary) {
+            handler.removeCallbacks(resume);
+            paused = false;
+        }
+        updateFlag();
+    }
     boolean paused() { return paused; }
     static boolean panel(String pkg, String name, String resourceId, boolean systemPackage) {
         if (!systemPackage) return false;
@@ -51,15 +60,12 @@ final class VolumeKeyFilterPause implements AutoCloseable {
                 event.getPackageName() == null ? "" : event.getPackageName())));
     }
     void event(AccessibilityEvent event, boolean recognized) {
-        if (closed || !(mode.equals("auto") || mode.equals("timed")) || event == null
+        if (closed || !requested || temporary || !(mode.equals("auto") || mode.equals("timed")) || event == null
                 || event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !recognized) return;
         if (!paused) {
-            AccessibilityServiceInfo info = read.get();
-            if (info == null || (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) == 0) return;
-            cancelHeldActions.run();
-            info.flags &= ~AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
-            write.accept(info); paused = true;
+            paused = true;
             deadline = SystemClock.uptimeMillis() + MAX_PAUSE_MS;
+            updateFlag();
         }
         schedule(duration);
     }
@@ -76,14 +82,24 @@ final class VolumeKeyFilterPause implements AutoCloseable {
     }
     private void restore() {
         if (!paused) return;
-        AccessibilityServiceInfo info = read.get();
-        if (info != null) {
-            info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
-            write.accept(info);
-        }
         paused = false;
+        updateFlag();
+    }
+    private void updateFlag() {
+        AccessibilityServiceInfo info = read.get();
+        if (info == null) return;
+        int flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        boolean enable = !closed && requested && !paused;
+        if (enable == ((info.flags & flag) != 0)) return;
+        if (enable) info.flags |= flag;
+        else info.flags &= ~flag;
+        write.accept(info);
+        if (!enable) cancelHeldActions.run(); // UP may pass outside this service.
     }
     @Override public void close() {
-        closed = true; handler.removeCallbacks(resume); restore();
+        closed = true;
+        handler.removeCallbacks(resume);
+        paused = false;
+        updateFlag();
     }
 }

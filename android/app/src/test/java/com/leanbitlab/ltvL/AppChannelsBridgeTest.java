@@ -34,6 +34,8 @@ public class AppChannelsBridgeTest {
         boolean brokenFeed;
         boolean emptyFeed;
         boolean tclFavorites;
+        boolean rejectGenre;
+        int genreRequests;
         public boolean onCreate() { return true; }
         public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
             if (denied) throw new SecurityException("denied");
@@ -65,20 +67,30 @@ public class AppChannelsBridgeTest {
                 }
             } else {
                 assertEquals(TvContract.buildPreviewProgramsUriForChannel(2), uri);
+                boolean includeGenre = c.getColumnIndex("genre") >= 0;
+                if (includeGenre) {
+                    genreRequests++;
+                    if (rejectGenre) throw new IllegalArgumentException("Invalid column genre");
+                }
                 programQueries++;
-                c.addRow(new Object[]{1L, "other.app", "Wrong owner", "", "video://wrong", "", "", null, null,
-                        null, null, null, null, null, null});
-                c.addRow(new Object[]{2L, "video.app", "No intent", "", "", "", "", null, null,
-                        null, null, null, null, null, null});
+                addProgram(c, 1L, "other.app", "Wrong owner", "", "video://wrong", "", "", null, null,
+                        null, null, null, null, null, null);
+                addProgram(c, 2L, "video.app", "No intent", "", "", "", "", null, null,
+                        null, null, null, null, null, null);
                 for (int i = 0; i < 60; i++) {
-                    c.addRow(new Object[]{10L + i, "video.app", "Item " + i, "Description",
+                    addProgram(c, 10L + i, "video.app", "Item " + i, "Description",
                             "video://watch/" + i, missingPosterProvider ? "content://missing.poster/" + i
                                     : posterArt ? "https://images.test/poster/" + i : "",
                             "https://images.test/thumbnail/" + i, unknownAspect ? 99 : 0, unknownAspect ? 99 : 4,
-                            null, null, null, null, null, null});
+                            null, null, null, null, null, null);
                 }
             }
             return c;
+        }
+        private static void addProgram(MatrixCursor cursor, Object... values) {
+            var row = cursor.newRow();
+            for (Object value : values) row.add(value);
+            row.add("genre", "Drama");
         }
         public String getType(Uri uri) { return null; }
         public Uri insert(Uri uri, ContentValues values) { throw new AssertionError("read only"); }
@@ -154,6 +166,7 @@ public class AppChannelsBridgeTest {
             assertEquals(50, programs.size());
             assertEquals("https://images.test/thumbnail/0", programs.get(0).get("posterArtUri"));
             assertEquals("video://watch/0", programs.get(0).get("intentUri"));
+            assertEquals("Drama", programs.get(0).get("providerGenre"));
             assertEquals(2.0 / 3, (Double) programs.get(0).get("posterAspectRatio"), 0.0001);
             provider.posterArt = true;
             programs = (List<Map<String, Object>>) bridge.channels(List.of("video.app:2")).get(1).get("programs");
@@ -170,6 +183,24 @@ public class AppChannelsBridgeTest {
             assertFalse(programs.get(0).containsKey("posterAspectRatio"));
             provider.denied = true;
             assertThrows(SecurityException.class, () -> bridge.channels(List.of()));
+        }
+    }
+
+    @Test public void optionalGenreColumnDoesNotBreakProvidersThatRejectIt() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var activity = controller.get();
+            installPublisher(activity, "video.app");
+            Shadows.shadowOf(activity.getApplication()).grantPermissions("android.permission.READ_TV_LISTINGS");
+            Provider provider = Robolectric.buildContentProvider(Provider.class).create().get();
+            provider.rejectGenre = true;
+            ShadowContentResolver.registerProviderInternal(TvContract.AUTHORITY, provider);
+            var bridge = new AppChannelsBridge(activity);
+            for (int i = 0; i < 2; i++) {
+                var programs = (List<?>) bridge.channels(List.of("video.app:2")).get(1).get("programs");
+                assertEquals(50, programs.size());
+                assertFalse(((Map<?, ?>) programs.get(0)).containsKey("providerGenre"));
+            }
+            assertEquals(1, provider.genreRequests);
         }
     }
 

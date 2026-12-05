@@ -73,6 +73,7 @@ class WeatherTextFormatDialog extends StatefulWidget {
     this.source,
     this.missingAsDash = false,
     this.panelAlignment = 'left',
+    this.iconScale = 1,
     this.warnings = false,
     this.singleLine = false,
     this.background = false,
@@ -85,6 +86,7 @@ class WeatherTextFormatDialog extends StatefulWidget {
   final WeatherSource? source;
   final bool missingAsDash;
   final String panelAlignment;
+  final double iconScale;
   final bool warnings, singleLine, background;
   final Widget Function(WeatherDisplayOptions, bool compact)? previewBuilder;
   final Stream<bool>? imeVisibility;
@@ -537,6 +539,7 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
       warnings: false,
       missingAsDash: widget.missingAsDash,
       panelAlignment: widget.panelAlignment,
+      iconScale: widget.iconScale,
     );
     final hasBreak =
         format?.blocks.any((b) => b.field == WeatherTextField.lineBreak) ==
@@ -595,10 +598,12 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
                                           l,
                                           fahrenheit: widget.fahrenheit,
                                           missingAsDash: widget.missingAsDash,
+                                          markWindDirection: widget.iconScale != 1,
                                         ) ??
                                         '—',
                                     key: const Key('weather_format_preview'),
                                     style: theme.textTheme.bodyLarge,
+                                    iconScale: widget.iconScale,
                                     singleLine: widget.singleLine,
                                     alignment: widget.panelAlignment,
                                     maxWidth: weatherTextMaxWidth(
@@ -608,6 +613,7 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
                                           : null,
                                     ),
                                     inlineIcon: WeatherGlyph(
+                                      scale: widget.iconScale,
                                       condition: sample.getCondition(),
                                       pack: WeatherIconPack.outline,
                                       textStyle: theme.textTheme.bodyLarge,

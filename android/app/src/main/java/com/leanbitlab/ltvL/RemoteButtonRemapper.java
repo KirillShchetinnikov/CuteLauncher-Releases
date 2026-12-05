@@ -236,6 +236,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private String dispatch(Execution binding) {
         return switch (binding.action()) {
             case "ignore" -> "success";
+            case "all_apps" -> availability(AllAppsActivity.open(service));
             case "pause" -> {
                 long millis = RemoteMappingConfiguration.pauseMillis(binding.target());
                 main.postDelayed(() -> complete(binding, "success"), binding.token(), millis);

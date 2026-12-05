@@ -1,6 +1,14 @@
 import 'package:intl/intl.dart';
 
-typedef FeedSubtitle = ({String? year, double? ratingOutOfTen, String? details});
+import '../feed_format.dart';
+
+typedef FeedSubtitle = ({
+  String? year,
+  double? ratingOutOfTen,
+  String? ratingLabel,
+  String? genre,
+  String? details,
+});
 
 class WatchNextProgram {
   final int id;
@@ -18,15 +26,23 @@ class WatchNextProgram {
   final FeedSubtitle? feedSubtitle;
   String get displayTitle => title.trim().isEmpty ? description.trim() : title.trim();
 
-  String? formatFeedSubtitle(NumberFormat ratingFormat) {
+  String? formatFeedSubtitle(
+    NumberFormat ratingFormat, {
+    FeedRatingFormat format = FeedRatingFormat.outOfTen,
+    bool showGenre = true,
+  }) {
     final subtitle = feedSubtitle;
     if (subtitle == null) return null;
-    return [
+    final parts = [
       ?subtitle.year,
       if (subtitle.ratingOutOfTen case final rating?)
-        '${ratingFormat.format(rating)}/10',
+        format.label(ratingFormat.format(rating))
+      else
+        ?subtitle.ratingLabel,
+      if (showGenre) ?subtitle.genre,
       ?subtitle.details,
-    ].join(' · ');
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   bool sameContent(WatchNextProgram other) => _content == other._content;

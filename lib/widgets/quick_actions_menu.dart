@@ -22,7 +22,12 @@ import 'tv_power_action.dart';
 
 class QuickActionsMenu extends StatefulWidget {
   final Rect anchor;
-  const QuickActionsMenu({super.key, required this.anchor});
+  final bool remotePanel;
+  const QuickActionsMenu({
+    super.key,
+    required this.anchor,
+    this.remotePanel = false,
+  });
 
   @override
   State<QuickActionsMenu> createState() => _QuickActionsMenuState();
@@ -85,6 +90,8 @@ class _QuickActionsMenuState extends State<QuickActionsMenu> {
 
   Future<bool> _startScreensaver(AppLocalizations l) async {
     final service = context.read<ScreensaverService?>();
+    if (widget.remotePanel) await service?.refresh();
+    if (!mounted) return false;
     final started = await service?.startAmbientMode() == true;
     if (!started && mounted) {
       showActionNotice(
@@ -147,7 +154,10 @@ class _QuickActionsMenuState extends State<QuickActionsMenu> {
   Widget build(BuildContext context) => SettingsPanelStyle(
     builder: (context) {
       final l = AppLocalizations.of(context)!;
-      final actions = context.watch<SettingsService>().quickActions;
+      final actions = [
+        for (final action in context.watch<SettingsService>().quickActions)
+          if (!widget.remotePanel || action != QuickAction.wallpaper) action,
+      ];
       return ExcludeFocus(
         excluding: _settingsOpen,
         child: Offstage(

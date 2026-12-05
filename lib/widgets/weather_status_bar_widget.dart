@@ -28,7 +28,7 @@ class WeatherStatusBarWidget extends StatefulWidget {
 class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
   @override
   Widget build(BuildContext context) {
-    return Selector<SettingsService, (bool, bool, bool, WeatherTextFormat, bool, String)>(
+    return Selector<SettingsService, (bool, bool, bool, WeatherTextFormat, bool, String, double)>(
       selector: (_, settings) => (
         settings.showWeatherInStatusBar,
         settings.showWeatherWarnings,
@@ -36,9 +36,10 @@ class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
         settings.weatherTextFormat,
         settings.informationWeather().missingAsDash,
         settings.informationWeather().panelAlignment,
+        settings.informationWeather().iconScale,
       ),
       builder: (context, settingsTuple, _) {
-        final (showWeather, showWarnings, useFahrenheit, format, missingAsDash, alignment) = settingsTuple;
+        final (showWeather, showWarnings, useFahrenheit, format, missingAsDash, alignment, iconScale) = settingsTuple;
         if (!(widget.showWeather ?? showWeather)) return const SizedBox.shrink();
 
         return Consumer<WeatherService>(
@@ -51,6 +52,7 @@ class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
             final icon = WeatherGlyph(
               condition: weather?.getCondition() ?? WeatherCondition.unknown,
               pack: appearance.weatherIconPack,
+              scale: iconScale,
               textStyle: textStyle,
               color: appearance.weatherIconColor ?? textStyle.color,
               shadows: base.shadows,
@@ -63,7 +65,7 @@ class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
                 ? (l10n == null ? weather.warningText : localizedWeatherWarning(weather, l10n, DateTime.now()))
                 : null;
             final displayText = [
-              format.format(weather, l10n, fahrenheit: useFahrenheit, missingAsDash: missingAsDash, warningsAvailable: !stale),
+              format.format(weather, l10n, fahrenheit: useFahrenheit, missingAsDash: missingAsDash, warningsAvailable: !stale, markWindDirection: iconScale != 1),
               ?warning,
             ].join(' • ');
 
@@ -75,13 +77,15 @@ class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 textDirection: TextDirection.ltr,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
                   if (!format.explicitLayout) ...[icon, const SizedBox(width: 8)],
                   if (format.isStandard)
                     HomeSkeletonValue(sample: '−99°', style: textStyle,
-                      child: WeatherDisplayText(displayText, alignment: alignment, style: textStyle, inlineIcon: icon, maxWidth: weatherTextMaxWidth(format)))
+                      child: WeatherDisplayText(displayText, alignment: alignment, style: textStyle, inlineIcon: icon))
                   else
-                    WeatherDisplayText(displayText, alignment: alignment, style: textStyle, inlineIcon: icon, maxWidth: weatherTextMaxWidth(format)),
+                    WeatherDisplayText(displayText, alignment: alignment, style: textStyle, inlineIcon: icon, iconScale: iconScale, maxWidth: weatherTextMaxWidth(format)),
                 ],
               ),
             );

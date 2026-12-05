@@ -3,6 +3,7 @@ import 'package:flauncher/information_formats.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/widgets/weather_status_bar_widget.dart';
+import 'package:flauncher/widgets/weather_display_text.dart';
 import 'package:flauncher/widgets/weather_glyph.dart';
 import 'package:flauncher/tile_appearance.dart';
 import 'package:flauncher/weather_text_format.dart';
@@ -50,7 +51,7 @@ void main() {
     when(mockWeatherService.weatherData).thenReturn(testWeatherWithWarning);
   });
 
-  Widget createWidgetUnderTest() {
+  Widget createWidgetUnderTest({TextStyle? textStyle}) {
     return MaterialApp(
       home: Scaffold(
         body: MultiProvider(
@@ -58,7 +59,7 @@ void main() {
             ChangeNotifierProvider<SettingsService>.value(value: mockSettingsService),
             ChangeNotifierProvider<WeatherService>.value(value: mockWeatherService),
           ],
-          child: const WeatherStatusBarWidget(),
+          child: WeatherStatusBarWidget(textStyle: textStyle),
         ),
       ),
     );
@@ -118,6 +119,80 @@ void main() {
     expect(first.bottom, lessThanOrEqualTo(second.top));
     expect(button.contains(first.center), isTrue);
     expect(button.contains(second.center), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('scales both condition tokens and the formatted wind arrow', (tester) async {
+    final format = parseWeatherTemplate('{ICON} {TEMP} → {COND} {WDIR}').format!;
+    when(mockSettingsService.showWeatherWarnings).thenReturn(false);
+    when(mockSettingsService.weatherTextFormat).thenReturn(format);
+    when(mockSettingsService.informationWeather()).thenReturn(
+      WeatherDisplayOptions(
+        format: format,
+        fahrenheit: false,
+        warnings: false,
+        iconScale: 2,
+      ),
+    );
+    when(mockWeatherService.weatherData).thenReturn(const WeatherData(
+      currentTemp: 6,
+      currentConditionCode: 800,
+      windDirection: 270,
+    ));
+    await tester.pumpWidget(createWidgetUnderTest());
+    final icons = tester.widgetList<WeatherGlyph>(find.byType(WeatherGlyph));
+    expect(icons.map((icon) => icon.scale), [2, 2]);
+    final text = tester.widget<Text>(find.descendant(
+      of: find.byType(WeatherDisplayText),
+      matching: find.byType(Text),
+    ));
+    final span = text.textSpan! as TextSpan;
+    final arrows = span.children!.whereType<TextSpan>().where(
+      (span) => span.text?.contains('→') == true,
+    );
+    expect(arrows.map((arrow) => arrow.style?.fontSize), [
+      null,
+      2 * text.style!.fontSize!,
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rain leaves the two-line panel geometry unchanged at ×2', (tester) async {
+    final format = parseWeatherTemplate('{ICON} {TEMP}{BR}{ICON} {TEMP}').format!;
+    when(mockSettingsService.showWeatherWarnings).thenReturn(false);
+    when(mockSettingsService.weatherTextFormat).thenReturn(format);
+    when(mockSettingsService.informationWeather()).thenReturn(
+      WeatherDisplayOptions(
+        format: format,
+        fahrenheit: false,
+        warnings: false,
+        iconScale: 2,
+      ),
+    );
+    Future<List<Rect>> layout(int code) async {
+      when(mockWeatherService.weatherData).thenReturn(
+        WeatherData(currentTemp: 6, currentConditionCode: code),
+      );
+      await tester.pumpWidget(KeyedSubtree(
+        key: ValueKey(code),
+        child: createWidgetUnderTest(textStyle: const TextStyle(fontSize: 18)),
+      ));
+      final panel = tester.getRect(find.byType(AnimatedContainer));
+      final icons = tester.renderObjectList<RenderBox>(find.byType(WeatherGlyph)).map(
+        (box) => Rect.fromPoints(
+          box.localToGlobal(Offset.zero),
+          box.localToGlobal(box.size.bottomRight(Offset.zero)),
+        ),
+      ).toList();
+      expect(icons, hasLength(2));
+      expect(icons.first.bottom, lessThanOrEqualTo(icons.last.top));
+      expect(icons.last.bottom, lessThanOrEqualTo(panel.bottom));
+      return icons;
+    }
+
+    final cloudy = await layout(803);
+    final rainy = await layout(500);
+    expect(rainy, cloudy);
     expect(tester.takeException(), isNull);
   });
 

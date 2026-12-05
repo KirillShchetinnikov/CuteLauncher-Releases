@@ -18,3 +18,15 @@ enum FeedFormat {
     return portrait > landscape ? FeedFormat.portrait : FeedFormat.landscape;
   }
 }
+
+enum FeedRatingFormat {
+  outOfTen,
+  stars,
+  number;
+
+  String label(String score) => switch (this) {
+    outOfTen => '$score/10',
+    stars => '★ $score',
+    number => score,
+  };
+}

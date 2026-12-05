@@ -120,6 +120,15 @@ class _VideoFolderPageState extends State<VideoFolderPage> {
                   label: (value) => '$value ${l.slideshowSeconds}',
                   onChanged: (value) => _run(() => service.setInterval(value as int)),
                 ),
+              if (service.mixed)
+                RoundedSwitchListTile(
+                  title: Text(l.mediaFolderTimedVideo),
+                  value: service.changeVideoByInterval,
+                  busy: _busy,
+                  onChanged: (value) => _run(
+                    () => service.setChangeVideoByInterval(value),
+                  ),
+                ),
               if (service.loading) const LinearProgressIndicator(),
               if (service.failed)
                 SettingsMessage(

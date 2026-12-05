@@ -1127,7 +1127,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'メモリ節約モード:\n\n• 画像キャッシュとポスターのプリロード ウィンドウを削減します。\n• タイル、パネル、壁紙の背景のぼかしと輪郭のパルスを無効にします。\n• 焦点の合っていないタイル上の影を制限します。\n• アプリがバックグラウンドに移行するときにキャッシュをクリアします。\n\nメモリ節約が有効になっている間は、これらの効果は設定で使用できません。モードが無効になると、保存された値が返されます。画像はより頻繁にリロードされる場合があります。';
+      'メモリ節約モード:\n\n• 画像キャッシュとポスターのプリロード ウィンドウを削減します。\n• タイル、パネル、壁紙の背景のぼかしと輪郭のパルスを無効にします。\n• 焦点の合っていないタイル上の影を制限します。\n• アプリがバックグラウンドに移行するときにキャッシュをクリアします。\n• バックグラウンドに移って6秒後に、ホーム画面をメモリから解放します。ホームに戻るとタイルを再読み込みします。\n\nメモリ節約が有効になっている間は、これらの効果は設定で使用できません。モードが無効になると、保存された値が返されます。画像はより頻繁にリロードされる場合があります。';
 
   @override
   String get memoryPss => 'プロセス共有 (PSS)';
@@ -5893,6 +5893,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get weatherIconPack => '天気アイコンセット';
 
   @override
+  String get weatherIconSize => '天気アイコンのサイズ';
+
+  @override
   String get weatherIconsStandard => '標準';
 
   @override
@@ -6500,7 +6503,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaFolderSource => 'フォルダ内の写真または動画';
 
   @override
-  String get mediaFolderHelp => '写真は指定した間隔で、動画は再生終了時に切り替わります。';
+  String get mediaFolderHelp =>
+      '写真は指定した間隔で切り替わります。「動画の切り替え」をオンにすると、動画は同じ間隔が経過するまで繰り返し再生されます。オフの場合は再生終了時に切り替わります。';
+
+  @override
+  String get mediaFolderTimedVideo => '動画の切り替え';
 
   @override
   String get mediaFolderNext => '次のファイル';
@@ -6601,6 +6608,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'セクション設定';
+
+  @override
+  String get appFeedShowGenre => 'ジャンルを表示';
+
+  @override
+  String get appFeedRatingFormat => '評価の表示形式';
 
   @override
   String get settingsLoadFailed => '設定を読み込めませんでした。';

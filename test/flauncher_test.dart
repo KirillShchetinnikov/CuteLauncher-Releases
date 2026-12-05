@@ -1,4 +1,5 @@
 import 'package:flauncher/weather_sources.dart';
+import 'package:flauncher/diagnostics_store.dart';
 import 'package:flauncher/information_formats.dart';
 import 'package:flauncher/weather_text_format.dart';
 import 'package:flauncher/volume_widget_content.dart';
@@ -18,6 +19,7 @@ import 'package:flauncher/widgets/settings/appearance_page.dart';
 import 'package:flauncher/widgets/wallpaper_background.dart';
 import 'package:flauncher/widgets/wallpaper_precipitation.dart';
 import 'package:flauncher/local_background_media.dart';
+import 'package:flauncher/widgets/video_wallpaper_background.dart';
 import 'package:flauncher/providers/video_folder_service.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'fake_background_video.dart';
@@ -614,6 +616,7 @@ void main() {
     when(wallpaper.videoImport).thenReturn(videoImport);
     final folder = MockVideoFolderService();
     when(folder.failed).thenReturn(false);
+    when(folder.changeVideoByInterval).thenReturn(true);
     final apps = mkAppService();
     when(apps.launcherSections).thenReturn([]);
     for (final photo in [true, false, true]) {
@@ -623,6 +626,14 @@ void main() {
       when(folder.image).thenReturn(photo ? MemoryImage(kTransparentImage) : null);
       await _pumpWidgetWithProviders(tester, wallpaper, apps, settings, mediaFolder: folder);
       expect(find.byType(WallpaperPrecipitation), photo ? findsOneWidget : findsNothing);
+      if (!photo) {
+        expect(
+          tester.widget<VideoWallpaperBackground>(
+            find.byType(VideoWallpaperBackground),
+          ).onCompleted,
+          isNull,
+        );
+      }
     }
     await tester.pumpWidget(const SizedBox());
   });
@@ -1547,82 +1558,121 @@ void main() {
     });
   }
 
-  for (final (hidden, loading) in [(false, false), (true, true)]) {
-    testWidgets('ALL_APPS focuses the renamed section (hidden=$hidden, loading=$loading)', (tester) async {
-      const channel = 'me.efesser.flauncher/event_home';
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(const MethodChannel(channel), (_) async => null);
-      addTearDown(() => messenger.setMockMethodCallHandler(const MethodChannel(channel), null));
-
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final settings = SettingsService(prefs);
-      final appearance = AppearanceService(prefs);
-      addTearDown(settings.dispose);
-      addTearDown(appearance.dispose);
-      await appearance.set('focusPulse', false);
-      await settings.setBackButtonAction(BACK_BUTTON_ACTION_CLOCK);
-
-      final favorites = Category(id: 80, name: 'Favorites', type: CategoryType.row)
-        ..applications.add(fakeApp(packageName: 'favorite.app'));
-      final allApps = Category(id: 81, name: 'Renamed apps', visible: !hidden)
-        ..systemKey = 'all_apps'
-        ..applications.addAll([fakeApp(packageName: 'all.first'), fakeApp(packageName: 'all.second')]);
-      final apps = mkAppService() as MockAppsService;
-      final listeners = <VoidCallback>{};
-      when(apps.addListener(any)).thenAnswer((call) {
-        listeners.add(call.positionalArguments.single as VoidCallback);
-      });
-      when(apps.isDefaultLauncher()).thenAnswer((_) async => true);
-      when(apps.initialized).thenReturn(!loading);
-      when(apps.launcherSections).thenReturn([favorites, allApps]);
-      await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings,
-        appearance: appearance, pixelRatio: 2, useLauncherApp: true, initialPump: Duration.zero);
-
-      Future<void> sendHomeEvent(Object event) async {
-        await messenger.handlePlatformMessage(channel,
-          const StandardMethodCodec().encodeSuccessEnvelope(event), (_) {});
-        await tester.pumpAndSettle();
-      }
-
-      await sendHomeEvent('open_all_apps');
-      if (loading) {
-        expect(getFocusNodeForApp(tester, 'all.first'), isNull);
-        when(apps.initialized).thenReturn(true);
-        for (final listener in listeners.toList()) { listener(); }
-        await tester.pumpAndSettle();
-      }
-      expect(isAppCardFocused(tester, 'all.first'), isTrue);
-      final viewport = tester.getRect(find.byType(SingleChildScrollView).first);
-      expect(viewport.contains(getFocusNodeForApp(tester, 'all.first')!.rect.center), isTrue);
-      expect(allApps.visible, !hidden);
-      if (hidden) {
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        expect(getFocusNodeForApp(tester, 'all.first'), isNull);
-        expect(isAppCardFocused(tester, 'favorite.app'), isTrue);
-
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        expect(find.byType(FocusAwareAppBar), findsNothing);
-        await sendHomeEvent('open_all_apps');
-        expect(isAppCardFocused(tester, 'all.first'), isTrue);
-        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await tester.pumpAndSettle();
-        expect(getFocusNodeForApp(tester, 'all.first'), isNull);
-        expect(find.byType(FocusAwareAppBar), findsOneWidget);
-
-        await sendHomeEvent('open_all_apps');
-        expect(isAppCardFocused(tester, 'all.first'), isTrue);
-      }
-      await sendHomeEvent(true);
-      expect(isAppCardFocused(tester, 'all.first'), isFalse);
-      expect(getFocusNodeForApp(tester, 'all.first') == null, hidden);
-      expect(allApps.visible, !hidden);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
+  testWidgets('memory saving releases only a paused Home with no open panel', (tester) async {
+    const events = MethodChannel('me.efesser.flauncher/event_home');
+    const methods = MethodChannel('me.efesser.flauncher/method');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final replies = <dynamic>[];
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      if (call.method == 'releaseHiddenHome') replies.add(call.arguments);
+      return null;
     });
-  }
+    addTearDown(() => messenger.setMockMethodCallHandler(events, null));
+    addTearDown(() => messenger.setMockMethodCallHandler(methods, null));
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final settings = SettingsService(prefs);
+    final appearance = AppearanceService(prefs);
+    addTearDown(settings.dispose);
+    addTearDown(appearance.dispose);
+    final apps = mkAppService();
+    when(apps.launcherSections).thenReturn([]);
+    when(apps.isDefaultLauncher()).thenAnswer((_) async => true);
+    var busy = true;
+    await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings,
+      appearance: appearance, useLauncherApp: true, backgroundOperationBusy: () => busy,
+      initialPump: Duration.zero);
+    Future<void> request() async {
+      await messenger.handlePlatformMessage(events.name,
+        const StandardMethodCodec().encodeSuccessEnvelope({'releaseHiddenHome': 17}), (_) {});
+      await tester.idle();
+    }
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await request();
+    expect(replies, isEmpty);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settings.setMemorySaverEnabled(true);
+    await request();
+    expect(replies, isEmpty);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    navigator.push(MaterialPageRoute<void>(builder: (_) => const SizedBox()));
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await request();
+    expect(replies, isEmpty);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    final diagnostics = DiagnosticsStore.instance;
+    addTearDown(diagnostics.discardRecording);
+    diagnostics.startRecording();
+    await request();
+    diagnostics.finishRecording();
+    await request();
+    expect(replies, isEmpty);
+    diagnostics.discardRecording();
+    await request();
+    expect(replies.single, {'token': 17, 'busy': true});
+    busy = false;
+    await request();
+    expect(replies.last, {'token': 17, 'busy': false});
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('All applications opens the settings list and Back closes it after details', (tester) async {
+    const channel = MethodChannel('cutelauncher/remote_panel');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    final app = fakeApp(packageName: 'example.video', name: 'Example Video');
+    final allApps = Category(id: 81, name: 'Renamed apps', visible: false)
+      ..systemKey = 'all_apps'
+      ..applications.add(app);
+    final apps = mkAppService() as MockAppsService;
+    when(apps.categories).thenReturn([allApps]);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SettingsService>.value(value: settings),
+          ChangeNotifierProvider<AppsService>.value(value: apps),
+        ],
+        child: const FLauncherApp(remotePanel: true, allApps: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FLauncher), findsNothing);
+    expect(find.text('All applications'), findsOneWidget);
+    expect(find.text(app.name), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(find.text(app.name))).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(ApplicationInfoPanel), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ApplicationInfoPanel), findsNothing);
+    expect(find.text(app.name), findsOneWidget);
+    expect(calls, isEmpty);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(calls, ['close']);
+    expect(allApps.visible, isFalse);
+  });
 
   testWidgets('Back returns to the first card of the focused feed', (tester) async {
     const homeEvents = MethodChannel('me.efesser.flauncher/event_home');
@@ -4724,6 +4774,8 @@ SettingsService mkSettingsService() {
   when(settingsService.appChannelName(any)).thenReturn(null);
   when(settingsService.appNameInFeedTitleOverride(any)).thenReturn(null);
   when(settingsService.showAppNameInFeedTitles).thenReturn(true);
+  when(settingsService.showGenreInAppFeeds).thenReturn(true);
+  when(settingsService.appFeedRatingFormat).thenReturn(FeedRatingFormat.outOfTen);
   when(settingsService.appIconPack).thenReturn(null);
   when(settingsService.storedApplicationInfoConfiguration).thenReturn(null);
   when(settingsService.screenshotScene).thenReturn(null);
@@ -4857,7 +4909,7 @@ Future<void> _pumpWidgetWithProviders(
   WallpaperService wallpaperService,
   AppsService appsService,
   SettingsService settingsService,
-  {AppearanceService? appearance, UpdateService? updates, RemotePanelService? remotePanel, WatchNextService? watchNext, AppChannelsService? feeds, VideoFolderService? mediaFolder, double pixelRatio = 1, Locale? locale, bool useLauncherApp = false, Duration initialPump = const Duration(seconds: 30)}) async {
+  {AppearanceService? appearance, UpdateService? updates, RemotePanelService? remotePanel, WatchNextService? watchNext, AppChannelsService? feeds, VideoFolderService? mediaFolder, double pixelRatio = 1, Locale? locale, bool useLauncherApp = false, bool Function()? backgroundOperationBusy, Duration initialPump = const Duration(seconds: 30)}) async {
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = pixelRatio;
   final network = MockNetworkService();
@@ -4887,7 +4939,7 @@ Future<void> _pumpWidgetWithProviders(
         ChangeNotifierProvider(create: (_) => LauncherState()),
         ChangeNotifierProvider<NetworkService>(create: (_) => network),
       ],
-      builder: (_, _) => useLauncherApp ? const FLauncherApp() : MaterialApp(
+      builder: (_, _) => useLauncherApp ? FLauncherApp(backgroundOperationBusy: backgroundOperationBusy) : MaterialApp(
         locale: locale,
         localizationsDelegates: const [
           AppLocalizations.delegate,

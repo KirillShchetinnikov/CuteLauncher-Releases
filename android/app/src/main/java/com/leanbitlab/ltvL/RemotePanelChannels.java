@@ -51,6 +51,7 @@ final class RemotePanelChannels implements AutoCloseable {
         notifications = new NotificationBridge(context);
         weather = context.getSharedPreferences(WeatherReceiver.PREFS_NAME, Context.MODE_PRIVATE);
         var network = new NetworkStatistics(context);
+        var screensaver = new ScreensaverBridge(context);
         inputs = new TvInputBridge(context, messenger);
         vpn = new VpnBridge(context, messenger, worker);
         audioStatus = new AudioStatusBridge(context, messenger, worker);
@@ -63,6 +64,7 @@ final class RemotePanelChannels implements AutoCloseable {
         buttons = new RemoteButtonsBridge(context, messenger, LauncherAccessibilityService::connected);
         recents = new RecentAppsBridge(service, messenger, worker, dismiss);
         releaseTimerListener = SleepTimerBridge.register(context, messenger, worker);
+        TvPowerBridge.register(context, messenger);
         NightOverlayService.register(context, messenger, worker);
         TclBlueLight.register(context, messenger, worker);
         new MethodChannel(messenger, "me.efesser.flauncher/method").setMethodCallHandler((call, result) -> {
@@ -102,6 +104,8 @@ final class RemotePanelChannels implements AutoCloseable {
                         }
                     });
                     case "getLatestWeatherData" -> result.success(weather.getString(WeatherReceiver.KEY_WEATHER_JSON, null));
+                    case "getScreensaverCapabilities" -> load(screensaver::capabilities, result);
+                    case "startAmbientMode" -> result.success(screensaver.startAmbientMode());
                     case "getPackageName" -> result.success(context.getPackageName());
                     case "checkOverlayPermission" -> result.success(OverlayPermission.granted(context));
                     case "checkAccessibilityPermission" -> result.success(LauncherAccessibilityService.connected());

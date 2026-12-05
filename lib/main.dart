@@ -104,8 +104,10 @@ Future<void> main() async {
 Future<void> remotePanelMain() => _runLauncher(remotePanel: true);
 @pragma('vm:entry-point')
 Future<void> recentAppsMain() => _runLauncher(remotePanel: true, recentApps: true);
+@pragma('vm:entry-point')
+Future<void> allAppsMain() => _runLauncher(remotePanel: true, allApps: true);
 
-Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) async {
+Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false, bool allApps = false}) async {
   StartupTrace.mark('main');
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
@@ -174,13 +176,14 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
   ).wait;
   FLauncherDatabase? database;
   FLauncherDatabase launcherDatabase() => database ??= FLauncherDatabase(connect());
-  // A secondary engine neither creates the profile nor opens the database.
+  // Both entry points that open the app database need the profile initialized.
+  final canInitializeProfile = !remotePanel || allApps;
   final profileState = sharedPreferences.getString(initialProfileStateKey);
   if (profileState == 'pending' ||
-      (!remotePanel && profileState != 'complete' && profileState != 'legacy')) {
+      (canInitializeProfile && profileState != 'complete' && profileState != 'legacy')) {
     await initializeSettingsProfile(sharedPreferences,
       await getApplicationDocumentsDirectory(), launcherDatabase,
-      primaryEngine: !remotePanel);
+      primaryEngine: canInitializeProfile);
   }
   StartupTrace.mark('preferences');
   final settingsSync = SettingsSyncService(sharedPreferences);
@@ -223,7 +226,9 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
       closing = true;
       final widgetReport = DiagnosticsStore.instance.widgetDiagnostics.snapshot();
       runApp(const SizedBox.shrink());
-      await WidgetsBinding.instance.endOfFrame;
+      if (WidgetsBinding.instance.framesEnabled) {
+        await WidgetsBinding.instance.endOfFrame;
+      }
       await database?.close();
       await remotePanelChannel.invokeMethod<void>(
         'closed',
@@ -232,7 +237,15 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
     });
   }
   StartupTrace.mark('runApp');
-  final app = FLauncherApp(remotePanel: remotePanel, recentApps: recentApps);
+  // Inspect only services that have already started. A hidden Home must not
+  // initialize backup or update services just to decide whether it can close.
+  AutomaticBackupService? localBackups;
+  BackupAutomationService? backups;
+  UpdateService? updates;
+  final app = FLauncherApp(remotePanel: remotePanel, recentApps: recentApps, allApps: allApps,
+    backgroundOperationBusy: () =>
+        localBackups?.busy == true || backups?.busy == true ||
+        backups?.synchronization?.busy == true || updates?.busy == true);
   runApp(MultiProvider(
       providers: [
         Provider<ForegroundWork?>(create: (_) => work, dispose: (_, value) => value?.dispose()),
@@ -240,7 +253,7 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
         ChangeNotifierProvider(create: (_) => CloudBackupService()),
         ChangeNotifierProvider(create: (_) => DriveBackupService()),
         ChangeNotifierProvider(create: (_) => NightModeService(sharedPreferences, remotePanel: remotePanel), lazy: false),
-        ChangeNotifierProvider(create: (_) => UpdateService(sharedPreferences)),
+        ChangeNotifierProvider(create: (_) => updates = UpdateService(sharedPreferences)),
         ChangeNotifierProvider(create: (_) => AppearanceService(sharedPreferences)),
         Provider<BackupService>(
           create: (_) => BackupService(launcherDatabase(), sharedPreferences),
@@ -248,12 +261,13 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
         ChangeNotifierProvider(
             create: (_) => settingsService,
             lazy: false),
-        ChangeNotifierProvider(create: (context) => AutomaticBackupService(
+        ChangeNotifierProvider(create: (context) => localBackups = AutomaticBackupService(
             context.read<BackupService>(), context.read<SettingsService>(), sharedPreferences)),
         ChangeNotifierProvider(create: (context) => MemoryResources(settings: context.read<SettingsService>(), secondaryEngine: remotePanel, posterDisks: disks), lazy: remotePanel),
         ChangeNotifierProvider(create: (context) => AppsService(fLauncherChannel, launcherDatabase(),
           settingsService: context.read<SettingsService>(), ownPackageName: ownPackageName, memoryResources: context.read<MemoryResources>(),
-          catalogCache: remotePanel ? null : AppCatalogCache(), work: work, fastInitialCatalog: !remotePanel)),
+          catalogCache: remotePanel ? null : AppCatalogCache(), work: work, fastInitialCatalog: !remotePanel,
+          onAppLaunched: allApps ? closeAllApps : null)),
         ChangeNotifierProvider(create: (_) => LauncherState()),
         ChangeNotifierProvider(create: (_) => ScreensaverService(work: work)..refresh()),
         ChangeNotifierProvider(create: (_) {
@@ -292,7 +306,7 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false}) a
         ChangeNotifierProvider(create: (context) => SlideshowService(sharedPreferences, context.read<SettingsService>())),
         ChangeNotifierProvider(create: (context) => VideoFolderService(
             sharedPreferences, context.read<SettingsService>(), context.read<LauncherState>())),
-        ChangeNotifierProvider(create: (context) => BackupAutomationService(
+        ChangeNotifierProvider(create: (context) => backups = BackupAutomationService(
           sharedPreferences, context.read<BackupService>(), context.read<SettingsService>(),
           context.read<AutomaticBackupService>(), context.read<CloudBackupService>(), context.read<DriveBackupService>(),
           fixedMode: BackupMode.backup, createSynchronization: true,

@@ -1116,7 +1116,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      '节省内存模式：\n\n• 减少图像缓存和海报预加载窗口。\n• 禁用图块、面板和壁纸背景模糊以及轮廓脉冲。\n• 限制未聚焦图块上的阴影。\n• 当应用程序进入后台时清除缓存。\n\n当启用内存节省时，这些效果在设置中不可用。当模式被禁用时，它们保存的值会返回。图像可能会更频繁地重新加载。';
+      '节省内存模式：\n\n• 减少图像缓存和海报预加载窗口。\n• 禁用图块、面板和壁纸背景模糊以及轮廓脉冲。\n• 限制未聚焦图块上的阴影。\n• 当应用程序进入后台时清除缓存。\n• 进入后台 6 秒后，主屏幕会从内存中卸载。返回时会重新加载磁贴。\n\n当启用内存节省时，这些效果在设置中不可用。当模式被禁用时，它们保存的值会返回。图像可能会更频繁地重新加载。';
 
   @override
   String get memoryPss => '进程共享（PSS）';
@@ -5793,6 +5793,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get weatherIconPack => '天气图标套装';
 
   @override
+  String get weatherIconSize => '天气图标大小';
+
+  @override
   String get weatherIconsStandard => '标准';
 
   @override
@@ -6392,7 +6395,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaFolderSource => '文件夹中的照片或视频';
 
   @override
-  String get mediaFolderHelp => '照片按所选间隔切换，视频播放结束后切换。';
+  String get mediaFolderHelp =>
+      '照片按所选间隔切换。开启「定时切换视频」后，每段视频会循环播放，直至同一间隔结束。关闭时，视频在播放结束后切换。';
+
+  @override
+  String get mediaFolderTimedVideo => '定时切换视频';
 
   @override
   String get mediaFolderNext => '下一个文件';
@@ -6493,6 +6500,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => '分区设置';
+
+  @override
+  String get appFeedShowGenre => '显示类型';
+
+  @override
+  String get appFeedRatingFormat => '评分格式';
 
   @override
   String get settingsLoadFailed => '无法加载设置。';

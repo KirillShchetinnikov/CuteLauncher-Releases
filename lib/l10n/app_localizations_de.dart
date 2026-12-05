@@ -1163,7 +1163,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Speichersparmodus:\n\n• Reduziert Bildcaches und das Fenster zum Vorladen von Postern.\n• Deaktiviert die Hintergrundunschärfe von Kacheln, Bedienfeldern und Hintergrundbildern sowie das Pulsieren von Umrissen.\n• Begrenzt Schatten auf nicht fokussierten Kacheln.\n• Löscht Caches, wenn die App in den Hintergrund geht.\n\nDiese Effekte sind in den Einstellungen nicht verfügbar, solange die Speicherspeicherung aktiviert ist. Ihre gespeicherten Werte kehren zurück, wenn der Modus deaktiviert wird. Bilder werden möglicherweise häufiger neu geladen.';
+      'Speichersparmodus:\n\n• Reduziert Bildcaches und das Fenster zum Vorladen von Postern.\n• Deaktiviert die Hintergrundunschärfe von Kacheln, Bedienfeldern und Hintergrundbildern sowie das Pulsieren von Umrissen.\n• Begrenzt Schatten auf nicht fokussierten Kacheln.\n• Löscht Caches, wenn die App in den Hintergrund geht.\n• Nach 6 Sekunden im Hintergrund wird der Startbildschirm aus dem Speicher entladen. Bei der Rückkehr werden die Kacheln neu geladen.\n\nDiese Effekte sind in den Einstellungen nicht verfügbar, solange die Speicherspeicherung aktiviert ist. Ihre gespeicherten Werte kehren zurück, wenn der Modus deaktiviert wird. Bilder werden möglicherweise häufiger neu geladen.';
 
   @override
   String get memoryPss => 'Prozessanteil (PSS)';
@@ -6145,6 +6145,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get weatherIconPack => 'Wettersymbolsatz';
 
   @override
+  String get weatherIconSize => 'Größe der Wettersymbole';
+
+  @override
   String get weatherIconsStandard => 'Standard';
 
   @override
@@ -6770,7 +6773,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Fotos wechseln nach dem gewählten Intervall, Videos nach Ende der Wiedergabe.';
+      'Fotos wechseln nach dem gewählten Intervall. Ist „Videowechsel“ aktiv, laufen Videos bis zum Ablauf desselben Intervalls in Schleife. Sonst wechseln sie am Ende der Wiedergabe.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Videowechsel';
 
   @override
   String get mediaFolderNext => 'Nächste Datei';
@@ -6877,6 +6883,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Abschnittseinstellungen';
+
+  @override
+  String get appFeedShowGenre => 'Genre anzeigen';
+
+  @override
+  String get appFeedRatingFormat => 'Bewertungsformat';
 
   @override
   String get settingsLoadFailed =>

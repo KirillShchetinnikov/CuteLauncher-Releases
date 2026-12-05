@@ -111,11 +111,15 @@ void main() {
     final row = {'id': 1, 'title': 'Video'};
     final first = WatchNextProgram.fromMap(
       row,
-      feedSubtitle: (year: null, ratingOutOfTen: 7.0, details: null),
+      feedSubtitle: (
+        year: null, ratingOutOfTen: 7.0, ratingLabel: null, genre: null, details: null,
+      ),
     );
     final second = WatchNextProgram.fromMap(
       row,
-      feedSubtitle: (year: null, ratingOutOfTen: 8.0, details: null),
+      feedSubtitle: (
+        year: null, ratingOutOfTen: 8.0, ratingLabel: null, genre: null, details: null,
+      ),
     );
     expect(first.sameContent(second), isFalse);
   });

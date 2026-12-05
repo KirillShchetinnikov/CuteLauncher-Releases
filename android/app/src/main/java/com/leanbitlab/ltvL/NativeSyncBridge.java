@@ -33,7 +33,7 @@ final class NativeSyncBridge {
         "auto_launch", Map.of("mode", "off", "app", "", "input", "", "boot", false, "wake", false, "delay", 5, "waitForInternet", false),
         "background_startup", Map.of("apps", List.of()),
         "recent_apps", Map.of("mode", "auto"),
-        "launcher_control", Map.of("override_home", true),
+        LauncherAccessibilityService.HOME_CONTROL, Map.of(LauncherAccessibilityService.OVERRIDE_HOME, false),
         "vpn_widget", Map.ofEntries(Map.entry("selected", ""), Map.entry("onlyActive", false), Map.entry("showName", false),
             Map.entry("color", false), Map.entry("notify", false), Map.entry("wake", false), Map.entry("delay", 5),
             Map.entry("bootApp", ""), Map.entry("bootEnabled", false), Map.entry("bootMode", "client")));

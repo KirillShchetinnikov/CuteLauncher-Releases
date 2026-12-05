@@ -5,14 +5,17 @@ import 'package:flauncher/providers/sleep_timer_service.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/appearance_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/providers/screensaver_service.dart';
 import 'package:flauncher/providers/tv_inputs_service.dart';
 import 'package:flauncher/providers/notifications_service.dart';
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/providers/remote_panel_service.dart';
 import 'package:flauncher/widgets/remote_panel.dart';
+import 'package:flauncher/widgets/quick_actions_menu.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
 import 'package:flauncher/widgets/date_time_widget.dart';
 import 'package:flauncher/widgets/top_panel_item.dart';
+import 'package:flauncher/widgets/tv_power_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flauncher/widgets/panel_calendar_dialog.dart';
@@ -24,6 +27,101 @@ import '../mocks.mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('remote quick actions use shared commands and restore focus', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'show_quick_actions_in_status_bar': false,
+      'quick_actions_items': ['sleep', 'screensaver', 'wallpaper'],
+      'quick_actions_order': ['sleep', 'screensaver', 'wallpaper'],
+      'remote_panel_configuration': '{"leftOrder":["settings"],"rightOrder":[]}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final settings = SettingsService(prefs);
+    final panel = RemotePanelService(prefs);
+    final screensaver = ScreensaverService();
+    addTearDown(settings.dispose);
+    addTearDown(panel.dispose);
+    addTearDown(screensaver.dispose);
+    for (final id in RemotePanelService.ids) {
+      if (id != 'quickActions') await panel.show(id, false);
+    }
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final powerCalls = <String>[];
+    final panelCalls = <String>[];
+    var screensaverStarts = 0;
+    const appChannel = MethodChannel('me.efesser.flauncher/method');
+    messenger.setMockMethodCallHandler(remotePanelChannel, (call) async {
+      panelCalls.add(call.method);
+      return null;
+    });
+    messenger.setMockMethodCallHandler(TvPowerAction.channel, (call) async {
+      powerCalls.add(call.method);
+      return true;
+    });
+    messenger.setMockMethodCallHandler(appChannel, (call) async {
+      if (call.method == 'getScreensaverCapabilities') return {'canStart': true};
+      if (call.method == 'startAmbientMode') {
+        screensaverStarts++;
+        return true;
+      }
+      return null;
+    });
+    addTearDown(() {
+      for (final channel in [remotePanelChannel, TvPowerAction.channel, appChannel]) {
+        messenger.setMockMethodCallHandler(channel, null);
+      }
+    });
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider.value(value: panel),
+        ChangeNotifierProvider.value(value: screensaver),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: RemotePanel(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('quick_actions_button'));
+    final menu = find.byType(QuickActionsMenu);
+    final node = tester.widget<TopPanelItem>(button).focusNode!;
+    expect(node.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(menu, findsOneWidget);
+    expect(find.text('Sleep'), findsOneWidget);
+    expect(find.text('Show screensaver'), findsOneWidget);
+    expect(find.text('Restart device'), findsNothing);
+    expect(find.text('Refresh wallpaper'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('Put the device in standby?'), findsOneWidget);
+    expect(powerCalls, isEmpty);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(menu, findsOneWidget);
+    await tester.tap(find.text('Sleep'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sleep').last);
+    await tester.pumpAndSettle();
+    expect(powerCalls, ['sleep']);
+    expect(menu, findsNothing);
+    expect(node.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show screensaver'));
+    await tester.pumpAndSettle();
+    expect(screensaverStarts, 1);
+    expect(menu, findsNothing);
+    expect(node.hasFocus, isTrue);
+    expect(panelCalls, ['ready']);
+    await panel.show('quickActions', false);
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+  });
+
   for (final showTraffic in [false, true]) {
     testWidgets('network-only panel does not wait for traffic: traffic=$showTraffic', (tester) async {
       SharedPreferences.setMockInitialValues({});

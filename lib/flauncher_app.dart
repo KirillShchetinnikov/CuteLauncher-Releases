@@ -42,15 +42,23 @@ import 'widgets/launcher_dialog.dart';
 import 'widgets/settings/settings_panel.dart';
 import 'widgets/settings/adb_page.dart';
 import 'widgets/settings/accessibility_page.dart';
+import 'widgets/settings/applications_panel_page.dart';
 import 'dart:async';
 import 'home_widget_lifecycle.dart';
+import 'diagnostics_store.dart';
+import 'bridge_result.dart';
 import 'theme/launcher_colors.dart';
+
+void closeAllApps() => unawaited(remotePanelChannel.invokeMethod<void>('close'));
 
 class FLauncherApp extends StatefulWidget
 {
   final bool remotePanel;
   final bool recentApps;
-  const FLauncherApp({super.key, this.remotePanel = false, this.recentApps = false});
+  final bool allApps;
+  final bool Function()? backgroundOperationBusy;
+  const FLauncherApp({super.key, this.remotePanel = false, this.recentApps = false, this.allApps = false,
+    this.backgroundOperationBusy});
   @override
   State<FLauncherApp> createState() => _FLauncherAppState();
 }
@@ -65,9 +73,6 @@ class _FLauncherAppState extends State<FLauncherApp> {
   void _focusFirstSectionCard(bool moveUp) =>
       _launcherKey.currentState?.focusFirstSectionCard(moveUp: moveUp);
 
-  bool _dismissTemporaryAllApps() =>
-      _launcherKey.currentState?.dismissTemporaryAllApps() ?? false;
-
   @override
   void initState() {
     super.initState();
@@ -76,6 +81,21 @@ class _FLauncherAppState extends State<FLauncherApp> {
     _homeSubscription = const EventChannel('me.efesser.flauncher/event_home')
         .receiveBroadcastStream().listen((event) async {
       if (!mounted) return;
+      if (event is Map && event['releaseHiddenHome'] is int) {
+        // Settings, pickers and diagnostic recordings own state in this engine.
+        final navigator = _navigatorKey.currentState;
+        if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused ||
+            navigator?.canPop() == true ||
+            DiagnosticsStore.instance.recording.value != DiagnosticRecordingState.idle ||
+            !context.read<SettingsService>().memorySaverEnabled) {
+          return;
+        }
+        await const BridgeChannel('me.efesser.flauncher/method').invokeResult<void>(
+          'releaseHiddenHome', {'token': event['releaseHiddenHome'],
+            'busy': navigator == null || widget.backgroundOperationBusy?.call() == true},
+        );
+        return;
+      }
       if (event == 'adb_root_warning') {
         WidgetsBinding.instance.ensureVisualUpdate();
         await WidgetsBinding.instance.endOfFrame;
@@ -127,31 +147,33 @@ class _FLauncherAppState extends State<FLauncherApp> {
         );
         return;
       }
-      if (event == 'preferences_changed') {
+      if (event == 'preferences_changed' || event == 'all_apps_closed') {
         final prefs = await SharedPreferences.getInstance();
         await prefs.reload();
         if (!mounted) return;
         context.read<SettingsService>().reload();
+        if (event == 'all_apps_closed') {
+          final apps = context.read<AppsService>();
+          try {
+            await apps.initialLoad;
+            if (mounted) await apps.refreshState();
+          } catch (error) {
+            debugPrint('Unable to reload applications after closing the panel: $error');
+          }
+          return;
+        }
         context.read<AppearanceService>().reload();
         context.read<RemotePanelService>().reload();
         unawaited(context.read<NightModeService>().refreshSystem());
         unawaited(context.read<WeatherService>().reloadConfiguration());
         return;
       }
-      if (event != true && event != 'open_all_apps') return;
-      if (event == true) HomeWidgetLifecycle.homeIntent();
-      final request = ++_settingsRequest;
+      if (event != true) return;
+      HomeWidgetLifecycle.homeIntent();
+      ++_settingsRequest;
       context.read<SettingsService>().landscapeDemo.value = null;
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-      if (event == true) {
-        _launcherKey.currentState?.returnHome();
-        return;
-      }
-      WidgetsBinding.instance.ensureVisualUpdate();
-      await WidgetsBinding.instance.endOfFrame;
-      if (mounted && request == _settingsRequest) {
-        await _launcherKey.currentState?.openAllApps();
-      }
+      _launcherKey.currentState?.returnHome();
     }, onError: (Object error) => debugPrint('Home event unavailable: $error'));
   }
 
@@ -224,8 +246,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
                 _navigatorKey.currentState?.maybePop();
                 return null;
               })
-            : BackAction(context, onFirstSectionCard: _focusFirstSectionCard,
-                dismissTemporaryView: _dismissTemporaryAllApps),
+            : BackAction(context, onFirstSectionCard: _focusFirstSectionCard),
         DirectionalFocusIntent: SoundFeedbackDirectionalFocusAction(context)
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -309,12 +330,16 @@ class _FLauncherAppState extends State<FLauncherApp> {
             }),
           ), tabBarTheme: TabBarThemeData(indicatorColor: accentColor),
         )),
-      home: widget.recentApps ? const RecentAppsPanel() : widget.remotePanel ? const RemotePanel() : Builder(
+      home: widget.allApps
+          ? const SettingsPanel(
+              initialRoute: ApplicationsPanelPage.routeName,
+              onClose: closeAllApps,
+            )
+          : widget.recentApps ? const RecentAppsPanel() : widget.remotePanel ? const RemotePanel() : Builder(
         builder: (context) => PopScope(
           canPop: false,
           child: FLauncher(key: _launcherKey),
           onPopInvokedWithResult: (didPop, result) {
-            if (_dismissTemporaryAllApps()) return;
             LauncherState launcherState = context.read<LauncherState>();
             launcherState.handleBackNavigation(context, onFirstSectionCard: _focusFirstSectionCard);
           }

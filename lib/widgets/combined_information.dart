@@ -24,6 +24,7 @@ class CombinedInformation extends StatelessWidget {
   final bool weatherStale;
   final bool weatherMissingAsDash;
   final String weatherAlignment;
+  final double weatherIconScale;
   const CombinedInformation({
     super.key,
     required this.appearance,
@@ -43,6 +44,7 @@ class CombinedInformation extends StatelessWidget {
     this.weatherStale = false,
     this.weatherMissingAsDash = false,
     this.weatherAlignment = 'left',
+    this.weatherIconScale = 1,
   });
 
   @override
@@ -64,6 +66,7 @@ class CombinedInformation extends StatelessWidget {
     final icon = WeatherGlyph(
       condition: current?.getCondition() ?? WeatherCondition.unknown,
       pack: appearance.weatherIconPack,
+      scale: weatherIconScale,
       textStyle: weatherStyle,
       color: appearance.weatherIconColor ?? weatherStyle.color,
       shadows: clock.shadows,
@@ -112,15 +115,18 @@ class CombinedInformation extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       textDirection: TextDirection.ltr,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
                         if (!weatherTextFormat.explicitLayout) ...[icon, const SizedBox(width: 4)],
                         WeatherDisplayText(
                           [
-                            weatherTextFormat.format(current, l, fahrenheit: useFahrenheit, missingAsDash: weatherMissingAsDash, warningsAvailable: !weatherStale, now: fixedTime),
+                            weatherTextFormat.format(current, l, fahrenheit: useFahrenheit, missingAsDash: weatherMissingAsDash, warningsAvailable: !weatherStale, now: fixedTime, markWindDirection: weatherIconScale != 1),
                             ?warning,
                           ].join(' · '),
                           style: weatherStyle,
                           inlineIcon: icon,
+                          iconScale: weatherIconScale,
                           singleLine: showDate,
                           maxWidth: weatherTextMaxWidth(weatherTextFormat),
                           alignment: weatherAlignment,

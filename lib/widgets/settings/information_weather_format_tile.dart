@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../information_formats.dart';
@@ -15,6 +16,7 @@ import 'settings_choice_tile.dart';
 import 'focusable_settings_tile.dart';
 import 'information_preview.dart';
 import 'settings_panel_presentation.dart';
+import 'settings_slider_tile.dart';
 import 'weather_text_format_dialog.dart';
 
 class InformationWeatherFormatTile extends StatelessWidget {
@@ -48,6 +50,7 @@ class InformationWeatherFormatTile extends StatelessWidget {
                   : weatherDataSource(weatherService.configuration.source, weatherService.weatherData),
               missingAsDash: options.missingAsDash,
               panelAlignment: options.panelAlignment,
+              iconScale: options.iconScale,
               fahrenheit: options.fahrenheit,
               warnings: options.warnings,
               weather: weatherService?.weatherData,
@@ -66,7 +69,9 @@ class InformationWeatherFormatTile extends StatelessWidget {
         );
         if (result == null || !context.mounted) return;
         try {
-          await settings.setInformationWeather(result);
+          await settings.setInformationWeather(
+            result.copyWith(iconScale: settings.informationWeather().iconScale),
+          );
         } catch (_) {
           if (context.mounted) {
             showActionNotice(context, l.weatherTextSaveError, error: true);
@@ -86,6 +91,10 @@ class WeatherFormatOptionsTiles extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final settings = context.watch<SettingsService>();
     final options = settings.informationWeather();
+    final multiplier = NumberFormat.decimalPatternDigits(
+      locale: l.localeName,
+      decimalDigits: 1,
+    );
     Future<void> save(WeatherDisplayOptions value) async {
       try {
         await settings.setInformationWeather(value);
@@ -94,6 +103,17 @@ class WeatherFormatOptionsTiles extends StatelessWidget {
       }
     }
     return Column(children: [
+      SettingsSliderTile(
+        key: const Key('weather_icon_scale'),
+        title: l.weatherIconSize,
+        value: options.iconScale,
+        options: weatherIconScales,
+        label: (value) => '×${multiplier.format(value)}',
+        applyOnKeyUp: true,
+        onChanged: (value) => save(
+          settings.informationWeather().copyWith(iconScale: value.toDouble()),
+        ),
+      ),
       RoundedSwitchListTile(
         key: const Key('weather_missing_as_dash'),
         title: Text(l.weatherMissingAsDash),

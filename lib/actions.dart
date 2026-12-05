@@ -45,9 +45,7 @@ class SoundFeedbackDirectionalFocusAction extends DirectionalFocusAction {
 class BackAction extends Action<BackIntent> {
   final BuildContext context;
   final ValueChanged<bool>? onFirstSectionCard;
-  final bool Function()? dismissTemporaryView;
-
-  BackAction(this.context, {this.onFirstSectionCard, this.dismissTemporaryView});
+  BackAction(this.context, {this.onFirstSectionCard});
 
   @override
   Future<void> invoke(BackIntent intent) async {
@@ -57,7 +55,6 @@ class BackAction extends Action<BackIntent> {
       navigator.maybePop();
     }
     else {
-      if (dismissTemporaryView?.call() == true) return;
       LauncherState state = context.read<LauncherState>();
       state.handleBackNavigation(context, onFirstSectionCard: onFirstSectionCard);
     }

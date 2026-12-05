@@ -601,42 +601,58 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
   bool get showAppNameInFeedTitles =>
       _sharedPreferences.get(showAppNameInFeedTitlesKey) != false;
 
+  bool get showGenreInAppFeeds =>
+      _sharedPreferences.get(showGenreInAppFeedsKey) != false;
+
+  FeedRatingFormat get appFeedRatingFormat {
+    final saved = _sharedPreferences.get(appFeedRatingFormatKey);
+    return FeedRatingFormat.values.where((format) => format.name == saved)
+            .firstOrNull ??
+        FeedRatingFormat.outOfTen;
+  }
+
   bool? appNameInFeedTitleOverride(String channelKey) =>
       _sharedPreferences.getBool('$feedTitleAppNameOverridePrefix$channelKey');
 
+  Future<void> setShowGenreInAppFeeds(bool show) =>
+      _setAppFeedDisplaySetting(showGenreInAppFeedsKey, show);
+
+  Future<void> setAppFeedRatingFormat(FeedRatingFormat format) =>
+      _setAppFeedDisplaySetting(appFeedRatingFormatKey, format.name);
+
   Future<void> setShowAppNameInFeedTitles(bool show) =>
-      _setFeedTitleAppNameSetting(showAppNameInFeedTitlesKey, show);
+      _setAppFeedDisplaySetting(showAppNameInFeedTitlesKey, show);
 
   Future<void> setAppNameInFeedTitleOverride(String channelKey, bool? show) =>
-      _setFeedTitleAppNameSetting(
+      _setAppFeedDisplaySetting(
         '$feedTitleAppNameOverridePrefix$channelKey',
         show,
       );
 
-  Future<void> _feedTitleAppNameWrite = Future.value();
+  Future<void> _appFeedDisplayWrite = Future.value();
 
-  Future<void> _setFeedTitleAppNameSetting(String key, bool? show) {
-    final write = _feedTitleAppNameWrite.then(
-      (_) => _persistFeedTitleAppNameSetting(key, show),
+  Future<void> _setAppFeedDisplaySetting(String key, Object? value) {
+    final write = _appFeedDisplayWrite.then(
+      (_) => _persistAppFeedDisplaySetting(key, value),
     );
-    _feedTitleAppNameWrite = write.catchError((Object _) {});
+    _appFeedDisplayWrite = write.catchError((Object _) {});
     return write;
   }
 
-  Future<void> _persistFeedTitleAppNameSetting(String key, bool? show) async {
-    final previous = _sharedPreferences.getBool(key);
-    if (previous == show) return;
+  Future<void> _persistAppFeedDisplaySetting(String key, Object? value) async {
+    final previous = _sharedPreferences.get(key);
+    if (previous == value) return;
+    Future<bool> store(Object? setting) => switch (setting) {
+      bool flag => _sharedPreferences.setBool(key, flag),
+      String name => _sharedPreferences.setString(key, name),
+      _ => _sharedPreferences.remove(key),
+    };
     try {
-      final saved = show == null
-          ? await _sharedPreferences.remove(key)
-          : await _sharedPreferences.setBool(key, show);
-      if (!saved) throw StateError('Unable to save app name visibility');
-    } catch (_) {
-      if (previous == null) {
-        await _sharedPreferences.remove(key);
-      } else {
-        await _sharedPreferences.setBool(key, previous);
+      if (!await store(value)) {
+        throw StateError('Unable to save app feed display setting');
       }
+    } catch (_) {
+      await store(previous);
       rethrow;
     }
     if (!isDisposed) notifyListeners();

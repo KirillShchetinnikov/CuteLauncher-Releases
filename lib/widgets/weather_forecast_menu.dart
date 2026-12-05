@@ -395,7 +395,8 @@ class WeatherForecastContent extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               WeatherGlyph(
                 condition: WeatherData(currentConditionCode: code).getCondition(),

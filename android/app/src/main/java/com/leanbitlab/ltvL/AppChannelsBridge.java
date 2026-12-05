@@ -4,9 +4,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteException;
 import android.media.tv.TvContract;
 import android.net.Uri;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +17,9 @@ import java.util.Set;
 /** Reads only the public preview-channel catalogue. Never changes provider rows. */
 final class AppChannelsBridge {
     private static final int PROGRAM_LIMIT = 50;
+    private static final String PROVIDER_GENRE = "genre";
     private final Context context;
+    private volatile boolean hasProviderGenre = true;
     AppChannelsBridge(Context context) { this.context = context; }
 
     List<Map<String, Object>> channels(List<String> selected) {
@@ -137,10 +141,9 @@ final class AppChannelsBridge {
                 TvContract.PreviewPrograms.COLUMN_CANONICAL_GENRE,
                 TvContract.PreviewPrograms.COLUMN_AUTHOR,
                 TvContract.PreviewPrograms.COLUMN_DURATION_MILLIS};
-        try (Cursor c = context.getContentResolver().query(
-                TvContract.buildPreviewProgramsUriForChannel(channel), projection,
-                null, null, "weight DESC, _id ASC")) {
+        try (Cursor c = queryPrograms(channel, projection)) {
             if (c == null) return result;
+            int providerGenreColumn = c.getColumnIndex(PROVIDER_GENRE);
             while (c.moveToNext() && result.size() < PROGRAM_LIMIT) {
                 if (!owner.equals(c.getString(1)) || c.isNull(4) || c.getString(4).isEmpty()) continue;
                 Map<String, Object> row = new HashMap<>();
@@ -176,10 +179,33 @@ final class AppChannelsBridge {
                 }
                 row.put("author", c.getString(13));
                 if (!c.isNull(14)) row.put("duration", c.getLong(14));
+                if (providerGenreColumn >= 0) {
+                    row.put("providerGenre", c.getString(providerGenreColumn));
+                }
                 result.add(row);
             }
         }
         return result;
+    }
+
+    private Cursor queryPrograms(long channel, String[] projection) {
+        var resolver = context.getContentResolver();
+        Uri uri = TvContract.buildPreviewProgramsUriForChannel(channel);
+        String order = "weight DESC, _id ASC";
+        if (hasProviderGenre) {
+            String[] extended = Arrays.copyOf(projection, projection.length + 1);
+            extended[projection.length] = PROVIDER_GENRE;
+            try {
+                Cursor cursor = resolver.query(uri, extended, null, null, order);
+                if (cursor != null) return cursor;
+            } catch (IllegalArgumentException | SQLiteException unsupportedProjection) {
+                // Some TV providers only support the public PreviewPrograms columns.
+            }
+            Cursor cursor = resolver.query(uri, projection, null, null, order);
+            if (cursor != null) hasProviderGenre = false;
+            return cursor;
+        }
+        return resolver.query(uri, projection, null, null, order);
     }
 
     private String availablePoster(String address, Map<String, Boolean> posterProviders) {

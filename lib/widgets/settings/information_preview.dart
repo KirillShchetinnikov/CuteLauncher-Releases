@@ -86,20 +86,24 @@ class InformationPreview extends StatelessWidget {
     final icon = WeatherGlyph(
       condition: weather.getCondition(),
       pack: appearance.weatherIconPack,
+      scale: options.iconScale,
       textStyle: weatherStyle,
       color: appearance.weatherIconColor ?? weatherStyle.color,
     );
     Widget weatherText() => Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
         if (!options.format.explicitLayout) ...[icon, const SizedBox(width: 4)],
         WeatherDisplayText(
           [
-            options.format.format(weather, l, fahrenheit: options.fahrenheit, missingAsDash: options.missingAsDash, warningsAvailable: weatherService?.stale != true, now: now),
+            options.format.format(weather, l, fahrenheit: options.fahrenheit, missingAsDash: options.missingAsDash, warningsAvailable: weatherService?.stale != true, now: now, markWindDirection: options.iconScale != 1),
             ?warning,
           ].join(' · '),
           style: weatherStyle,
           inlineIcon: icon,
+          iconScale: options.iconScale,
           alignment: background ? appearance.backgroundInformationAlignment : options.panelAlignment,
           maxWidth: weatherTextMaxWidth(options.format,
             backgroundScreenWidth: background ? MediaQuery.sizeOf(context).width : null),
@@ -153,6 +157,7 @@ class InformationPreview extends StatelessWidget {
             weatherTextFormat: options.format,
             weatherMissingAsDash: options.missingAsDash,
             weatherAlignment: options.panelAlignment,
+            weatherIconScale: options.iconScale,
             useFahrenheit: options.fahrenheit,
             showWarnings: options.warnings && weatherService?.stale != true,
             weatherStale: weatherService?.stale == true,

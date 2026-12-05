@@ -92,10 +92,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(settings.informationWeather().panelAlignment, 'right');
     expect(settings.informationWeather().missingAsDash, isTrue);
+    Focus.of(tester.element(find.text('Размер значков погоды'))).requestFocus();
+    await tester.pumpAndSettle();
+    expect(find.text('×1,0'), findsOneWidget);
+    for (var step = 11; step <= 20; step++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(settings.informationWeather().iconScale, step / 10);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.text('×2,0'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('×1,9'), findsOneWidget);
     final restored = SettingsService(await SharedPreferences.getInstance());
     addTearDown(restored.dispose);
     expect(restored.informationWeather().panelAlignment, 'right');
     expect(restored.informationWeather().missingAsDash, isTrue);
+    expect(restored.informationWeather().iconScale, 1.9);
     expect(tester.takeException(), isNull);
   });
 

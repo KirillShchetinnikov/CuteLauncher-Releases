@@ -59,10 +59,13 @@ class Consumer {
   );
   test('global channel limits travel; provider IDs and measured history stay local', () {
     expect(isDeviceLocalBackupKey('app_channel_card_limit'), false);
-    expect(
-      backupSyncPartGroup('setting:$showAppNameInFeedTitlesKey'),
-      BackupSyncGroup.sections,
-    );
+    for (final key in [
+      showAppNameInFeedTitlesKey,
+      showGenreInAppFeedsKey,
+      appFeedRatingFormatKey,
+    ]) {
+      expect(backupSyncPartGroup('setting:$key'), BackupSyncGroup.sections);
+    }
     for (final key in [
       'memory_limit_icons',
       'memory_limit_preload',
@@ -87,9 +90,16 @@ class Consumer {
     expect(
       compatibleSettings({
         showAppNameInFeedTitlesKey: false,
+        showGenreInAppFeedsKey: false,
+        appFeedRatingFormatKey: 'stars',
         '${feedTitleAppNameOverridePrefix}video.app:1': true,
       }, {}),
-      {showAppNameInFeedTitlesKey: false},
+      {
+        showAppNameInFeedTitlesKey: false,
+        showGenreInAppFeedsKey: false,
+        appFeedRatingFormatKey: 'stars',
+      },
     );
+    expect(compatibleSettings({appFeedRatingFormatKey: 'unknown'}, {}), isEmpty);
   });
 }

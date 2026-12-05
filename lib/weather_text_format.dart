@@ -11,6 +11,7 @@ const weatherTextFormatKey = 'weather_text_format';
 const maxWeatherTextBlocks = 64;
 const maxWeatherBlockText = 60;
 const weatherInlineIcon = '\uFFFC';
+const weatherInlineWindArrow = '\uFFF9';
 final weatherTextLineBreak = RegExp(r'[\r\n\u0085\u2028\u2029]+');
 
 enum WeatherTextField {
@@ -139,6 +140,7 @@ class WeatherTextFormat {
     required bool fahrenheit,
     bool warningsAvailable = true,
     bool missingAsDash = false,
+    bool markWindDirection = false,
     DateTime? now,
   }) {
     if (isStandard) {
@@ -176,7 +178,10 @@ class WeatherTextFormat {
                       ))
               : null,
         WeatherTextField.wind => formatWeatherWind(weather, l),
-        WeatherTextField.windDirection => weatherWindArrow(weather),
+        WeatherTextField.windDirection => switch (weatherWindArrow(weather)) {
+          final arrow? when markWindDirection => '$weatherInlineWindArrow$arrow',
+          final arrow => arrow,
+        },
         WeatherTextField.precipProbability =>
           percent(weather.todayPrecipProbability(now ?? DateTime.now())),
         WeatherTextField.humidity => percent(weather.currentHumidity),

@@ -13,6 +13,68 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/design_fixture.dart';
 
 void main() {
+  testWidgets('rain uses the same cloud at the baseline and paints below it', (tester) async {
+    await loadDesignFonts(tester);
+    const style = TextStyle(fontFamily: 'Outfit', fontSize: 24, color: Colors.white);
+    for (final (scale, textScale) in [(1.0, 1.0), (2.0, 1.4)]) {
+      for (final pack in WeatherIconPack.values) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final condition in [WeatherCondition.cloudy, WeatherCondition.rain])
+                      RepaintBoundary(
+                        key: ValueKey(condition),
+                        child: WeatherDisplayText(
+                          '$weatherInlineIcon 12°C',
+                          style: style,
+                          maxWidth: 250,
+                          inlineIcon: WeatherGlyph(
+                            key: ValueKey((condition, 'icon')),
+                            condition: condition,
+                            pack: pack,
+                            scale: scale,
+                            textStyle: style,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final cloud = find.byKey(const ValueKey(WeatherCondition.cloudy));
+        final rain = find.byKey(const ValueKey(WeatherCondition.rain));
+        double baseline(Finder row) => tester.renderObject<RenderParagraph>(
+          find.descendant(of: row, matching: find.byType(RichText)).first,
+        ).computeDistanceToActualBaseline(TextBaseline.alphabetic);
+        final cloudBaseline = baseline(cloud);
+        final rainBaseline = baseline(rain);
+        final bodyWidth = tester.getSize(find.byKey(
+          const ValueKey((WeatherCondition.cloudy, 'icon')),
+        )).width;
+        expect(tester.getSize(find.byKey(
+          const ValueKey((WeatherCondition.rain, 'icon')),
+        )).width, closeTo(bodyWidth, .01), reason: '$pack at ×$scale');
+        expect(rainBaseline, closeTo(cloudBaseline, .01));
+        await tester.runAsync(() async {
+          final cloudPixels = await _paintedRows(tester, cloud, width: bodyWidth);
+          final rainPixels = await _paintedRows(tester, rain, width: bodyWidth);
+          final baselineRow = (cloudBaseline * _pixelRatio).round();
+          expect(rainPixels.take(baselineRow), cloudPixels.take(baselineRow));
+          expect(rainPixels.skip(baselineRow + 1).any((row) => row), isTrue);
+        });
+      }
+    }
+  });
+
   testWidgets('all weather drawings track the rendered capital height', (tester) async {
     await loadDesignFonts(tester);
     for (final (family, size, scale) in [
@@ -64,10 +126,18 @@ void main() {
         final capital = await _paintedHeight(tester, const ValueKey('capital'));
         for (final pack in WeatherIconPack.values) {
           for (final condition in WeatherCondition.values) {
-            final glyph = await _paintedHeight(
-              tester,
-              ValueKey((pack, condition)),
-            );
+          final key = ValueKey((pack, condition));
+          final finder = find.byKey(key);
+          final rows = await _paintedRows(tester, finder);
+          final render = tester.renderObject<RenderBox>(
+            find.descendant(of: finder, matching: find.byType(WeatherGlyph)),
+          );
+          final baseline = render.getDryBaseline(
+            render.constraints,
+            TextBaseline.alphabetic,
+          )!;
+          final bodyRows = ((baseline + 2) * _pixelRatio).round();
+          final glyph = _heightOfPaintedRows(rows.take(bodyRows).toList(), key);
             // Text hinting and antialiasing can round the painted edges differently.
             expect(
               glyph,
@@ -249,27 +319,35 @@ void main() {
   );
 }
 
-Future<double> _paintedHeight(WidgetTester tester, Key key) async {
-  const pixelRatio = 4.0;
-  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
-  final image = boundary.toImageSync(pixelRatio: pixelRatio);
+const _pixelRatio = 4.0;
+
+Future<List<bool>> _paintedRows(WidgetTester tester, Finder finder, {double? width}) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(finder);
+  final image = boundary.toImageSync(pixelRatio: _pixelRatio);
   try {
     final pixels = (await image.toByteData())!;
-    var top = image.height;
-    var bottom = -1;
-    for (var y = 0; y < image.height; y++) {
-      for (var x = 0; x < image.width; x++) {
+    final columns = width == null ? image.width : (width * _pixelRatio).floor();
+    return List.generate(image.height, (y) {
+      for (var x = 0; x < columns; x++) {
         if (pixels.getUint8((y * image.width + x) * 4 + 3) < 32) {
           continue;
         }
-        if (y < top) top = y;
-        bottom = y;
-        break;
+        return true;
       }
-    }
-    expect(bottom, greaterThanOrEqualTo(top), reason: '$key must paint');
-    return (bottom - top + 1) / pixelRatio;
+      return false;
+    });
   } finally {
     image.dispose();
   }
+}
+
+Future<double> _paintedHeight(WidgetTester tester, Key key) async {
+  final rows = await _paintedRows(tester, find.byKey(key));
+  return _heightOfPaintedRows(rows, key);
+}
+
+double _heightOfPaintedRows(List<bool> rows, Key key) {
+  final top = rows.indexOf(true);
+  expect(top, isNonNegative, reason: '$key must paint');
+  return (rows.lastIndexOf(true) - top + 1) / _pixelRatio;
 }

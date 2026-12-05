@@ -68,6 +68,7 @@ void main() {
       'reviewRating': '3.9',
       'reviewRatingStyle': 0,
       'genre': 'SCI_FI',
+      'providerGenre': 'Drama',
       'duration': 7200000,
     });
     rows[1].addAll({'description': 'Channel name', 'duration': 754000});
@@ -105,15 +106,26 @@ void main() {
     expect(updated.programs[1], same(previous.programs[1]));
   });
 
-  test('uses the declared rating scale and recognizes NUM without a style', () async {
+  test('uses explicit scales and preserves numbers with an unknown scale', () async {
     final cases = <({String owner, String rating, int? style, String? label})>[
       (owner: 'ru.yourok.num', rating: '3.5', style: null, label: '7,0/10'),
       (owner: 'ru.yourok.num', rating: '3.625', style: null, label: '7,3/10'),
       (owner: 'ru.yourok.num', rating: '95', style: 2, label: '95%'),
       (owner: 'video.app', rating: '5', style: 0, label: '10,0/10'),
       (owner: 'video.app', rating: '4,1', style: 0, label: '8,2/10'),
-      (owner: 'video.app', rating: '3.5', style: null, label: null),
-      (owner: 'video.app', rating: '7.8', style: null, label: null),
+      (
+        owner: 'ru.tiardev.kinotrend',
+        rating: '3.2',
+        style: null,
+        label: '6,4/10 · комедия, мультфильм',
+      ),
+      (owner: 'video.app', rating: '3.5', style: null, label: '3.5'),
+      (owner: 'video.app', rating: '7.8', style: null, label: '7.8'),
+      (owner: 'video.app', rating: '8.5/10', style: null, label: '8,5/10'),
+      (owner: 'video.app', rating: '3,5 / 5', style: null, label: '7,0/10'),
+      (owner: 'video.app', rating: '94%', style: null, label: '94%'),
+      (owner: 'video.app', rating: '3,1', style: 1, label: '75%'),
+      (owner: 'video.app', rating: '0,0', style: 1, label: null),
       (owner: 'video.app', rating: '7.8', style: 0, label: null),
       (owner: 'video.app', rating: '95', style: 1, label: null),
       (owner: 'video.app', rating: '105', style: 2, label: null),
@@ -130,6 +142,8 @@ void main() {
               'title': 'Movie',
               'reviewRating': item.rating,
               if (item.style != null) 'reviewRatingStyle': item.style,
+              if (item.owner == 'ru.tiardev.kinotrend')
+                'providerGenre': 'Канада, США  ·  комедия, мультфильм',
             },
           ],
         },

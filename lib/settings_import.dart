@@ -22,11 +22,14 @@ import 'date_time_format.dart';
 import 'weather_text_format.dart';
 import 'information_formats.dart';
 import 'file_browser_options.dart';
+import 'feed_format.dart';
 import 'widgets/settings/back_button_actions.dart';
 
 const appChannelsOrderKey = 'app_channels_order';
 const appChannelNamesKey = 'app_channel_names';
 const showAppNameInFeedTitlesKey = 'show_app_name_in_feed_titles';
+const showGenreInAppFeedsKey = 'show_genre_in_app_feeds';
+const appFeedRatingFormatKey = 'app_feed_rating_format';
 const feedTitleAppNameOverridePrefix = 'feed_title_app_name_override.';
 
 Map<String, dynamic> compatibleSettingsForRestore(
@@ -68,6 +71,8 @@ Map<String, dynamic> compatibleSettings(dynamic source, Map<String, dynamic> exp
     'system_notifications_popup': false,
     'show_now_playing': false,
     showAppNameInFeedTitlesKey: true,
+    showGenreInAppFeedsKey: true,
+    appFeedRatingFormatKey: FeedRatingFormat.outOfTen.name,
     'hide_persistent_notifications': false,
     'automatic_update_checks': false,
     'update_prereleases': false,
@@ -82,6 +87,10 @@ Map<String, dynamic> compatibleSettings(dynamic source, Map<String, dynamic> exp
     final key = entry.key;
     var value = entry.value;
     if (key is! String || key.isEmpty) continue;
+    if (key == appFeedRatingFormatKey &&
+        !FeedRatingFormat.values.any((format) => format.name == value)) {
+      continue;
+    }
     if (key == watchNextAppLimitsKey) {
       if (value is String && parseWatchNextAppLimits(value) != null) result[key] = value;
       continue;
@@ -231,7 +240,7 @@ bool _validValue(String key, dynamic value) {
   }
   if (key == 'background_source') return ['gradient', 'picture', 'scheduled', 'online', 'slideshow', 'app', 'landscape', 'videoFolder', 'mediaFolder'].contains(value);
   if (key == 'wallpaper_video_order' || key == 'wallpaper_media_order') return ['name', 'date', 'random'].contains(value);
-  if (key == 'wallpaper_media_recursive') return value is bool;
+  if (key == 'wallpaper_media_recursive' || key == 'wallpaper_media_timed_video') return value is bool;
   if (key == 'wallpaper_media_interval') return value is int && [30, 60, 300, 600, 1800, 3600].contains(value);
   if (key == landscapeSettingsKey) {
     if (value is! String) return false;

@@ -54,7 +54,7 @@ final class RemoteMappingConfiguration {
             return row;
         }
     }
-    static final Set<String> ACTIONS = Set.of("app", "home", "back", "webhook", "panel", "recents", "ignore",
+    static final Set<String> ACTIONS = Set.of("app", "home", "back", "webhook", "panel", "recents", "all_apps", "ignore",
         "pause", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "dpad_center",
         "settings", "menu", "info", "page_up", "page_down", "copy", "paste", "channel_up", "channel_down", "last_channel",
         "media_play_pause", "media_stop", "media_next", "media_previous", "media_rewind", "media_fast_forward",

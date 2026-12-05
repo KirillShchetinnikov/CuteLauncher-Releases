@@ -2,6 +2,34 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.7 — 2026-12-05
+
+### Panels and remote
+
+- **All apps opens over the current window.** Open the app list from Settings over the current app using an assigned remote button or Android's system command. Back returns to that app.
+- **Quick actions in the Quick Settings panel.** The lightning button is visible by default. You can hide or move it in the panel layout settings. Both panels share the same configured actions. Refresh wallpaper is available from the home screen.
+- **Remote key filtering on demand.** The accessibility service enables filtering when remapping or the Home button override is active, or while learning a button or recording a key report. The Home button override is off by default.
+
+### Wallpapers
+
+- **Timed rotation for videos from a folder.** Enable Change videos in the source settings to loop each clip until the shared rotation interval ends. By default, the next clip starts when the current one finishes.
+- **Smooth transitions between videos from a folder.** The outgoing clip's last frame stays visible until the next clip produces its first frame, then fades out.
+
+### Weather
+
+- **Weather icon size.** Choose a scale from ×1.0 to ×2.0 in steps of 0.1 in the weather format settings. This also applies to the wind arrow.
+- **Consistent cloud size in precipitation icons.** A rain cloud is now the same size as a regular cloud. Raindrops appear below the text baseline.
+
+### App feeds
+
+- **Genre display setting.** You can hide the genre across all feeds in the section. KinoTrend genres are now supported.
+- **Rating format.** Choose `7.4/10`, `★ 7.4`, or `7.4`. Five-point ratings from NUM and KinoTrend are converted to ten-point ratings. Percentage ratings include a `%` sign, and numbers with an unknown scale are shown as provided.
+
+### Home screen and memory
+
+- **Lower memory use in the background.** The hidden home screen releases some cached images while keeping visible tiles loaded for a quick return.
+- **Home screen unloads in memory-saving mode.** After six seconds in another app, the hidden home screen unloads. A quick return keeps it in memory. After unloading, covers may take a little longer to appear.
+
 ## v1.9.0-test.6 — 2026-12-04
 
 ### Wallpapers

@@ -1146,7 +1146,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'وضع توفير الذاكرة:\n\n• يقلل من ذاكرة التخزين المؤقت للصور ونافذة التحميل المسبق للملصق.\n• تعطيل تمويه خلفية البلاط واللوحة وورق الحائط والمخطط التفصيلي النابض.\n• حدود الظلال على البلاط غير المركزة.\n• مسح ذاكرة التخزين المؤقت عندما ينتقل التطبيق إلى الخلفية.\n\nهذه التأثيرات غير متوفرة في الإعدادات أثناء تمكين حفظ الذاكرة. تعود القيم المحفوظة الخاصة بهم عند تعطيل الوضع. قد يتم إعادة تحميل الصور في كثير من الأحيان.';
+      'وضع توفير الذاكرة:\n\n• يقلل من ذاكرة التخزين المؤقت للصور ونافذة التحميل المسبق للملصق.\n• تعطيل تمويه خلفية البلاط واللوحة وورق الحائط والمخطط التفصيلي النابض.\n• حدود الظلال على البلاط غير المركزة.\n• مسح ذاكرة التخزين المؤقت عندما ينتقل التطبيق إلى الخلفية.\n• بعد 6 ثوانٍ في الخلفية، تُزال الشاشة الرئيسية من الذاكرة. يُعاد تحميل المربعات عند العودة.\n\nهذه التأثيرات غير متوفرة في الإعدادات أثناء تمكين حفظ الذاكرة. تعود القيم المحفوظة الخاصة بهم عند تعطيل الوضع. قد يتم إعادة تحميل الصور في كثير من الأحيان.';
 
   @override
   String get memoryPss => 'مشاركة العملية (PSS)';
@@ -6048,6 +6048,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get weatherIconPack => 'مجموعة أيقونات الطقس';
 
   @override
+  String get weatherIconSize => 'حجم رموز الطقس';
+
+  @override
   String get weatherIconsStandard => 'قياسية';
 
   @override
@@ -6664,7 +6667,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'تتغير الصور بعد الفاصل المحدد، والفيديو عند انتهاء تشغيله.';
+      'تتغير الصور حسب الفاصل المحدد. عند تفعيل «تبديل الفيديو»، تتكرر المقاطع حتى ينتهي الفاصل نفسه. عند إيقافه، يتغير الفيديو عند انتهاء تشغيله.';
+
+  @override
+  String get mediaFolderTimedVideo => 'تبديل الفيديو';
 
   @override
   String get mediaFolderNext => 'الملف التالي';
@@ -6768,6 +6774,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'إعدادات القسم';
+
+  @override
+  String get appFeedShowGenre => 'عرض النوع';
+
+  @override
+  String get appFeedRatingFormat => 'تنسيق التقييم';
 
   @override
   String get settingsLoadFailed => 'تعذّر تحميل الإعدادات.';

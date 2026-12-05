@@ -1173,7 +1173,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'Mode d\'économie de mémoire :\n\n• Réduit les caches d\'images et la fenêtre de préchargement des affiches.\n• Désactive le flou d\'arrière-plan des carreaux, des panneaux et du papier peint, ainsi que les pulsations des contours.\n• Limite les ombres sur les tuiles floues.\n• Efface les caches lorsque l\'application passe en arrière-plan.\n\nCes effets ne sont pas disponibles dans les paramètres lorsque la sauvegarde de la mémoire est activée. Leurs valeurs enregistrées reviennent lorsque le mode est désactivé. Les images peuvent se recharger plus souvent.';
+      'Mode d\'économie de mémoire :\n\n• Réduit les caches d\'images et la fenêtre de préchargement des affiches.\n• Désactive le flou d\'arrière-plan des carreaux, des panneaux et du papier peint, ainsi que les pulsations des contours.\n• Limite les ombres sur les tuiles floues.\n• Efface les caches lorsque l\'application passe en arrière-plan.\n• Après 6 secondes en arrière-plan, l’écran d’accueil est libéré de la mémoire. Les tuiles se rechargent à votre retour.\n\nCes effets ne sont pas disponibles dans les paramètres lorsque la sauvegarde de la mémoire est activée. Leurs valeurs enregistrées reviennent lorsque le mode est désactivé. Les images peuvent se recharger plus souvent.';
 
   @override
   String get memoryPss => 'Partage de processus (PSS)';
@@ -6157,6 +6157,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weatherIconPack => 'Jeu d’icônes météo';
 
   @override
+  String get weatherIconSize => 'Taille des icônes météo';
+
+  @override
   String get weatherIconsStandard => 'Standard';
 
   @override
@@ -6779,7 +6782,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'Les photos changent après l’intervalle choisi, les vidéos à la fin de la lecture.';
+      'Les photos changent à l’intervalle choisi. Activez « Rotation des vidéos » pour lire chaque vidéo en boucle pendant ce même intervalle. Si l’option est désactivée, les vidéos changent à la fin de la lecture.';
+
+  @override
+  String get mediaFolderTimedVideo => 'Rotation des vidéos';
 
   @override
   String get mediaFolderNext => 'Fichier suivant';
@@ -6887,6 +6893,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Paramètres de la section';
+
+  @override
+  String get appFeedShowGenre => 'Afficher le genre';
+
+  @override
+  String get appFeedRatingFormat => 'Format de la note';
 
   @override
   String get settingsLoadFailed => 'Impossible de charger les réglages.';

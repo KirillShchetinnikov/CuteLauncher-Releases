@@ -184,7 +184,7 @@
             android:name="com.leanbitlab.ltvL.MainActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:exported="true"
-            android:hardwareAccelerated="true"
+            android:hardwareAccelerated="false"
             android:launchMode="singleTask"
             tools:ignore="DiscouragedApi"
             android:theme="@style/HomeEntryTheme"
@@ -202,6 +202,13 @@
                 <category android:name="android.intent.category.LAUNCHER_APP" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <activity android:name="com.leanbitlab.ltvL.AllAppsActivity"
+            android:exported="true" android:launchMode="singleTask" android:taskAffinity=""
+            android:excludeFromRecents="true" android:theme="@style/HomeEntryTheme"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.ALL_APPS" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -210,7 +217,7 @@
 
         <activity android:name="com.leanbitlab.ltvL.LauncherActivity"
             android:exported="false" android:launchMode="singleTask"
-            android:hardwareAccelerated="true" android:screenOrientation="landscape"
+            android:hardwareAccelerated="false" android:screenOrientation="landscape"
             tools:ignore="DiscouragedApi" android:theme="@style/LaunchTheme"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode">

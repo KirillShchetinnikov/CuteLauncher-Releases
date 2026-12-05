@@ -120,6 +120,28 @@ void main() {
     await prefs.reload();
     expect(restored.showAppNameInFeedTitles, isFalse);
 
+    final genre = find.widgetWithText(RoundedSwitchListTile, l.appFeedShowGenre);
+    await tester.ensureVisible(genre);
+    expect(tester.widget<RoundedSwitchListTile>(genre).value, isTrue);
+    await tester.tap(genre);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RoundedSwitchListTile>(genre).value, isFalse);
+    expect(restored.showGenreInAppFeeds, isFalse);
+
+    final format = find.text(l.appFeedRatingFormat);
+    await tester.ensureVisible(format);
+    expect(find.text('7.4/10'), findsOneWidget);
+    final formatFocus = Focus.of(tester.element(format));
+    formatFocus.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('★ 7.4'));
+    await tester.pumpAndSettle();
+    expect(find.text('★ 7.4'), findsOneWidget);
+    expect(formatFocus.hasPrimaryFocus, isTrue);
+    expect(restored.appFeedRatingFormat, FeedRatingFormat.stars);
+
     final memoryLink = find.text(l.memorySettings);
     await tester.ensureVisible(memoryLink);
     await tester.tap(memoryLink);

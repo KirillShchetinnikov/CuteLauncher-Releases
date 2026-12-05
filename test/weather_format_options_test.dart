@@ -53,11 +53,13 @@ void main() {
       warnings: false,
       missingAsDash: true,
       panelAlignment: 'right',
+      iconScale: 1.7,
     );
     final updated = options.copyWith(fahrenheit: true);
     final decoded = WeatherDisplayOptions.decode(updated.encode())!;
     expect(decoded.missingAsDash, isTrue);
     expect(decoded.panelAlignment, 'right');
+    expect(decoded.iconScale, 1.7);
     expect(decoded.fahrenheit, isTrue);
     expect(
       compatibleSettings({sharedInformationWeatherKey: updated.encode()}, {}),
@@ -66,10 +68,19 @@ void main() {
     final legacy = jsonDecode(options.encode()) as Map;
     legacy.remove('missingAsDash');
     legacy.remove('panelAlignment');
+    legacy.remove('iconScale');
     expect(
       WeatherDisplayOptions.decode(jsonEncode(legacy))!.panelAlignment,
       'left',
     );
+    expect(WeatherDisplayOptions.decode(jsonEncode(legacy))!.iconScale, 1);
+    for (final invalid in [0.9, 1.15, 2.1, '1.5']) {
+      final restored = WeatherDisplayOptions.decode(
+        jsonEncode({...legacy, 'iconScale': invalid}),
+      )!;
+      expect(restored.iconScale, 1);
+      expect(restored.format.encode(), format.encode());
+    }
     expect(
       WeatherDisplayOptions.decode(
         jsonEncode({...legacy, 'panelAlignment': 'wrong'}),

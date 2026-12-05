@@ -1150,7 +1150,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      'मेमोरी सेविंग मोड:\n\n• छवि कैश और पोस्टर प्रीलोड विंडो को कम करता है।\n• टाइल, पैनल और वॉलपेपर पृष्ठभूमि को धुंधला करने और रूपरेखा स्पंदन को अक्षम करता है।\n• अनफोकस्ड टाइल्स पर छाया को सीमित करता है।\n• ऐप के बैकग्राउंड में जाने पर कैश साफ़ हो जाता है।\n\nमेमोरी सेविंग सक्षम होने पर ये प्रभाव सेटिंग्स में अनुपलब्ध हैं। मोड अक्षम होने पर उनके सहेजे गए मान वापस आ जाते हैं। छवियां अधिक बार पुनः लोड हो सकती हैं.';
+      'मेमोरी सेविंग मोड:\n\n• छवि कैश और पोस्टर प्रीलोड विंडो को कम करता है।\n• टाइल, पैनल और वॉलपेपर पृष्ठभूमि को धुंधला करने और रूपरेखा स्पंदन को अक्षम करता है।\n• अनफोकस्ड टाइल्स पर छाया को सीमित करता है।\n• ऐप के बैकग्राउंड में जाने पर कैश साफ़ हो जाता है।\n• बैकग्राउंड में 6 सेकंड रहने के बाद होम स्क्रीन मेमोरी से हटा दी जाती है। वापस आने पर टाइलें फिर से लोड होती हैं।\n\nमेमोरी सेविंग सक्षम होने पर ये प्रभाव सेटिंग्स में अनुपलब्ध हैं। मोड अक्षम होने पर उनके सहेजे गए मान वापस आ जाते हैं। छवियां अधिक बार पुनः लोड हो सकती हैं.';
 
   @override
   String get memoryPss => 'प्रक्रिया शेयर (PSS)';
@@ -6062,6 +6062,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get weatherIconPack => 'मौसम आइकन सेट';
 
   @override
+  String get weatherIconSize => 'मौसम के आइकन का आकार';
+
+  @override
   String get weatherIconsStandard => 'मानक';
 
   @override
@@ -6680,7 +6683,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mediaFolderHelp =>
-      'फ़ोटो चुने गए अंतराल के बाद और वीडियो समाप्त होने पर बदलते हैं।';
+      'फ़ोटो चुने गए अंतराल के बाद बदलते हैं। यह विकल्प चालू होने पर हर वीडियो उसी अंतराल के पूरा होने तक बार-बार चलता है। बंद होने पर वीडियो चलना पूरा होते ही बदल जाता है।';
+
+  @override
+  String get mediaFolderTimedVideo => 'वीडियो बदलना';
 
   @override
   String get mediaFolderNext => 'अगली फ़ाइल';
@@ -6784,6 +6790,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'सेक्शन की सेटिंग';
+
+  @override
+  String get appFeedShowGenre => 'शैली दिखाएँ';
+
+  @override
+  String get appFeedRatingFormat => 'रेटिंग का प्रारूप';
 
   @override
   String get settingsLoadFailed => 'सेटिंग लोड नहीं हो सकीं।';

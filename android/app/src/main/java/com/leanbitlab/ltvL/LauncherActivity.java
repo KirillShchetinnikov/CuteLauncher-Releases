@@ -24,10 +24,12 @@ import android.content.Intent;
 import android.content.pm.*;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.provider.Settings;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
+import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 
@@ -49,6 +51,7 @@ import java.util.concurrent.Executors;
 
 public class LauncherActivity extends FlutterActivity {
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        RemoteKeyRepeatGuard.INSTANCE.observeRelease(event);
         if (RemoteKeyRepeatGuard.INSTANCE.isRepeatAfterRelease(event)) {
             RemoteInputDiagnostics.observe("discardedRepeat", event, true);
             return true;
@@ -64,6 +67,20 @@ public class LauncherActivity extends FlutterActivity {
     }
 
     private RenderMode selectedRenderMode;
+
+    @Override protected void onCreate(Bundle state) {
+        configureRenderWindow();
+        super.onCreate(state);
+    }
+
+    void configureRenderWindow() {
+        // Flutter paints into its own GPU surface. Only TextureView needs an
+        // accelerated Android window to composite that surface into the decor.
+        if (getRenderMode() == RenderMode.texture) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+        }
+    }
+
     @NonNull @Override public RenderMode getRenderMode() {
         // On SEI KP1, the separate Flutter SurfaceView flickers beneath the night
         // overlay during UI updates. TextureView removes that extra display layer.
@@ -111,7 +128,6 @@ public class LauncherActivity extends FlutterActivity {
     private WeatherLocationBridge weatherLocationBridge;
     static final String OPEN_ADB_SETTINGS = "open_adb_settings";
     static final String OPEN_ACCESSIBILITY_SETTINGS = "open_accessibility_settings";
-    static final String OPEN_ALL_APPS = "open_all_apps";
     private Object pendingHomeEvent;
 
     private String takeAccessSettings(Intent intent) {
@@ -124,6 +140,19 @@ public class LauncherActivity extends FlutterActivity {
         return null;
     }
     private EventChannel.EventSink homeSink;
+    private final java.util.Set<Integer> awaitingResults = new java.util.HashSet<>();
+    private final HiddenHomeRelease hiddenHome = new HiddenHomeRelease(
+            () -> !isFinishing() && !isDestroyed() && !isChangingConfigurations()
+                    && awaitingResults.isEmpty() && pendingPermissionResult == null
+                    && getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+                        .getBoolean("flutter.memory_saver_enabled", false),
+            this::checkHiddenHome,
+            this::finish);
+
+    private void checkHiddenHome(int token) {
+        if (homeSink == null) hiddenHome.reply(token, true); // Flutter is still starting.
+        else homeSink.success(Map.of("releaseHiddenHome", token));
+    }
 
     private void sendHomeEvent(Object event) {
         if (homeSink != null) homeSink.success(event);
@@ -131,7 +160,6 @@ public class LauncherActivity extends FlutterActivity {
     }
 
     void registerHomeEvents(BinaryMessenger messenger) {
-        if (Intent.ACTION_ALL_APPS.equals(getIntent().getAction())) pendingHomeEvent = OPEN_ALL_APPS;
         new EventChannel(messenger, "me.efesser.flauncher/event_home").setStreamHandler(new EventChannel.StreamHandler() {
             public void onListen(Object arguments, EventChannel.EventSink events) {
                 homeSink = events;
@@ -149,6 +177,10 @@ public class LauncherActivity extends FlutterActivity {
         LauncherActivity host = panelHost.get();
         if (host != null && host.homeSink != null) host.homeSink.success("preferences_changed");
     }
+    static void allAppsClosed() {
+        LauncherActivity host = panelHost.get();
+        if (host != null && host.homeSink != null) host.homeSink.success("all_apps_closed");
+    }
     static void panelBlocked() {
         LauncherActivity host = panelHost.get();
         if (host != null && host.homeSink != null) host.homeSink.success("remote_panel_blocked");
@@ -162,6 +194,7 @@ public class LauncherActivity extends FlutterActivity {
     static final RemotePanelLaunchPolicy remotePanelPolicy =
         new RemotePanelLaunchPolicy(LauncherAccessibilityService::launcherVisibilityChanged);
     @Override protected void onStart() {
+        hiddenHome.cancel();
         super.onStart();
         remotePanelPolicy.started(this);
     }
@@ -169,6 +202,7 @@ public class LauncherActivity extends FlutterActivity {
         remotePanelPolicy.stopped(this);
         OverlayWidgetAnchors.persist(this);
         super.onStop();
+        hiddenHome.stop();
     }
     private ApplicationCatalog applicationCatalog;
     private LauncherAppsEventStreamHandler appsEvents;
@@ -193,6 +227,7 @@ public class LauncherActivity extends FlutterActivity {
     private RecentAppsBridge recentApps;
 
     @Override public void cleanUpFlutterEngine(@NonNull FlutterEngine flutterEngine) {
+        hiddenHome.cancel();
         if (networkEvents != null) { networkEvents.close(); networkEvents = null; }
         if (weatherEvents != null) { weatherEvents.close(); weatherEvents = null; }
         if (appsEvents != null) { appsEvents.close(); appsEvents = null; }
@@ -223,8 +258,14 @@ public class LauncherActivity extends FlutterActivity {
         super.cleanUpFlutterEngine(flutterEngine);
     }
 
+    @Override public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
+        super.startActivityForResult(intent, requestCode, options);
+        if (requestCode >= 0) awaitingResults.add(requestCode);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        awaitingResults.remove(requestCode);
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == DocumentFiles.REQUEST && documentFiles != null) documentFiles.complete(resultCode, data);
         if (requestCode == BackupFolder.REQUEST && backupFolder != null) backupFolder.complete(resultCode, data);
@@ -234,13 +275,10 @@ public class LauncherActivity extends FlutterActivity {
 
     @Override
     public void onNewIntent(@NonNull Intent intent) {
+        hiddenHome.cancel();
         super.onNewIntent(intent);
         setIntent(intent);
         if (autoLaunch != null) autoLaunch.onEntry(intent);
-        if (Intent.ACTION_ALL_APPS.equals(intent.getAction())) {
-            sendHomeEvent(OPEN_ALL_APPS);
-            return;
-        }
         String accessSettings = takeAccessSettings(intent);
         if (accessSettings != null) {
             sendHomeEvent(accessSettings);
@@ -248,6 +286,7 @@ public class LauncherActivity extends FlutterActivity {
         }
         if ((Intent.ACTION_MAIN.equals(intent.getAction()) && intent.hasCategory(Intent.CATEGORY_HOME))
                 || intent.getBooleanExtra("return_home", false)) {
+            LauncherAccessibilityService.homeOpened();
             sendHomeEvent(true);
         }
     }
@@ -328,7 +367,7 @@ public class LauncherActivity extends FlutterActivity {
         AdbBridge.register(this, messenger, sIoExecutor);
         AppPermissions.register(this, messenger, sIoExecutor);
         releaseTimerListener = SleepTimerBridge.register(this, messenger, sIoExecutor);
-        TvPowerBridge.register(this, messenger, sIoExecutor);
+        TvPowerBridge.register(this, messenger);
         CloudAccountBridge.register(this, messenger, sIoExecutor);
         WeatherTokenBridge.register(this, messenger);
         DriveAccountBridge.register(this, messenger, sIoExecutor);
@@ -356,6 +395,11 @@ public class LauncherActivity extends FlutterActivity {
         new MethodChannel(messenger, METHOD_CHANNEL).setMethodCallHandler((call, result) -> {
             try {
             switch (call.method) {
+                case "releaseHiddenHome" -> {
+                    Integer token = call.argument("token");
+                    if (token != null) hiddenHome.reply(token, Boolean.TRUE.equals(call.argument("busy")));
+                    result.success(null);
+                }
                 case "resetApplicationData" -> result.success(ApplicationReset.request(this));
                 case "getNativeShellDiagnostics" -> result.success(NativeShellDiagnostics.snapshot());
                 case "getQuickPanelWidgetDiagnostics" -> result.success(RemotePanelWindow.lastWidgetDiagnostics());

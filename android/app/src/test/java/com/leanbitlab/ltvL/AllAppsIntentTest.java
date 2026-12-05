@@ -1,13 +1,11 @@
 package com.leanbitlab.ltvL;
 
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import io.flutter.plugin.common.BinaryMessenger;
-import io.flutter.plugin.common.MethodCall;
-import io.flutter.plugin.common.StandardMethodCodec;
-import java.nio.ByteBuffer;
-import java.util.ArrayList;
+import android.view.KeyEvent;
 import java.util.List;
+import java.util.Map;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -21,63 +19,47 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 36})
 public class AllAppsIntentTest {
-    @Test public void resolvesToTheExportedGatewayAndForwardsOnlyTheAction() {
+    @Test public void resolvesDirectlyToTheExportedPanelInItsOwnTask() {
         var application = RuntimeEnvironment.getApplication();
         var intent = new Intent(Intent.ACTION_ALL_APPS).setPackage(application.getPackageName());
         var resolved = application.getPackageManager().resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY);
         assertNotNull(resolved);
-        assertEquals(MainActivity.class.getName(), resolved.activityInfo.name);
+        assertEquals(AllAppsActivity.class.getName(), resolved.activityInfo.name);
         assertTrue(resolved.activityInfo.exported);
-        CrashLoopGuard.retry(application);
+        assertNull(resolved.activityInfo.taskAffinity);
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, resolved.activityInfo.launchMode);
+        assertTrue((resolved.activityInfo.flags & ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS) != 0);
+    }
 
+    @Test public void legacyExplicitGatewayForwardsOnlyTheActionToThePanel() {
+        var application = RuntimeEnvironment.getApplication();
+        var intent = new Intent(Intent.ACTION_ALL_APPS).setClass(application, MainActivity.class);
         intent.putExtra("return_home", true);
         try (var controller = Robolectric.buildActivity(MainActivity.class, intent).create()) {
             var forwarded = Shadows.shadowOf(controller.get()).getNextStartedActivity();
             assertNotNull(forwarded);
-            assertEquals(LauncherActivity.class.getName(), forwarded.getComponent().getClassName());
+            assertEquals(AllAppsActivity.class.getName(), forwarded.getComponent().getClassName());
             assertEquals(Intent.ACTION_ALL_APPS, forwarded.getAction());
             assertNull(forwarded.getExtras());
+            assertTrue(controller.get().isFinishing());
         }
     }
 
-    @Test public void deliversColdAndWarmEntriesOnceAndPreservesHome() {
-        var allApps = new Intent(Intent.ACTION_ALL_APPS);
-        var launcher = Robolectric.buildActivity(LauncherActivity.class, allApps).get();
-        var messenger = new HomeMessenger();
-        launcher.registerHomeEvents(messenger);
-        assertTrue(messenger.events.isEmpty());
-
-        messenger.subscription("listen");
-        messenger.subscription("cancel");
-        messenger.subscription("listen");
-        assertEquals(List.of("open_all_apps"), messenger.events);
-
-        launcher.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
-        launcher.onNewIntent(allApps);
-        assertEquals(List.of("open_all_apps", true, "open_all_apps"), messenger.events);
-    }
-
-    private static final class HomeMessenger implements BinaryMessenger {
-        private final List<Object> events = new ArrayList<>();
-        private BinaryMessageHandler subscriptionHandler;
-
-        void subscription(String method) {
-            var message = StandardMethodCodec.INSTANCE.encodeMethodCall(new MethodCall(method, null));
-            message.flip();
-            subscriptionHandler.onMessage(message, reply -> assertNotNull(reply));
-        }
-
-        @Override public void send(String channel, ByteBuffer message) {
-            message.flip();
-            events.add(StandardMethodCodec.INSTANCE.decodeEnvelope(message));
-        }
-
-        @Override public void send(String channel, ByteBuffer message, BinaryReply callback) {
-            send(channel, message);
-        }
-
-        @Override public void setMessageHandler(String channel, BinaryMessageHandler handler) {
-            subscriptionHandler = handler;
+    @Test public void remoteActionUsesTheSamePanel() {
+        var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
+        int key = KeyEvent.KEYCODE_PROG_BLUE;
+        var binding = Map.of("keyCode", key, "enabled", true, "action", "all_apps", "target", "");
+        var config = RemoteMappingConfiguration.fromMap(Map.of("enabled", true, "bindings", List.of(binding)));
+        try (var remapper = new RemoteButtonRemapper(service)) {
+            RemoteButtonRemapper.editing = false;
+            RemoteButtonRemapper.updated(config);
+            assertTrue(remapper.event(new KeyEvent(100, 100, KeyEvent.ACTION_DOWN, key, 0)));
+            assertTrue(remapper.event(new KeyEvent(100, 110, KeyEvent.ACTION_UP, key, 0)));
+            var started = Shadows.shadowOf(service).getNextStartedActivity();
+            assertNotNull(started);
+            assertEquals(AllAppsActivity.class.getName(), started.getComponent().getClassName());
+            assertEquals(Intent.ACTION_ALL_APPS, started.getAction());
+            assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, started.getFlags());
         }
     }
 }

@@ -675,6 +675,7 @@ class _RemoteActionPickerState extends State<RemoteActionPicker> {
     'reboot_immediate': Icons.restart_alt,
     'panel': Icons.tune,
     'recents': Icons.layers,
+    'all_apps': Icons.apps,
     'screenshot': Icons.screenshot_monitor,
     'toggle_night_mode': Icons.nightlight_outlined,
     'pause': Icons.pause_circle_outline,

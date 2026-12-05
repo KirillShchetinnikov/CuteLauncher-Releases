@@ -1128,7 +1128,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get memorySaverDescription =>
-      '메모리 절약 모드:\n\n• 이미지 캐시와 포스터 사전 로드 창을 줄입니다.\n• 타일, 패널, 배경 화면 배경 흐림 및 윤곽선 펄스를 비활성화합니다.\n• 초점이 맞지 않는 타일의 그림자를 제한합니다.\n• 앱이 백그라운드로 전환되면 캐시를 지웁니다.\n\n메모리 절약이 활성화된 동안에는 이러한 효과를 설정에서 사용할 수 없습니다. 모드가 비활성화되면 저장된 값이 반환됩니다. 이미지가 더 자주 다시 로드될 수 있습니다.';
+      '메모리 절약 모드:\n\n• 이미지 캐시와 포스터 사전 로드 창을 줄입니다.\n• 타일, 패널, 배경 화면 배경 흐림 및 윤곽선 펄스를 비활성화합니다.\n• 초점이 맞지 않는 타일의 그림자를 제한합니다.\n• 앱이 백그라운드로 전환되면 캐시를 지웁니다.\n• 백그라운드로 전환된 후 6초가 지나면 홈 화면을 메모리에서 해제합니다. 홈으로 돌아오면 타일을 다시 불러옵니다.\n\n메모리 절약이 활성화된 동안에는 이러한 효과를 설정에서 사용할 수 없습니다. 모드가 비활성화되면 저장된 값이 반환됩니다. 이미지가 더 자주 다시 로드될 수 있습니다.';
 
   @override
   String get memoryPss => '프로세스 공유(PSS)';
@@ -5896,6 +5896,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get weatherIconPack => '날씨 아이콘 세트';
 
   @override
+  String get weatherIconSize => '날씨 아이콘 크기';
+
+  @override
   String get weatherIconsStandard => '기본';
 
   @override
@@ -6501,7 +6504,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaFolderSource => '폴더의 사진 또는 동영상';
 
   @override
-  String get mediaFolderHelp => '사진은 설정한 간격으로, 동영상은 재생이 끝나면 전환됩니다.';
+  String get mediaFolderHelp =>
+      '사진은 설정한 간격으로 전환됩니다. ‘동영상 전환’을 켜면 같은 간격이 끝날 때까지 동영상이 반복 재생됩니다. 끄면 동영상 재생이 끝날 때 전환됩니다.';
+
+  @override
+  String get mediaFolderTimedVideo => '동영상 전환';
 
   @override
   String get mediaFolderNext => '다음 파일';
@@ -6602,6 +6609,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => '섹션 설정';
+
+  @override
+  String get appFeedShowGenre => '장르 표시';
+
+  @override
+  String get appFeedRatingFormat => '평점 표시 형식';
 
   @override
   String get settingsLoadFailed => '설정을 불러오지 못했습니다.';

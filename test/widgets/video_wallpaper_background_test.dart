@@ -125,7 +125,7 @@ void main() {
   );
 
   testWidgets(
-    'folder completion is emitted once and disposes before replacing',
+    'folder repeats the same file and disposes before opening a changed file',
     (tester) async {
       final clip = VideoFolderClip.fromMap({
         'uri': Uri.file(File('test.mp4').absolute.path).toString(),
@@ -134,35 +134,74 @@ void main() {
         'size': 512,
       });
       var completions = 0;
-      Widget folder(VideoFolderClip selected) => MaterialApp(
+      Widget folder(VideoFolderClip selected, {bool timed = false}) => MaterialApp(
         home: VideoWallpaperBackground.folder(
           clip: selected,
           enabled: true,
           mode: 'cover',
           memorySaver: false,
           background: const SizedBox(),
-          onCompleted: () => completions++,
+          onCompleted: timed ? null : () => completions++,
           onFailure: (_) => fail('Expected playable video'),
         ),
       );
       await tester.pumpWidget(folder(clip));
       await settleVideo(tester);
       expect(fake.calls, contains('loop:false'));
+      final initialCalls = fake.calls.length;
+      await tester.pumpWidget(folder(clip, timed: true));
+      await settleVideo(tester);
+      expect(fake.calls, contains('loop:true'));
+      expect(fake.streams, hasLength(1));
+      await tester.pumpWidget(folder(clip));
+      await settleVideo(tester);
+      expect(
+        fake.calls.skip(initialCalls).where((call) => call.startsWith('loop:')),
+        ['loop:true', 'loop:false'],
+      );
+      expect(fake.streams, hasLength(1));
       fake.streams[0]!.add(VideoEvent(eventType: VideoEventType.completed));
       fake.streams[0]!.add(VideoEvent(eventType: VideoEventType.completed));
       await settleVideo(tester);
       expect(completions, 1);
-      await tester.pumpWidget(
-        folder(
-          VideoFolderClip.fromMap({
-            'uri': clip.uri.toString(),
-            'name': clip.name,
-            'modified': 1,
-            'size': 512,
-          }),
-        ),
-      );
+      VideoFolderClip sameFile({int modified = 1}) => VideoFolderClip.fromMap({
+        'uri': clip.uri.toString(),
+        'name': clip.name,
+        'modified': modified,
+        'size': 512,
+      });
+      await tester.pumpWidget(folder(sameFile()));
       await settleVideo(tester);
+      expect(fake.streams, hasLength(1));
+      expect(fake.calls, contains('seek:0'));
+      expect(fake.calls, isNot(contains('dispose')));
+
+      final disposal = Completer<void>();
+      fake.firstDisposal = disposal.future;
+      final incomingColor = ValueNotifier<Color>(Colors.transparent);
+      addTearDown(incomingColor.dispose);
+      fake.viewBuilder = (id) => id == 0
+          ? const ColoredBox(color: Color(0xFF123456))
+          : ValueListenableBuilder<Color>(
+              valueListenable: incomingColor,
+              builder: (_, color, _) => ColoredBox(color: color),
+            );
+      await tester.pumpWidget(folder(sameFile(modified: 2)));
+      await settleVideo(tester);
+      expect(find.byType(RawImage), findsOneWidget);
+      expect(fake.streams, hasLength(1));
+      disposal.complete();
+      await settleVideo(tester);
+      await tester.pump(const Duration(milliseconds: 40));
+      await settleVideo(tester);
+      expect(find.byType(RawImage), findsOneWidget);
+      incomingColor.value = Colors.black;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      await settleVideo(tester);
+      await tester.pump(const Duration(milliseconds: 200));
+      await settleVideo(tester);
+      expect(find.byType(RawImage), findsNothing);
       expect(
         fake.calls.indexOf('dispose'),
         lessThan(fake.calls.lastIndexOf('play')),

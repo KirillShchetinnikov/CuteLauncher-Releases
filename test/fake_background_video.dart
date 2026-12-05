@@ -13,6 +13,7 @@ class FakeBackgroundVideo extends VideoPlayerPlatform {
   bool delay = false;
   bool? preventsSleep;
   Future<void>? firstDisposal;
+  Widget Function(int playerId)? viewBuilder;
   @override
   Future<void> init() async {}
   @override
@@ -74,7 +75,9 @@ class FakeBackgroundVideo extends VideoPlayerPlatform {
   @override
   Future<void> setPlaybackSpeed(int playerId, double speed) async {}
   @override
-  Future<void> seekTo(int playerId, Duration position) async {}
+  Future<void> seekTo(int playerId, Duration position) async {
+    calls.add('seek:${position.inMilliseconds}');
+  }
   @override
   Future<void> setMixWithOthers(bool mixWithOthers) async {}
   @override
@@ -85,5 +88,6 @@ class FakeBackgroundVideo extends VideoPlayerPlatform {
   @override
   Future<Duration> getPosition(int playerId) async => Duration.zero;
   @override
-  Widget buildView(int playerId) => const ColoredBox(color: Color(0xFF123456));
+  Widget buildView(int playerId) =>
+      viewBuilder?.call(playerId) ?? const ColoredBox(color: Color(0xFF123456));
 }
