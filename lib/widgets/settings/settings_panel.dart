@@ -1,3 +1,4 @@
+import 'package:flauncher/widgets/settings/new_year_page.dart';
 import 'traffic_settings_page.dart';
 import 'settings_destinations.dart';
 import 'file_browser_settings_page.dart';
@@ -298,6 +299,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             ),
             // The side panel
             SidePanelDialog(
+              seasonalFrame: true,
               topInset: _topPanel ? kToolbarHeight : 0,
               width: LauncherStyle.of(context).settingsWidth,
               isRightSide: onRight,
@@ -308,6 +310,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     widget.initialRoute ?? SettingsPanelPage.routeName,
                 onGenerateRoute: (settings) {
                   switch (settings.name) {
+                    case NewYearPage.routeName:
+                      return SettingsRoute(settings:settings,builder:(_)=>const NewYearPage());
                     case RecentAppsPage.routeName:
                       return SettingsRoute(settings: settings, builder: (_) => const RecentAppsPage());
                     case RemotePanelPage.routeName:

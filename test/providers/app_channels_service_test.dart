@@ -10,6 +10,7 @@ import 'package:flauncher/providers/app_channels_service.dart';
 import 'package:flauncher/providers/foreground_work.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/settings_import.dart';
+import 'package:flauncher/feed_format.dart';
 import 'package:flauncher/models/content_load_state.dart';
 import 'package:flauncher/diagnostics_store.dart';
 
@@ -157,6 +158,57 @@ void main() {
         (channel) => channel.programs.single.formatFeedSubtitle(ratingFormat),
       ),
       cases.map((item) => item.label),
+    );
+  });
+
+  test('NUM rating appears once even when the genre field repeats it', () async {
+    final source = feed(1, count: 2);
+    final rows = (source['programs'] as List).cast<Map>();
+    final row = Map<String, dynamic>.from(rows[0]);
+    row.addAll({
+      'releaseDate': '2026',
+      'reviewRating': '3.85',
+      'providerGenre': '7,7 · Ужасы, Триллер · 18+',
+    });
+    final fromEmulator = {
+      ...rows[1],
+      'releaseDate': '2026',
+      'reviewRating': '3.5805',
+      'providerGenre': '7.2 · Thriller · PG-13',
+    };
+    channel.data = [
+      {
+        ...source,
+        'packageName': 'ru.yourok.num',
+        'programs': [row, fromEmulator],
+      },
+    ];
+    final service = AppChannelsService(channel, settings);
+    addTearDown(service.dispose);
+    await service.refresh();
+    final programs = service.channels.single.programs;
+    final program = programs.first;
+    final ratingFormat = NumberFormat('0.0', 'ru');
+
+    expect(
+      program.formatFeedSubtitle(ratingFormat),
+      '2026 · 7,7/10 · Ужасы, Триллер · 18+',
+    );
+    expect(
+      program.formatFeedSubtitle(ratingFormat, format: FeedRatingFormat.stars),
+      '2026 · ★ 7,7 · Ужасы, Триллер · 18+',
+    );
+    expect(
+      program.formatFeedSubtitle(ratingFormat, format: FeedRatingFormat.number),
+      '2026 · 7,7 · Ужасы, Триллер · 18+',
+    );
+    expect(
+      program.formatFeedSubtitle(ratingFormat, showGenre: false),
+      '2026 · 7,7/10',
+    );
+    expect(
+      programs[1].formatFeedSubtitle(ratingFormat),
+      '2026 · 7,2/10 · Thriller · PG-13',
     );
   });
 

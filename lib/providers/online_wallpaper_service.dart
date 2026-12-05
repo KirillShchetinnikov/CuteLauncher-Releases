@@ -19,6 +19,13 @@ import '../wallhaven_wallpaper.dart';
 import 'service_lifecycle.dart';
 import 'foreground_work.dart';
 
+const newYearWallpaperSource = 'newYear';
+const wallpaperSourceBeforeNewYearKey = 'wallpaper_source_before_new_year';
+const regularWallpaperSources = {
+  'gradient', 'picture', 'scheduled', 'online', 'slideshow', 'app', 'landscape', 'videoFolder', 'mediaFolder',
+};
+const newYearWallpaperIntervalKey = 'new_year_wallpaper_interval';
+const newYearWallpaperCacheKey = 'new_year_wallpaper_cache';
 const _sources = ['url', 'bing', 'reddit', 'wallhaven', 'apod', 'aerial'];
 const onlineWallpaperKey = 'online_wallpaper';
 const onlineWallpaperCacheKey = 'online_wallpaper_cache';
@@ -119,6 +126,29 @@ Future<Uint8List> downloadWallpaper(Uri uri) async {
 
 class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingObserver {
   final SharedPreferences preferences;
+  final Listenable? _newYearSourceChanges;
+  bool get _seasonal => _newYearSourceChanges != null;
+  String get _cacheKey => _seasonal ? newYearWallpaperCacheKey : onlineWallpaperCacheKey;
+  OnlineWallpaperConfiguration _readConfiguration() {
+    final source = preferences.getString('background_source');
+    if (_seasonal) {
+      final hours = preferences.get(newYearWallpaperIntervalKey);
+      return OnlineWallpaperConfiguration(enabled: source == newYearWallpaperSource, source: 'wallhaven',
+          intervalHours: hours is int && [1, 6, 12, 24].contains(hours) ? hours : 24);
+    }
+    final saved = OnlineWallpaperConfiguration.decode(preferences.getString(onlineWallpaperKey));
+    if (source == null) return saved;
+    final enabled = source == 'online';
+    return saved.copyWith(enabled: enabled,
+        source: enabled && !saved.validUrl && !saved.enabled ? 'bing' : saved.source);
+  }
+
+  void _syncNewYearSource() {
+    final next = _readConfiguration();
+    if (next.enabled != configuration.enabled || next.intervalHours != configuration.intervalHours) {
+      unawaited(_applyConfiguration(next));
+    }
+  }
   final WallpaperDownload download;
   final Future<Directory> Function() directory;
   final Future<BingWallpaper> Function() bingLookup;
@@ -167,6 +197,7 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     WallhavenWallpaperLookup? wallhavenLookup,
     DateTime Function()? clock,
     this.work,
+    this._newYearSourceChanges,
     this.aerialLookup = fetchAerialVideos,
     this.videoDownload = downloadAerialVideo,
     this.videoImport,
@@ -180,7 +211,8 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
        redditLookup = redditLookup ?? fetchRedditWallpaper,
        wallhavenLookup = wallhavenLookup ?? fetchWallhavenWallpaper,
        clock = clock ?? DateTime.now {
-    configuration = OnlineWallpaperConfiguration.decode(preferences.getString(onlineWallpaperKey));
+    configuration = _readConfiguration();
+    _newYearSourceChanges?.addListener(_syncNewYearSource);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
@@ -190,7 +222,8 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     try {
       final root = await directory();
       if (isDisposed) return;
-      _file = File('${root.path}/online-wallpaper');
+      final name = _seasonal ? 'new-year-wallpaper' : 'online-wallpaper';
+      _file = File('${root.path}/$name');
       await _restore();
       if (isDisposed) return;
       _cleanVideoSlots(removeImage: true);
@@ -207,7 +240,7 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
   }
   Future<void> _restore() async {
     try {
-      final cache = jsonDecode(preferences.getString(onlineWallpaperCacheKey) ?? '{}') as Map;
+      final cache = jsonDecode(preferences.getString(_cacheKey) ?? '{}') as Map;
       final identity = cache['url'];
       if (identity is! String || _file == null) return;
       if (identity.startsWith('aerial:')) {
@@ -257,10 +290,22 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     }
     if (value.enabled && !value.validUrl && value.url.isNotEmpty) throw ImageInputException();
     if (![1, 6, 12, 24].contains(value._intervalHours)) throw ImageInputException();
-    await preferences.setString(onlineWallpaperKey, value.encode());
+    if (_seasonal) {
+      if (!await preferences.setInt(newYearWallpaperIntervalKey, value.intervalHours)) {
+        throw StateError('Could not save seasonal wallpaper interval');
+      }
+      value = _readConfiguration();
+    } else {
+      await preferences.setString(onlineWallpaperKey, value.encode());
+    }
+    await _applyConfiguration(value);
+  }
+
+  Future<void> _applyConfiguration(OnlineWallpaperConfiguration value) async {
     _generation++;
     _videoClient?.close(force: true);
-    if (_loading) _lastAttempt = null;
+    if (!value.enabled) work?.cancel(this);
+    if (_loading || !value.enabled) _lastAttempt = null;
     if (value.identity != configuration.identity) {
       updatedAt = null;
       _lastAttempt = null;
@@ -274,8 +319,8 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     await refresh();
   }
   Future<void> reload() async {
-    final value = OnlineWallpaperConfiguration.decode(preferences.getString(onlineWallpaperKey));
-    if (value.encode() != configuration.encode()) await configure(value);
+    final value = _readConfiguration();
+    if (value.encode() != configuration.encode()) await _applyConfiguration(value);
   }
 
   Future<void> setFrozen(bool value) async {
@@ -294,7 +339,7 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     }
     notifyListeners();
     try {
-      final previousCache = preferences.getString(onlineWallpaperCacheKey)!;
+      final previousCache = preferences.getString(_cacheKey)!;
       final cache = jsonDecode(previousCache) as Map<String, dynamic>;
       final resumedAt = value ? null : clock();
       final resumedSource = configuration.identity;
@@ -308,12 +353,12 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
         cache['resumedSource'] = resumedSource;
       }
       try {
-        if (!await preferences.setString(onlineWallpaperCacheKey, jsonEncode(cache))) {
+        if (!await preferences.setString(_cacheKey, jsonEncode(cache))) {
           throw const FileSystemException('Could not save wallpaper rotation');
         }
       } catch (_) {
         // SharedPreferences updates its in-memory value before writing to disk.
-        try { await preferences.setString(onlineWallpaperCacheKey, previousCache); } catch (_) {}
+        try { await preferences.setString(_cacheKey, previousCache); } catch (_) {}
         rethrow;
       }
       _frozen = value;
@@ -417,7 +462,7 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
       final bing = config.source == 'bing' ? await bingLookup() : null;
       final apod = config.source == 'apod' ? await apodLookup() : null;
       final reddit = config.source == 'reddit' ? await redditLookup(config.redditTheme, config.redditResolution, _imageUrl) : null;
-      final wallhaven = config.source == 'wallhaven' ? await wallhavenLookup(config.wallhavenTheme, _imageUrl) : null;
+      final wallhaven = config.source == 'wallhaven' ? await wallhavenLookup(_seasonal ? newYearWallhavenQuery : config.wallhavenTheme, _imageUrl) : null;
       final uri = wallhaven?.uri ?? reddit?.uri ?? apod?.uri ?? bing?.uri ?? Uri.parse(config.url);
       if (wallhaven != null && uri.toString() == _imageUrl) throw const WallpaperException(WallpaperFailureReason.noImage);
       if (reddit != null && uri.toString() == _imageUrl) throw const WallpaperException(WallpaperFailureReason.noImage);
@@ -451,7 +496,7 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
         _video = null;
         _cleanVideoSlots();
       } else {
-        await preferences.setString(onlineWallpaperCacheKey, metadata);
+        await preferences.setString(_cacheKey, metadata);
       }
       updatedAt = updated;
       _rotationResumedAt = null;
@@ -478,18 +523,18 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     }
   }
   Future<void> _saveReplacementCache(String metadata, int generation) async {
-    final previous = preferences.getString(onlineWallpaperCacheKey);
+    final previous = preferences.getString(_cacheKey);
     final publishing = _publishing = Completer<void>();
     try {
-      if (!await preferences.setString(onlineWallpaperCacheKey, metadata) ||
+      if (!await preferences.setString(_cacheKey, metadata) ||
           isDisposed || generation != _generation) {
         throw const FileSystemException('Could not commit wallpaper replacement');
       }
     } catch (_) {
       if (previous != null) {
-        await preferences.setString(onlineWallpaperCacheKey, previous);
+        await preferences.setString(_cacheKey, previous);
       } else {
-        await preferences.remove(onlineWallpaperCacheKey);
+        await preferences.remove(_cacheKey);
       }
       rethrow;
     } finally {
@@ -653,6 +698,7 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
   }
   @override
   void dispose() {
+    _newYearSourceChanges?.removeListener(_syncNewYearSource);
     work?.cancel(this);
     _generation++;
     _videoClient?.close(force: true);
@@ -660,4 +706,15 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+}
+
+/// Uses the online wallpaper pipeline with its own image, freeze state and schedule.
+class NewYearWallpaperService extends OnlineWallpaperService {
+  NewYearWallpaperService(super.preferences, Listenable sourceChanges, {
+    super.work,
+    super.download,
+    super.directory,
+    super.wallhavenLookup,
+    super.clock,
+  }) : super(newYearSourceChanges: sourceChanges);
 }

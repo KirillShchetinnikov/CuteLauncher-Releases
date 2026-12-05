@@ -1,3 +1,4 @@
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'dart:math' as math;
 
 import 'package:flauncher/theme/launcher_style.dart';
@@ -15,6 +16,7 @@ class SidePanelDialog extends StatelessWidget {
   final bool? isRightSide;
   final double topInset;
   final Rect? anchor;
+  final bool seasonalFrame;
 
   const SidePanelDialog({
     super.key,
@@ -22,7 +24,7 @@ class SidePanelDialog extends StatelessWidget {
     this.width = 250,
     this.isRightSide,
     this.topInset = 0,
-    this.anchor,
+    this.anchor, this.seasonalFrame=false,
   });
 
   @override
@@ -51,6 +53,7 @@ class SidePanelDialog extends StatelessWidget {
             cornerRadius: style.panelRadius,
             borderWidth: 1,
           );
+    Widget decorate(Widget child) => seasonalFrame ? HolidayPanelFrame(child:child) : child;
     final panel = Align(
       heightFactor: anchor == null ? null : 1,
       alignment: onRight ? Alignment.centerRight : Alignment.centerLeft,
@@ -68,7 +71,7 @@ class SidePanelDialog extends StatelessWidget {
             surfaceTintColor: Colors.transparent,
             shadowColor: Colors.black54,
             borderRadius: borderRadius,
-            child: Container(
+            child: decorate(Container(
               width: width,
               decoration: decoration,
               padding: EdgeInsets.all(style.panelPadding),
@@ -76,7 +79,7 @@ class SidePanelDialog extends StatelessWidget {
                 actions: {BackIntent: BackAction(context)},
                 child: child,
               ),
-            ),
+            )),
           ),
         ),
       ),

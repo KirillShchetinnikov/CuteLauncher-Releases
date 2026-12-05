@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/providers/appearance_service.dart';
 import 'package:flauncher/widgets/top_panel_item.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 
 void main() {
   late AppearanceService appearance;
@@ -22,6 +23,26 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  test('wide seasonal buttons paint one enamel plate, circular buttons keep the medallion', () {
+    for (final (size, wide) in [
+      (const Size(36, 36), false),
+      (const Size(42, 36), true),
+      (const Size(96, 36), true),
+    ]) {
+      final canvas = TestRecordingCanvas();
+      const HolidayWidgetPainter(true, Colors.orange).paint(canvas, size);
+      final calls = canvas.invocations.map((call) => call.invocation.memberName);
+      expect(calls.where((name) => name == #drawCircle).isEmpty, wide);
+      if (wide) {
+        final surfaces = canvas.invocations
+            .map((call) => call.invocation)
+            .where((call) => call.memberName == #drawRRect);
+        expect(surfaces.length, 3);
+      }
+      expect(calls.where((name) => name == #drawLine).length, wide ? 2 : 0);
+    }
+  });
 
   testWidgets('panel surfaces have equal height for icons and scaled text', (
     tester,

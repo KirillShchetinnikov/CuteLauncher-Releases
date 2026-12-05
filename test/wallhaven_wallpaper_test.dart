@@ -28,6 +28,10 @@ void main() {
       expect(uri.queryParameters.containsKey('apikey'), isFalse);
       expect(uri.queryParameters['q'] ?? '', wallhavenWallpaperThemes[theme]);
     }
+    expect(wallhavenWallpaperThemes.containsKey(newYearWallhavenQuery), isFalse);
+    expect(wallhavenSearchUri(newYearWallhavenQuery).queryParameters, {
+      ...wallhavenSearchUri('all').queryParameters, 'q': 'christmas',
+    });
     expect(() => wallhavenSearchUri('invalid'), throwsFormatException);
   });
   test(

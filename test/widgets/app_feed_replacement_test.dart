@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -96,12 +98,14 @@ void main() {
             ..data = [catalog('old', 1)]
             ..posterResponse = () async => kTransparentImage;
           final service = AppChannelsService(channel, settings);
+          final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 12, 3));
           final focus = CategoryFocusController();
           await tester.pumpWidget(
             MultiProvider(
               providers: [
                 ChangeNotifierProvider.value(value: settings),
                 ChangeNotifierProvider.value(value: service),
+                ChangeNotifierProvider<NewYearService>(create: (_) => holiday),
               ],
               child: MaterialApp(
                 home: Scaffold(
@@ -241,6 +245,26 @@ void main() {
           );
           await frames();
           await verifyCard('new');
+          await holiday.setTileStyle(HolidayTileStyle.gift);
+          await holiday.setMode(HolidayMode.always);
+          await frames();
+          expect(tester.widget<HolidayGiftWrap>(find.byType(HolidayGiftWrap)).style, HolidayTileStyle.frost);
+          await holiday.setFeedTileStyle(HolidayTileStyle.tinsel);
+          await frames();
+          expect(find.byType(HolidayTinsel), findsOneWidget);
+          for (final wrap in HolidayTileStyle.values.where((style) => style != HolidayTileStyle.tinsel)) {
+            await holiday.setFeedTileStyle(wrap);
+            await frames();
+            expect(tester.widget<HolidayGiftWrap>(find.byType(HolidayGiftWrap)).style, wrap);
+            expect(find.byType(HolidayTinsel), findsNothing);
+            expect(find.text('new'), findsOneWidget);
+            expect(find.text('8.2/10 · Drama · Mystery'), findsOneWidget);
+            expect(tester.widget<InkWell>(find.byType(InkWell)).focusNode!.hasPrimaryFocus, isTrue);
+          }
+          await holiday.toggle(HolidayPart.tinsel, false);
+          await frames();
+          expect(find.byType(HolidayTinsel), findsNothing);
+          expect(find.byType(HolidayGiftWrap), findsNothing);
           expect(find.text('superseded'), findsNothing);
           await tester.pumpWidget(const SizedBox());
           focus.dispose();

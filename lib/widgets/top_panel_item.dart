@@ -1,3 +1,5 @@
+import '../providers/new_year_service.dart';
+import 'new_year_decorations.dart';
 import 'package:flutter/foundation.dart';
 
 import '../key_sounds.dart';
@@ -89,6 +91,7 @@ class TopPanelItem extends StatefulWidget {
   final Color? backgroundColor;
   final double? borderRadius;
   final bool selected;
+  final bool roundHolidayButton;
   const TopPanelItem({
     super.key,
     required this.child,
@@ -99,6 +102,7 @@ class TopPanelItem extends StatefulWidget {
     this.backgroundColor,
     this.borderRadius,
     this.selected = false,
+    this.roundHolidayButton = false,
   });
 
   @override
@@ -157,15 +161,23 @@ class _TopPanelItemState extends State<TopPanelItem> {
     final glyphs = widget.textStyle == null
         ? widget.child
         : FittedBox(fit: BoxFit.scaleDown, child: widget.child);
-    final content = AnimatedContainer(
+    final holidayTone = context.findAncestorWidgetOfExactType<HolidayPanelGroup>() == null
+        ? null
+        : context.select<NewYearService?, HolidayWidgetColor?>(
+            (service) => service?.shows(HolidayPart.widgets) == true ? service!.widgetColor : null,
+          );
+    final festive = holidayTone != null;
+    final round = festive && widget.roundHolidayButton;
+    final inner = AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : style.pressDuration,
       height: widget.textStyle == null
           ? height
           : math.min(kToolbarHeight - 4, height),
-      padding: topPanelItemPadding,
-      decoration: topPanelItemDecoration(
+      width: round ? height : null,
+      padding: round ? const EdgeInsets.all(4) : topPanelItemPadding,
+      decoration: festive ? null : topPanelItemDecoration(
         context,
         background: background,
         foreground: foreground,
@@ -174,13 +186,18 @@ class _TopPanelItemState extends State<TopPanelItem> {
       ),
       child: DefaultTextStyle(
         style: textStyle.copyWith(
+          color:festive?const Color(0xfffff7e2):foreground,
           leadingDistribution: TextLeadingDistribution.even,
         ),
         child: IconTheme(
-          data: IconThemeData(color: foreground, size: textStyle.fontSize),
+          data: IconThemeData(color: festive?const Color(0xfffff7e2):foreground, size: textStyle.fontSize),
           child: Center(widthFactor: 1, child: glyphs),
         ),
       ),
+    );
+    final content = holidayTone == null ? inner : CustomPaint(
+      painter: HolidayWidgetPainter(highlighted || widget.selected, colors.primary, tone: holidayTone),
+      child: inner,
     );
     if (widget.onPressed == null) return content;
     return Semantics(

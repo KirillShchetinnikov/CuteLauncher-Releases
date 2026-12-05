@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'tile_artwork.dart';
 import '../key_sounds.dart';
 import 'package:flauncher/widgets/launcher_dialog.dart';
@@ -229,7 +231,9 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final appearance = context.watch<AppearanceService?>()?.tilesFor(widget.category.id) ?? const TileAppearance();
-    if (appearance.dynamicFocusColor) _ensureFocusColor();
+    final wrap = context.select<NewYearService?, HolidayTileStyle?>((s) => s?.activeTileStyle);
+    final tinsel = wrap == HolidayTileStyle.tinsel;
+    if (appearance.dynamicFocusColor || tinsel) _ensureFocusColor();
     final bool showAppNames = appearance.labels == 'all';
     final String themes = context.select<SettingsService, String>((s) => s.themes);
     final accentColorHex = context.select<SettingsService, String>((s) => s.accentColorHex);
@@ -371,9 +375,12 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                       horizontalStart: widget.isFirstInRow,
                                     );
                                   },
-                                  child: _appImage(),
+                                  child: wrap == null || tinsel ? _appImage() : HolidayGiftWrap(style: wrap, child: _appImage()),
                                 ),
                               ),
+                              if (tinsel) Positioned(top:0,left:1,right:1,height:16,
+                                child:ClipRRect(borderRadius:borderRadius,child:HolidayTinsel(
+                                  color:_imageFocusColor??Color(int.parse('FF$accentColorHex',radix:16))))),
                               if (_moving) ..._arrows(),
                               if (showAppNames && appearance.labelPosition == 'inside')
                                 Positioned(left: 0, right: 0, bottom: 0,
@@ -460,7 +467,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
       _imageFocusColor = null;
       _colorRevision = -1;
       if (_focusNode.hasFocus) _appearanceService?.focusedAppImage.value = image.$2;
-      if (_appearanceService?.tilesFor(widget.category.id).dynamicFocusColor == true) {
+      if (_appearanceService?.tilesFor(widget.category.id).dynamicFocusColor == true || context.read<NewYearService?>()?.activeTileStyle == HolidayTileStyle.tinsel) {
         _ensureFocusColor();
       }
       return image;

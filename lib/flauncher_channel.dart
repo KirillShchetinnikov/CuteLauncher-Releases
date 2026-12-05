@@ -164,6 +164,10 @@ class FLauncherChannel {
   Future<void> openDefaultLauncherSettings() async =>
       await _methodChannel.invokeMethod("openDefaultLauncherSettings");
 
+  Future<void> newYearSound(String cue) async {
+    await _methodChannel.invokeResult<void>('newYearSound', {'cue': cue});
+  }
+
   Future<void> playClickSound() async {
     try {
       await _methodChannel.invokeMethod("playClickSound");

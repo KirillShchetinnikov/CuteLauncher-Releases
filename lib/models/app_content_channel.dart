@@ -83,7 +83,7 @@ class AppContentChannel {
       map['reviewRatingStyle'],
       packageName,
     );
-    final genre = _feedGenre(map, packageName);
+    final genre = _feedGenre(map, packageName, ratingOutOfTen);
     if (year != null ||
         ratingOutOfTen != null ||
         ratingLabel != null ||
@@ -155,7 +155,11 @@ class AppContentChannel {
     return style == null && rating <= 100 ? (null, number) : (null, null);
   }
 
-  static String? _feedGenre(Map<dynamic, dynamic> map, String packageName) {
+  static String? _feedGenre(
+    Map<dynamic, dynamic> map,
+    String packageName,
+    double? ratingOutOfTen,
+  ) {
     final canonical = (map['genre'] as String?)?.trim() ?? '';
     if (canonical.isNotEmpty) {
       return _genreCode.hasMatch(canonical)
@@ -164,10 +168,20 @@ class AppContentChannel {
           : canonical;
     }
     var genre = (map['providerGenre'] as String?)?.trim() ?? '';
-    // KinoTrend prefixes its free-text genre with production countries.
     final separator = genre.indexOf('·');
-    if (packageName == 'ru.tiardev.kinotrend' && separator >= 0) {
-      genre = genre.substring(separator + 1).trim();
+    final prefix = separator < 0 ? genre : genre.substring(0, separator);
+    final embeddedRating = double.tryParse(prefix.trim().replaceAll(',', '.'));
+    // NUM includes the rounded ten-point rating in its genre text.
+    final repeatsRating =
+        ratingOutOfTen != null &&
+        embeddedRating != null &&
+        embeddedRating >= 0 &&
+        embeddedRating <= 10 &&
+        (embeddedRating * 10).round() == (ratingOutOfTen * 10).round();
+    final startsWithCountries =
+        packageName == 'ru.tiardev.kinotrend' && separator >= 0;
+    if (repeatsRating || startsWithCountries) {
+      genre = separator < 0 ? '' : genre.substring(separator + 1).trim();
     }
     return genre.isEmpty ? null : genre;
   }

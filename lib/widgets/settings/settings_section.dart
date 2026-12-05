@@ -1,3 +1,5 @@
+import 'package:flauncher/widgets/new_year_decorations.dart';
+import 'package:flauncher/providers/new_year_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -77,7 +79,10 @@ class SettingsSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  child: heading,
+                  child: holidayShows(context,HolidayPart.accents)
+                    ? Row(mainAxisSize:MainAxisSize.min,children:[Flexible(child:heading),const SizedBox(width:8),
+                      const ExcludeSemantics(child:Text('· ✦ ·',style:TextStyle(color:Color(0xffe6c690),fontSize:12)))])
+                    : heading,
                 ),
               if (title.isNotEmpty)
                 const SizedBox(height: SettingsSectionTokens.headerGap),

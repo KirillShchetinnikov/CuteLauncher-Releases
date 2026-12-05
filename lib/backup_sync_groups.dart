@@ -218,6 +218,7 @@ BackupSyncGroup? backupSyncPartGroup(String part) {
         'gradient_uuid',
         'time_based_wallpaper_enabled',
         'online_wallpaper',
+        'new_year_wallpaper_interval',
       }.contains(key)) {
     return BackupSyncGroup.background;
   }

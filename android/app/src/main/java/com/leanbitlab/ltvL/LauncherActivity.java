@@ -19,7 +19,9 @@
 package com.leanbitlab.ltvL;
 
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.content.pm.*;
 import android.net.Uri;
@@ -300,8 +302,17 @@ public class LauncherActivity extends FlutterActivity {
     private static final ExecutorService sIoExecutor = Executors.newFixedThreadPool(4);
     // Image decode/PNG must not queue behind slow ADB or system statistics.
     private static final ExecutorService sImageExecutor = Executors.newFixedThreadPool(2);
+    private final BroadcastReceiver clockChanges = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (homeSink != null) homeSink.success("wall_clock_changed");
+        }
+    };
     @Override protected void onResume() {
         super.onResume();
+        IntentFilter clockFilter = new IntentFilter(Intent.ACTION_TIME_CHANGED);
+        clockFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        androidx.core.content.ContextCompat.registerReceiver(this, clockChanges, clockFilter,
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
         adbRootWarning();
         if (appsEvents != null) appsEvents.foreground(true);
         BatterySettingsGuide.close(this);
@@ -315,7 +326,11 @@ public class LauncherActivity extends FlutterActivity {
         Context app = getApplicationContext();
         sIoExecutor.execute(() -> PermissionRecoveryScheduler.foreground(app));
     };
+    private final NewYearSounds newYearSounds = new NewYearSounds();
+
     @Override protected void onPause() {
+        newYearSounds.close();
+        unregisterReceiver(clockChanges);
         if (appsEvents != null) appsEvents.foreground(false);
         permissionRecoveryHandler.removeCallbacks(permissionRecovery);
         Context app = getApplicationContext();
@@ -681,6 +696,14 @@ public class LauncherActivity extends FlutterActivity {
                         result::success, error -> result.success(false));
                 case "openBreezyWeather" -> result.success(openBreezyWeather());
                 case "getPackageName" -> result.success(getPackageName());
+                case "newYearSound" -> {
+                    String cue = call.argument("cue");
+                    if ("stop".equals(cue)) newYearSounds.close();
+                    else if (hasWindowFocus() && ("tick".equals(cue) || "finale".equals(cue))) {
+                        newYearSounds.play(this, "finale".equals(cue));
+                    }
+                    result.success(null);
+                }
                 case "playClickSound" -> {
                     ((android.media.AudioManager) getSystemService(AUDIO_SERVICE))
                             .playSoundEffect(android.media.AudioManager.FX_KEY_CLICK, 1.0f);

@@ -4,6 +4,8 @@ import 'image_limits.dart';
 import 'online_wallpaper_failure.dart';
 import 'wallpaper_http.dart';
 
+const newYearWallhavenQuery = 'christmas';
+
 const wallhavenWallpaperThemes = {
   'all': '',
   'nature': 'nature',
@@ -24,7 +26,7 @@ typedef WallhavenWallpaperLookup = Future<WallhavenWallpaper> Function(
 );
 
 Uri wallhavenSearchUri(String theme) {
-  final query = wallhavenWallpaperThemes[theme];
+  final query = theme == newYearWallhavenQuery ? newYearWallhavenQuery : wallhavenWallpaperThemes[theme];
   if (query == null) throw const FormatException('Invalid Wallhaven theme');
   return Uri.https('wallhaven.cc', '/api/v1/search', {
     'purity': '100',

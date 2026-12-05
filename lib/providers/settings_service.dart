@@ -158,6 +158,8 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
     _gradientUuidKey,
     _timeBasedWallpaperEnabledKey,
     'background_source',
+    newYearWallpaperIntervalKey,
+    wallpaperSourceBeforeNewYearKey,
     landscapeSettingsKey,
   ];
   static const _wallpaperDisplayKeys = [
@@ -289,9 +291,33 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
   String get backgroundSource => _sharedPreferences.getString('background_source') ??
       (OnlineWallpaperConfiguration.decode(_sharedPreferences.getString(onlineWallpaperKey)).enabled
           ? 'online' : timeBasedWallpaperEnabled ? 'scheduled' : 'picture');
+  String get wallpaperSourceBeforeNewYear {
+    final saved = _sharedPreferences.get(wallpaperSourceBeforeNewYearKey);
+    return saved is String && regularWallpaperSources.contains(saved) ? saved : LauncherDefaults.backgroundSource;
+  }
+
+  Future<void> selectWallpaperSource(String value, OnlineWallpaperService online) async {
+    await setBackgroundSource(value);
+    if (backgroundSource != value) return;
+    final config = online.configuration;
+    final enabled = value == 'online';
+    final provider = enabled && !config.validUrl ? 'bing' : config.source;
+    if (config.enabled != enabled || config.source != provider) {
+      await online.configure(config.copyWith(enabled: enabled, source: provider));
+    }
+  }
+
   Future<void> setBackgroundSource(String source) async {
-    if (!['gradient', 'picture', 'scheduled', 'online', 'slideshow', 'app', 'landscape', 'videoFolder', 'mediaFolder'].contains(source)) return;
-    await _sharedPreferences.setString('background_source', source);
+    if (source != newYearWallpaperSource && !regularWallpaperSources.contains(source)) return;
+    final previous = backgroundSource;
+    if (source == newYearWallpaperSource && previous != newYearWallpaperSource) {
+      if (!await _sharedPreferences.setString(wallpaperSourceBeforeNewYearKey, previous)) {
+        throw StateError('Unable to remember the previous wallpaper source');
+      }
+    }
+    if (!await _sharedPreferences.setString('background_source', source)) {
+      throw StateError('Unable to change the wallpaper source');
+    }
     await setTimeBasedWallpaperEnabled(source == 'scheduled');
     notifyListeners();
   }
@@ -1089,6 +1115,7 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
       _showCategoryTitlesKey: _showCategoryTitles,
       _showAppNamesBelowIconsKey: _showAppNamesBelowIcons,
       'background_source': backgroundSource,
+      if (backgroundSource == newYearWallpaperSource) wallpaperSourceBeforeNewYearKey: wallpaperSourceBeforeNewYear,
       landscapeSettingsKey: landscape.encode(),
       'wallpaper_fit': wallpaperFit,
       'app_icon_pack': appIconPack ?? '',

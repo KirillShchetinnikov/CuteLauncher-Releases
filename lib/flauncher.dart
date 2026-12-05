@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'dart:math' as math;
 
 import 'information_placement.dart';
@@ -6,7 +7,6 @@ import 'diagnostics_store.dart';
 import 'key_sounds.dart';
 import 'widgets/wallpaper_background.dart';
 import 'widgets/landscape_wallpaper.dart';
-import 'adaptive_landscape.dart' show supportsWallpaperPrecipitation;
 import 'widgets/adaptive_landscape_background.dart' show LandscapeEffectsColors;
 import 'widgets/wallpaper_precipitation.dart';
 import 'widgets/video_wallpaper_background.dart';
@@ -37,6 +37,7 @@ import 'providers/video_folder_service.dart';
 
 
 import 'widgets/initial_app_images.dart';
+import 'widgets/new_year_midnight.dart';
 import 'widgets/now_playing_card.dart';
 import 'widgets/background_information.dart';
 import 'providers/appearance_service.dart';
@@ -361,6 +362,9 @@ class FLauncherState extends State<FLauncher> {
             ),
           ),
           Positioned.fill(child: Builder(builder: (context) =>
+              context.select<LauncherState,bool>((s)=>s.launcherVisible)
+                ? const HolidayHomeLayer() : const SizedBox.shrink())),
+          Positioned.fill(child: Builder(builder: (context) =>
             context.watch<SettingsService>().backgroundSource == 'landscape'
                 ? const SizedBox.shrink()
                 : Selector<LauncherState, bool>(
@@ -456,7 +460,11 @@ class FLauncherState extends State<FLauncher> {
                 )
               )
             )
-          )
+          ),
+          Positioned.fill(child: Selector<LauncherState, bool>(
+            selector: (_, state) => state.launcherVisible,
+            builder: (_, visible, _) => visible ? const NewYearMidnight() : const SizedBox.shrink(),
+          )),
         ]
       )
     ),
@@ -854,7 +862,13 @@ class FLauncherState extends State<FLauncher> {
     final online = context.watch<OnlineWallpaperService?>();
     final source = context.watch<SettingsService>().backgroundSource;
     final slideshow = context.watch<SlideshowService?>();
-    final image = source == 'slideshow' ? slideshow?.image : source == 'online' ? online?.wallpaper : source == 'gradient' || source == 'landscape' ? null : wallpaperService.wallpaper;
+    final image = switch (source) {
+      'slideshow' => slideshow?.image,
+      newYearWallpaperSource => context.watch<NewYearWallpaperService?>()?.wallpaper,
+      'online' => online?.wallpaper,
+      'gradient' || 'landscape' => null,
+      _ => wallpaperService.wallpaper,
+    };
     final settings = context.watch<SettingsService>();
     final artwork = context.read<AppearanceService?>()?.focusedAppImage;
     if (source == 'app' && artwork != null) {
@@ -884,7 +898,7 @@ class FLauncherState extends State<FLauncher> {
     final visible = context.select((LauncherState state) => state.launcherVisible);
     final still = folder != null ? folder.image : localVideo != null ? null : image;
     final rotatesPhotos = const {
-      'online', 'slideshow', 'scheduled', mediaFolderSource,
+      'online', newYearWallpaperSource, 'slideshow', 'scheduled', mediaFolderSource,
     }.contains(source);
     Widget background(ImageProvider? frame) => WallpaperBackground(
       key: rotatesPhotos ? ValueKey(frame) : Key('background_${source}_${folder != null ? 0 : wallpaperService.version}'),
@@ -926,9 +940,7 @@ class FLauncherState extends State<FLauncher> {
       : background(still);
     return Stack(fit: StackFit.expand, children: [
       base,
-      if (visible && !settings.memorySaverEnabled && supportsWallpaperPrecipitation(source) &&
-          localVideo == null && (source != mediaFolderSource || clip?.isImage == true) &&
-          settings.wallpaperPrecipitation)
+      if (visible && wallpaperWeatherEnabled(context))
         WallpaperPrecipitation(colors: LandscapeEffectsColors(
           brightness: settings.wallpaperBrightness,
           saturation: settings.wallpaperSaturation,

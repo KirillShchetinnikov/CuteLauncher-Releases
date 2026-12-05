@@ -1,3 +1,6 @@
+import '../providers/new_year_service.dart';
+import 'new_year_decorations.dart';
+import 'settings/new_year_page.dart';
 import '../information_placement.dart';
 import '../diagnostics_store.dart';
 import '../overlay_position.dart';
@@ -71,6 +74,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
     _settingsOpen = id != null;
     _activeWidget = id;
   });
+  final _holidayFocus = FocusNode();
   final _settingsFocusNode = FocusNode();
   final _systemSettingsFocusNode = FocusNode();
   final _inputsFocusNode = FocusNode();
@@ -203,6 +207,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
   @override
   void dispose() {
     for (final node in [
+      _holidayFocus,
       _settingsFocusNode,
       _systemSettingsFocusNode,
       _inputsFocusNode,
@@ -226,13 +231,13 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
     super.dispose();
   }
 
-  Future<void> _openSettings() async {
+  Future<void> _openSettings([String? initialRoute]) async {
     setState(() => _settingsOpen = true);
     await showLauncherDialog<void>(
       context: context,
       styleDialog: false,
       barrierColor: Colors.transparent,
-      builder: (_) => const SettingsPanel(),
+      builder: (_) => SettingsPanel(initialRoute:initialRoute),
     );
     if (mounted) setState(() => _settingsOpen = false);
   }
@@ -502,7 +507,10 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
     final quickActionsVisible = widget.remotePanel?.visible(PanelLayout.quickActions) ??
         settings.showQuickActionsInStatusBar;
     final remoteBatteryVisible = widget.remotePanel?.visible('remoteBattery') ?? settings.showRemoteBatteryInStatusBar;
+    final holidayVisible = widget.remotePanel == null &&
+        context.select<NewYearService?, bool>((s) => s?.active ?? false);
     _restoreFocusWhenHidden([
+      (holidayVisible,_holidayFocus),
       (quickActionsVisible, _quickActionsFocusNode),
       (remoteBatteryVisible, _remoteBatteryFocusNode),
       (nasVisible, _nasFocusNode), (usbVisible, _usbFocusNode),
@@ -552,6 +560,27 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
           ),
         ),
       ),
+      if (holidayVisible)
+        'holiday': FocusPanelTooltip(
+          message: AppLocalizations.of(context)!.newYearTitle,
+          child: TopPanelItem(
+            roundHolidayButton: true,
+            focusNode: _holidayFocus,
+            onPressed: () async {
+              await _openSettings(NewYearPage.routeName);
+              if (!mounted) return;
+              if (_holidayFocus.context != null) {
+                _holidayFocus.requestFocus();
+              } else {
+                focusSettings();
+              }
+            },
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: HolidayToy.tree(size: 24),
+            ),
+          ),
+        ),
       if (quickActionsVisible)
         PanelLayout.quickActions: PanelTooltip(
           message: AppLocalizations.of(context)!.quickActionsTitle,
@@ -720,16 +749,23 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
       final order = (key == 'panelButtonsOrder' ? left : right)
           .where(objects.containsKey)
           .toList();
-      return Row(
+      if (holidayVisible && (order.contains('settings') || (key=='panelButtonsOrder' && !right.contains('settings') && !left.contains('settings')))) {
+        order.insert(order.indexOf('settings')+1,'holiday');
+      }
+      final row = Row(
         mainAxisSize: MainAxisSize.min,
         textDirection: direction,
         children: [
           for (var i = 0; i < order.length; i++) ...[
             if (i > 0) const SizedBox(width: 12),
-            KeyedSubtree(key: _objectKeys.putIfAbsent(order[i], () => GlobalKey()), child: objects[order[i]]!),
+            KeyedSubtree(
+              key: _objectKeys.putIfAbsent(order[i], () => GlobalKey()),
+              child: objects[order[i]]!,
+            ),
           ],
         ],
       );
+      return widget.remotePanel != null || order.isEmpty ? row : HolidayPanelGroup(child: row);
     }
 
     final left = group('panelButtonsOrder');

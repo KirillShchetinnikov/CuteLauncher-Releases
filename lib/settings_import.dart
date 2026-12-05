@@ -14,6 +14,8 @@ import 'providers/night_mode_service.dart';
 import 'l10n/app_localizations.dart';
 import 'weather_sources.dart';
 import 'dart:convert';
+
+import 'providers/new_year_service.dart';
 import 'watch_next_selection.dart';
 import 'backup_sync_groups.dart';
 import 'providers/online_wallpaper_service.dart';
@@ -238,9 +240,11 @@ bool _validValue(String key, dynamic value) {
   if (['wallpaper_brightness', 'wallpaper_saturation', 'wallpaper_dimming'].contains(key)) {
     return value is num && value.isFinite && value >= 0 && value <= 2;
   }
-  if (key == 'background_source') return ['gradient', 'picture', 'scheduled', 'online', 'slideshow', 'app', 'landscape', 'videoFolder', 'mediaFolder'].contains(value);
+  if (key == 'background_source') return value == newYearWallpaperSource || regularWallpaperSources.contains(value);
+  if (key == wallpaperSourceBeforeNewYearKey) return regularWallpaperSources.contains(value);
   if (key == 'wallpaper_video_order' || key == 'wallpaper_media_order') return ['name', 'date', 'random'].contains(value);
   if (key == 'wallpaper_media_recursive' || key == 'wallpaper_media_timed_video') return value is bool;
+  if (key == newYearWallpaperIntervalKey) return value is int && [1, 6, 12, 24].contains(value);
   if (key == 'wallpaper_media_interval') return value is int && [30, 60, 300, 600, 1800, 3600].contains(value);
   if (key == landscapeSettingsKey) {
     if (value is! String) return false;
@@ -287,6 +291,7 @@ bool _validValue(String key, dynamic value) {
 
 /// Runtime state and credentials must never travel with a portable settings copy.
 bool isDeviceLocalBackupKey(String key) => key == 'native_secret_drive' || key == 'native_secret_webdav' || key.startsWith('initial_profile_') || key.startsWith('adb_') ||
+    key == NewYearService.lastCelebrationKey ||
     key == fileBrowserLocationsKey ||
     key.startsWith('poster_cache_') || key.startsWith('memory_limit_') ||
     key == 'selected_app_channels' ||
@@ -300,7 +305,7 @@ bool isDeviceLocalBackupKey(String key) => key == 'native_secret_drive' || key =
     key.startsWith('automatic_backup_') ||
     key == 'slideshow_folder' || key == 'wallpaper_video_folder' || key == 'wallpaper_media_folder' ||
     key == 'weather_api_key' || key.startsWith('weather_api_key_') ||
-    const {'weather_cache', 'online_wallpaper_cache', 'update_last_check',
+    const {'weather_cache', 'online_wallpaper_cache', newYearWallpaperCacheKey, 'update_last_check',
       'update_pending_notification', 'update_shown_notification', 'update_available_release',
       'automatic_backup_last_success', 'overlay_permission', 'write_settings_permission',
       'accessibility_enabled', 'default_home', 'notification_permission'}.contains(key);

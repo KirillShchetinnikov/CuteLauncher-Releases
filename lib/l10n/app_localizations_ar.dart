@@ -4390,7 +4390,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      'عرض المطر والثلج حسب الطقس الحالي. تتوقف الحركة مؤقتًا أثناء عرض الفيديو.';
+      'عرض المطر والثلج حسب الطقس الحالي. تتوقف الحركة مؤقتًا أثناء عرض الفيديو. يظهر البرق أثناء العواصف الرعدية، وتظهر الشهب في الليالي الصافية.';
 
   @override
   String get landscapeSunrise => 'الشروق';
@@ -6924,4 +6924,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallpaperFreezeFailed => 'تعذّر تغيير وضع تبديل الخلفية.';
+
+  @override
+  String get newYearTitle => 'زينة رأس السنة';
+
+  @override
+  String get disableNewYearWallpaper => 'إيقاف خلفيات رأس السنة';
+
+  @override
+  String get enableNewYearWallpaper => 'تفعيل خلفيات رأس السنة';
+
+  @override
+  String get newYearWallpaperSettings => 'إعدادات خلفيات رأس السنة';
+
+  @override
+  String get newYearYear => 'رأس السنة';
+
+  @override
+  String get newYearUpcomingWish => 'نتمنى لكم عامًا سعيدًا مقدمًا!';
+
+  @override
+  String get newYearWish => 'كل عام وأنتم بخير!';
+
+  @override
+  String get newYearIntro =>
+      'نتمنى لكم يوسفيًا حلوًا وجهاز تحكم في متناول اليد وأحبة يشاركونكم فيلمكم المفضل ولو للمرة المئة. وليكن اختيار الفيلم حيرتكم الوحيدة وليفتحه CuteLauncher بضغطة واحدة.';
+
+  @override
+  String get newYearAppearance => 'إعدادات الزينة';
+
+  @override
+  String get newYearCountdownTitle => 'بقي على رأس السنة…';
+
+  @override
+  String get newYearMidnightPreview => 'معاينة منتصف ليلة رأس السنة';
+
+  @override
+  String get newYearWhen => 'وقت التفعيل';
+
+  @override
+  String get newYearDates => 'من 24 ديسمبر إلى 10 يناير';
+
+  @override
+  String get newYearAlways => 'مفعّل دائمًا';
+
+  @override
+  String get newYearOff => 'معطّل';
+
+  @override
+  String get newYearMotion => 'تحريك الزينة';
+
+  @override
+  String get newYearWidgetsAndGarland => 'الأدوات وسلسلة الأضواء';
+
+  @override
+  String get newYearTilesAndSections => 'البلاطات والأقسام';
+
+  @override
+  String get newYearDesktop => 'الشاشة الرئيسية';
+
+  @override
+  String get newYearWidgetColor => 'لون الأدوات';
+
+  @override
+  String get newYearWidgets => 'زينة الأدوات';
+
+  @override
+  String get newYearGarland => 'سلسلة المصابيح';
+
+  @override
+  String get newYearPath => 'موضع المصابيح';
+
+  @override
+  String get newYearTop => 'على الحافة العلوية';
+
+  @override
+  String get newYearFrames => 'إطاران';
+
+  @override
+  String get newYearToys => 'زينة الشجرة';
+
+  @override
+  String get newYearLeft => 'المجموعة اليسرى';
+
+  @override
+  String get newYearRight => 'المجموعة اليمنى';
+
+  @override
+  String get newYearGlass => 'زجاج عتيق';
+
+  @override
+  String get newYearCrystal => 'بلورات الجليد';
+
+  @override
+  String get newYearForest => 'زينة الغابة';
+
+  @override
+  String get newYearSweets => 'خبز الزنجبيل والحلوى';
+
+  @override
+  String get newYearSky => 'سماء مرصعة بالنجوم';
+
+  @override
+  String get newYearWood => 'خشب مطلي';
+
+  @override
+  String get newYearCycle => 'بالتناوب';
+
+  @override
+  String get newYearSpruce => 'أغصان التنوب';
+
+  @override
+  String get newYearGifts => 'هدايا على الشاشة الرئيسية';
+
+  @override
+  String get newYearSnow => 'الثلج على الخلفيات غير التكيفية';
+
+  @override
+  String get newYearTinsel => 'تزيين البلاطات';
+
+  @override
+  String get newYearAppTiles => 'بلاطات التطبيقات';
+
+  @override
+  String get newYearTileTinsel => 'شرائط لامعة';
+
+  @override
+  String get newYearVelvet => 'فيونكة مخملية';
+
+  @override
+  String get newYearOpenedGift => 'هدية مفتوحة جزئيًا';
+
+  @override
+  String get newYearFrostedGlass => 'صقيع على الزجاج';
+
+  @override
+  String get newYearTreePendant => 'زينة شجرة متدلية';
+
+  @override
+  String get newYearRibbonColor => 'لون الأشرطة';
+
+  @override
+  String get newYearRibbon => 'شرائط عناوين الأقسام';
+
+  @override
+  String get newYearPanels => 'لوحات الإعدادات';
+
+  @override
+  String get newYearBeads => 'خرز زجاجي على الحواف';
+
+  @override
+  String get newYearDivider => 'غصن تحت العنوان';
+
+  @override
+  String get newYearCorner => 'كرات في الزاوية';
+
+  @override
+  String get newYearAccents => 'أضواء قرب العناوين';
 }

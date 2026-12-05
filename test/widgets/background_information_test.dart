@@ -16,6 +16,7 @@ import 'package:flauncher/information_placement.dart';
 import 'package:flauncher/models/weather_data.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/appearance_service.dart';
+import 'package:flauncher/providers/new_year_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/tile_appearance.dart';
@@ -99,6 +100,30 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('wallpaper clock, date and weather keep their ordinary appearance at New Year', (tester) async {
+    final holiday = NewYearService(appearance.preferences);
+    await holiday.setMode(HolidayMode.off);
+    await settings.setShowTimeInStatusBar(true);
+    await settings.setShowDateInStatusBar(true);
+    await settings.setShowWeatherInStatusBar(true);
+    const capture = ValueKey('wallpaper information capture');
+    await pump(tester, child: ChangeNotifierProvider<NewYearService>(
+      create: (_) => holiday,
+      lazy: false,
+      child: const RepaintBoundary(key: capture, child: BackgroundInformation()),
+    ));
+    for (final id in ['background_clock', 'background_date', 'background_weather']) {
+      expect(find.byKey(Key(id)), findsOneWidget);
+    }
+    final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(capture));
+    final ordinary = (await tester.runAsync(() => boundary.toImage()))!;
+    addTearDown(ordinary.dispose);
+    await holiday.setMode(HolidayMode.always);
+    await tester.pump();
+    await expectLater(find.byKey(capture), matchesReferenceImage(ordinary));
+    await tester.pumpWidget(const SizedBox());
+  });
 
   test('depth switches validate and survive reload and backup import independently', () async {
     expect(appearance.appearance.backgroundInformationAboveLandscape, isFalse);

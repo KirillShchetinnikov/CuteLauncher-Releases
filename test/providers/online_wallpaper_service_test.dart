@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/providers/online_wallpaper_service.dart';
 import 'package:flauncher/settings_import.dart';
+import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/providers/new_year_service.dart';
 import 'package:flauncher/bing_wallpaper.dart';
 import 'package:flauncher/reddit_wallpaper.dart';
 import 'package:flauncher/wallhaven_wallpaper.dart';
@@ -29,6 +31,135 @@ void main() {
   Future<void> initialized(OnlineWallpaperService service) async {
     while (!service.initialized) { await Future<void>.delayed(Duration.zero); }
   }
+  test('seasonal wallpapers opt in separately, rotate, freeze, restore and stop on departure', () async {
+    final settings = SettingsService(preferences);
+    final decorations = NewYearService(preferences);
+    addTearDown(settings.dispose);
+    addTearDown(decorations.dispose);
+    var now = DateTime(2026, 12, 24);
+    var calls = 0;
+    var offline = false;
+    final normal = OnlineWallpaperService(preferences, directory: () async => root,
+        download: (_) async => image);
+    addTearDown(normal.dispose);
+    await initialized(normal);
+    await settings.setBackgroundSource('online');
+    await normal.configure(const OnlineWallpaperConfiguration(enabled: true, url: 'https://example.com/plain.png'));
+    await normal.setFrozen(true);
+    final regularCache = preferences.getString(onlineWallpaperCacheKey);
+
+    NewYearWallpaperService create() => NewYearWallpaperService(preferences, settings,
+        directory: () async => root, clock: () => now, download: (_) async => image,
+        wallhavenLookup: (theme, previous) async {
+          expect(theme, 'christmas');
+          if (offline) throw const SocketException('offline');
+          calls++;
+          return WallhavenWallpaper(Uri.parse('https://w.wallhaven.cc/full/ab/wallhaven-ab000$calls.jpg'), 'Wallhaven $calls');
+        });
+    var holiday = create();
+    await initialized(holiday);
+    await decorations.setMode(HolidayMode.always);
+    expect(settings.backgroundSource, 'online');
+    expect(calls, 0);
+    await settings.selectWallpaperSource(newYearWallpaperSource, normal);
+    while (holiday.loading) { await Future<void>.delayed(Duration.zero); }
+    expect(calls, 1);
+    expect(holiday.configuration.intervalHours, 24);
+    expect(holiday.frozen, isFalse);
+    await decorations.setMode(HolidayMode.off);
+    expect(settings.backgroundSource, newYearWallpaperSource);
+    now = now.add(const Duration(hours: 23));
+    await holiday.refresh();
+    expect(calls, 1);
+    now = now.add(const Duration(hours: 1));
+    await holiday.refresh();
+    expect(calls, 2);
+    await holiday.configure(holiday.configuration.copyWith(intervalHours: 6));
+    await holiday.setFrozen(true);
+    now = now.add(const Duration(days: 1));
+    await holiday.refresh();
+    expect(calls, 2);
+    await holiday.refresh(force: true);
+    expect(calls, 3);
+    expect(holiday.frozen, isTrue);
+    holiday.dispose();
+    offline = true;
+    holiday = create();
+    addTearDown(holiday.dispose);
+    await initialized(holiday);
+    expect(holiday.frozen, isTrue);
+    expect(holiday.configuration.intervalHours, 6);
+    expect(holiday.hasCurrentWallpaper, isTrue);
+    expect(holiday.copyright, 'Wallhaven 3');
+    await holiday.refresh(force: true);
+    expect(holiday.failed, isTrue);
+    expect(holiday.hasCurrentWallpaper, isTrue);
+    expect(holiday.frozen, isTrue);
+    offline = false;
+    expect(settings.wallpaperSourceBeforeNewYear, 'online');
+    await settings.selectWallpaperSource(settings.wallpaperSourceBeforeNewYear, normal);
+    expect(holiday.configuration.enabled, isFalse);
+    expect(normal.frozen, isTrue);
+    expect(normal.configuration.url, 'https://example.com/plain.png');
+    expect(preferences.getString(onlineWallpaperCacheKey), regularCache);
+    await holiday.refresh(force: true);
+    expect(calls, 3);
+    final restored = compatibleSettings({
+      'background_source': newYearWallpaperSource, newYearWallpaperIntervalKey: 6,
+      newYearWallpaperCacheKey: 'private cache',
+    }, {});
+    expect(restored, {'background_source': newYearWallpaperSource, newYearWallpaperIntervalKey: 6});
+  });
+
+  test('each previous wallpaper source survives restarting with seasonal wallpapers', () async {
+    final settings = SettingsService(preferences);
+    addTearDown(settings.dispose);
+    for (final source in ['gradient', 'picture', 'scheduled', 'online', 'slideshow', 'app',
+      'landscape', 'videoFolder', 'mediaFolder']) {
+      await settings.setBackgroundSource(source);
+      await settings.setBackgroundSource(newYearWallpaperSource);
+      await settings.setBackgroundSource(newYearWallpaperSource);
+      final reopened = SettingsService(preferences);
+      expect(reopened.wallpaperSourceBeforeNewYear, source);
+      await reopened.setBackgroundSource(reopened.wallpaperSourceBeforeNewYear);
+      expect(reopened.backgroundSource, source);
+      expect(reopened.timeBasedWallpaperEnabled, source == 'scheduled');
+      reopened.dispose();
+    }
+  });
+
+  test('legacy seasonal installations fall back to the default landscape', () async {
+    await preferences.setString('background_source', newYearWallpaperSource);
+    final settings = SettingsService(preferences);
+    addTearDown(settings.dispose);
+    expect(settings.wallpaperSourceBeforeNewYear, 'landscape');
+    await preferences.setString(wallpaperSourceBeforeNewYearKey, newYearWallpaperSource);
+    expect(settings.wallpaperSourceBeforeNewYear, 'landscape');
+    expect(compatibleSettings({wallpaperSourceBeforeNewYearKey: newYearWallpaperSource}, {}), isEmpty);
+  });
+
+  test('leaving the seasonal source discards a pending Wallhaven lookup', () async {
+    final settings = SettingsService(preferences);
+    final lookup = Completer<WallhavenWallpaper>();
+    final started = Completer<void>();
+    var downloads = 0;
+    final service = NewYearWallpaperService(preferences, settings,
+      directory: () async => root,
+      wallhavenLookup: (_, _) { started.complete(); return lookup.future; },
+      download: (_) async { downloads++; return image; });
+    addTearDown(settings.dispose);
+    addTearDown(service.dispose);
+    await initialized(service);
+    await settings.setBackgroundSource(newYearWallpaperSource);
+    await started.future;
+    await settings.setBackgroundSource('gradient');
+    lookup.complete(WallhavenWallpaper(Uri.parse('https://w.wallhaven.cc/full/ab/wallhaven-ab0001.jpg'), 'Wallhaven'));
+    while (service.loading) { await Future<void>.delayed(Duration.zero); }
+    expect(service.hasCurrentWallpaper, isFalse);
+    expect(downloads, 0);
+    expect(preferences.getString(newYearWallpaperCacheKey), isNull);
+  });
+
   test('Aerial parses playable SDR variants and skips the current clip', () {
     final clips = aerialVideos({'assets': [
       {'url-1080-H264': 'https://example.com/old.mov'},

@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'dart:async';
 import 'package:flauncher/adaptive_landscape.dart';
 import 'package:flauncher/information_formats.dart';
@@ -124,6 +126,35 @@ void main() {
       ),
     );
   }
+
+  testWidgets('seasonal shortcut stays round outside the season', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final holiday = NewYearService(prefs, clock: () => DateTime(2026, 12, 3));
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<NewYearService>(create: (_) => holiday),
+        ChangeNotifierProvider<SettingsService>.value(value: mockSettingsService),
+        ChangeNotifierProvider<TvInputsService>.value(value: mockTvInputsService),
+        ChangeNotifierProvider<NotificationsService>.value(value: mockNotificationsService),
+        ChangeNotifierProvider<WeatherService>.value(value: mockWeatherService),
+      ],
+      child: createWidgetUnderTest(),
+    ));
+    final tree = find.descendant(of: find.byType(FocusAwareAppBar), matching: find.byType(HolidayToy));
+    expect(tree, findsNothing);
+    await holiday.setMode(HolidayMode.always);
+    await tester.pump();
+    expect(tree, findsOneWidget);
+    final button = tester.getSize(
+      find.ancestor(of: tree, matching: find.byType(TopPanelItem)).first,
+    );
+    expect(button.width, closeTo(button.height, .01));
+    await holiday.setMode(HolidayMode.off);
+    await tester.pump();
+    expect(tree, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('audio widget content is shared by both panels', (tester) async {
     SharedPreferences.setMockInitialValues({

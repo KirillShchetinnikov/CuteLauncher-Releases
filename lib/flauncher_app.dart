@@ -36,6 +36,7 @@ import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'flauncher.dart';
+import 'providers/new_year_service.dart';
 import 'widgets/remote_panel.dart';
 import 'widgets/update_notification.dart';
 import 'widgets/launcher_dialog.dart';
@@ -94,6 +95,10 @@ class _FLauncherAppState extends State<FLauncherApp> {
           'releaseHiddenHome', {'token': event['releaseHiddenHome'],
             'busy': navigator == null || widget.backgroundOperationBusy?.call() == true},
         );
+        return;
+      }
+      if (event == 'wall_clock_changed') {
+        context.read<NewYearService?>()?.refreshClock();
         return;
       }
       if (event == 'adb_root_warning') {
@@ -216,6 +221,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
       builder: (context, child) => LanguageFontTheme(font: tuple.$4, child: Consumer<NightModeService?>(
         builder: (context, night, _) => NightModeFilter(
           service: night,
+          panelInActivity: widget.allApps,
           child: ActionNoticeHost(
             avoidPanels: !widget.remotePanel,
             child: widget.remotePanel

@@ -515,7 +515,7 @@ For online wallpapers, day and night images, slideshows, and photos in a folder,
 the previous picture fades out as the next one fades in. In memory saver mode or
 when system animations are disabled, the picture switches as soon as it loads.
 
-Under **Home screen → Background → Wallpaper display**, turn on **Animate weather** to show rain, snow or sleet over photos and gradients. The intensity follows the current weather. This switch is off by default and works independently of the weather widget. Precipitation pauses during videos, in memory saver mode and when system animations are disabled.
+Under **Home screen → Background → Wallpaper display**, turn on **Animate weather** to show rain, snow or sleet over photos and gradients. Thunderstorms include lightning, and shooting stars appear on clear nights. The intensity follows the current weather. This switch is off by default and works independently of the weather widget. Precipitation pauses during videos, in memory saver mode and when system animations are disabled.
 
 In the realistic landscape, clouds drift over the mountains with the wind. Gaps reveal the sky in light cloud cover, while downpours and thunderstorms bring denser, darker clouds. Six-armed snowflakes of different sizes fall at different speeds. Sleet mixes the flakes with raindrops.
 

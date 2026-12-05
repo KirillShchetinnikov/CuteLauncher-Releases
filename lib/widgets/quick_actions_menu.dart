@@ -126,7 +126,10 @@ class _QuickActionsMenuState extends State<QuickActionsMenu> {
                 service.clip != null && !identical(previous, service.clip);
           }
         case 'online':
-          final service = context.read<OnlineWallpaperService?>();
+        case newYearWallpaperSource:
+          final service = source == newYearWallpaperSource
+              ? context.read<NewYearWallpaperService?>()
+              : context.read<OnlineWallpaperService?>();
           if (service != null &&
               service.configuration.enabled &&
               service.configuration.validUrl) {

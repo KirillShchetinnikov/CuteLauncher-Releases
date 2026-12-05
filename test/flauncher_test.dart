@@ -4,6 +4,7 @@ import 'package:flauncher/information_formats.dart';
 import 'package:flauncher/weather_text_format.dart';
 import 'package:flauncher/volume_widget_content.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flauncher/models/watch_next_program.dart';
 import 'package:flauncher/providers/app_channels_service.dart';
@@ -59,6 +60,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/models/category.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/network_service.dart';
+import 'package:flauncher/providers/night_mode_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/tv_inputs_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
@@ -82,6 +84,8 @@ import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/settings/launcher_section_panel_page.dart';
 import 'package:flauncher/widgets/settings/launcher_sections_panel_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
@@ -1672,6 +1676,86 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, ['close']);
     expect(allApps.visible, isFalse);
+  });
+
+  testWidgets('All applications uses one night filter over another window', (tester) async {
+    const nightChannel = MethodChannel('cutelauncher/night');
+    const panelEvents = MethodChannel('cutelauncher/night_panel_state');
+    const tcl = MethodChannel('cutelauncher/tcl_blue_light');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(nightChannel, (_) async =>
+        {'permission': true, 'visible': true, 'presentationReady': true});
+    messenger.setMockMethodCallHandler(panelEvents, (_) async => null);
+    messenger.setMockMethodCallHandler(tcl, (_) async => {'status': 'unsupported'});
+    addTearDown(() {
+      for (final channel in [nightChannel, panelEvents, tcl]) {
+        messenger.setMockMethodCallHandler(channel, null);
+      }
+    });
+
+    SharedPreferences.setMockInitialValues({
+      nightModeKey: jsonEncode(const NightModeConfiguration(
+        enabled: true, dim: 50, warmth: 0, tclScheduled: false,
+      ).toJson()),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final capture = GlobalKey();
+    final apps = mkAppService();
+    when(apps.categories).thenReturn([]);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => SettingsService(prefs)),
+        ChangeNotifierProvider<AppsService>.value(value: apps),
+        ChangeNotifierProvider(create: (_) => NightModeService(prefs, remotePanel: true)),
+      ],
+      child: RepaintBoundary(key: capture, child: const FLauncherApp(remotePanel: true, allApps: true)),
+    ));
+    await tester.pumpAndSettle();
+
+    // Sample the brightest text pixel before Android composites its own filter.
+    Future<int> titleRed() async {
+      final rect = tester.getRect(find.text('All applications'));
+      final boundary = capture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      return (await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        try {
+          final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+          var red = 0;
+          for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
+            for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
+              final value = bytes.getUint8(4 * (y * image.width + x));
+              if (value > red) red = value;
+            }
+          }
+          return red;
+        } finally {
+          image.dispose();
+        }
+      }))!;
+    }
+
+    Future<void> nativeState({required bool visible, bool excluded = false}) async {
+      await messenger.handlePlatformMessage(panelEvents.name,
+          const StandardMethodCodec().encodeSuccessEnvelope({
+            'visible': visible, 'excluded': excluded, 'presentationReady': true,
+          }), (_) {});
+      await tester.pumpAndSettle();
+    }
+
+    final underSystemFilter = await titleRed();
+    await nativeState(visible: false, excluded: true);
+    final unfiltered = await titleRed();
+    expect(unfiltered, greaterThan(200));
+    expect(underSystemFilter, unfiltered);
+    await nativeState(visible: false);
+    expect(await titleRed(), closeTo(unfiltered / 2, 1));
+    await nativeState(visible: true);
+    expect(await titleRed(), unfiltered);
+    final night = tester.element(find.byType(FLauncherApp)).read<NightModeService>();
+    await night.configure(night.configuration.copyWith(enabled: false));
+    await nativeState(visible: false);
+    expect(await titleRed(), unfiltered);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Back returns to the first card of the focused feed', (tester) async {
@@ -4116,6 +4200,45 @@ void main() {
     }
   }
 
+  testWidgets('repeated Home keeps visible holiday motion and still focuses settings', (tester) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    SharedPreferences.setMockInitialValues({});
+    final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 12, 24));
+    final apps = mkAppService();
+    final category = fakeCategory(name: 'Apps');
+    category.applications.add(fakeApp(packageName: 'holiday.home'));
+    when(apps.launcherSections).thenReturn([category]);
+    final settings = mkSettingsService();
+    when(settings.cardFocusMode).thenReturn(CardFocusMode.settings);
+    await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings, holiday: holiday);
+    getFocusNodeForApp(tester, 'holiday.home')!.requestFocus();
+    await tester.pump(const Duration(milliseconds: 150));
+    final toys = find.descendant(of: find.byType(HolidayHomeLayer),
+        matching: find.byType(ValueListenableBuilder<double>));
+    final frame = tester.widget<ValueListenableBuilder<double>>(toys.first).valueListenable;
+    final before = frame.value;
+    expect(before, greaterThan(0));
+    // Android can briefly take input focus to deliver another HOME intent.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(frame.value, before);
+    tester.state<FLauncherState>(find.byType(FLauncher)).returnHome();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(frame.value, greaterThan(before));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(tester.widget<ValueListenableBuilder<double>>(toys.first).valueListenable, same(frame));
+    expect(isSettingsIconFocused(tester), isTrue);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    final paused = frame.value;
+    expect(paused, greaterThan(0));
+    await tester.pump(const Duration(seconds: 1));
+    expect(frame.value, paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(frame.value - paused, closeTo(.1, .001));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('returnHome restores launcher and focuses settings', (tester) async {
     final appsService = mkAppService();
     when(appsService.launcherSections).thenReturn([fakeCategory(name: 'Applications')]);
@@ -4909,7 +5032,7 @@ Future<void> _pumpWidgetWithProviders(
   WallpaperService wallpaperService,
   AppsService appsService,
   SettingsService settingsService,
-  {AppearanceService? appearance, UpdateService? updates, RemotePanelService? remotePanel, WatchNextService? watchNext, AppChannelsService? feeds, VideoFolderService? mediaFolder, double pixelRatio = 1, Locale? locale, bool useLauncherApp = false, bool Function()? backgroundOperationBusy, Duration initialPump = const Duration(seconds: 30)}) async {
+  {NewYearService? holiday, AppearanceService? appearance, UpdateService? updates, RemotePanelService? remotePanel, WatchNextService? watchNext, AppChannelsService? feeds, VideoFolderService? mediaFolder, double pixelRatio = 1, Locale? locale, bool useLauncherApp = false, bool Function()? backgroundOperationBusy, Duration initialPump = const Duration(seconds: 30)}) async {
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = pixelRatio;
   final network = MockNetworkService();
@@ -4924,6 +5047,7 @@ Future<void> _pumpWidgetWithProviders(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        if (holiday != null) ChangeNotifierProvider(create: (_) => holiday),
         if (feeds != null) ChangeNotifierProvider<AppChannelsService>.value(value: feeds),
         if (remotePanel != null) ChangeNotifierProvider.value(value: remotePanel),
         if (updates != null) ChangeNotifierProvider<UpdateService>.value(value: updates),

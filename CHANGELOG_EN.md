@@ -2,6 +2,21 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.8 — 2026-12-05
+
+- **A small New Year’s gift has been added**. You can already find it and turn it on in Settings. Well done if you find it! Everyone else will see it closer to the New Year.
+
+### Wallpapers
+
+- **Lightning on regular wallpapers.** With weather animation enabled, lightning appears over photos and gradients during thunderstorms.
+- **Shooting stars on regular wallpapers.** Meteors appear on clear nights, at different times and along different paths.
+- **More varied precipitation.** Raindrops and snowflakes move at different speeds and along different paths. In rain, downpours and sleet, individual particles reappear independently.
+
+### Fixes
+
+- **Night mode in the All apps window.** Opening the list over another app no longer applies dimming and the color filter twice.
+- **Ratings in the NUM feed.** When NUM repeats the rating at the start of the genre field, the card shows the rating once and keeps the genre name.
+
 ## v1.9.0-test.7 — 2026-12-05
 
 ### Panels and remote

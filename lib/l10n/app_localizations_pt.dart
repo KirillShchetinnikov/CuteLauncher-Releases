@@ -4454,7 +4454,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      'Mostrar chuva e neve de acordo com o clima atual. A animação é pausada durante os vídeos.';
+      'Mostrar chuva e neve de acordo com o clima atual. A animação é pausada durante os vídeos. Durante tempestades aparecem relâmpagos e, em noites claras, estrelas cadentes.';
 
   @override
   String get landscapeSunrise => 'Nascer do sol';
@@ -7037,4 +7037,162 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get wallpaperFreezeFailed =>
       'Não foi possível alterar a rotação do papel de parede.';
+
+  @override
+  String get newYearTitle => 'Decoração de Ano Novo';
+
+  @override
+  String get disableNewYearWallpaper =>
+      'Desativar papéis de parede de Ano-Novo';
+
+  @override
+  String get enableNewYearWallpaper => 'Ativar fundos de Ano Novo';
+
+  @override
+  String get newYearWallpaperSettings => 'Configurações dos fundos de Ano Novo';
+
+  @override
+  String get newYearYear => 'Ano Novo';
+
+  @override
+  String get newYearUpcomingWish => 'Um feliz Ano Novo que se aproxima!';
+
+  @override
+  String get newYearWish => 'Feliz Ano Novo!';
+
+  @override
+  String get newYearIntro =>
+      'Que as tangerinas sejam doces, o controle remoto esteja sempre à mão e os filmes favoritos reúnam quem você ama. Que a única discussão seja o que assistir e que o CuteLauncher abra tudo de primeira.';
+
+  @override
+  String get newYearAppearance => 'Ajustes da decoração';
+
+  @override
+  String get newYearCountdownTitle => 'Falta para o Ano-Novo…';
+
+  @override
+  String get newYearMidnightPreview => 'Prévia da meia-noite de Ano-Novo';
+
+  @override
+  String get newYearWhen => 'Quando ativar';
+
+  @override
+  String get newYearDates => 'De 24 de dezembro a 10 de janeiro';
+
+  @override
+  String get newYearAlways => 'Sempre ativado';
+
+  @override
+  String get newYearOff => 'Desativado';
+
+  @override
+  String get newYearMotion => 'Animar enfeites';
+
+  @override
+  String get newYearWidgetsAndGarland => 'Widgets e luzes de Natal';
+
+  @override
+  String get newYearTilesAndSections => 'Blocos e seções';
+
+  @override
+  String get newYearDesktop => 'Tela inicial';
+
+  @override
+  String get newYearWidgetColor => 'Cor dos widgets';
+
+  @override
+  String get newYearWidgets => 'Decorar widgets';
+
+  @override
+  String get newYearGarland => 'Cordão de luzes';
+
+  @override
+  String get newYearPath => 'Posição das luzes';
+
+  @override
+  String get newYearTop => 'Na borda superior';
+
+  @override
+  String get newYearFrames => 'Dois contornos';
+
+  @override
+  String get newYearToys => 'Enfeites da árvore';
+
+  @override
+  String get newYearLeft => 'Conjunto esquerdo';
+
+  @override
+  String get newYearRight => 'Conjunto direito';
+
+  @override
+  String get newYearGlass => 'Vidro vintage';
+
+  @override
+  String get newYearCrystal => 'Cristais de gelo';
+
+  @override
+  String get newYearForest => 'Enfeites da floresta';
+
+  @override
+  String get newYearSweets => 'Biscoitos de gengibre e doces';
+
+  @override
+  String get newYearSky => 'Céu estrelado';
+
+  @override
+  String get newYearWood => 'Madeira pintada';
+
+  @override
+  String get newYearCycle => 'Alternar';
+
+  @override
+  String get newYearSpruce => 'Ramos de pinheiro';
+
+  @override
+  String get newYearGifts => 'Presentes na tela inicial';
+
+  @override
+  String get newYearSnow => 'Neve em fundos não adaptativos';
+
+  @override
+  String get newYearTinsel => 'Decorar blocos';
+
+  @override
+  String get newYearAppTiles => 'Blocos de aplicativos';
+
+  @override
+  String get newYearTileTinsel => 'Festão';
+
+  @override
+  String get newYearVelvet => 'Laço de veludo';
+
+  @override
+  String get newYearOpenedGift => 'Presente entreaberto';
+
+  @override
+  String get newYearFrostedGlass => 'Geada no vidro';
+
+  @override
+  String get newYearTreePendant => 'Enfeites pendurados';
+
+  @override
+  String get newYearRibbonColor => 'Cor das fitas';
+
+  @override
+  String get newYearRibbon => 'Fitas nos títulos';
+
+  @override
+  String get newYearPanels => 'Painéis de ajustes';
+
+  @override
+  String get newYearBeads => 'Contas de vidro na borda';
+
+  @override
+  String get newYearDivider => 'Ramo sob o título';
+
+  @override
+  String get newYearCorner => 'Bolas no canto';
+
+  @override
+  String get newYearAccents => 'Luzes junto aos títulos';
 }

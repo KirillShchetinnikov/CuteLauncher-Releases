@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'package:flauncher/cover_memory_image.dart';
 import 'package:flauncher/models/watch_next_program.dart';
 import 'package:flauncher/providers/apps_service.dart';
@@ -25,6 +27,7 @@ void main() {
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         final settings = SettingsService(await SharedPreferences.getInstance());
+        final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 12, 3));
         final watch = MockWatchNextService();
         final refreshes = ValueNotifier<int>(0);
         when(watch.posterRefreshes).thenReturn(refreshes);
@@ -61,6 +64,7 @@ void main() {
           MultiProvider(
             providers: [
               ChangeNotifierProvider<SettingsService>.value(value: settings),
+              ChangeNotifierProvider<NewYearService>(create: (_) => holiday),
               ChangeNotifierProvider<AppsService>.value(value: apps),
             ],
             child: MaterialApp(
@@ -129,6 +133,23 @@ void main() {
               .value,
           .5,
         );
+
+        expect(find.byType(HolidayTinsel), findsNothing);
+        await holiday.setFeedTileStyle(HolidayTileStyle.gift);
+        await holiday.setMode(HolidayMode.always);
+        await tester.pump();
+        final wrap = find.byType(HolidayGiftWrap);
+        expect(tester.widget<HolidayGiftWrap>(wrap).style, HolidayTileStyle.gift);
+        expect(find.byType(HolidayTinsel), findsNothing);
+        await holiday.setFeedTileStyle(HolidayTileStyle.tinsel);
+        await tester.pump();
+        expect(wrap, findsNothing);
+        expect(tester.getTopLeft(find.byType(HolidayTinsel)).dy, tester.getTopLeft(cover).dy);
+        expect(progress, findsOneWidget);
+        expect(badgeName, findsOneWidget);
+        await holiday.toggle(HolidayPart.tinsel, false);
+        await tester.pump();
+        expect(find.byType(HolidayTinsel), findsNothing);
 
         await settings.setContinueWatchingShowDescription(false);
         await settings.setContinueWatchingShowProgress(false);

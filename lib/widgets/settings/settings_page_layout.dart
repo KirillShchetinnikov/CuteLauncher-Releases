@@ -1,3 +1,4 @@
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -265,7 +266,7 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
             ),
           ),
           if (widget.subtitle != null) widget.subtitle!,
-          if (widget.showDivider) const Divider(),
+          if (widget.showDivider) const HolidayDivider(),
           if (widget.header != null || widget.showObscuredInformationPreview &&
               SettingsMenuLayout.maybeOf(context)?.informationObscured == true)
             Padding(

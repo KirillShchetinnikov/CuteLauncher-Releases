@@ -4408,7 +4408,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      'मौजूदा मौसम के अनुसार बारिश और बर्फ़ दिखाएँ। वीडियो के दौरान ऐनिमेशन रुक जाता है।';
+      'मौजूदा मौसम के अनुसार बारिश और बर्फ़ दिखाएँ। वीडियो के दौरान ऐनिमेशन रुक जाता है। गरज के साथ बारिश में बिजली चमकती है और साफ़ रातों में टूटते तारे दिखते हैं।';
 
   @override
   String get landscapeSunrise => 'सूर्योदय';
@@ -6941,4 +6941,161 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get wallpaperFreezeFailed => 'वॉलपेपर बदलने का मोड बदल नहीं सका।';
+
+  @override
+  String get newYearTitle => 'नए साल की सजावट';
+
+  @override
+  String get disableNewYearWallpaper => 'नए साल के वॉलपेपर बंद करें';
+
+  @override
+  String get enableNewYearWallpaper => 'नए साल के वॉलपेपर चालू करें';
+
+  @override
+  String get newYearWallpaperSettings => 'नए साल के वॉलपेपर की सेटिंग';
+
+  @override
+  String get newYearYear => 'नया साल';
+
+  @override
+  String get newYearUpcomingWish => 'आने वाले नए साल की शुभकामनाएँ!';
+
+  @override
+  String get newYearWish => 'नव वर्ष की शुभकामनाएँ!';
+
+  @override
+  String get newYearIntro =>
+      'संतरे मीठे हों, रिमोट हमेशा अपनी जगह हो और पसंदीदा फ़िल्म सौवीं बार भी अपनों के साथ देखने का मज़ा आए। नए साल में बहस बस इस पर हो कि क्या देखें, और CuteLauncher एक ही बार में उसे खोल दे।';
+
+  @override
+  String get newYearAppearance => 'सजावट की सेटिंग';
+
+  @override
+  String get newYearCountdownTitle => 'नए साल में बाकी हैं…';
+
+  @override
+  String get newYearMidnightPreview => 'नए साल की आधी रात की झलक देखें';
+
+  @override
+  String get newYearWhen => 'कब चालू करें';
+
+  @override
+  String get newYearDates => '24 दिसंबर से 10 जनवरी तक';
+
+  @override
+  String get newYearAlways => 'हमेशा चालू';
+
+  @override
+  String get newYearOff => 'बंद';
+
+  @override
+  String get newYearMotion => 'सजावट में ऐनिमेशन';
+
+  @override
+  String get newYearWidgetsAndGarland => 'विजेट और झालर';
+
+  @override
+  String get newYearTilesAndSections => 'टाइलें और अनुभाग';
+
+  @override
+  String get newYearDesktop => 'होम स्क्रीन';
+
+  @override
+  String get newYearWidgetColor => 'विजेट का रंग';
+
+  @override
+  String get newYearWidgets => 'विजेट सजाएँ';
+
+  @override
+  String get newYearGarland => 'बत्तियों की लड़ी';
+
+  @override
+  String get newYearPath => 'लड़ी की जगह';
+
+  @override
+  String get newYearTop => 'ऊपरी किनारे पर';
+
+  @override
+  String get newYearFrames => 'दो घेरे';
+
+  @override
+  String get newYearToys => 'पेड़ के आभूषण';
+
+  @override
+  String get newYearLeft => 'बायाँ सेट';
+
+  @override
+  String get newYearRight => 'दायाँ सेट';
+
+  @override
+  String get newYearGlass => 'पुराने काँच के आभूषण';
+
+  @override
+  String get newYearCrystal => 'बर्फ़ के क्रिस्टल';
+
+  @override
+  String get newYearForest => 'जंगल के आभूषण';
+
+  @override
+  String get newYearSweets => 'जिंजरब्रेड और मिठाइयाँ';
+
+  @override
+  String get newYearSky => 'तारों भरा आसमान';
+
+  @override
+  String get newYearWood => 'रंगे हुए लकड़ी के आभूषण';
+
+  @override
+  String get newYearCycle => 'बारी-बारी से';
+
+  @override
+  String get newYearSpruce => 'देवदार की टहनियाँ';
+
+  @override
+  String get newYearGifts => 'होम स्क्रीन पर उपहार';
+
+  @override
+  String get newYearSnow => 'सामान्य वॉलपेपर पर बर्फ़';
+
+  @override
+  String get newYearTinsel => 'टाइलें सजाएँ';
+
+  @override
+  String get newYearAppTiles => 'ऐप टाइलें';
+
+  @override
+  String get newYearTileTinsel => 'चमकीली झालर';
+
+  @override
+  String get newYearVelvet => 'मखमली बो';
+
+  @override
+  String get newYearOpenedGift => 'आधा खुला उपहार';
+
+  @override
+  String get newYearFrostedGlass => 'काँच पर पाला';
+
+  @override
+  String get newYearTreePendant => 'लटकते आभूषण';
+
+  @override
+  String get newYearRibbonColor => 'रिबन का रंग';
+
+  @override
+  String get newYearRibbon => 'शीर्षकों पर रिबन';
+
+  @override
+  String get newYearPanels => 'सेटिंग पैनल';
+
+  @override
+  String get newYearBeads => 'किनारे पर काँच के मोती';
+
+  @override
+  String get newYearDivider => 'शीर्षक के नीचे टहनी';
+
+  @override
+  String get newYearCorner => 'कोने में गेंदें';
+
+  @override
+  String get newYearAccents => 'शीर्षकों के पास रोशनी';
 }

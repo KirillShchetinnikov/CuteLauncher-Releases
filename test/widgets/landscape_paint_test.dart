@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flauncher/adaptive_landscape.dart';
 import 'package:flauncher/landscape_cloud_cache.dart';
+import 'package:flauncher/landscape_sky_events.dart';
 import 'package:flauncher/widgets/adaptive_landscape_background.dart';
 
 Future<ui.Image> render(CustomPainter painter, {Color? background}) async {
@@ -138,6 +139,128 @@ void main() {
       expect(calls, isNot(contains(#saveLayer)));
     }
   });
+  test('live snow changes individual flakes only between falls', () {
+    final frame = ValueNotifier<double>(0);
+    addTearDown(frame.dispose);
+    final field = FallingPrecipitation();
+    List<double> draw(FallingPrecipitation snow, double t) {
+      frame.value = t;
+      final canvas = TestRecordingCanvas();
+      LandscapeEffectsPainter(
+        const LandscapeConfiguration(motion: true, clouds: false),
+        LandscapeWeather.snow, LandscapePhase.day, frame,
+        detail: const (code: 600, wind: null), particles: snow,
+      ).paint(canvas, const Size(240, 90));
+      final call = canvas.invocations.map((c) => c.invocation)
+          .singleWhere((c) => c.memberName == #drawRawAtlas);
+      return List.of(call.positionalArguments[1] as Float32List);
+    }
+
+    var previous = draw(field, 0);
+    expect(draw(field, 0), previous);
+    expect(draw(FallingPrecipitation(), 0), isNot(equals(previous)));
+    final renewed = <int>{};
+    double centerY(List<double> a, int i) => a[i+3] + 16 * (a[i+1] + a[i]);
+    for (var step = 1; step <= 150; step++) {
+      final current = draw(field, step / 10);
+      for (var i = 0; i < current.length; i += 4) {
+        if (centerY(current, i) < centerY(previous, i)) {
+          expect(centerY(previous, i), greaterThan(90));
+          expect(centerY(current, i), lessThan(0));
+          expect(current.sublist(i, i + 2), isNot(equals(previous.sublist(i, i + 2))));
+          renewed.add(i);
+        } else {
+          expect(current.sublist(i, i + 2), previous.sublist(i, i + 2));
+        }
+      }
+      previous = current;
+    }
+    expect(renewed, hasLength(previous.length ~/ 4));
+    expect(draw(field, 15), previous);
+  });
+
+  test('live rain, downpour and sleet drops respawn independently outside the frame', () {
+    const size = Size(240, 90);
+    final frame = ValueNotifier<double>(0);
+    addTearDown(frame.dispose);
+    for (final code in [500, 501, 502, 211, 611]) {
+      final field = FallingPrecipitation(random: math.Random(code));
+      List<(double, double, double)> draw(double t) {
+        frame.value = t;
+        final canvas = TestRecordingCanvas();
+        LandscapeEffectsPainter(const LandscapeConfiguration(motion: true, clouds: false),
+          code == 611 ? LandscapeWeather.snow : LandscapeWeather.rain,
+          LandscapePhase.day, frame, detail: (code: code, wind: 0), particles: field,
+        ).paint(canvas, size);
+        final calls = canvas.invocations.map((c) => c.invocation);
+        if (code == 611) {
+          final lines = calls.where((c) => c.memberName == #drawLine).toList();
+          return [
+            for (var i = 0; i < lines.length; i += 2)
+              ((lines[i].positionalArguments[0] as Offset).dx,
+               (lines[i].positionalArguments[0] as Offset).dy,
+               ((lines[i].positionalArguments[1] as Offset) - (lines[i].positionalArguments[0] as Offset)).distance),
+          ];
+        }
+        final raw = calls.singleWhere((c) => c.memberName == #drawRawAtlas).positionalArguments[1] as Float32List;
+        return [for (var i = 0; i < raw.length; i += 4)
+          (raw[i+2] + 16*(raw[i]-raw[i+1]), raw[i+3] + 16*(raw[i+1]+raw[i]), raw[i])];
+      }
+
+      var prior = draw(0);
+      expect(draw(0), prior);
+      final replaced = <int>{};
+      for (var step = 1; step <= 150; step++) {
+        final next = draw(step / 50);
+        for (var i = 0; i < next.length; i++) {
+          final (x, y, scale) = next[i];
+          if (y < prior[i].$2) {
+            expect(prior[i].$2, greaterThan(size.height));
+            expect(y, lessThan(0));
+            if ((x - prior[i].$1).abs() > 1) replaced.add(i);
+          } else {
+            expect(x, closeTo(prior[i].$1, .001));
+            expect(scale, closeTo(prior[i].$3, 1e-8));
+          }
+        }
+        prior = next;
+      }
+      expect(replaced.length, greaterThan(prior.length * .9));
+    }
+  });
+
+  test('live lightning stays anchored for one flash and varies on the next', () {
+    final events = LandscapeSkyEvents.lightning(seed: 35);
+    final frame = ValueNotifier<double>(0);
+    addTearDown(frame.dispose);
+    Rect? boltAt(double t, {bool moving = true}) {
+      frame.value = t;
+      final canvas = TestRecordingCanvas();
+      LandscapeEffectsPainter(const LandscapeConfiguration(motion: true, clouds: false),
+        LandscapeWeather.rain, LandscapePhase.day, frame, detail: const (code: 211, wind: 5),
+        lightning: events, animateWeather: moving,
+      ).paint(canvas, const Size(960, 540));
+      final paths = canvas.invocations.map((c) => c.invocation)
+          .where((c) => c.memberName == #drawPath);
+      return paths.isEmpty ? null : (paths.single.positionalArguments.first as Path).getBounds();
+    }
+
+    var time = 0.0;
+    final bounds = <Rect>{};
+    for (var i = 0; i < 5; i++) {
+      final start = time + events.untilBoundary(time) + .000001;
+      final flash = events.at(start)!;
+      expect(boltAt(start - .001), isNull);
+      final first = boltAt(start + .05)!;
+      expect(boltAt(start + .2), first);
+      expect(boltAt(start + .2, moving: false), isNull);
+      expect(boltAt(flash.end), isNull);
+      bounds.add(first);
+      time = flash.end;
+    }
+    expect(bounds, hasLength(5));
+  });
+
   test('snow and sleet particles keep their own positions and fall speeds', () {
     const size = Size(960, 540);
     final frame = ValueNotifier<double>(0);

@@ -7,7 +7,7 @@ const landscapeSettingsKey = 'wallpaper_landscape';
 const wallpaperPrecipitationKey = 'wallpaper_precipitation';
 
 bool supportsWallpaperPrecipitation(String source) => const {
-  'picture', 'online', 'scheduled', 'slideshow', 'mediaFolder', 'gradient',
+  'picture', 'online', 'newYear', 'scheduled', 'slideshow', 'mediaFolder', 'gradient',
 }.contains(source);
 
 enum LandscapeSchedule { auto, nightMode, manual }

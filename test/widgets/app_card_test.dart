@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'package:flauncher/widgets/tile_artwork.dart';
 import 'package:flauncher/diagnostics_store.dart';
 import 'package:flauncher/key_sounds.dart';
@@ -144,7 +146,42 @@ void main() {
   }
 
   for (final key in [LogicalKeyboardKey.select, LogicalKeyboardKey.enter]) {
-    testWidgets('held ${key.keyLabel} cannot activate the app menu until released', (tester) async {
+    testWidgets('application tile keeps the same focus and dimensions across holiday wraps', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final holiday = NewYearService(prefs, clock: () => DateTime(2026, 12, 24));
+    await tester.pumpWidget(ChangeNotifierProvider<NewYearService>(
+      create: (_) => holiday, child: createWidgetUnderTest(),
+    ));
+    await tester.pump();
+    expect(tester.widget<HolidayGiftWrap>(find.byType(HolidayGiftWrap)).style, HolidayTileStyle.gift);
+    await holiday.setTileStyle(HolidayTileStyle.tinsel);
+    await tester.pump();
+    expect(find.byType(HolidayTinsel), findsOneWidget);
+    final tile = find.byType(AppCard);
+    final bounds = tester.getRect(tile);
+    final focus = FocusManager.instance.primaryFocus;
+    for (final style in HolidayTileStyle.values.where((style) => style != HolidayTileStyle.tinsel)) {
+      await holiday.setTileStyle(style);
+      await tester.pump();
+      expect(tester.widget<HolidayGiftWrap>(find.byType(HolidayGiftWrap)).style, style);
+      expect(find.byType(HolidayTinsel), findsNothing);
+      expect(tester.getRect(tile), bounds);
+      expect(FocusManager.instance.primaryFocus, focus);
+    }
+    await holiday.toggle(HolidayPart.tinsel, false);
+    await tester.pump();
+    expect(find.byType(HolidayGiftWrap), findsNothing);
+    expect(holiday.tileStyle, HolidayTileStyle.pendant);
+    await tester.pumpWidget(const SizedBox());
+    final restored = NewYearService(prefs, clock: () => DateTime(2026, 12, 24));
+    expect(restored.activeTileStyle, isNull);
+    await restored.toggle(HolidayPart.tinsel, true);
+    expect(restored.activeTileStyle, HolidayTileStyle.pendant);
+    restored.dispose();
+  });
+
+  testWidgets('held ${key.keyLabel} cannot activate the app menu until released', (tester) async {
       when(mockSettingsService.settingsMenuOnRight).thenReturn(false);
       when(mockSettingsService.appKeyClickEnabled).thenReturn(false);
       when(mockAppsService.categories).thenReturn([fakeCategory(name: 'Target')]);

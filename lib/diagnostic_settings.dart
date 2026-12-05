@@ -51,6 +51,7 @@ class DiagnosticSettings {
     'picture',
     'scheduled',
     'online',
+    'newYear',
     'slideshow',
     'videoFolder',
     'mediaFolder',

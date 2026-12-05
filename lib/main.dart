@@ -1,3 +1,4 @@
+import 'package:flauncher/providers/new_year_service.dart';
 /*
  * FLauncher
  * Copyright (C) 2021  Étienne Fesser
@@ -249,6 +250,7 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false, bo
   runApp(MultiProvider(
       providers: [
         Provider<ForegroundWork?>(create: (_) => work, dispose: (_, value) => value?.dispose()),
+        ChangeNotifierProvider(create: (_) => NewYearService(sharedPreferences)),
         ChangeNotifierProvider(create: (_) => RemotePanelService(sharedPreferences)),
         ChangeNotifierProvider(create: (_) => CloudBackupService()),
         ChangeNotifierProvider(create: (_) => DriveBackupService()),
@@ -303,6 +305,7 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false, bo
           disk: disks[MemoryCacheKind.appChannelPosters])),
         ChangeNotifierProvider(create: (_) => WeatherService(fLauncherChannel, preferences: sharedPreferences, work: work)),
         ChangeNotifierProvider(create: (context) => OnlineWallpaperService(sharedPreferences, work: work, videoImport: context.read<WallpaperService>().videoImport)),
+        ChangeNotifierProvider(create: (_) => NewYearWallpaperService(sharedPreferences, settingsService, work: work)),
         ChangeNotifierProvider(create: (context) => SlideshowService(sharedPreferences, context.read<SettingsService>())),
         ChangeNotifierProvider(create: (context) => VideoFolderService(
             sharedPreferences, context.read<SettingsService>(), context.read<LauncherState>())),

@@ -14,6 +14,7 @@ import '../landscape_clouds.dart';
 import '../landscape_cloud_cache.dart';
 import '../providers/memory_resources.dart';
 import '../landscape_meteors.dart';
+import '../landscape_sky_events.dart';
 import '../providers/launcher_state.dart';
 import '../providers/night_mode_service.dart';
 import '../providers/settings_service.dart';
@@ -21,6 +22,10 @@ import '../providers/weather_service.dart';
 import '../image_limits.dart';
 import 'landscape_horizon.dart';
 import 'landscape_photo_clouds.dart';
+
+// A visible Android activity can briefly lose input focus during a HOME intent.
+bool isSceneVisible(AppLifecycleState? state) =>
+    state == null || state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
 
 /// Bounded procedural scene and one decoded photo. Hidden Home does no work.
 class AdaptiveLandscapeBackground extends StatefulWidget {
@@ -57,6 +62,9 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
   final _frame = ValueNotifier<double>(0);
   final _cloudsMoveLeft = math.Random().nextBool();
   final _cloudCache = LandscapeCloudCache();
+  late final _precipitation = FallingPrecipitation();
+  late final _meteorEvents = LandscapeSkyEvents.meteors();
+  late final _lightningEvents = LandscapeSkyEvents.lightning();
   MemoryResources? _cloudResources;
   bool _cloudCachePressure = false;
   DateTime _now = DateTime.now();
@@ -71,9 +79,7 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
           elapsed.inMicroseconds / Duration.microsecondsPerSecond;
     });
     WidgetsBinding.instance.addObserver(this);
-    _foreground =
-        WidgetsBinding.instance.lifecycleState == null ||
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    _foreground = isSceneVisible(WidgetsBinding.instance.lifecycleState);
   }
 
   @override
@@ -166,13 +172,14 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
       solarDays: solarDays,
     );
     final skyMoving = animated && landscapeNightOpacity(lighting) > 0;
+    final events = demo == null && settings.screenshotScene == null ? _meteorEvents : null;
     final meteorMoving =
         skyMoving &&
-        LandscapeMeteors.at(seconds, demo: demo != null).isNotEmpty;
+        LandscapeMeteors.at(seconds, demo: demo != null, events: events).isNotEmpty;
     _meteorWake?.cancel();
     _meteorWake = null;
     if (skyMoving) {
-      final wait = LandscapeMeteors.untilBoundary(seconds, demo: demo != null);
+      final wait = LandscapeMeteors.untilBoundary(seconds, demo: demo != null, events: events);
       _meteorWake = Timer(
         Duration(microseconds: (wait * Duration.microsecondsPerSecond).ceil()),
         () {
@@ -203,7 +210,9 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
+    final visible = isSceneVisible(state);
+    if (_foreground == visible) return;
+    _foreground = visible;
     // Dependency registration belongs to didChangeDependencies/build.
     if (!_foreground) {
       _cloudCache.clear();
@@ -400,6 +409,7 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
                         season: season,
                         photographic: config.variant == 'realistic',
                         demo: demo != null,
+                        events: demo == null && settings.screenshotScene == null ? _meteorEvents : null,
                         colors: widget.effectsColors,
                         enabled:
                             _foreground &&
@@ -443,6 +453,11 @@ class _LandscapeState extends State<AdaptiveLandscapeBackground>
                         colors: widget.effectsColors,
                         detail: detail,
                         previewSeconds: demo?.sampleSeconds,
+                        particles: (condition == LandscapeWeather.rain || condition == LandscapeWeather.snow) &&
+                                demo == null && settings.screenshotScene == null
+                            ? _precipitation : null,
+                        lightning: detail.storm && demo == null && settings.screenshotScene == null
+                            ? _lightningEvents : null,
                         season: season,
                         animateWeather:
                             !settings.memorySaverEnabled &&
@@ -1163,13 +1178,16 @@ class LandscapeMeteorsPainter extends CustomPainter {
   final ValueNotifier<double> frame;
   final double nightOpacity;
   final LandscapeSeason season;
-  final bool photographic, demo, enabled;
+  final bool photographic, demo, enabled, clipToHorizon;
+  final LandscapeSkyEvents? events;
   LandscapeMeteorsPainter(
     this.frame, {
     required this.nightOpacity,
     required this.season,
     this.photographic = false,
     this.demo = false,
+    this.events,
+    this.clipToHorizon = true,
     this.enabled = true,
     this.colors,
   }) : super(repaint: frame);
@@ -1177,10 +1195,10 @@ class LandscapeMeteorsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (!enabled || nightOpacity <= 0 || size.isEmpty) return;
     canvas.save();
-    canvas.clipPath(
-      LandscapeHorizon(size, season, photographic: photographic).sky,
-    );
-    for (final meteor in LandscapeMeteors.at(frame.value, demo: demo)) {
+    if (clipToHorizon) {
+      canvas.clipPath(LandscapeHorizon(size, season, photographic: photographic).sky);
+    }
+    for (final meteor in LandscapeMeteors.at(frame.value, demo: demo, events: events)) {
       final head = Offset(meteor.x * size.width, meteor.y * size.height);
       final tail =
           head - Offset(meteor.tailX * size.width, meteor.tailY * size.height);
@@ -1196,6 +1214,8 @@ class LandscapeMeteorsPainter extends CustomPainter {
           ..strokeWidth = 1.4
           ..strokeCap = StrokeCap.round
           ..shader = LinearGradient(
+            begin: meteor.tailX < 0 ? Alignment.centerRight : Alignment.centerLeft,
+            end: meteor.tailX < 0 ? Alignment.centerLeft : Alignment.centerRight,
             colors: [
               Colors.transparent,
               tone(const Color(0xFFE0EFFF).withValues(alpha: opacity)),
@@ -1227,6 +1247,8 @@ class LandscapeMeteorsPainter extends CustomPainter {
       old.season != season ||
       old.photographic != photographic ||
       old.demo != demo ||
+      old.events != events ||
+      old.clipToHorizon != clipToHorizon ||
       old.enabled != enabled ||
       old.colors != colors ||
       old.frame != frame;
@@ -1270,24 +1292,25 @@ Offset landscapeRainStreak(
 }) => Offset(slope, 1) * (size.height * length);
 
 /// Keep each particle's motion continuous across repaints and painter rebuilds.
-class _SnowParticle {
+class _PrecipitationParticle {
   static final all = _generate();
 
-  static List<_SnowParticle> _generate() {
+  static List<_PrecipitationParticle> _generate() {
     final random = math.Random(617);
     return List.generate(
       LandscapeWeatherAppearance.maxSnowCount,
-      (_) => _SnowParticle(random),
+      (_) => _PrecipitationParticle(random),
       growable: false,
     );
   }
 
   final double x, y, radius, drift, sway, frequency, phase;
   final double fall;
+  double get rainSpeed => .68 + .32 * (radius - 1);
   late final double crystalCos = math.cos(phase) * radius * 2.35 / 14;
   late final double crystalSin = math.sin(phase) * radius * 2.35 / 14;
 
-  _SnowParticle(math.Random random)
+  _PrecipitationParticle(math.Random random)
     : x = random.nextDouble(),
       y = random.nextDouble(),
       radius = 1 + random.nextDouble() * 2,
@@ -1297,16 +1320,16 @@ class _SnowParticle {
       phase = random.nextDouble() * 2 * math.pi,
       fall = .35 + random.nextDouble() * .55;
 
+  double flakeX(Size size, double t, double windDrift) =>
+      (x * size.width + windDrift * drift * t + sway * math.sin(phase + t * frequency)) % size.width;
+
   Offset flakePosition(
     Size size,
     double t,
     double windDrift,
     double fallSpeed,
   ) => Offset(
-    (x * size.width +
-            windDrift * drift * t +
-            sway * math.sin(phase + t * frequency)) %
-        size.width,
+    flakeX(size, t, windDrift),
     (y * size.height + fallSpeed * (fall + radius * .23) * t) % size.height,
   );
 
@@ -1317,6 +1340,53 @@ class _SnowParticle {
       (y * size.height + distance) % size.height,
     );
   }
+}
+
+/// Scene-owned live particles. A flake or drop gets a new appearance and
+/// trajectory only after its whole sprite leaves the viewport.
+class FallingPrecipitation {
+  FallingPrecipitation({math.Random? random}) : _random = random ?? math.Random();
+  final math.Random _random;
+  final _items = <_PrecipitationParticle>[];
+  final _progress = <double>[];
+  final _x = <double>[];
+  double? _lastTime;
+  double _margin = 9;
+
+  void _advance(int count, double seconds, Size size, {
+    required bool snow, required bool sleet, required double snowFall,
+    required double rainFall, required double slope, required double streakLength,
+  }) {
+    final elapsed = math.max(0.0, seconds - (_lastTime ?? seconds));
+    _lastTime = seconds;
+    _margin = sleet ? math.max(12.0, size.height * streakLength * 1.3 + 2) : snow ? 9 : 12;
+    while (_items.length < count) {
+      final item = _PrecipitationParticle(_random);
+      _items.add(item);
+      _progress.add(item.y);
+      _x.add(item.x);
+    }
+    if (elapsed == 0) return;
+    final travel = size.height + 2 * _margin;
+    for (var i = 0; i < count; i++) {
+      final item = _items[i];
+      final rain = !snow || (sleet && i.isOdd);
+      final distance = elapsed * (rain ? rainFall * item.rainSpeed : snowFall * (item.fall + item.radius * .23));
+      final next = _progress[i] + distance / travel;
+      if (next >= 1) {
+        final fresh = _PrecipitationParticle(_random);
+        _items[i] = fresh;
+        _progress[i] = next % 1;
+        _x[i] = fresh.x;
+      } else {
+        _progress[i] = next;
+        if (rain) _x[i] = (_x[i] + distance * slope / size.width) % 1;
+      }
+    }
+  }
+
+  double _y(int i, double height) => _progress[i] * (height + 2 * _margin) - _margin;
+  Offset _rainPosition(int i, Size size) => Offset(_x[i] * size.width, _y(i, size.height));
 }
 
 /// Each precipitation shape is a shared 32 Г— 32 texture (4 KiB).
@@ -1633,11 +1703,12 @@ class LandscapeWeatherSkyPainter extends CustomPainter {
 }
 
 class LandscapeEffectsPainter extends CustomPainter {
+  final FallingPrecipitation? particles;
+  final LandscapeSkyEvents? lightning;
   final double? previewSeconds;
   final LandscapeWeatherDetail detail;
   final LandscapeSeason season;
   final bool animateWeather;
-  final bool lightning;
   final bool cloudsMoveLeft;
   final LandscapeCloudCache? cloudCache;
   final double pixelRatio;
@@ -1660,9 +1731,10 @@ class LandscapeEffectsPainter extends CustomPainter {
     this.pixelRatio = 1,
     this.detail = const (code: null, wind: null),
     this.previewSeconds,
+    this.particles,
+    this.lightning,
     this.season = LandscapeSeason.summer,
     this.animateWeather = true,
-    this.lightning = true,
   }) : super(repaint: previewSeconds == null ? frame : null);
   @override
   void paint(Canvas canvas, Size size) {
@@ -1769,19 +1841,25 @@ class LandscapeEffectsPainter extends CustomPainter {
       );
       final rainScale =
           (heavy ? 14.0 : 18.0) / (32 * math.sqrt(1 + slope * slope));
+      final live = moving ? particles : null;
+      live?._advance(count, t, size, snow: snow, sleet: detail.sleet,
+          snowFall: snowFall, rainFall: fall, slope: slope, streakLength: detail.rainLength);
       var index = 0;
       for (var i = 0; i < count; i++) {
-        final particle = snow ? _SnowParticle.all[i] : null;
-        if (particle != null && detail.sleet && i.isOdd) {
-          final from = particle.dropPosition(size, t, slope, fall);
-          canvas.drawLine(from, from + streak, rainEdge);
-          canvas.drawLine(from, from + streak, sleetPaint);
+        if (snow && detail.sleet && i.isOdd) {
+          final from = live?._rainPosition(i, size) ?? _PrecipitationParticle.all[i].dropPosition(size, t, slope, fall);
+          final tip = from + (live == null ? streak : streak * live._items[i].rainSpeed);
+          canvas.drawLine(from, tip, rainEdge);
+          canvas.drawLine(from, tip, sleetPaint);
         } else {
-          final centre =
-              particle?.flakePosition(size, t, drift, snowFall) ??
-              landscapeRainPosition(i, t, size, slope: slope, fall: fall);
+          final particle = snow ? (live?._items[i] ?? _PrecipitationParticle.all[i]) : null;
+          final centre = particle == null
+              ? live?._rainPosition(i, size) ?? landscapeRainPosition(i, t, size, slope: slope, fall: fall)
+              : live == null
+              ? particle.flakePosition(size, t, drift, snowFall)
+              : Offset(particle.flakeX(size, t, drift), live._y(i, h));
           final scale = particle == null
-              ? rainScale * (.76 + .75 * (_rainDrops[i].speed - .68))
+              ? rainScale * (.76 + .75 * ((live?._items[i].rainSpeed ?? _rainDrops[i].speed) - .68))
               : 0.0;
           atlas.place(
             index++,
@@ -1806,7 +1884,7 @@ class LandscapeEffectsPainter extends CustomPainter {
         );
         canvas.restore();
       }
-      if (lightning && detail.storm && moving) _lightning(canvas, size, t);
+      if (detail.storm && moving) _lightning(canvas, size, t);
     }
     if (config.fog && weather == LandscapeWeather.fog) {
       // Fog is static; retain exact compositing for its varying alpha gradient.
@@ -1868,21 +1946,28 @@ class LandscapeEffectsPainter extends CustomPainter {
   }
 
   void _lightning(Canvas canvas, Size size, double seconds) {
-    final elapsed = seconds % 13 - 4;
-    if (elapsed < 0 || elapsed >= .55) return;
-    final strength = math.sin(math.pi * elapsed / .55);
+    final event = lightning?.at(seconds);
+    if (lightning != null && event == null) return;
+    final elapsed = event == null ? seconds % 13 - 4 : seconds - event.start;
+    final duration = event?.duration ?? .55;
+    if (elapsed < 0 || elapsed >= duration) return;
+    final strength = math.sin(math.pi * elapsed / duration);
     final ridge = LandscapeHorizon(
       size,
       season,
       photographic: config.variant == 'realistic',
     );
-    final cloud = LandscapeCloud.all[(seconds ~/ 13).isEven ? 1 : 2];
+    final cloudIndex = event == null
+        ? ((seconds ~/ 13).isEven ? 1 : 2)
+        : (event.x * detail.clouds).floor();
+    final cloud = LandscapeCloud.all[cloudIndex];
     final origin = cloud.position(
-      seconds * detail.cloudSpeed,
+      (event?.start ?? seconds) * detail.cloudSpeed,
       size,
       left: cloudsMoveLeft,
     );
-    final x = origin.dx.clamp(size.width * .06, size.width * .94).toDouble();
+    final offset = event == null ? 0.0 : (event.y - .5) * cloud.width * size.width * .6;
+    final x = (origin.dx + offset).clamp(size.width * .06, size.width * .94).toDouble();
     final y = math.min(origin.dy, ridge.heightAt(x) - size.height * .10);
     final h = size.height;
     final center = Offset(x, y);
@@ -1900,11 +1985,13 @@ class LandscapeEffectsPainter extends CustomPainter {
         ).createShader(bounds),
     );
     final line = const Color(0xFFD6DFF6).withValues(alpha: strength * .72);
+    final bend = event == null ? h : h * (.7 + .6 * event.dx) * (event.y < .5 ? -1 : 1);
+    final length = event == null ? h : h * (.75 + .5 * event.dy);
     final bolt = Path()
       ..moveTo(x, y)
-      ..relativeLineTo(-h * .013, h * .027)
-      ..relativeLineTo(h * .012, -h * .003)
-      ..relativeLineTo(-h * .018, h * .033);
+      ..relativeLineTo(-bend * .013, length * .027)
+      ..relativeLineTo(bend * .012, -length * .003)
+      ..relativeLineTo(-bend * .018, length * .033);
     canvas.drawPath(
       bolt,
       (colors?.paint(line, size) ?? (Paint()..color = line))
@@ -1915,6 +2002,8 @@ class LandscapeEffectsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant LandscapeEffectsPainter old) =>
+      old.particles != particles ||
+      old.lightning != lightning ||
       old.cloudsMoveLeft != cloudsMoveLeft ||
       old.cloudCache != cloudCache ||
       old.pixelRatio != pixelRatio ||
@@ -1923,7 +2012,6 @@ class LandscapeEffectsPainter extends CustomPainter {
       old.detail != detail ||
       old.previewSeconds != previewSeconds ||
       old.animateWeather != animateWeather ||
-      old.lightning != lightning ||
       old.season != season ||
       old.phase != phase ||
       old.colors != colors ||

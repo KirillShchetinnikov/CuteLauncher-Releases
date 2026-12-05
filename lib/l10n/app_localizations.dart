@@ -8201,7 +8201,7 @@ abstract class AppLocalizations {
   /// No description provided for @wallpaperPrecipitationHelp.
   ///
   /// In en, this message translates to:
-  /// **'Show rain and snow based on the current weather. The animation pauses during videos.'**
+  /// **'Show rain and snow based on the current weather. The animation pauses during videos. Lightning appears during thunderstorms and shooting stars on clear nights.'**
   String get wallpaperPrecipitationHelp;
 
   /// No description provided for @landscapeSunrise.
@@ -12763,6 +12763,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not change the wallpaper rotation.'**
   String get wallpaperFreezeFailed;
+
+  /// No description provided for @newYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year decorations'**
+  String get newYearTitle;
+
+  /// No description provided for @disableNewYearWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off New Year wallpapers'**
+  String get disableNewYearWallpaper;
+
+  /// No description provided for @enableNewYearWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable New Year wallpapers'**
+  String get enableNewYearWallpaper;
+
+  /// No description provided for @newYearWallpaperSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year wallpaper settings'**
+  String get newYearWallpaperSettings;
+
+  /// No description provided for @newYearYear.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year'**
+  String get newYearYear;
+
+  /// No description provided for @newYearUpcomingWish.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishing you a happy New Year!'**
+  String get newYearUpcomingWish;
+
+  /// No description provided for @newYearWish.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy New Year!'**
+  String get newYearWish;
+
+  /// No description provided for @newYearIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'May your mandarins be sweet, your remote easy to find, and your favourite films as much fun on the hundredth viewing with the people you love. May your only argument be what to watch, and may CuteLauncher open it on the first press.'**
+  String get newYearIntro;
+
+  /// No description provided for @newYearAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoration settings'**
+  String get newYearAppearance;
+
+  /// No description provided for @newYearCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time until the New Year…'**
+  String get newYearCountdownTitle;
+
+  /// No description provided for @newYearMidnightPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview New Year’s midnight'**
+  String get newYearMidnightPreview;
+
+  /// No description provided for @newYearWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When to enable'**
+  String get newYearWhen;
+
+  /// No description provided for @newYearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'December 24 through January 10'**
+  String get newYearDates;
+
+  /// No description provided for @newYearAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on'**
+  String get newYearAlways;
+
+  /// No description provided for @newYearOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get newYearOff;
+
+  /// No description provided for @newYearMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Animate decorations'**
+  String get newYearMotion;
+
+  /// No description provided for @newYearWidgetsAndGarland.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets and string lights'**
+  String get newYearWidgetsAndGarland;
+
+  /// No description provided for @newYearTilesAndSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles and sections'**
+  String get newYearTilesAndSections;
+
+  /// No description provided for @newYearDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen'**
+  String get newYearDesktop;
+
+  /// No description provided for @newYearWidgetColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget colour'**
+  String get newYearWidgetColor;
+
+  /// No description provided for @newYearWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Decorate widgets'**
+  String get newYearWidgets;
+
+  /// No description provided for @newYearGarland.
+  ///
+  /// In en, this message translates to:
+  /// **'String lights'**
+  String get newYearGarland;
+
+  /// No description provided for @newYearPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Light arrangement'**
+  String get newYearPath;
+
+  /// No description provided for @newYearTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Across the top'**
+  String get newYearTop;
+
+  /// No description provided for @newYearFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Two outlines'**
+  String get newYearFrames;
+
+  /// No description provided for @newYearToys.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree ornaments'**
+  String get newYearToys;
+
+  /// No description provided for @newYearLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left set'**
+  String get newYearLeft;
+
+  /// No description provided for @newYearRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right set'**
+  String get newYearRight;
+
+  /// No description provided for @newYearGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Vintage glass'**
+  String get newYearGlass;
+
+  /// No description provided for @newYearCrystal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice crystals'**
+  String get newYearCrystal;
+
+  /// No description provided for @newYearForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Woodland ornaments'**
+  String get newYearForest;
+
+  /// No description provided for @newYearSweets.
+  ///
+  /// In en, this message translates to:
+  /// **'Gingerbread and candy'**
+  String get newYearSweets;
+
+  /// No description provided for @newYearSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Starry sky'**
+  String get newYearSky;
+
+  /// No description provided for @newYearWood.
+  ///
+  /// In en, this message translates to:
+  /// **'Painted wood'**
+  String get newYearWood;
+
+  /// No description provided for @newYearCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate'**
+  String get newYearCycle;
+
+  /// No description provided for @newYearSpruce.
+  ///
+  /// In en, this message translates to:
+  /// **'Fir branches'**
+  String get newYearSpruce;
+
+  /// No description provided for @newYearGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Presents on the home screen'**
+  String get newYearGifts;
+
+  /// No description provided for @newYearSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow on non-adaptive wallpapers'**
+  String get newYearSnow;
+
+  /// No description provided for @newYearTinsel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decorate tiles'**
+  String get newYearTinsel;
+
+  /// No description provided for @newYearAppTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'App tiles'**
+  String get newYearAppTiles;
+
+  /// No description provided for @newYearTileTinsel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tinsel'**
+  String get newYearTileTinsel;
+
+  /// No description provided for @newYearVelvet.
+  ///
+  /// In en, this message translates to:
+  /// **'Velvet bow'**
+  String get newYearVelvet;
+
+  /// No description provided for @newYearOpenedGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly unwrapped gift'**
+  String get newYearOpenedGift;
+
+  /// No description provided for @newYearFrostedGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Frosted glass'**
+  String get newYearFrostedGlass;
+
+  /// No description provided for @newYearTreePendant.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanging ornaments'**
+  String get newYearTreePendant;
+
+  /// No description provided for @newYearRibbonColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Ribbon color'**
+  String get newYearRibbonColor;
+
+  /// No description provided for @newYearRibbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Section title ribbons'**
+  String get newYearRibbon;
+
+  /// No description provided for @newYearPanels.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings panels'**
+  String get newYearPanels;
+
+  /// No description provided for @newYearBeads.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass beads around the edge'**
+  String get newYearBeads;
+
+  /// No description provided for @newYearDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'Fir branch under the header'**
+  String get newYearDivider;
+
+  /// No description provided for @newYearCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Baubles in the corner'**
+  String get newYearCorner;
+
+  /// No description provided for @newYearAccents.
+  ///
+  /// In en, this message translates to:
+  /// **'Lights beside headings'**
+  String get newYearAccents;
 }
 
 class _AppLocalizationsDelegate

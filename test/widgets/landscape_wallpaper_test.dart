@@ -24,17 +24,17 @@ import 'package:flauncher/weather_sources.dart';
 import '../mocks.mocks.dart';
 
 void main() {
-  testWidgets('ordinary wallpaper animates only current precipitation while visible', (tester) async {
+  testWidgets('ordinary wallpaper animates live weather and sleeps between clear-night meteors', (tester) async {
     final service = MockWeatherService();
-    Future<void> show(int? code, {bool hidden = false, bool reduceMotion = false, bool enabled = true}) async {
+    Future<void> show(int? code, {bool? isDay, bool hidden = false, bool reduceMotion = false, bool enabled = true}) async {
       when(service.hideHomeWeather).thenReturn(hidden);
-      when(service.weatherData).thenReturn(code == null ? null : WeatherData(currentConditionCode: code));
+      when(service.weatherData).thenReturn(code == null ? null : WeatherData(currentConditionCode: code, isDay: isDay));
       await tester.pumpWidget(ChangeNotifierProvider<WeatherService>.value(
         value: service,
         child: MediaQuery(
           data: MediaQueryData(disableAnimations: reduceMotion),
           child: TickerMode(enabled: enabled, child: WallpaperPrecipitation(
-            key: ValueKey((code, hidden, reduceMotion, enabled)),
+            key: ValueKey((code, isDay, hidden, reduceMotion, enabled)),
             colors: const LandscapeEffectsColors(brightness: 1, saturation: 1, dimming: 1),
           )),
         ),
@@ -50,7 +50,8 @@ void main() {
       final painter = tester.widget<CustomPaint>(paint).painter! as LandscapeEffectsPainter;
       expect(painter.detail.code, code);
       expect(painter.detail.sleet, code == 611);
-      expect(painter.lightning, isFalse);
+      expect(painter.particles, isNotNull);
+      expect(painter.lightning != null, code == 211);
       final start = painter.frame.value;
       await tester.pump(const Duration(milliseconds: 32));
       expect(painter.frame.value, greaterThan(start));
@@ -64,6 +65,25 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
     expect(frame.value - paused, closeTo(.032, .001));
+    final meteors = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is LandscapeMeteorsPainter);
+    await show(800, isDay: true);
+    expect(meteors, findsNothing);
+    await show(800, isDay: false);
+    expect(paint, findsNothing);
+    final night = tester.widget<CustomPaint>(meteors).painter! as LandscapeMeteorsPainter;
+    expect(night.clipToHorizon, isFalse);
+    final start = night.events!.untilBoundary(0);
+    await tester.pump(Duration(milliseconds: (start * 500).floor()));
+    expect(night.frame.value, 0);
+    await tester.pump(Duration(milliseconds: (start * 500).ceil() + 10));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(night.events!.at(night.frame.value), isNotNull);
+    await tester.pump(const Duration(seconds: 2));
+    final idle = night.frame.value;
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(night.frame.value, idle);
+    await show(800, isDay: false, hidden: true);
+    expect(meteors, findsNothing);
     await show(502, hidden: true);
     expect(paint, findsNothing);
     await show(502, reduceMotion: true);
@@ -330,6 +350,10 @@ void main() {
                     .painter
                 as LandscapeEffectsPainter;
         expect(painter.weather, LandscapeWeather.rain);
+        expect(painter.particles, isNotNull);
+        final sky = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((paint) => paint.painter).whereType<LandscapeMeteorsPainter>().single;
+        expect(sky.events, isNotNull);
         final cloudDirection = painter.cloudsMoveLeft;
         var ticks = 0;
         void count() => ticks++;

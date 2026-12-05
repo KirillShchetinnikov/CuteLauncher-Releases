@@ -35,7 +35,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tile, findsNothing);
     }
-    for (final source in ['online', 'scheduled', 'mediaFolder', 'gradient', 'picture']) {
+    for (final source in ['online', 'newYear', 'scheduled', 'mediaFolder', 'gradient', 'picture']) {
       await settings.setBackgroundSource(source);
       await tester.pumpAndSettle();
       expect(tester.widget<RoundedSwitchListTile>(tile).value, isTrue);

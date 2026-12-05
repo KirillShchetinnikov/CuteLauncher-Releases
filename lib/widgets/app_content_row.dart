@@ -1,3 +1,4 @@
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import '../home_widget_lifecycle.dart';
 import 'dart:async';
 import '../poster_queue.dart';
@@ -18,6 +19,7 @@ import '../providers/app_channels_service.dart';
 import '../providers/appearance_service.dart';
 import '../providers/settings_service.dart';
 import '../providers/foreground_work.dart';
+import '../providers/new_year_service.dart';
 import '../section_icons.dart';
 import '../tile_appearance.dart';
 import '../tile_image_geometry.dart';
@@ -618,13 +620,18 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
           ),
           child: Row(
             children: [
-              if (style.sectionTitles) ...[
-                if (widget.titleIcon case final icon? when style.sectionIcons) ...[
-                  SectionHeadingIcon(icon),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(child: title),
-              ],
+              if (style.sectionTitles)
+                Flexible(
+                  child: HolidayRibbon(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (widget.titleIcon case final icon? when style.sectionIcons) ...[
+                        SectionHeadingIcon(icon),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(child: title),
+                    ]),
+                  ),
+                ),
               if (showSelected) ...[
                 if (style.sectionTitles)
                   Padding(
@@ -1084,12 +1091,20 @@ class _ContentPreviewCardState extends State<ContentPreviewCard>
       6.0,
       math.min(radius, widget.size.shortestSide / 2) * .35,
     );
-    final artwork = !appTiles && progress == null && badge == null
+    final wrap = context.select<NewYearService?, HolidayTileStyle?>((holiday) {
+      if (holiday == null || !holiday.shows(HolidayPart.tinsel)) return null;
+      return holiday.feedTileStyle;
+    });
+    final tinsel = wrap == HolidayTileStyle.tinsel;
+    final poster = wrap == null || tinsel
         ? cover
+        : HolidayGiftWrap(style: wrap, child: cover);
+    final artwork = !tinsel && !appTiles && progress == null && badge == null
+        ? poster
         : Stack(
             fit: StackFit.expand,
             children: [
-              cover,
+              poster,
               if (appTiles)
                 IgnorePointer(
                   child: AnimatedOpacity(
@@ -1099,6 +1114,22 @@ class _ContentPreviewCardState extends State<ContentPreviewCard>
                         : Duration.zero,
                     curve: Curves.easeInOut,
                     child: const ColoredBox(color: Colors.black),
+                  ),
+                ),
+              if (tinsel)
+                Positioned(
+                  top: 0,
+                  left: 1,
+                  right: 1,
+                  height: 16,
+                  child: FutureBuilder<Color?>(
+                    key: ObjectKey(bytes),
+                    future: bytes == null || bytes.isEmpty ? null : appFocusColor(bytes),
+                    builder: (_, snapshot) => HolidayTinsel(
+                      color: snapshot.data ?? (appTiles
+                          ? Color(int.parse('FF${settings.accentColorHex}', radix: 16))
+                          : Theme.of(context).colorScheme.primary),
+                    ),
                   ),
                 ),
               if (showInside)

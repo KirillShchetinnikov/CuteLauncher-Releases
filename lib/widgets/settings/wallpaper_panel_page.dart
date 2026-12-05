@@ -106,6 +106,7 @@ class _WallpaperPanelPageState extends State<WallpaperPanelPage> {
     final sources = {
       'landscape': l.adaptiveLandscape,
       'online': l.onlineWallpaper,
+      if (source == newYearWallpaperSource) newYearWallpaperSource: l.newYearYear,
       'picture': l.picture,
       mediaFolderSource: l.mediaFolderSource,
       'scheduled': l.timeBasedWallpaper,
@@ -128,17 +129,9 @@ class _WallpaperPanelPageState extends State<WallpaperPanelPage> {
               value: source,
               options: sources.keys.toList(),
               label: (value) => sources[value]!,
-              onChanged: (value) async {
-                final online = context.read<OnlineWallpaperService>();
-                final c = online.configuration;
-                await settings.setBackgroundSource(value);
-                await online.configure(
-                  c.copyWith(
-                    enabled: value == 'online',
-                    source: c.validUrl ? c.source : 'bing',
-                  ),
-                );
-              },
+              onChanged: (value) => settings.selectWallpaperSource(
+                value, context.read<OnlineWallpaperService>(),
+              ),
             ),
             FocusableSettingsTile(
               title: Text(l.backgroundParameters),
@@ -149,8 +142,8 @@ class _WallpaperPanelPageState extends State<WallpaperPanelPage> {
                       ? const LandscapePage()
                       : source == 'app'
                       ? const GradientPanelPage()
-                      : source == 'online'
-                      ? const OnlineWallpaperPage()
+                      : source == 'online' || source == newYearWallpaperSource
+                      ? OnlineWallpaperPage(newYear: source == newYearWallpaperSource)
                       : source == 'slideshow'
                       ? const SlideshowPage()
                       : source == videoFolderSource || source == mediaFolderSource

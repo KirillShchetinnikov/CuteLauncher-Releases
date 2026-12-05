@@ -1,3 +1,4 @@
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 
@@ -424,13 +425,14 @@ class _HomeSectionState extends State<HomeSection> {
         padding: EdgeInsets.fromLTRB(inset, 8, inset, style.sectionTitles ? style.sectionTitleGap : 8),
         child: Row(
           children: [
-            if (style.sectionTitles && style.sectionIcons) ...[
+            if (style.sectionTitles) Flexible(child:HolidayRibbon(child:Row(mainAxisSize:MainAxisSize.min,children:[
+            if (style.sectionIcons) ...[
               SectionHeadingIcon(
                 categoryStyle?.titleIcon ?? SectionIcon.forCategory(widget.category),
               ),
               const SizedBox(width: 8),
             ],
-            if (style.sectionTitles) Flexible(
+            Flexible(
               child: Text(
                 localizedSectionName(
                   widget.category.name,
@@ -443,6 +445,7 @@ class _HomeSectionState extends State<HomeSection> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            ]))),
             if (style.labels == 'selected') ...[
               if (style.sectionTitles)
                 Padding(

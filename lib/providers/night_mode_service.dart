@@ -538,14 +538,17 @@ class NightModeService extends ChangeNotifier with WidgetsBindingObserver {
 class NightModeFilter extends StatelessWidget {
   final Widget child;
   final NightModeService? service;
-  const NightModeFilter({super.key, required this.child, this.service});
+  final bool panelInActivity;
+  const NightModeFilter({super.key, required this.child, this.service, this.panelInActivity = false});
   @override
   Widget build(BuildContext context) {
     final night = service;
     if (night != null && night.remotePanel) {
       // Transform painted pixels only: fullscreen color layers would also tint HDMI.
       // Keep the wrapper mounted so changing exclusions preserves Navigator/focus.
-      final intensity = night.panelFilter ? night.intensity : 0.0;
+      // Android draws its night overlay above activities and below accessibility panels.
+      final coveredBySystemFilter = panelInActivity && night.systemFilter;
+      final intensity = night.panelFilter && !coveredBySystemFilter ? night.intensity : 0.0;
       final dim = night.configuration.dim / 100 * intensity;
       final warm = night.configuration.warmth / 100 * intensity;
       final scale = (1 - warm) * (1 - dim);

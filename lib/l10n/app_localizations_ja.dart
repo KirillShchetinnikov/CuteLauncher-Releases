@@ -4295,7 +4295,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      '現在の天気に合わせて雨や雪を表示します。動画の再生中はアニメーションを一時停止します。';
+      '現在の天気に合わせて雨や雪を表示します。動画の再生中はアニメーションを一時停止します。 雷雨のときは稲妻が、晴れた夜には流れ星が現れます。';
 
   @override
   String get landscapeSunrise => '日の出';
@@ -6757,4 +6757,161 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wallpaperFreezeFailed => '壁紙の切り替え設定を変更できませんでした。';
+
+  @override
+  String get newYearTitle => '新年の飾り';
+
+  @override
+  String get disableNewYearWallpaper => '新年の壁紙をオフにする';
+
+  @override
+  String get enableNewYearWallpaper => '新年の壁紙を有効にする';
+
+  @override
+  String get newYearWallpaperSettings => '新年の壁紙の設定';
+
+  @override
+  String get newYearYear => '新年';
+
+  @override
+  String get newYearUpcomingWish => 'よいお年を！';
+
+  @override
+  String get newYearWish => '明けましておめでとうございます！';
+
+  @override
+  String get newYearIntro =>
+      'みかんは甘く、リモコンはいつもの場所に。大切な人と何度でもお気に入りの映画を楽しめますように。迷うのは見る作品だけ、CuteLauncher ならボタンひとつで始まります。';
+
+  @override
+  String get newYearAppearance => '飾りの設定';
+
+  @override
+  String get newYearCountdownTitle => '新年まであと…';
+
+  @override
+  String get newYearMidnightPreview => '年越しの演出をプレビュー';
+
+  @override
+  String get newYearWhen => '表示する時期';
+
+  @override
+  String get newYearDates => '12月24日から1月10日まで';
+
+  @override
+  String get newYearAlways => '常にオン';
+
+  @override
+  String get newYearOff => 'オフ';
+
+  @override
+  String get newYearMotion => '飾りを動かす';
+
+  @override
+  String get newYearWidgetsAndGarland => 'ウィジェットとイルミネーション';
+
+  @override
+  String get newYearTilesAndSections => 'タイルとセクション';
+
+  @override
+  String get newYearDesktop => 'ホーム画面';
+
+  @override
+  String get newYearWidgetColor => 'ウィジェットの色';
+
+  @override
+  String get newYearWidgets => 'ウィジェットの飾り';
+
+  @override
+  String get newYearGarland => 'イルミネーション';
+
+  @override
+  String get newYearPath => 'ライトの配置';
+
+  @override
+  String get newYearTop => '上端';
+
+  @override
+  String get newYearFrames => '二つの輪郭';
+
+  @override
+  String get newYearToys => 'ツリーの飾り';
+
+  @override
+  String get newYearLeft => '左のセット';
+
+  @override
+  String get newYearRight => '右のセット';
+
+  @override
+  String get newYearGlass => 'レトロなガラス';
+
+  @override
+  String get newYearCrystal => '氷の結晶';
+
+  @override
+  String get newYearForest => '森のオーナメント';
+
+  @override
+  String get newYearSweets => 'ジンジャーブレッドとキャンディー';
+
+  @override
+  String get newYearSky => '星空';
+
+  @override
+  String get newYearWood => '彩色した木';
+
+  @override
+  String get newYearCycle => '交互';
+
+  @override
+  String get newYearSpruce => 'モミの枝';
+
+  @override
+  String get newYearGifts => 'ホームのプレゼント';
+
+  @override
+  String get newYearSnow => '通常の壁紙に雪を表示';
+
+  @override
+  String get newYearTinsel => 'タイルを飾る';
+
+  @override
+  String get newYearAppTiles => 'アプリのタイル';
+
+  @override
+  String get newYearTileTinsel => 'モール';
+
+  @override
+  String get newYearVelvet => 'ベルベットのリボン';
+
+  @override
+  String get newYearOpenedGift => '開けかけのプレゼント';
+
+  @override
+  String get newYearFrostedGlass => '窓の霜';
+
+  @override
+  String get newYearTreePendant => 'ツリーのオーナメント';
+
+  @override
+  String get newYearRibbonColor => 'リボンの色';
+
+  @override
+  String get newYearRibbon => '見出しのリボン';
+
+  @override
+  String get newYearPanels => '設定パネル';
+
+  @override
+  String get newYearBeads => '縁のガラスビーズ';
+
+  @override
+  String get newYearDivider => '見出しの下の枝';
+
+  @override
+  String get newYearCorner => '隅の飾り玉';
+
+  @override
+  String get newYearAccents => '見出しのライト';
 }

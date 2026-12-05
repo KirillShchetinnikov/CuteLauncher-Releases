@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/new_year_decorations.dart';
 import 'support_developer_tile.dart';
 import 'settings_help.dart';
 import 'focusable_settings_tile.dart';
@@ -36,7 +38,8 @@ class CuteLauncherAboutDialog extends StatelessWidget {
       'https://4pda.to/forum/index.php?showtopic=1128313';
   final PackageInfo packageInfo;
 
-  const CuteLauncherAboutDialog({super.key, required this.packageInfo});
+  final bool focusTree;
+  const CuteLauncherAboutDialog({super.key, required this.packageInfo, this.focusTree=false});
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +94,10 @@ class CuteLauncherAboutDialog extends StatelessWidget {
                               ],
                             ),
                           ),
+                          if(context.read<NewYearService?>()!=null)
+                            IconButton(tooltip:l.newYearTitle,autofocus:focusTree,
+                              icon:const HolidayToy.tree(size: 29),
+                              onPressed:()=>Navigator.of(context).pop(true)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -132,7 +139,7 @@ class CuteLauncherAboutDialog extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: LauncherDialogButton(
-                  autofocus: true,
+                  autofocus: !focusTree,
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l.close),
                 ),

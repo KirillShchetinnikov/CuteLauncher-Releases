@@ -4298,7 +4298,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      '현재 날씨에 따라 비와 눈을 표시합니다. 동영상 재생 중에는 애니메이션이 일시 중지됩니다.';
+      '현재 날씨에 따라 비와 눈을 표시합니다. 동영상 재생 중에는 애니메이션이 일시 중지됩니다. 뇌우가 칠 때는 번개가, 맑은 밤에는 별똥별이 나타납니다.';
 
   @override
   String get landscapeSunrise => '일출';
@@ -6759,4 +6759,161 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get wallpaperFreezeFailed => '배경화면 전환 설정을 변경하지 못했습니다.';
+
+  @override
+  String get newYearTitle => '새해 장식';
+
+  @override
+  String get disableNewYearWallpaper => '새해 배경화면 끄기';
+
+  @override
+  String get enableNewYearWallpaper => '새해 배경화면 사용';
+
+  @override
+  String get newYearWallpaperSettings => '새해 배경화면 설정';
+
+  @override
+  String get newYearYear => '새해';
+
+  @override
+  String get newYearUpcomingWish => '다가오는 새해에도 복 많이 받으세요!';
+
+  @override
+  String get newYearWish => '새해 복 많이 받으세요!';
+
+  @override
+  String get newYearIntro =>
+      '달콤한 귤과 늘 제자리에 있는 리모컨, 좋아하는 영화를 백 번이라도 함께 볼 소중한 사람이 곁에 있기를 바랍니다. 새해에는 무엇을 볼지만 고민하고 CuteLauncher로 한 번에 열어 보세요.';
+
+  @override
+  String get newYearAppearance => '장식 설정';
+
+  @override
+  String get newYearCountdownTitle => '새해까지 남은 시간…';
+
+  @override
+  String get newYearMidnightPreview => '새해 자정 미리보기';
+
+  @override
+  String get newYearWhen => '사용 기간';
+
+  @override
+  String get newYearDates => '12월 24일부터 1월 10일까지';
+
+  @override
+  String get newYearAlways => '항상 켜기';
+
+  @override
+  String get newYearOff => '끄기';
+
+  @override
+  String get newYearMotion => '장식 애니메이션';
+
+  @override
+  String get newYearWidgetsAndGarland => '위젯과 전구 장식';
+
+  @override
+  String get newYearTilesAndSections => '타일 및 섹션';
+
+  @override
+  String get newYearDesktop => '홈 화면';
+
+  @override
+  String get newYearWidgetColor => '위젯 색상';
+
+  @override
+  String get newYearWidgets => '위젯 장식';
+
+  @override
+  String get newYearGarland => '전구 장식';
+
+  @override
+  String get newYearPath => '전구 배치';
+
+  @override
+  String get newYearTop => '위쪽 가장자리';
+
+  @override
+  String get newYearFrames => '두 개의 테두리';
+
+  @override
+  String get newYearToys => '트리 장식';
+
+  @override
+  String get newYearLeft => '왼쪽 세트';
+
+  @override
+  String get newYearRight => '오른쪽 세트';
+
+  @override
+  String get newYearGlass => '빈티지 유리';
+
+  @override
+  String get newYearCrystal => '얼음 결정';
+
+  @override
+  String get newYearForest => '숲속 장식';
+
+  @override
+  String get newYearSweets => '진저브레드와 사탕';
+
+  @override
+  String get newYearSky => '별이 빛나는 하늘';
+
+  @override
+  String get newYearWood => '채색 목재';
+
+  @override
+  String get newYearCycle => '번갈아 표시';
+
+  @override
+  String get newYearSpruce => '전나무 가지';
+
+  @override
+  String get newYearGifts => '홈 화면 선물';
+
+  @override
+  String get newYearSnow => '일반 배경화면에 눈 표시';
+
+  @override
+  String get newYearTinsel => '타일 장식';
+
+  @override
+  String get newYearAppTiles => '앱 타일';
+
+  @override
+  String get newYearTileTinsel => '반짝이 장식';
+
+  @override
+  String get newYearVelvet => '벨벳 리본';
+
+  @override
+  String get newYearOpenedGift => '살짝 열린 선물';
+
+  @override
+  String get newYearFrostedGlass => '유리창의 서리';
+
+  @override
+  String get newYearTreePendant => '트리 장식';
+
+  @override
+  String get newYearRibbonColor => '리본 색상';
+
+  @override
+  String get newYearRibbon => '제목 리본';
+
+  @override
+  String get newYearPanels => '설정 패널';
+
+  @override
+  String get newYearBeads => '가장자리 유리 구슬';
+
+  @override
+  String get newYearDivider => '제목 아래 나뭇가지';
+
+  @override
+  String get newYearCorner => '모서리 장식 구슬';
+
+  @override
+  String get newYearAccents => '제목 옆 조명';
 }

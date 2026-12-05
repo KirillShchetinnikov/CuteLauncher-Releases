@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flauncher/adaptive_landscape.dart';
 import 'package:flauncher/landscape_meteors.dart';
+import 'package:flauncher/landscape_sky_events.dart';
 import 'package:flauncher/widgets/adaptive_landscape_background.dart';
 
 void main() {
@@ -24,6 +25,37 @@ void main() {
     expect(LandscapeMeteors.at(17), isEmpty);
     expect(LandscapeMeteors.at(32.2).single.x, isNot(closeTo(early.x, .001)));
     expect(LandscapeMeteors.at(1, demo: true), isNotEmpty);
+  });
+
+  test('live events have varied gaps and the painter agrees with every scheduled wake', () {
+    for (final schedule in [LandscapeSkyEvents.meteors(seed: 42), LandscapeSkyEvents.lightning(seed: 19)]) {
+      var cursor = 0.0;
+      final gaps = <double>{};
+      final durations = <double>{};
+      for (var i = 0; i < 10; i++) {
+        expect(schedule.at(cursor), isNull);
+        final gap = schedule.untilBoundary(cursor);
+        expect(gap, greaterThan(0));
+        gaps.add(gap);
+        final start = cursor + gap + .000001;
+        final e = schedule.at(start)!;
+        durations.add(e.duration);
+        expect(schedule.untilBoundary(start), closeTo(e.end - start, .000001));
+        expect(schedule.at(e.start + e.duration / 2), same(e));
+        cursor = e.end;
+      }
+      expect(gaps.length, greaterThan(2));
+      expect(durations.length, greaterThan(2));
+    }
+    final meteors = LandscapeSkyEvents.meteors(seed: 123);
+    final start = LandscapeMeteors.untilBoundary(0, events: meteors);
+    final early = LandscapeMeteors.at(start + .1, events: meteors).single;
+    final sameFrame = LandscapeMeteors.at(start + .1, events: meteors).single;
+    final later = LandscapeMeteors.at(start + .2, events: meteors).single;
+    expect(sameFrame.x, early.x);
+    expect(later.y, greaterThan(early.y));
+    expect((later.x - early.x).sign, early.tailX.sign);
+    expect(LandscapeMeteors.at(start - .001, events: meteors), isEmpty);
   });
 
   testWidgets(

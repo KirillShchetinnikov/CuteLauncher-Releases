@@ -23,11 +23,12 @@ import 'focusable_settings_tile.dart';
 
 class OnlineWallpaperPage extends StatelessWidget {
   static const routeName = 'online_wallpaper_panel';
-  const OnlineWallpaperPage({super.key});
+  const OnlineWallpaperPage({super.key, this.newYear = false});
+  final bool newYear;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final service = context.watch<OnlineWallpaperService>();
+    final service = newYear ? context.watch<NewYearWallpaperService>() : context.watch<OnlineWallpaperService>();
     final config = service.configuration;
     String sourceName(String id) => switch (id) {
       'aerial' => 'Aerial Views',
@@ -59,13 +60,13 @@ class OnlineWallpaperPage extends StatelessWidget {
     final errorText = errorTextForFailure();
     return SettingsPageLayout(
       title: Text(
-        l.onlineWallpaper,
+        newYear ? l.newYearWallpaperSettings : l.onlineWallpaper,
         style: Theme.of(context).textTheme.titleLarge,
       ),
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          SettingsChoiceTile<String>(
+          if (!newYear) SettingsChoiceTile<String>(
             autofocus: true,
             title: l.settingsGroupSource,
             value: config.source,
@@ -93,7 +94,7 @@ class OnlineWallpaperPage extends StatelessWidget {
               label: (id) => id == 'all' ? l.aerialShuffle : aerialCollections[id]!.name,
               onChanged: (id) => service.configure(config.copyWith(aerialCollection: id)),
             ),
-          if (config.source == 'wallhaven')
+          if (!newYear && config.source == 'wallhaven')
             SettingsChoiceTile<String>(
               title: l.redditWallpaperTheme,
               value: config.wallhavenTheme,
@@ -110,6 +111,7 @@ class OnlineWallpaperPage extends StatelessWidget {
             ),
           if (config.source == 'wallhaven' || config.source == 'aerial')
             SettingsChoiceTile<int>(
+              autofocus: newYear,
               title: l.onlineWallpaperInterval,
               value: config.intervalHours,
               options: const [1, 6, 12, 24],
@@ -158,7 +160,7 @@ class OnlineWallpaperPage extends StatelessWidget {
           FocusableSettingsTile(
             leading: const Icon(Icons.refresh),
             title: Text(l.wallpaperRefresh),
-            enabled: config.enabled && !service.frozen,
+            enabled: config.enabled && (newYear || !service.frozen),
             busy: service.loading || service.changingFreeze,
             onPressed: () async {
               if (!config.validUrl) {
@@ -167,7 +169,7 @@ class OnlineWallpaperPage extends StatelessWidget {
               }
               try {
                 await service.refresh(force: true);
-                if (!context.mounted || service.frozen || service.changingFreeze) {
+                if (!context.mounted || (!newYear && service.frozen) || service.changingFreeze) {
                   return;
                 }
                 showActionNotice(
@@ -222,7 +224,7 @@ class OnlineWallpaperPage extends StatelessWidget {
                 ? const LinearProgressIndicator()
                 : null,
           ),
-          if (service.failed && !service.frozen)
+          if (service.failed && (newYear || !service.frozen))
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(errorText),
@@ -234,8 +236,9 @@ class OnlineWallpaperPage extends StatelessWidget {
             if (config.source == 'apod') l.apodWallpaperHint,
             config.source == 'aerial' ? l.aerialHint : config.source == 'reddit' ? l.redditWallpaperHint : l.onlineWallpaperHint,
           ].join('\n\n')),
-          ResetStyleTile(onReset: () => service.configure(OnlineWallpaperConfiguration(
-            enabled: config.enabled, source: 'bing'))),
+          ResetStyleTile(onReset: () => service.configure(newYear
+              ? config.copyWith(intervalHours: 24)
+              : OnlineWallpaperConfiguration(enabled: config.enabled, source: 'bing'))),
         ],
       ),
     );

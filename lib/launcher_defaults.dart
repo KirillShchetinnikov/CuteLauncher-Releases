@@ -13,6 +13,7 @@ import 'weather_sources.dart';
 /// Explicit first-run/reset values. Never merge these into existing preferences:
 /// legacy getters keep their fallbacks so an update cannot restyle an old install.
 abstract final class LauncherDefaults {
+  static const backgroundSource = 'landscape';
   static const appearance = <String, dynamic>{
     'settingsInterfaceStyle': 'standard',
     'settingsInterfaceFont': 'medeo-sans',
@@ -106,7 +107,7 @@ abstract final class LauncherDefaults {
     }),
     'accent_color': 'FF6D00',
     'settings_menu_on_right': false,
-    'background_source': 'landscape',
+    'background_source': backgroundSource,
     landscapeSettingsKey: landscape.encode(),
     'card_focus_mode': 'first',
     'remember_category_focus': false,

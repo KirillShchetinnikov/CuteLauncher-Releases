@@ -1,3 +1,5 @@
+import 'package:flauncher/providers/new_year_service.dart';
+import 'package:flauncher/widgets/settings/new_year_page.dart';
 import 'appearance_settings_page.dart';
 import 'accent_color_page.dart';
 import 'memory_settings_page.dart';
@@ -47,6 +49,20 @@ import 'package:flauncher/language_names.dart';
 class GeneralSettingsPage extends StatelessWidget {
   static const routeName = 'general_settings_panel';
   const GeneralSettingsPage({super.key});
+  Future<void> _showAbout(BuildContext context) async {
+    final info = await PackageInfo.fromPlatform();
+    var returnToTree = false;
+    while (context.mounted) {
+      final openSeasonalPage = await showLauncherDialog<bool>(
+        context: context,
+        builder: (_) => CuteLauncherAboutDialog(packageInfo: info, focusTree: returnToTree),
+      );
+      if (openSeasonalPage != true || !context.mounted) return;
+      await Navigator.of(context).pushNamed(NewYearPage.routeName);
+      returnToTree = true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -59,6 +75,9 @@ class GeneralSettingsPage extends StatelessWidget {
           SettingsSection(
             title: l.homeVisualGroup,
             children: [
+              if (context.select<NewYearService?,bool>((s)=>s?.inSeason??false))
+                FocusableSettingsTile(leading:const Icon(Icons.park),title:Text(l.newYearTitle),
+                  onPressed:()=>Navigator.of(context).pushNamed(NewYearPage.routeName)),
               const InterfaceStyleChoice(),
               FocusableSettingsTile(
                 leading: const Icon(Icons.palette_outlined),
@@ -88,15 +107,7 @@ class GeneralSettingsPage extends StatelessWidget {
               FocusableSettingsTile(
                 leading: const Icon(Icons.info_outline),
                 title: Text(l.aboutFlauncher),
-                onPressed: () => showLauncherDialog(
-                  context: context,
-                  builder: (_) => FutureBuilder<PackageInfo>(
-                    future: PackageInfo.fromPlatform(),
-                    builder: (c, snapshot) => snapshot.hasData
-                        ? CuteLauncherAboutDialog(packageInfo: snapshot.data!)
-                        : const Center(child: CircularProgressIndicator()),
-                  ),
-                ),
+                onPressed: () => _showAbout(context),
               ),
               FocusableSettingsTile(
                 leading: const Icon(Icons.description_outlined),

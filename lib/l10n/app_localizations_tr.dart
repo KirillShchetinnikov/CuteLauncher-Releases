@@ -4424,7 +4424,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      'Güncel hava durumuna göre yağmur ve kar gösterilir. Videolar sırasında animasyon duraklatılır.';
+      'Güncel hava durumuna göre yağmur ve kar gösterilir. Videolar sırasında animasyon duraklatılır. Gök gürültülü fırtınalarda şimşekler, açık gecelerde kayan yıldızlar görünür.';
 
   @override
   String get landscapeSunrise => 'Gün doğumu';
@@ -6951,4 +6951,161 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get wallpaperFreezeFailed =>
       'Duvar kâğıdı değiştirme modu güncellenemedi.';
+
+  @override
+  String get newYearTitle => 'Yılbaşı süsleri';
+
+  @override
+  String get disableNewYearWallpaper => 'Yılbaşı duvar kâğıtlarını kapat';
+
+  @override
+  String get enableNewYearWallpaper => 'Yılbaşı duvar kâğıtlarını etkinleştir';
+
+  @override
+  String get newYearWallpaperSettings => 'Yılbaşı duvar kâğıdı ayarları';
+
+  @override
+  String get newYearYear => 'Yılbaşı';
+
+  @override
+  String get newYearUpcomingWish => 'Şimdiden mutlu yıllar!';
+
+  @override
+  String get newYearWish => 'Mutlu yıllar!';
+
+  @override
+  String get newYearIntro =>
+      'Mandalinalar tatlı, kumandanız elinizin altında olsun. Sevdiklerinizle en sevdiğiniz filmi yüzüncü kez bile keyifle izleyin. Tek tartışmanız ne izleyeceğiniz olsun ve CuteLauncher ilk tuşta açsın.';
+
+  @override
+  String get newYearAppearance => 'Süsleme ayarları';
+
+  @override
+  String get newYearCountdownTitle => 'Yeni yıla kalan süre…';
+
+  @override
+  String get newYearMidnightPreview => 'Yılbaşı gece yarısını önizle';
+
+  @override
+  String get newYearWhen => 'Ne zaman etkin';
+
+  @override
+  String get newYearDates => '24 Aralık–10 Ocak';
+
+  @override
+  String get newYearAlways => 'Her zaman açık';
+
+  @override
+  String get newYearOff => 'Kapalı';
+
+  @override
+  String get newYearMotion => 'Süsleri canlandır';
+
+  @override
+  String get newYearWidgetsAndGarland => 'Widget’lar ve ışık dizisi';
+
+  @override
+  String get newYearTilesAndSections => 'Kutucuklar ve bölümler';
+
+  @override
+  String get newYearDesktop => 'Ana ekran';
+
+  @override
+  String get newYearWidgetColor => 'Widget rengi';
+
+  @override
+  String get newYearWidgets => 'Widget süsleri';
+
+  @override
+  String get newYearGarland => 'Işık dizisi';
+
+  @override
+  String get newYearPath => 'Işık düzeni';
+
+  @override
+  String get newYearTop => 'Üst kenarda';
+
+  @override
+  String get newYearFrames => 'İki çerçeve';
+
+  @override
+  String get newYearToys => 'Ağaç süsleri';
+
+  @override
+  String get newYearLeft => 'Sol takım';
+
+  @override
+  String get newYearRight => 'Sağ takım';
+
+  @override
+  String get newYearGlass => 'Nostaljik cam';
+
+  @override
+  String get newYearCrystal => 'Buz kristalleri';
+
+  @override
+  String get newYearForest => 'Orman süsleri';
+
+  @override
+  String get newYearSweets => 'Zencefilli kurabiye ve şekerler';
+
+  @override
+  String get newYearSky => 'Yıldızlı gökyüzü';
+
+  @override
+  String get newYearWood => 'Boyalı ahşap';
+
+  @override
+  String get newYearCycle => 'Sırayla';
+
+  @override
+  String get newYearSpruce => 'Çam dalları';
+
+  @override
+  String get newYearGifts => 'Ana ekranda hediyeler';
+
+  @override
+  String get newYearSnow => 'Normal duvar kâğıtlarında kar';
+
+  @override
+  String get newYearTinsel => 'Kutucukları süsle';
+
+  @override
+  String get newYearAppTiles => 'Uygulama kutucukları';
+
+  @override
+  String get newYearTileTinsel => 'Sim';
+
+  @override
+  String get newYearVelvet => 'Kadife fiyonk';
+
+  @override
+  String get newYearOpenedGift => 'Yarı açılmış hediye';
+
+  @override
+  String get newYearFrostedGlass => 'Camda kırağı';
+
+  @override
+  String get newYearTreePendant => 'Ağaç süsleri';
+
+  @override
+  String get newYearRibbonColor => 'Kurdele rengi';
+
+  @override
+  String get newYearRibbon => 'Başlık kurdeleleri';
+
+  @override
+  String get newYearPanels => 'Ayar panelleri';
+
+  @override
+  String get newYearBeads => 'Kenarda cam boncuklar';
+
+  @override
+  String get newYearDivider => 'Başlığın altında çam dalı';
+
+  @override
+  String get newYearCorner => 'Köşede toplar';
+
+  @override
+  String get newYearAccents => 'Başlık yanında ışıklar';
 }

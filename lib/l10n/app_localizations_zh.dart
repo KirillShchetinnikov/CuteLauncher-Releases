@@ -4218,7 +4218,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get landscapeMotion => '天气动画';
 
   @override
-  String get wallpaperPrecipitationHelp => '根据当前天气显示雨雪。播放视频时暂停动画。';
+  String get wallpaperPrecipitationHelp =>
+      '根据当前天气显示雨雪。播放视频时暂停动画。 雷暴时会出现闪电，晴朗的夜晚会出现流星。';
 
   @override
   String get landscapeSunrise => '日出';
@@ -6647,4 +6648,161 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wallpaperFreezeFailed => '无法更改壁纸轮换设置。';
+
+  @override
+  String get newYearTitle => '新年装饰';
+
+  @override
+  String get disableNewYearWallpaper => '关闭新年壁纸';
+
+  @override
+  String get enableNewYearWallpaper => '启用新年壁纸';
+
+  @override
+  String get newYearWallpaperSettings => '新年壁纸设置';
+
+  @override
+  String get newYearYear => '新年';
+
+  @override
+  String get newYearUpcomingWish => '预祝新年快乐！';
+
+  @override
+  String get newYearWish => '新年快乐！';
+
+  @override
+  String get newYearIntro =>
+      '愿橘子香甜，遥控器随手可得，身边总有人陪你重温最爱的电影。愿新年唯一的争论是看什么，而 CuteLauncher 一按就能打开。';
+
+  @override
+  String get newYearAppearance => '装饰设置';
+
+  @override
+  String get newYearCountdownTitle => '距离新年还有…';
+
+  @override
+  String get newYearMidnightPreview => '预览跨年倒计时';
+
+  @override
+  String get newYearWhen => '启用时间';
+
+  @override
+  String get newYearDates => '12 月 24 日至 1 月 10 日';
+
+  @override
+  String get newYearAlways => '始终开启';
+
+  @override
+  String get newYearOff => '关闭';
+
+  @override
+  String get newYearMotion => '装饰动画';
+
+  @override
+  String get newYearWidgetsAndGarland => '小组件与灯串';
+
+  @override
+  String get newYearTilesAndSections => '磁贴与分区';
+
+  @override
+  String get newYearDesktop => '主屏幕';
+
+  @override
+  String get newYearWidgetColor => '小组件颜色';
+
+  @override
+  String get newYearWidgets => '装饰小组件';
+
+  @override
+  String get newYearGarland => '彩灯';
+
+  @override
+  String get newYearPath => '彩灯布局';
+
+  @override
+  String get newYearTop => '沿上边缘';
+
+  @override
+  String get newYearFrames => '双轮廓';
+
+  @override
+  String get newYearToys => '树上挂饰';
+
+  @override
+  String get newYearLeft => '左侧套装';
+
+  @override
+  String get newYearRight => '右侧套装';
+
+  @override
+  String get newYearGlass => '复古玻璃';
+
+  @override
+  String get newYearCrystal => '冰晶';
+
+  @override
+  String get newYearForest => '森林挂饰';
+
+  @override
+  String get newYearSweets => '姜饼与糖果';
+
+  @override
+  String get newYearSky => '星空';
+
+  @override
+  String get newYearWood => '彩绘木饰';
+
+  @override
+  String get newYearCycle => '轮换';
+
+  @override
+  String get newYearSpruce => '杉树枝';
+
+  @override
+  String get newYearGifts => '主屏幕礼物';
+
+  @override
+  String get newYearSnow => '普通壁纸飘雪';
+
+  @override
+  String get newYearTinsel => '装饰磁贴';
+
+  @override
+  String get newYearAppTiles => '应用磁贴';
+
+  @override
+  String get newYearTileTinsel => '金属彩带';
+
+  @override
+  String get newYearVelvet => '丝绒蝴蝶结';
+
+  @override
+  String get newYearOpenedGift => '半拆的礼物';
+
+  @override
+  String get newYearFrostedGlass => '窗上冰花';
+
+  @override
+  String get newYearTreePendant => '圣诞树挂饰';
+
+  @override
+  String get newYearRibbonColor => '缎带颜色';
+
+  @override
+  String get newYearRibbon => '分区标题丝带';
+
+  @override
+  String get newYearPanels => '设置面板';
+
+  @override
+  String get newYearBeads => '边缘玻璃珠';
+
+  @override
+  String get newYearDivider => '标题下的杉树枝';
+
+  @override
+  String get newYearCorner => '角落彩球';
+
+  @override
+  String get newYearAccents => '标题旁的小灯';
 }

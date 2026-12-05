@@ -4431,7 +4431,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get wallpaperPrecipitationHelp =>
-      'Показувати дощ і сніг відповідно до поточної погоди. Під час відтворення відео анімація призупиняється.';
+      'Показувати дощ і сніг відповідно до поточної погоди. Під час відтворення відео анімація призупиняється. Під час грози видно блискавки, а ясної ночі — падаючі зорі.';
 
   @override
   String get landscapeSunrise => 'Схід сонця';
@@ -6983,4 +6983,161 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get wallpaperFreezeFailed => 'Не вдалося змінити режим зміни шпалер.';
+
+  @override
+  String get newYearTitle => 'Новорічне оформлення';
+
+  @override
+  String get disableNewYearWallpaper => 'Вимкнути новорічні шпалери';
+
+  @override
+  String get enableNewYearWallpaper => 'Увімкнути новорічні шпалери';
+
+  @override
+  String get newYearWallpaperSettings => 'Налаштування новорічних шпалер';
+
+  @override
+  String get newYearYear => 'Новий рік';
+
+  @override
+  String get newYearUpcomingWish => 'З прийдешнім Новим роком!';
+
+  @override
+  String get newYearWish => 'З Новим роком!';
+
+  @override
+  String get newYearIntro =>
+      'Нехай мандарини будуть солодкими, пульт завжди лежить на місці, а поруч будуть ті, з ким добре навіть усоте дивитися улюблений фільм. Нехай у новому році сперечаються лише про те, що подивитися, а CuteLauncher усе відкриє з першого натискання.';
+
+  @override
+  String get newYearAppearance => 'Налаштування оформлення';
+
+  @override
+  String get newYearCountdownTitle => 'До Нового року залишилося…';
+
+  @override
+  String get newYearMidnightPreview => 'Показати новорічну північ';
+
+  @override
+  String get newYearWhen => 'Коли вмикати';
+
+  @override
+  String get newYearDates => 'Увімкнено з 24 грудня до 10 січня';
+
+  @override
+  String get newYearAlways => 'Завжди ввімкнено';
+
+  @override
+  String get newYearOff => 'Вимкнено';
+
+  @override
+  String get newYearMotion => 'Анімація прикрас';
+
+  @override
+  String get newYearWidgetsAndGarland => 'Віджети й гірлянда';
+
+  @override
+  String get newYearTilesAndSections => 'Плитки та розділи';
+
+  @override
+  String get newYearDesktop => 'Робочий стіл';
+
+  @override
+  String get newYearWidgetColor => 'Колір віджетів';
+
+  @override
+  String get newYearWidgets => 'Прикраси віджетів';
+
+  @override
+  String get newYearGarland => 'Гірлянда';
+
+  @override
+  String get newYearPath => 'Розташування гірлянди';
+
+  @override
+  String get newYearTop => 'По верхньому краю';
+
+  @override
+  String get newYearFrames => 'Два контури';
+
+  @override
+  String get newYearToys => 'Ялинкові іграшки';
+
+  @override
+  String get newYearLeft => 'Набір ліворуч';
+
+  @override
+  String get newYearRight => 'Набір праворуч';
+
+  @override
+  String get newYearGlass => 'Вінтажне скло';
+
+  @override
+  String get newYearCrystal => 'Кришталь із криги';
+
+  @override
+  String get newYearForest => 'Лісові іграшки';
+
+  @override
+  String get newYearSweets => 'Пряники й солодощі';
+
+  @override
+  String get newYearSky => 'Зоряне небо';
+
+  @override
+  String get newYearWood => 'Розписане дерево';
+
+  @override
+  String get newYearCycle => 'По черзі';
+
+  @override
+  String get newYearSpruce => 'Ялинові гілки';
+
+  @override
+  String get newYearGifts => 'Подарунки на робочому столі';
+
+  @override
+  String get newYearSnow => 'Сніг на звичайних шпалерах';
+
+  @override
+  String get newYearTinsel => 'Прикраси плиток';
+
+  @override
+  String get newYearAppTiles => 'Плитки застосунків';
+
+  @override
+  String get newYearTileTinsel => 'Мішура';
+
+  @override
+  String get newYearVelvet => 'Вельвет';
+
+  @override
+  String get newYearOpenedGift => 'Привідкритий подарунок';
+
+  @override
+  String get newYearFrostedGlass => 'Мороз на склі';
+
+  @override
+  String get newYearTreePendant => 'Ялинкова підвіска';
+
+  @override
+  String get newYearRibbonColor => 'Колір стрічок';
+
+  @override
+  String get newYearRibbon => 'Стрічки назв розділів';
+
+  @override
+  String get newYearPanels => 'Панелі налаштувань';
+
+  @override
+  String get newYearBeads => 'Скляне намисто по краях';
+
+  @override
+  String get newYearDivider => 'Ялинова гілка під заголовком';
+
+  @override
+  String get newYearCorner => 'Кульки в кутку';
+
+  @override
+  String get newYearAccents => 'Вогники біля заголовків';
 }
