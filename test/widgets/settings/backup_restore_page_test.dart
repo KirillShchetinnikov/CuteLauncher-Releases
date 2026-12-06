@@ -89,7 +89,7 @@ void main() {
         tester.element(find.byType(BackupRestorePage)),
       )!;
       expect(
-        Focus.of(tester.element(find.text(l.backupSaveMode))).hasFocus,
+        Focus.of(tester.element(find.text(l.backupCopiesTitle))).hasFocus,
         isTrue,
       );
       expect(find.text(l.settingsManagementGroup), findsOneWidget);

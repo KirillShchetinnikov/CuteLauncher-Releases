@@ -14,9 +14,25 @@ import 'settings_scroll_behavior.dart';
 import 'settings_section.dart';
 import 'support_developer_tile.dart';
 
-class UpdatesPage extends StatelessWidget {
+class UpdatesPage extends StatefulWidget {
   static const routeName = 'app_updates';
   const UpdatesPage({super.key});
+
+  @override
+  State<UpdatesPage> createState() => _UpdatesPageState();
+}
+
+class _UpdatesPageState extends State<UpdatesPage> {
+  final _checkFocus = FocusNode();
+  final _installFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _checkFocus.dispose();
+    _installFocus.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -60,7 +76,9 @@ class UpdatesPage extends StatelessWidget {
                       icon: Icons.system_update_alt,
                     ),
                   FocusableSettingsTile(
+                    key: const ValueKey('updateCheck'),
                     autofocus: true,
+                    focusNode: _checkFocus,
                     title: Text(l.updateCheck),
                     leading: const Icon(Icons.refresh),
                     onPressed: service.busy || !service.initialized
@@ -78,6 +96,17 @@ class UpdatesPage extends StatelessWidget {
                                     : '${l.updateAvailable}: ${displayAppVersion(service.release!.version)}',
                                 error: service.failed,
                               );
+                              if (!service.failed && service.release != null) {
+                                await WidgetsBinding.instance.endOfFrame;
+                                if (context.mounted &&
+                                    _checkFocus.hasPrimaryFocus &&
+                                    ModalRoute.of(context)?.isCurrent !=
+                                        false &&
+                                    !service.busy &&
+                                    _installFocus.context != null) {
+                                  _installFocus.requestFocus();
+                                }
+                              }
                             } catch (_) {
                               if (context.mounted) {
                                 showActionNotice(
@@ -102,6 +131,7 @@ class UpdatesPage extends StatelessWidget {
                       ),
                     ),
                     FocusableSettingsTile(
+                      focusNode: _installFocus,
                       title: Text(
                         service.ready
                             ? l.updateInstall

@@ -16,7 +16,7 @@ $version = & $Flutter --version --machine | ConvertFrom-Json
 if ($version.frameworkRevision -ne 'c197ca5199e9ee5661e865596c9c07294dfab51c') {
     throw 'Use the pinned Flutter 3.47.9 revision for design goldens.'
 }
-$testArgs = @('test', 'test/design/design_goldens_test.dart', '--no-pub')
+$testArgs = @('test', 'test/design/design_goldens_test.dart', 'test/widgets/home_skeleton_test.dart', '--no-pub')
 if ($Update) { $testArgs += '--update-goldens' }
 & $Flutter @testArgs
 if ($LASTEXITCODE -ne 0) { throw 'Design golden checks failed. Inspect test/design/failures.' }

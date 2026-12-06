@@ -252,12 +252,13 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
     super.dispose();
   }
 
-  void _activateEditor() {
+  void _activateEditor({bool fromTap = false}) {
     final selection = _pointerReturnSelection ?? _selection;
     _pointerReturnSelection = null;
     _openingKeyboardValue = _controller!.value.copyWith(selection: selection);
     _queuedKeyboardOpening = null;
     if (_controller!.selection != selection) _controller!.selection = selection;
+    final reopen = _editing && _inputFocus.hasFocus && !fromTap;
     setState(() => _editing = true);
     _inputFocus.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -265,9 +266,11 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
       if (_controller!.selection != selection) {
         _controller!.selection = selection;
       }
-      FocusManager.instance.primaryFocus?.context
-          ?.findAncestorStateOfType<EditableTextState>()
-          ?.requestKeyboard();
+      if (reopen) {
+        _inputFocus.context
+            ?.findAncestorStateOfType<EditableTextState>()
+            ?.requestKeyboard();
+      }
     });
   }
 
@@ -685,7 +688,7 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
                                     showCursor: true,
                                     selectAllOnFocus: false,
                                     scrollController: _textScroll,
-                                    onTap: _activateEditor,
+                                    onTap: () => _activateEditor(fromTap: true),
                                     minLines: 1,
                                     maxLines: compact ? 1 : 2,
                                     // Disabling suggestions gives Android a

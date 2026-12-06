@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,19 +27,85 @@ class BackupAccounts {
     DriveBackupService drive,
   ) : _webdav = {'default': webdav},
       _drive = {'default': drive};
-  List<String> ids(bool google, {bool yandex = false, bool smb = false}) => [
-    'default',
-    ...preferences.getStringList(
-          'backup_transport_accounts_${smb
-              ? 'smb'
-              : yandex
-              ? 'yandex'
-              : google
-              ? 'drive'
-              : 'webdav'}',
-        ) ??
-        [],
-  ];
+  String _type(bool google, bool yandex, bool smb) => smb
+      ? 'smb'
+      : yandex
+      ? 'yandex'
+      : google
+      ? 'drive'
+      : 'webdav';
+  Map<String, dynamic> _records(String type) => jsonDecode(
+    preferences.getString('backup_transport_records_$type') ?? '{}',
+  ) as Map<String, dynamic>;
+  List<String> ids(bool google, {bool yandex = false, bool smb = false}) {
+    final type = _type(google, yandex, smb), records = _records(type);
+    return {
+      'default',
+      ...?preferences.getStringList('backup_transport_accounts_$type'),
+      ...records.keys,
+    }.where((id) => records[id] != false).toList();
+  }
+
+  static String newId() => List.generate(
+    16,
+    (_) => Random.secure().nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+  String name(String type, String id) =>
+      (_records(type)[id] as Map?)?['name'] as String? ?? '';
+  bool recorded(String type, String id) => _records(type)[id] is Map;
+  bool legacy(String type, String id) =>
+      id == 'default' ||
+      (preferences.getStringList('backup_transport_accounts_$type') ?? [])
+          .contains(id);
+  int number(String type, String id) {
+    final records = _records(type);
+    final number = (records[id] as Map?)?['number'] as int?;
+    if (number != null) return number;
+    final old = [
+      'default',
+      ...?preferences.getStringList('backup_transport_accounts_$type'),
+    ];
+    if (old.contains(id)) return old.indexOf(id) + 1;
+    final hasDefault = switch (type) {
+      'drive' => drive('default').configured,
+      'yandex' => yandex('default').configured,
+      'smb' => smb('default').account.configured,
+      _ => webdav('default').account.configured,
+    };
+    return [
+          old.length > 1 || hasDefault ? old.length : 0,
+          ...records.values.whereType<Map>().map((r) => r['number'] as int),
+        ].reduce(max) +
+        1;
+  }
+
+  Future<void> saveProfile(String type, String id, String name) async {
+    final records = _records(type);
+    if (records[id] == false) throw StateError('Deleted account');
+    records[id] = {'name': name.trim(), 'number': number(type, id)};
+    if (!await preferences.setString(
+      'backup_transport_records_$type',
+      jsonEncode(records),
+    )) {
+      throw StateError('Account save failed');
+    }
+  }
+
+  Future<void> forget(String type, String id) async {
+    final records = _records(type);
+    if (legacy(type, id)) {
+      records[id] = false;
+    } else {
+      records.remove(id);
+    }
+    if (!await preferences.setString(
+      'backup_transport_records_$type',
+      jsonEncode(records),
+    )) {
+      throw StateError('Account delete failed');
+    }
+  }
+
   CloudBackupService webdav(String id) => _webdav.putIfAbsent(
     id,
     () =>

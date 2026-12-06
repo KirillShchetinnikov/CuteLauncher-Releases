@@ -2472,6 +2472,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get panelTextSize => 'पाठ और बटन का आकार';
 
   @override
+  String get panelHeight => 'पैनल की ऊँचाई';
+
+  @override
   String get panelFont => 'पाठ फ़ॉन्ट';
 
   @override
@@ -6585,6 +6588,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get smbUrl => 'फ़ोल्डर SMB पता';
 
   @override
+  String get smbUrlExample => 'उदाहरण: smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => 'फ़ाइल से SMB पता आयात करें';
+
+  @override
+  String get smbAddressImportError =>
+      'SMB पता आयात नहीं हो सका। UTF-8 टेक्स्ट फ़ाइल चुनें जिसमें केवल एक smb:// पता हो।';
+
+  @override
   String get smbPassword => 'पासवर्ड';
 
   @override
@@ -7098,4 +7111,87 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newYearAccents => 'शीर्षकों के पास रोशनी';
+
+  @override
+  String get backupCopiesTitle => 'बैकअप';
+
+  @override
+  String get backupSetupCopy => 'बैकअप सेट करें';
+
+  @override
+  String get backupSetupSync => 'सिंक सेट करें';
+
+  @override
+  String get backupCreating => 'बैकअप बन रहा है';
+
+  @override
+  String get backupExchanging => 'सिंक हो रहा है';
+
+  @override
+  String get backupChooseAccount => 'खाता चुनें';
+
+  @override
+  String get backupCreateAccount => 'नया बनाएँ';
+
+  @override
+  String get backupSelectThis => 'यह खाता चुनें';
+
+  @override
+  String get backupAccountName => 'खाते का नाम';
+
+  @override
+  String get backupDeleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get backupLocalSettings => 'स्थानीय बैकअप सेटिंग';
+
+  @override
+  String get backupSetPassword => 'पासवर्ड सेट करें';
+
+  @override
+  String get backupChangePassword => 'पासवर्ड बदलें';
+
+  @override
+  String get backupRemovePassword => 'पासवर्ड हटाएँ';
+
+  @override
+  String get backupStay => 'यहीं रहें';
+
+  @override
+  String get backupDiscard => 'बदलाव छोड़ें';
+
+  @override
+  String get backupPasswordTitle => 'बैकअप पासवर्ड';
+
+  @override
+  String get backupExchangeHint =>
+      'टीवी की सेटिंग का संग्रहित सेटिंग से मिलान हो रहा है।';
+
+  @override
+  String get backupCreatingHint =>
+      'टीवी की सेटिंग चुने गए संग्रह में सहेजी जा रही है।';
+
+  @override
+  String get backupCopyOptions => 'बैकअप सेटिंग';
+
+  @override
+  String get backupStorageMissing => 'संग्रह सेट नहीं है';
+
+  @override
+  String get backupSetupHint => 'टीवी की सेटिंग सहेजने के लिए संग्रह चुनें।';
+
+  @override
+  String get backupAfterSetup => 'सेटअप के बाद';
+
+  @override
+  String get backupPasswordSet => 'सेट है';
+
+  @override
+  String get backupPasswordUnset => 'सेट नहीं है';
+
+  @override
+  String get backupCopyFailedTitle => 'बैकअप विफल';
+
+  @override
+  String get backupSyncFailedTitle => 'सिंक विफल';
 }

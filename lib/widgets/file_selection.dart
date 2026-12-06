@@ -136,6 +136,7 @@ class FileSelection {
               'pickReplacementApk' => FileBrowserKind.apk,
               'pickWeatherTokenDocument' ||
               'pickWeatherServerDocument' ||
+              'pickSmbAddressDocument' ||
               'pickWebhookDocument' ||
               'pickCleanerDocument' ||
               'pickCleanerListDocument' => FileBrowserKind.text,
@@ -164,6 +165,7 @@ class FileSelection {
           'pickWallpaperDocument' => AppLocalizations.of(context)!.wallpaper,
           'pickWeatherTokenDocument' => AppLocalizations.of(context)!.weatherServerTokenImport,
           'pickWeatherServerDocument' => AppLocalizations.of(context)!.weatherServerUrlImport,
+          'pickSmbAddressDocument' => AppLocalizations.of(context)!.smbAddressImport,
           'pickWebhookDocument' => AppLocalizations.of(
             context,
           )!.remoteMappingImport,
@@ -179,7 +181,9 @@ class FileSelection {
           'saveDiagnosticsDocument' ||
           'pickBackupDocument' ||
           'pickDriveClientDocument' => 'JSON',
-          'pickWeatherTokenDocument' || 'pickWeatherServerDocument' => 'TXT',
+          'pickWeatherTokenDocument' ||
+          'pickWeatherServerDocument' ||
+          'pickSmbAddressDocument' => 'TXT',
           'pickAdbCommandDocument' => 'TXT · SH',
           'pickReplacementApk' => 'APK',
           'pickWebhookDocument' ||

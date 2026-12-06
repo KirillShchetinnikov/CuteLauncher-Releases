@@ -384,6 +384,9 @@ class FLauncherState extends State<FLauncher> {
               backgroundColor: Colors.transparent,
               appBar: FocusAwareAppBar(
                 key: _appBarKey,
+                height: context.select<AppearanceService?, double>(
+                  (service) => service?.appearance.panelHeight ?? kToolbarHeight,
+                ),
                 remotePanel: context.watch<RemotePanelService?>()?.previewActive == true
                     ? context.read<RemotePanelService>() : null,
               ),

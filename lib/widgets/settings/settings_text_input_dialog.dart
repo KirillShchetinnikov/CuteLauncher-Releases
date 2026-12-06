@@ -30,7 +30,7 @@ class SettingsTextInputDialog extends StatefulWidget {
 }
 
 class _SettingsTextInputDialogState extends State<SettingsTextInputDialog> {
-  late final controller = TextEditingController(text: widget.initialValue);
+  late final controller = RemoteTextEditingController(text: widget.initialValue);
   final okFocus = FocusNode();
   String? error;
 

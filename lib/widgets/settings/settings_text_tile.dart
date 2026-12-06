@@ -5,16 +5,19 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'focusable_settings_tile.dart';
+import 'discard_account_changes.dart';
 
 class SettingsTextTile extends StatelessWidget {
   final String title, value;
   final ValueChanged<String> onChanged;
   final bool enabled, obscureText;
   final String? emptyLabel;
+  final String? helperText;
   final int? maxLength;
   final int maxLines;
   final TextInputType? keyboardType;
   final bool busy;
+  final bool guardChanges;
   const SettingsTextTile({
     super.key,
     required this.title,
@@ -22,10 +25,12 @@ class SettingsTextTile extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.busy = false,
+    this.guardChanges = false,
     this.obscureText = false,
     this.maxLength,
     this.maxLines = 1,
     this.emptyLabel,
+    this.helperText,
     this.keyboardType,
   });
 
@@ -63,8 +68,9 @@ class _SettingsTextEditor extends StatefulWidget {
 
 class _SettingsTextEditorState extends State<_SettingsTextEditor>
     with WidgetsBindingObserver {
-  late final _editor = TextEditingController(text: widget.tile.value);
+  late final _editor = RemoteTextEditingController(text: widget.tile.value);
   final _saveFocus = FocusNode();
+  bool _confirming = false;
   @override
   void initState() {
     super.initState();
@@ -90,34 +96,53 @@ class _SettingsTextEditorState extends State<_SettingsTextEditor>
   Widget build(BuildContext context) {
     final tile = widget.tile;
     final l = AppLocalizations.of(context)!;
-    return LauncherAlertDialog(
-      title: Text(tile.title),
-      content: RemoteTextInput(
-        child: TextField(
-          controller: _editor,
-          autofocus: true,
-          onSubmitted: (_) => _saveFocus.requestFocus(),
-          maxLength: tile.maxLength,
-          maxLines: tile.maxLines,
-          keyboardType: tile.keyboardType,
-          obscureText: tile.obscureText,
-          autocorrect: false,
-          enableSuggestions: !tile.obscureText,
+    return PopScope<String>(
+      canPop: !tile.guardChanges || _editor.text == tile.value,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || _confirming) return;
+        _confirming = true;
+        try {
+          if (await confirmDiscardAccountChanges(context) && context.mounted) {
+            Navigator.pop(context);
+          }
+        } finally {
+          _confirming = false;
+        }
+      },
+      child: LauncherAlertDialog(
+        title: Text(tile.title),
+        content: RemoteTextInput(
+          child: TextField(
+            controller: _editor,
+            autofocus: true,
+            onChanged: tile.guardChanges ? (_) => setState(() {}) : null,
+            onSubmitted: (_) => _saveFocus.requestFocus(),
+            maxLength: tile.maxLength,
+            maxLines: tile.maxLines,
+            keyboardType: tile.keyboardType,
+            obscureText: tile.obscureText,
+            autocorrect: false,
+            enableSuggestions: !tile.obscureText,
+            decoration: InputDecoration(
+              helperText: tile.helperText,
+              helperMaxLines: 3,
+            ),
+          ),
         ),
+        actions: [
+          LauncherDialogButton(
+            onPressed: () => Navigator.pop(context),
+            isCancel: true,
+            child: Text(l.cancel),
+          ),
+          LauncherDialogButton(
+            focusNode: _saveFocus,
+            primary: true,
+            onPressed: () => Navigator.pop(context, _editor.text),
+            child: Text(l.save),
+          ),
+        ],
       ),
-      actions: [
-        LauncherDialogButton(
-          onPressed: () => Navigator.pop(context),
-          isCancel: true,
-          child: Text(l.cancel),
-        ),
-        LauncherDialogButton(
-          focusNode: _saveFocus,
-          primary: true,
-          onPressed: () => Navigator.pop(context, _editor.text),
-          child: Text(l.save),
-        ),
-      ],
     );
   }
 }

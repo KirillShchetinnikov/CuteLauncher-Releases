@@ -268,10 +268,9 @@ void main() {
       expect(MediaQuery.textScalerOf(element).scale(16), 24);
       await tester.tap(find.text('Стиль настроек'));
       await tester.pumpAndSettle();
-      // Group appearance now precedes key sounds and the scrollbar choice.
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      final scrollbar = find.text('Полоса прокрутки');
+      await tester.ensureVisible(scrollbar);
+      Focus.of(tester.element(scrollbar)).requestFocus();
       await tester.pumpAndSettle();
       final focus = FocusManager.instance.primaryFocus;
       await tester.sendKeyEvent(LogicalKeyboardKey.select);

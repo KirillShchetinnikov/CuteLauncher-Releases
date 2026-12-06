@@ -148,6 +148,23 @@ void main() {
   });
   Future<void> connect() =>
       service.signIn(dav.directory.toString(), 'test-user', 'dummy-password');
+  test('checking draft credentials does not save; saving does not contact the server', () async {
+    await service.checkCredentials(
+      dav.directory.toString(),
+      'test-user',
+      'dummy-password',
+    );
+    expect(dav.methods, ['PROPFIND']);
+    expect(accounts.saves, 0);
+    await service.saveCredentials(
+      dav.directory.toString(),
+      'test-user',
+      'dummy-password',
+    );
+    expect(dav.methods, ['PROPFIND']);
+    expect(accounts.saves, 1);
+    expect(service.account.configured, isTrue);
+  });
   test('validates HTTPS and preserves escaped directory components', () {
     expect(
       cloudDirectory('https://example.test/u%20ser/a%2Fb').toString(),
@@ -216,9 +233,14 @@ void main() {
       'maps HTTP ${entry.key} without exposing response or credentials',
       () async {
         dav.status = entry.key;
-        await expectLater(connect(), throwsA(isA<CloudBackupException>()
-          .having((error) => error.code, 'code', entry.value)
-          .having((error) => error.httpStatus, 'HTTP status', entry.key)));
+        await expectLater(
+          connect(),
+          throwsA(
+            isA<CloudBackupException>()
+                .having((error) => error.code, 'code', entry.value)
+                .having((error) => error.httpStatus, 'HTTP status', entry.key),
+          ),
+        );
         expect(accounts.saves, 0);
       },
     );

@@ -2490,6 +2490,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get panelTextSize => 'Размер текста и кнопок';
 
   @override
+  String get panelHeight => 'Высота панели';
+
+  @override
   String get panelFont => 'Шрифт текста';
 
   @override
@@ -6621,6 +6624,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get smbUrl => 'SMB-адрес папки';
 
   @override
+  String get smbUrlExample =>
+      'Например, smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => 'Импортировать SMB-адрес из файла';
+
+  @override
+  String get smbAddressImportError =>
+      'Не удалось импортировать SMB-адрес. Выберите текстовый файл UTF-8 с одним адресом smb://.';
+
+  @override
   String get smbPassword => 'Пароль';
 
   @override
@@ -7136,4 +7150,87 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newYearAccents => 'Огоньки у заголовков';
+
+  @override
+  String get backupCopiesTitle => 'Резервные копии';
+
+  @override
+  String get backupSetupCopy => 'Настроить копирование';
+
+  @override
+  String get backupSetupSync => 'Настроить синхронизацию';
+
+  @override
+  String get backupCreating => 'Создание копии';
+
+  @override
+  String get backupExchanging => 'Синхронизация';
+
+  @override
+  String get backupChooseAccount => 'Выбор аккаунта';
+
+  @override
+  String get backupCreateAccount => 'Создать новый';
+
+  @override
+  String get backupSelectThis => 'Выбрать этот';
+
+  @override
+  String get backupAccountName => 'Название аккаунта';
+
+  @override
+  String get backupDeleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get backupLocalSettings => 'Настройки локальных копий';
+
+  @override
+  String get backupSetPassword => 'Задать пароль';
+
+  @override
+  String get backupChangePassword => 'Изменить пароль';
+
+  @override
+  String get backupRemovePassword => 'Убрать пароль';
+
+  @override
+  String get backupStay => 'Остаться';
+
+  @override
+  String get backupDiscard => 'Потерять изменения';
+
+  @override
+  String get backupPasswordTitle => 'Пароль резервных копий';
+
+  @override
+  String get backupExchangeHint =>
+      'Сверяем настройки этого ТВ с данными в хранилище.';
+
+  @override
+  String get backupCreatingHint =>
+      'Сохраняем настройки этого ТВ в выбранное хранилище.';
+
+  @override
+  String get backupCopyOptions => 'Настройки копирования';
+
+  @override
+  String get backupStorageMissing => 'Хранилище не настроено';
+
+  @override
+  String get backupSetupHint => 'Выберите хранилище для настроек этого ТВ.';
+
+  @override
+  String get backupAfterSetup => 'После настройки';
+
+  @override
+  String get backupPasswordSet => 'Задан';
+
+  @override
+  String get backupPasswordUnset => 'Не задан';
+
+  @override
+  String get backupCopyFailedTitle => 'Не удалось создать копию';
+
+  @override
+  String get backupSyncFailedTitle => 'Не удалось синхронизировать';
 }

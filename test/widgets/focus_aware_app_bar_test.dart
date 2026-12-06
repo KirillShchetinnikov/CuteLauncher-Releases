@@ -116,16 +116,53 @@ void main() {
     when(mockWeatherService.failure).thenReturn(null);
   });
 
-  Widget createWidgetUnderTest({RemotePanelService? remotePanel}) {
+  Widget createWidgetUnderTest({
+    RemotePanelService? remotePanel,
+    double height = kToolbarHeight,
+  }) {
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        appBar: FocusAwareAppBar(remotePanel: remotePanel),
+        appBar: FocusAwareAppBar(remotePanel: remotePanel, height: height),
         body: Container(),
       ),
     );
   }
+
+  testWidgets('a taller panel centers its buttons without scaling them', (tester) async {
+    const systemInset = 24.0;
+    tester.view.padding = FakeViewPadding(top: systemInset * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    Future<void> pumpPanel(double height) async {
+      await tester.pumpWidget(MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SettingsService>.value(value: mockSettingsService),
+          ChangeNotifierProvider<TvInputsService>.value(value: mockTvInputsService),
+          ChangeNotifierProvider<NotificationsService>.value(value: mockNotificationsService),
+          ChangeNotifierProvider<WeatherService>.value(value: mockWeatherService),
+        ],
+        child: createWidgetUnderTest(height: height),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    final panel = find.byKey(const Key('top_panel_visibility'));
+    final icon = find.byIcon(Icons.settings_outlined);
+    final button = find.ancestor(of: icon, matching: find.byType(TopPanelItem));
+    await pumpPanel(kToolbarHeight);
+    expect(tester.getSize(panel).height, kToolbarHeight);
+    final initialIconSize = tester.getRect(icon).size;
+    final initialButtonSize = tester.getRect(button).size;
+
+    await pumpPanel(88);
+    expect(tester.getSize(panel).height, 88);
+    expect(tester.getRect(icon).size, initialIconSize);
+    expect(tester.getRect(button).size, initialButtonSize);
+    expect(tester.getCenter(button).dy, closeTo((systemInset + 88) / 2, .01));
+    expect(tester.getTopLeft(button).dy, greaterThanOrEqualTo(systemInset));
+    expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(88));
+  });
 
   testWidgets('seasonal shortcut stays round outside the season', (tester) async {
     SharedPreferences.setMockInitialValues({});

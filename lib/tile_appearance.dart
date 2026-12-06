@@ -18,6 +18,7 @@ class TileAppearance {
   // Keep room below the old zero for reducing built-in vertical section insets.
   static const _legacySectionGapOffset = 32;
   static const defaultSectionTitleGap = 8;
+  static const maximumPanelHeight = 104;
 
   static const informationAppearanceKeys = [
     'dateTextColor', 'weatherIconPack', 'weatherTextColor', 'weatherIconColor',
@@ -281,6 +282,7 @@ class TileAppearance {
     final values = {...style.values, ...behavior.toMap()};
     return background ? PanelClockStyle(values) : PanelClockStyle.panel(values);
   }
+  double get panelHeight => number('panelHeight') ?? kToolbarHeight;
   double get panelTextSize => number('panelTextSize') ?? 18;
   String get panelFont => values['panelFont'] as String? ?? 'sans-serif';
   Color get panelTextColor => color('panelTextColor') ?? Colors.white;
@@ -342,6 +344,7 @@ class TileAppearance {
       'focusLift': (0, 50),
       'focusAlignment': (0, 1),
       'panelOpacity': (0, 1),
+      'panelHeight': (kToolbarHeight, maximumPanelHeight),
       'panelTextBackgroundOpacity': (0, 1),
       'panelTextSize': (10, 24),
       'panelBackgroundInformationSize': (1, 4096),

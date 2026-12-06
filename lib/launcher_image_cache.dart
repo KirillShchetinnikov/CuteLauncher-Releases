@@ -1,18 +1,31 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+import 'tv_text_input_messenger.dart';
 
 /// A key for a decoded poster, including any resize parameters.
 abstract interface class PosterCacheKey {}
 
 class LauncherWidgetsBinding extends WidgetsFlutterBinding {
-  LauncherWidgetsBinding._();
+  LauncherWidgetsBinding._(this.secondaryEngine);
+  final bool secondaryEngine;
 
   static LauncherWidgetsBinding? _instance;
 
-  static LauncherWidgetsBinding ensureInitialized() =>
-      _instance ??= LauncherWidgetsBinding._();
+  static LauncherWidgetsBinding ensureInitialized({bool secondaryEngine = false}) =>
+      _instance ??= LauncherWidgetsBinding._(secondaryEngine);
 
   @override
-  ImageCache createImageCache() => LauncherImageCache();
+  BinaryMessenger createBinaryMessenger() {
+    final messenger = super.createBinaryMessenger();
+    return Platform.isAndroid ? TvTextInputMessenger(messenger) : messenger;
+  }
+
+  @override
+  ImageCache createImageCache() =>
+      secondaryEngine ? super.createImageCache() : LauncherImageCache();
 }
 
 void configureLauncherImageCache({

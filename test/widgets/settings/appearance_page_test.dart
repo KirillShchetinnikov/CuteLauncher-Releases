@@ -122,6 +122,51 @@ void main() {
     });
   }
 
+  testWidgets('panel height uses the original minimum, persists and resets', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appearance = AppearanceService(prefs);
+    final settings = SettingsService(prefs);
+    addTearDown(appearance.dispose);
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: appearance),
+        ChangeNotifierProvider.value(value: settings),
+      ],
+      child: const MaterialApp(
+        locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: AppearancePage(section: 'panel')),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final title = find.text('Высота панели');
+    await tester.scrollUntilVisible(title, 200);
+    await tester.ensureVisible(title);
+    Focus.of(tester.element(title)).requestFocus();
+    await tester.pumpAndSettle();
+    expect(appearance.appearance.panelHeight, kToolbarHeight);
+    final textSize = appearance.appearance.panelTextSize;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    final restored = AppearanceService(prefs);
+    addTearDown(restored.dispose);
+    expect(restored.appearance.panelHeight, 60);
+    expect(restored.appearance.panelTextSize, textSize);
+
+    final l = AppLocalizations.of(tester.element(find.byType(AppearancePage)))!;
+    final reset = find.text(l.resetStyleSection);
+    await tester.scrollUntilVisible(reset, 200);
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    await tester.tap(reset.last);
+    await tester.pumpAndSettle();
+    expect(appearance.appearance.panelHeight, kToolbarHeight);
+  });
+
   testWidgets('remote appearance inherits, edits independently and resets', (tester) async {
     tester.view.physicalSize = const Size(1280, 2400);
     tester.view.devicePixelRatio = 1;
@@ -149,6 +194,7 @@ void main() {
     expect(find.text(l.panelBackground), findsNWidgets(2));
     expect(find.text(l.autoHideTopPanel), findsNothing);
     expect(find.text(l.panelBlur), findsNothing);
+    expect(find.text(l.panelHeight), findsNothing);
     final slider = tester.widget<SettingsPercentageSlider>(find.byKey(const Key('panel-transparency')));
     slider.onChanged(.25);
     await tester.pumpAndSettle();

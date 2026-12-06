@@ -47,13 +47,6 @@ final class TvImeEditorBridge {
             flutterView.addView(proxy, new FrameLayout.LayoutParams(1, 1));
         }
         proxy.requestFocus();
-        // Let Flutter attach/set its input client before Android requests the connection.
-        proxy.post(() -> {
-            if (!editor.equals(owner) || proxy == null) return;
-            InputMethodManager imm = activity.getSystemService(InputMethodManager.class);
-            imm.restartInput(proxy);
-            imm.showSoftInput(proxy, 0);
-        });
     }
 
     private void deactivate() {

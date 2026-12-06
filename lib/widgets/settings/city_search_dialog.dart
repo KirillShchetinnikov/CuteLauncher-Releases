@@ -14,7 +14,7 @@ class CitySearchDialog extends StatefulWidget {
 }
 
 class _CitySearchDialogState extends State<CitySearchDialog> {
-  final query = TextEditingController();
+  final query = RemoteTextEditingController();
   bool busy = false, failed = false, searched = false;
   List<Map<String, dynamic>> cities = [];
   Future<void> search() async {

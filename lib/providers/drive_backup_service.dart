@@ -19,6 +19,9 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
     yandex ? 'cutelauncher/yandex_account' : 'cutelauncher/drive_account',
   );
   final String profile;
+  final bool previewAuthorization;
+  Map<String, Object?>? _pendingAccount;
+  bool get hasPendingAccount => _pendingAccount != null;
   Future<T?> _invoke<T>(String method, [Map<String, Object?>? arguments]) =>
       _channel.invokeMethod<T>(method, {...?arguments, 'profile': profile});
   final HttpClient Function() clientFactory;
@@ -36,6 +39,7 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
     HttpClient Function()? clientFactory,
     this.profile = 'default',
     this.yandex = false,
+    this.previewAuthorization = false,
   }) : clientFactory = clientFactory ?? HttpClient.new {
     WidgetsBinding.instance.addObserver(this);
   }
@@ -138,6 +142,7 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> connect(String id, String secret) async {
     cancel();
+    _pendingAccount = null;
     id = id.trim();
     secret = secret.trim();
     failed = false;
@@ -253,7 +258,7 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
                     .padLeft(2, '0'),
               ).join()
             : null;
-        final saved = await _invoke<bool>('save', {
+        final account = <String, Object?>{
           'clientId': id,
           'payload': jsonEncode({
             'clientSecret': secret,
@@ -261,8 +266,12 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
             'scope': accountScope,
             if (yandex) 'connectionId': connectionId,
           }),
-        });
-        if (saved != true) throw const CloudBackupException('storage');
+        };
+        if (previewAuthorization) {
+          _pendingAccount = account;
+        } else if (await _invoke<bool>('save', account) != true) {
+          throw const CloudBackupException('storage');
+        }
         if (_disposed || generation != _generation) return;
         _connectionId = connectionId;
         clientId = id;
@@ -322,7 +331,7 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
     }
     if (yandex && result['refresh_token'] is String) {
       final next = result['refresh_token'] as String;
-      final saved = await _invoke<bool>('save', {
+      final rotated = <String, Object?>{
         'clientId': id,
         'payload': jsonEncode({
           'clientSecret': secret,
@@ -330,8 +339,12 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
           'scope': accountScope,
           'connectionId': _connectionId,
         }),
-      });
-      if (saved != true) throw const CloudBackupException('storage');
+      };
+      if (hasPendingAccount) {
+        _pendingAccount = rotated;
+      } else if (await _invoke<bool>('save', rotated) != true) {
+        throw const CloudBackupException('storage');
+      }
       if (_disposed || generation != _generation) {
         throw const CloudBackupException('cancelled');
       }
@@ -350,10 +363,20 @@ class DriveBackupService extends ChangeNotifier with WidgetsBindingObserver {
     SocketException() => 'network',
     _ => 'unknown',
   };
+  Future<void> savePendingAccount() async {
+    final account = _pendingAccount;
+    if (account == null) throw const CloudBackupException('configuration');
+    if (await _invoke<bool>('save', account) != true) {
+      throw const CloudBackupException('storage');
+    }
+    _pendingAccount = null;
+  }
 
   void cancel() {
     _generation++;
-    unawaited(_invoke<bool>('invalidate').catchError((_) => false));
+    if (!previewAuthorization) {
+      unawaited(_invoke<bool>('invalidate').catchError((_) => false));
+    }
     _pollTimer?.cancel();
     _client?.close(force: true);
     busy = false;

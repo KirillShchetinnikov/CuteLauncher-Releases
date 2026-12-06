@@ -26,6 +26,7 @@ import 'weather_glyph.dart';
 /// Reads the shared service's snapshot; opening a menu never starts another poll.
 class WeatherForecastMenu extends StatefulWidget {
   final Rect anchor;
+  final double topInset;
   final bool showCalendar;
   final DateTime? now;
   final bool? autofocusSettings;
@@ -33,6 +34,7 @@ class WeatherForecastMenu extends StatefulWidget {
   const WeatherForecastMenu({
     super.key,
     required this.anchor,
+    this.topInset = kToolbarHeight,
     this.showCalendar = false,
     this.now,
     this.autofocusSettings,
@@ -90,7 +92,7 @@ class _WeatherForecastMenuState extends State<WeatherForecastMenu> {
               ),
               SidePanelDialog(
                 anchor: widget.anchor,
-                topInset: kToolbarHeight,
+                topInset: widget.topInset,
                 width: widget.showCalendar ? 920 : 680,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

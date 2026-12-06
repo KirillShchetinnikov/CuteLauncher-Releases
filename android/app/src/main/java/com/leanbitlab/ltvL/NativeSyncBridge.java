@@ -48,6 +48,22 @@ final class NativeSyncBridge {
         application = this.context;
         this.vault = vault; this.journal = journal;
     }
+    // Two modes may have used different passwords before account-scoped encryption.
+    static JSONObject migratePasswords(JSONObject active, JSONObject other) throws JSONException {
+        String current = active.optString("password");
+        if (current.isEmpty()) current = other.optString("password");
+        Set<String> history = new LinkedHashSet<>();
+        for (JSONObject source : List.of(active, other)) {
+            history.add(source.optString("password"));
+            JSONArray earlier = source.optJSONArray("previous");
+            if (earlier != null) {
+                for (int i = 0; i < earlier.length(); i++) history.add(earlier.getString(i));
+            }
+        }
+        history.remove("");
+        history.remove(current);
+        return new JSONObject().put("password", current).put("previous", new JSONArray(history));
+    }
     static void register(Context context, BinaryMessenger messenger) {
         NativeSyncBridge sync = new NativeSyncBridge(context);
         new MethodChannel(messenger, "cutelauncher/native_sync", io.flutter.plugin.common.StandardMethodCodec.INSTANCE,
@@ -55,14 +71,47 @@ final class NativeSyncBridge {
                 try {
                     synchronized (LOCK) {
                         switch (call.method) {
-                            case "passwordInfo", "setPassword", "encryptFile", "decryptFile" -> {
+                            case "readAccountDraft", "saveAccountDraft", "removeAccountDraft" -> {
+                                String type=call.argument("type");
+                                if(!Set.of("webdav","drive","yandex","smb").contains(type))throw new IllegalArgumentException();
+                                SyncPrivateStore draft=new SyncPrivateStore(sync.context,"account-draft-"+type+"-"+BackupAccountProfile.id(call.argument("profile")));
+                                if(call.method.equals("removeAccountDraft")){draft.delete();result.success(null);break;}
+                                if(call.method.equals("saveAccountDraft")){
+                                    String value=call.argument("value");
+                                    if(value==null||value.length()>32768)throw new IllegalArgumentException();
+                                    draft.write(new JSONObject(value));
+                                    result.success(null);
+                                }else result.success(draft.read().toString());
+                            }
+                            case "passwordInfo", "setPassword", "encryptFile", "decryptFile", "forgetPassword" -> {
                                 String mode = call.argument("mode");
                                 if (!Set.of("backup", "synchronization").contains(mode)) throw new IllegalArgumentException();
-                                SyncPrivateStore passwords = new SyncPrivateStore(sync.context, "password-" + mode);
+                                String type = call.argument("type");
+                                if (type != null && !Set.of("webdav","drive","yandex","smb").contains(type)) throw new IllegalArgumentException();
+                                String slot = type == null ? mode : type + "-" + BackupAccountProfile.id(call.argument("profile"));
+                                SyncPrivateStore passwords = new SyncPrivateStore(sync.context, "password-" + slot);
+                                if (call.method.equals("forgetPassword")) {
+                                    if(type==null)throw new IllegalArgumentException();
+                                    passwords.delete();result.success(null);break;
+                                }
                                 JSONObject state = passwords.read();
+                                boolean legacy = type == null || Boolean.TRUE.equals(call.argument("legacy"));
+                                if(type!=null && legacy && !state.has("password")) {
+                                    JSONObject old=new SyncPrivateStore(sync.context,"password-"+mode).read();
+                                    JSONObject other=new SyncPrivateStore(sync.context,"password-"+(mode.equals("backup")?"synchronization":"backup")).read();
+                                    String initialKey=sync.vault.read().optString("key");
+                                    if(!initialKey.isEmpty()){
+                                        if(!old.has("password"))old.put("password",initialKey);
+                                        if(!other.has("password"))other.put("password",initialKey);
+                                    }
+                                    if(old.has("password")||other.has("password")){
+                                        state = migratePasswords(old, other);
+                                        passwords.write(state);
+                                    }
+                                }
                                 // An upgrade must not silently turn previously protected
                                 // automatic transfers into plaintext exports.
-                                if(!state.has("password") && !sync.vault.read().optString("key").isEmpty()) {
+                                if(legacy && !state.has("password") && !sync.vault.read().optString("key").isEmpty()) {
                                     state.put("password",sync.vault.read().getString("key"));passwords.write(state);
                                 }
                                 String password = state.optString("password");
@@ -73,7 +122,7 @@ final class NativeSyncBridge {
                                     JSONArray previous = state.optJSONArray("previous"); if(previous == null) previous = new JSONArray();
                                     if(!password.isEmpty() && !password.equals(next)) {
                                         boolean known = false; for(int i=0;i<previous.length();i++) known |= password.equals(previous.getString(i));
-                                        if(!known) { if(previous.length() >= 8) throw new IllegalStateException(); previous.put(password); }
+                                        if(!known) { if(previous.length() >= (type == null ? 8 : 24)) throw new IllegalStateException(); previous.put(password); }
                                     }
                                     passwords.write(new JSONObject().put("password", next).put("previous", previous)); result.success(null); break;
                                 }

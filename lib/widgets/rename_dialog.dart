@@ -45,7 +45,7 @@ class _RenameDialogState extends State<RenameDialog> {
   void initState() {
     super.initState();
     _focusNode = FocusNode();
-    _controller = TextEditingController(text: widget.initialValue);
+    _controller = RemoteTextEditingController(text: widget.initialValue);
   }
 
   @override

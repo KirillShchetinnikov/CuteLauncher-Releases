@@ -670,6 +670,9 @@ Text and icons are vertically centered within widgets in both the top panel and
 the quick settings panel. In the combined widget, the date and weather are
 centered together.
 
+Under **Widgets and panels → Top panel → Appearance → Panel height**, you can
+extend the top panel downward. Its icons and text stay centered at the same size.
+
 Top panel objects set to display continuously appear alongside the clock and date.
 While data loads, they show a neutral icon or “—” and update in place. Objects
 that depend on a connection, permission, or active-only mode appear once their
@@ -1894,15 +1897,10 @@ do not back up installed apps or the entire TV system.
 App launch counts stay on each TV and survive sync, backup restoration and app
 reinstallation. A full launcher reset clears them.
 
-**Automatic backup** and **Settings sync** are independent submenus. First entry opens a
-full-screen Setup wizard; later visits show normal settings. The wizard can be
-reopened. Automation starts after final confirmation; cancelling before starting
-keeps previous settings. Each section can reuse a connected account or connect
-another account of the same type, such as two Google Drive accounts. Both may
-share one account while managing their files and cleanup separately.
-Once storage is configured, the last backup or sync, the one-time action and
-the file list appear first. Automation, schedules and sync settings follow.
-If storage needs attention, its settings appear first. For a one-time transfer, choose **Export to file** or **Import from file** under **Backups and sync**.
+Under **Backups and sync**, open Backups or Settings sync. The card shows the last result and starts a backup or exchange. Below it are automatic settings, storage, files and the setup wizard. Backup setup has three steps. Sync setup has four, including the first exchange.
+
+**Storage → Choose an account** lists saved accounts for the selected provider. Under Management, create a new account or highlight an existing one and confirm with **Use this account**. Connection settings let you name the account, check the connection, save or delete it. Saving returns focus to the saved account in the list. When leaving with unsaved changes, choose Stay or Discard changes.
+For a one-time transfer, choose **Export to file** or **Import from file** under **Backups and sync**.
 Disconnecting WebDAV, Google Drive, Yandex Disk or Samba
 requires confirmation; cancelling keeps the connection.
 
@@ -1928,6 +1926,11 @@ also requires write, read and delete permissions. The launcher works only
 with its backup and synchronization files. The password is stored securely
 on the TV and is excluded from backups. Disconnecting keeps server files.
 Both TVs must have access to the same network folder for synchronization.
+
+Below the address field, select “Import SMB address from file”. Put one `smb://`
+address in a UTF-8 text file up to 8 KiB and open it from the TV or a USB drive.
+The import fills in the address field. Enter the credentials separately, then
+save the changes or connect.
 
 For Yandex Disk, select the separate “Yandex Disk” storage option. Enter the
 Client ID and Client Secret of your [Yandex OAuth](https://oauth.yandex.ru/) app
@@ -1983,12 +1986,7 @@ transfers its order, sizes, fonts, colors and combined information layout.
 Tile settings can stay local. Startup, background apps, KVN, recent apps and
 Home interception preferences are transferred as well.
 
-The optional **Data encryption password** is configured separately for backups
-and synchronization. It encrypts the entire file, including transferable weather
-keys, the Bearer token and remote mappings with webhooks. Without a password,
-these data are unencrypted. An empty value disables encryption for new files.
-Other TVs need the same password to read encrypted files. Previous passwords
-are retained locally to read older backups.
+The optional **Backup password** belongs to a network account and is set in its connection settings. Backup and sync through that account use the same password. It encrypts the entire file, including portable tokens. Use the same password on another TV to read an encrypted file. Confirm **Remove password** and save the account to turn off encryption for new files. Previous passwords are retained on the device for reading older backups.
 WebDAV credentials, OAuth tokens and Google Drive and Yandex Disk client settings always stay
 local: synchronization and restoration never replace them. Configure storage
 access on each TV separately. Use an updated CuteLauncher on all participants.

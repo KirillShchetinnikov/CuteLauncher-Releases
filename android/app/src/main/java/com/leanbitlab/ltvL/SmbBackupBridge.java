@@ -74,7 +74,7 @@ final class SmbBackupBridge {
                 Job job = JOBS.get(id); if (job != null) job.cancel(false);
                 result.success(true); return;
             }
-            if (!Set.of("info", "identity", "connect", "disconnect", "check", "list", "listTemporary", "upload", "download", "delete", "deleteTemporary").contains(call.method)) {
+            if (!Set.of("info", "identity", "connect", "verify", "save", "disconnect", "check", "list", "listTemporary", "upload", "download", "delete", "deleteTemporary").contains(call.method)) {
                 result.notImplemented(); return;
             }
             final String profile;
@@ -83,7 +83,7 @@ final class SmbBackupBridge {
             Job job = new Job();
             if (JOBS.size() >= 4 || JOBS.putIfAbsent(id, job) != null) { result.error("busy", "Operation busy", null); return; }
             var revision = REVISIONS.computeIfAbsent(profile, ignored -> new java.util.concurrent.atomic.AtomicLong());
-            if (call.method.equals("connect") || call.method.equals("disconnect")) job.revision = revision.incrementAndGet();
+            if (Set.of("connect","save","disconnect").contains(call.method)) job.revision = revision.incrementAndGet();
             ScheduledFuture<?> deadline = DEADLINES.schedule(() -> job.cancel(true), 90, TimeUnit.SECONDS);
             IO.execute(() -> {
                 try {
@@ -144,7 +144,7 @@ final class SmbBackupBridge {
             JSONObject payload = new JSONObject(account.getString("password"));
             return Map.of("configured", true, "url", payload.getString("url"), "user", account.getString("user"));
         }
-        boolean connecting = call.method.equals("connect");
+        boolean connecting = Set.of("connect","verify","save").contains(call.method);
         String user, password, url;
         String previous = identity(account);
         if (connecting) {
@@ -161,6 +161,14 @@ final class SmbBackupBridge {
         String domain = split < 0 ? "" : user.substring(0, split);
         String login = split < 0 ? user : user.substring(split + 1);
         if (login.isEmpty() || login.contains("\\")) throw new IllegalArgumentException();
+        if(call.method.equals("save")){
+            synchronized(lock){synchronized(job){
+                job.check();
+                if(job.revision!=REVISIONS.get(profile).get())throw new SecurityException();
+                store.save("https://smb.invalid/", user, new JSONObject().put("url",target.url).put("password",password).toString());
+            }}
+            return true;
+        }
         char[] secret = password.toCharArray();
         try (SMBClient client = new SMBClient(config(job, target));
              var connection = client.connect(target.host, target.port);
@@ -173,7 +181,7 @@ final class SmbBackupBridge {
                 try (var directory = share.openDirectory(target.folder, EnumSet.of(AccessMask.FILE_LIST_DIRECTORY),
                         EnumSet.noneOf(FileAttributes.class), EnumSet.allOf(SMB2ShareAccess.class), SMB2CreateDisposition.FILE_OPEN,
                         EnumSet.of(SMB2CreateOptions.FILE_DIRECTORY_FILE))) {
-                    if (call.method.equals("check")) return true;
+                    if (call.method.equals("check") || call.method.equals("verify")) return true;
                     if (connecting) {
                         synchronized (lock) { synchronized (job) {
                             job.check();

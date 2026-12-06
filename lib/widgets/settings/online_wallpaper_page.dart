@@ -249,7 +249,7 @@ class OnlineWallpaperPage extends StatelessWidget {
     OnlineWallpaperService service,
   ) async {
     final l = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: service.configuration.url);
+    final controller = RemoteTextEditingController(text: service.configuration.url);
     String? error;
     try {
       final url = await showLauncherDialog<String>(

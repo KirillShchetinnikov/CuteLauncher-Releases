@@ -228,7 +228,7 @@ class _AdbPageState extends State<AdbPage> with WidgetsBindingObserver {
 
   Future<void> _editPort() async {
     final l = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: '$_port');
+    final controller = RemoteTextEditingController(text: '$_port');
     final okFocus = FocusNode();
     String? error;
     final value = await showLauncherDialog<int>(

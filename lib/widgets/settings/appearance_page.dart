@@ -591,6 +591,13 @@ class _AppearancePageState extends State<AppearancePage> {
               ]),
               ..._section(l.generalSettings, [
                 if (!widget.remotePanel)
+                  _choice(context, service, l.panelHeight, 'panelHeight', [
+                    for (var height = kToolbarHeight.toInt();
+                        height <= TileAppearance.maximumPanelHeight;
+                        height += 4)
+                      height,
+                  ]),
+                if (!widget.remotePanel)
                   RoundedSwitchListTile(
                     value: settings.autoHideAppBarEnabled,
                     onChanged: settings.setAutoHideAppBarEnabled,
@@ -651,6 +658,7 @@ class _AppearancePageState extends State<AppearancePage> {
                       'panelTextBackgroundOpacity',
                       'panelTextColor',
                       'panelTextSize',
+                      'panelHeight',
                       'panelFont',
                       'blurPanel',
                       'panelWrapNavigation',
@@ -755,6 +763,7 @@ class _AppearancePageState extends State<AppearancePage> {
           'panelColor': 0xff000000,
           'panelTextColor': 0xffffffff,
           'panelTextSize': 18,
+          'panelHeight': kToolbarHeight,
           'panelFont': 'sans-serif',
           'panelTextBackgroundColor': 0xff242935,
         }[key];

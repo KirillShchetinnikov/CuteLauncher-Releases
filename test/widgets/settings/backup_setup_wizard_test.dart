@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/widgets/settings/backup_feature_page.dart';
-import 'package:flauncher/widgets/settings/settings_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/backup_data_protection.dart';
@@ -20,6 +19,9 @@ import 'package:flauncher/providers/cloud_backup_service.dart';
 import 'package:flauncher/providers/smb_backup_service.dart';
 import 'package:flauncher/providers/drive_backup_service.dart';
 import 'package:flauncher/widgets/settings/local_backup_page.dart';
+import 'package:flauncher/widgets/settings/backup_storage_page.dart';
+import 'package:flauncher/widgets/settings/backup_account_editor.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Cloud extends CloudBackupService {
   @override
@@ -67,13 +69,18 @@ class _Setup extends ChangeNotifier implements BackupAutomationService {
   @override
   final webdav = _Cloud();
   @override
+  final local = _Local();
+  @override
   final drive = _Drive();
   @override
   final smb = _Smb();
   @override
   DriveBackupService get yandex => drive;
   @override
-  String accountId(BackupDestination type) => 'default';
+  String accountId(BackupDestination type) => selectedAccount;
+  String selectedAccount='default';
+  @override Future<void> selectAccount(String id)async{selectedAccount=id;notifyListeners();}
+  @override Future<bool> accountPasswordConfigured(String id)async=>false;
   @override
   String? get localFolder => null;
   @override
@@ -96,9 +103,16 @@ class _Setup extends ChangeNotifier implements BackupAutomationService {
   final protection = _Protection();
   @override
   BackupAccounts? accounts;
+  @override
+  String get accountType =>
+      destination == BackupDestination.smb ? 'smb' : 'webdav';
+  @override
+  Future<void> editAccount(Future<void> Function() action) => action();
   final disabled = <BackupSyncGroup>{};
   int runs = 0;
   bool completed = false;
+  @override
+  Future<void> applySetupPasswords() async {}
   final remote = DateTime(2026, 11, 12);
   @override
   bool syncGroupEnabled(BackupSyncGroup g) => !disabled.contains(g);
@@ -158,6 +172,201 @@ class _Setup extends ChangeNotifier implements BackupAutomationService {
 }
 
 void main() {
+  testWidgets('SMB sync account imports the address into the editable draft', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final service = _Setup()..destination = BackupDestination.smb;
+    final accounts = BackupAccounts(
+      await SharedPreferences.getInstance(),
+      service.webdav,
+      service.drive,
+    );
+    service.accounts = accounts;
+    addTearDown(accounts.dispose);
+    addTearDown(service.dispose);
+    const channel = MethodChannel('me.efesser.flauncher/method');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const address = 'smb://nas/Public 2disk/TV/Копии';
+    const updatedAddress = 'smb://nas/Public 2disk/TV/Updated';
+    String? selected = address;
+    var invalid = false;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      switch (call.method) {
+        case 'filePickerAvailable':
+          expect(call.arguments, {'operation': 'pickSmbAddressDocument'});
+          return true;
+        case 'pickSmbAddressDocument':
+          if (invalid) throw PlatformException(code: 'document_failed');
+          return selected;
+        case 'requestFileStorage':
+          return true;
+        case 'browseLocalFiles':
+          expect(call.arguments['kind'], 'text');
+          return {
+            'path': '/storage/main',
+            'uri': 'file:///storage/main',
+            'parent': '',
+            'folders': [],
+            'files': [
+              {'name': 'smb-address.txt', 'path': '/storage/main/smb-address.txt'},
+            ],
+          };
+        case 'localDocumentOperation':
+          expect(call.arguments['operation'], 'pickSmbAddressDocument');
+          return updatedAddress;
+        default:
+          throw MissingPluginException();
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: backupServiceScope(
+            service,
+            const BackupAccountEditor(id: 'test', fresh: true, title: 'SMB'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BackupAccountEditor)),
+    )!;
+    Future<void> importAddress({bool builtIn = false}) async {
+      final button = find.text(l.smbAddressImport);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(
+        find.text(builtIn ? l.filePickerBuiltIn : l.filePickerSystem),
+      );
+      if (builtIn) {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.text('smb-address.txt'));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await importAddress();
+    expect(find.text(address), findsOneWidget);
+    await importAddress(builtIn: true);
+    expect(find.text(updatedAddress), findsOneWidget);
+    selected = null;
+    await importAddress();
+    expect(find.text(updatedAddress), findsOneWidget);
+    invalid = true;
+    await importAddress();
+    expect(find.text(l.smbAddressImportError), findsOneWidget);
+    expect(find.text(updatedAddress), findsOneWidget);
+
+    await tester.tap(find.text(l.smbUrl));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    expect(tester.widget<TextField>(field).controller!.text, updatedAddress);
+    final example = find.text(l.smbUrlExample);
+    expect(example, findsOneWidget);
+    expect(
+      tester.getTopLeft(example).dy,
+      greaterThan(tester.getTopLeft(field).dy),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'empty network account list, discarded draft and Save return to the saved row',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1080);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      SharedPreferences.setMockInitialValues({});
+      final service = _Setup()
+        ..destination = BackupDestination.webdav
+        ..configured = false;
+      final accounts = BackupAccounts(
+        await SharedPreferences.getInstance(),
+        service.webdav,
+        service.drive,
+      );
+      service.accounts = accounts;
+      addTearDown(service.dispose);
+      addTearDown(accounts.dispose);
+      const channel = MethodChannel('cutelauncher/native_sync');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      const webdav=MethodChannel('cutelauncher/cloud_account');
+      messenger.setMockMethodCallHandler(webdav,(call)async=>{'configured':false});
+      addTearDown(()=>messenger.setMockMethodCallHandler(webdav,null));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: backupServiceScope(service, const BackupStoragePage()),
+          ),
+        ),
+      );
+      Future<void> tap(String text) async {
+        final row = find.text(text).last;
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(BackupStoragePage)),
+      )!;
+      expect(find.text(l.backupPasswordTitle), findsNothing);
+      await tap(l.backupChooseAccount);
+      expect(find.text(l.backupSelectThis), findsNothing);
+      await tap(l.backupCreateAccount);
+      expect(find.text(l.backupPasswordTitle), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tap(l.backupStay);
+      expect(find.byType(BackupAccountEditor), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tap(l.backupDiscard);
+      expect(find.text(l.backupSelectThis), findsNothing);
+      await tap(l.backupCreateAccount);
+      await tap(l.backupAccountName);
+      await tester.enterText(find.byType(TextField), 'Living room');
+      await tap(l.save);
+      await tap(l.save);
+      expect(find.byType(BackupAccountEditor), findsNothing);
+      expect(
+        Focus.of(tester.element(find.text('Living room'))).hasFocus,
+        isTrue,
+      );
+      expect(service.accountId(service.destination), 'default');
+      await tap('Living room');await tap(l.backupSelectThis);
+      expect(find.byType(BackupStoragePage),findsOneWidget);
+      await tap(l.backupConnection);await tap(l.backupAccountName);
+      await tester.enterText(find.byType(TextField),'TV room');await tap(l.save);await tap(l.save);
+      expect(find.byType(BackupAccountEditor),findsNothing);
+      expect(Focus.of(tester.element(find.text('TV room'))).hasFocus,isTrue);
+      expect(
+        accounts
+            .ids(false)
+            .where((id) => accounts.recorded('webdav', id))
+            .length,
+        1,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   void checkStyles(WidgetTester tester) {
     for (final element in find.byType(Text).evaluate()) {
       final style = DefaultTextStyle.of(element).style;
@@ -184,18 +393,27 @@ void main() {
     }
   }
 
-  testWidgets('missing connection focuses storage before manual operations', (tester) async {
+  testWidgets('missing connection focuses the setup card', (tester) async {
     final service = _Setup()..configured = false;
     addTearDown(service.dispose);
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: backupServiceScope(service, const BackupFeaturePage())),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: backupServiceScope(service, const BackupFeaturePage()),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    final l = AppLocalizations.of(tester.element(find.byType(BackupFeaturePage)))!;
-    expect(Focus.of(tester.element(find.text(l.backupStorage))).hasFocus, isTrue);
-    expect(find.text(l.backupNotConfigured), findsOneWidget);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BackupFeaturePage)),
+    )!;
+    expect(
+      Focus.of(tester.element(find.text(l.backupSetupSync))).hasFocus,
+      isTrue,
+    );
+    expect(find.text(l.backupStorageMissing), findsOneWidget);
     expect(service.runs, 0);
   });
 
@@ -231,7 +449,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(SettingsSection), findsNWidgets(3));
+      expect(find.byType(Card), findsWidgets);
       final l = AppLocalizations.of(
         tester.element(find.byType(BackupFeaturePage)),
       )!;
@@ -243,6 +461,7 @@ void main() {
         findsOneWidget,
       );
       if (sync) {
+        expect(find.text(l.syncFiles), findsOneWidget);
         await tester.tap(primary);
         await tester.pumpAndSettle();
         expect(find.text(l.backupSyncResume), findsOneWidget);
@@ -253,14 +472,17 @@ void main() {
       }
       for (final label in [
         l.backupStorage,
-        l.backupPassword,
-        mode == BackupMode.backup ? l.backupOptions : l.backupSyncOptions,
+
+        mode == BackupMode.backup ? l.backupCopyOptions : l.backupSyncOptions,
       ]) {
         final row = find.text(label).last;
         await tester.ensureVisible(row);
         await tester.tap(row);
         await tester.pumpAndSettle();
         expect(find.byType(BackupFeaturePage), findsNothing);
+        if (label == l.backupSyncOptions) {
+          expect(find.text(l.syncFiles), findsNothing);
+        }
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
         expect(find.byType(BackupFeaturePage), findsOneWidget);
@@ -331,7 +553,7 @@ void main() {
         final connection = find
             .text(
               destination == BackupDestination.local
-                  ? l.backupLocal
+                  ? l.backupLocalSettings
                   : l.backupConnection,
             )
             .last;
@@ -386,7 +608,7 @@ void main() {
         final l = AppLocalizations.of(
           tester.element(find.byType(BackupSetupWizard)),
         )!;
-        await tester.tap(find.text(l.backupLocal).last);
+        await tester.tap(find.text(l.backupLocalSettings).last);
         await tester.pumpAndSettle();
         expect(find.byType(LocalBackupPage), findsOneWidget);
         final textContext = tester.element(find.text(l.backupFolderPath));
@@ -405,7 +627,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        for (var step = 0; step < 3; step++) {
+        for (var step = 0; step < 2; step++) {
           checkStyles(tester);
           await tester.tap(find.byKey(const ValueKey('backupSetupNext')));
           await tester.pumpAndSettle();
@@ -504,7 +726,6 @@ void main() {
       await tap('Synchronize everything');
       expect(service.disabled, contains(BackupSyncGroup.topPanel));
       await tap('Synchronize everything');
-      await tap('Next');
       await tap('Next');
       expect(service.runs, 0);
       expect(

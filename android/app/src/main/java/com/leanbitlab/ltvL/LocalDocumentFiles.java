@@ -30,6 +30,7 @@ final class LocalDocumentFiles {
             case "pickWallpaperDocument" -> 256L * 1024 * 1024;
             case "pickWebhookDocument", "pickDriveClientDocument", "pickAdbCommandDocument" -> 64L * 1024;
             case "pickWeatherTokenDocument", "pickWeatherServerDocument" -> DocumentFiles.TOKEN_DOCUMENT_LIMIT;
+            case DocumentFiles.PICK_SMB_ADDRESS -> DocumentFiles.SMB_ADDRESS_DOCUMENT_LIMIT;
             case "pickCleanerDocument", "pickCleanerListDocument" -> 256L * 1024;
             case "pickBackupDocument", "saveBackupDocument", "saveDiagnosticsDocument" -> 64L * 1024 * 1024;
             default -> throw new IllegalArgumentException("Unknown document operation");
@@ -41,7 +42,8 @@ final class LocalDocumentFiles {
             case "pickImageDocument" -> "image";
             case "pickReplacementApk" -> "apk";
             case "pickWallpaperDocument" -> "media";
-            case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument", "pickCleanerDocument", "pickCleanerListDocument" -> "text";
+            case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument",
+                DocumentFiles.PICK_SMB_ADDRESS, "pickCleanerDocument", "pickCleanerListDocument" -> "text";
             case "pickBackupDocument", "pickDriveClientDocument" -> "document";
             case "pickAdbCommandDocument" -> "script";
             default -> throw new IllegalArgumentException("Unknown import operation");
@@ -105,8 +107,9 @@ final class LocalDocumentFiles {
                     if (!input.isFile() || !input.canRead()) throw new IOException("File unavailable");
                     if (!LocalWallpaperFiles.matches(input, kind(operation)))
                         throw new IOException("Unsupported file type");
-                    if ("pickWeatherTokenDocument".equals(operation) || "pickWeatherServerDocument".equals(operation)) {
-                        reply = DocumentFiles.readWeatherToken(new FileInputStream(input));
+                    if ("pickWeatherTokenDocument".equals(operation) || "pickWeatherServerDocument".equals(operation)
+                        || DocumentFiles.PICK_SMB_ADDRESS.equals(operation)) {
+                        reply = DocumentFiles.readTextDocument(operation, new FileInputStream(input), maximum);
                     } else {
                         temporary = File.createTempFile("selected-document-",
                             "pickReplacementApk".equals(operation) ? ".apk" : ".bin", activity.getCacheDir());

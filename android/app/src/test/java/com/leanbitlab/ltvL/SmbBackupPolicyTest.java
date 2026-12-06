@@ -1,8 +1,10 @@
 package com.leanbitlab.ltvL;
 
 import com.hierynomus.mssmb2.SMB2Dialect;
+import java.io.ByteArrayInputStream;
 import java.net.Socket;
 import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,6 +33,23 @@ public class SmbBackupPolicyTest {
                 "smb://nas/share/%00", "smb://nas/share/trailing.", "smb://nas/share/trailing%20"}) {
             assertThrows(value, Exception.class, () -> new SmbBackupPolicy(value));
         }
+    }
+    @Test public void importsOneUtf8AddressWithoutChangingItsPath() throws Exception {
+        String address = "smb://nas:1445/Public 2disk/TV/Копии";
+        byte[] file = ("\uFEFF" + address + "\r\n").getBytes(StandardCharsets.UTF_8);
+        assertEquals(address, DocumentFiles.readTextDocument(DocumentFiles.PICK_SMB_ADDRESS,
+            new ByteArrayInputStream(file), DocumentFiles.SMB_ADDRESS_DOCUMENT_LIMIT));
+        assertThrows(DocumentFiles.DocumentTooLargeException.class,
+            () -> DocumentFiles.readTextDocument(DocumentFiles.PICK_SMB_ADDRESS,
+                new ByteArrayInputStream(new byte[DocumentFiles.SMB_ADDRESS_DOCUMENT_LIMIT + 1]),
+                DocumentFiles.SMB_ADDRESS_DOCUMENT_LIMIT));
+        for (String invalid : new String[] {"", "Y:\\TV\\Cutelauncher-sync",
+                "smb://name:password@nas/share", address + "\nsmb://nas/other"}) {
+            assertThrows(IllegalArgumentException.class,
+                () -> SmbBackupPolicy.addressFromDocument(invalid.getBytes(StandardCharsets.UTF_8)));
+        }
+        assertThrows(IllegalArgumentException.class,
+            () -> SmbBackupPolicy.addressFromDocument(new byte[]{(byte) 0xFF}));
     }
     @Test public void fileOperationsOnlyAcceptOwnedNames() throws Exception {
         var target = new SmbBackupPolicy("smb://nas/share/backups");

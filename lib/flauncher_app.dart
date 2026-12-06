@@ -1,3 +1,4 @@
+import 'widgets/settings/backup_account_editor.dart';
 import 'app_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'providers/appearance_service.dart';
@@ -174,6 +175,9 @@ class _FLauncherAppState extends State<FLauncherApp> {
         return;
       }
       if (event != true) return;
+      final guard=BackupAccountEditor.confirmHomeExit;
+      if(guard!=null&&!await guard())return;
+      if(!mounted)return;
       HomeWidgetLifecycle.homeIntent();
       ++_settingsRequest;
       context.read<SettingsService>().landscapeDemo.value = null;

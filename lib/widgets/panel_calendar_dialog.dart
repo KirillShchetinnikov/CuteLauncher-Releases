@@ -14,6 +14,7 @@ import 'settings/settings_panel.dart';
 class PanelCalendarDialog extends StatefulWidget {
   final DateTime? today;
   final Rect? anchor;
+  final double topInset;
   final bool embedded;
   final bool autofocusSettings;
   final VoidCallback? onSettingsClosed;
@@ -21,6 +22,7 @@ class PanelCalendarDialog extends StatefulWidget {
     super.key,
     this.today,
     this.anchor,
+    this.topInset = kToolbarHeight,
     this.embedded = false,
     this.autofocusSettings = false,
     this.onSettingsClosed,
@@ -234,7 +236,7 @@ class _PanelCalendarDialogState extends State<PanelCalendarDialog> {
             ),
             SidePanelDialog(
               anchor: widget.anchor,
-              topInset: kToolbarHeight,
+              topInset: widget.topInset,
               width: 440,
               child: SingleChildScrollView(
                 child: Column(

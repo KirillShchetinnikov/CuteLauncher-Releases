@@ -100,6 +100,11 @@ void main() {
         await tester.tap(find.text(l.filePickerSystem));
         await tester.pumpAndSettle();
       }
+      if (scenario == 'downloads' || scenario == 'private') {
+        expect(service.saved, isEmpty);
+        await tester.tap(find.widgetWithText(FocusableSettingsTile, l.save));
+        await tester.pumpAndSettle();
+      }
       if (scenario == 'downloads') {
         expect(calls.single.method, 'backupFolderOperation');
         expect(calls.single.arguments['operation'], 'verify');

@@ -31,6 +31,14 @@ public class NativeSyncBridgeTest {
         @Override void write(JSONObject next) throws Exception { value = new JSONObject(next.toString()); }
         @Override void delete() { value = new JSONObject(); }
     }
+    @Test public void accountPasswordMigrationRetainsBothModesAndEarlierKeys() throws Exception {
+        JSONObject active = new JSONObject().put("password", "one").put("previous", new org.json.JSONArray().put("old"));
+        JSONObject other = new JSONObject().put("password", "two").put("previous", new org.json.JSONArray().put("old"));
+        JSONObject merged = NativeSyncBridge.migratePasswords(active, other);
+        assertEquals("one", merged.getString("password"));
+        assertEquals("[\"old\",\"two\"]", merged.getJSONArray("previous").toString());
+        assertEquals("two", NativeSyncBridge.migratePasswords(new JSONObject(), other).getString("password"));
+    }
     @Test public void nativeTransactionRestoresOldSettingsAfterRestart() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
         var vault = new MemoryStore(c); var journal = new MemoryStore(c);

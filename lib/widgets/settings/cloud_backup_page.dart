@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'cloud_error_message.dart';
+import '../../document_files.dart';
 import '../../l10n/app_localizations.dart';
 
 import '../../providers/cloud_backup_service.dart';
@@ -66,7 +67,10 @@ class _CloudBackupPageState extends State<CloudBackupPage>
   }
 
   bool _current(int generation) => mounted && generation == _generation;
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(
+    Future<void> Function() action, {
+    String? failureMessage,
+  }) async {
     if (_busy || !mounted) return;
     final generation = _generation;
     setState(() {
@@ -77,9 +81,9 @@ class _CloudBackupPageState extends State<CloudBackupPage>
     try {
       await action();
     } catch (error) {
-      if (mounted && _current(generation)) {
+      if (mounted && (failureMessage != null || _current(generation))) {
         final l = AppLocalizations.of(context)!;
-        _message = cloudErrorMessage(l, error, smb: widget.smb);
+        _message = failureMessage ?? cloudErrorMessage(l, error, smb: widget.smb);
         _messageFailed = true;
       }
     } finally {
@@ -156,7 +160,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
     ),
     onPressed: field.enabled == true
         ? () async {
-            final editor = TextEditingController(text: field.controller!.text);
+            final editor = RemoteTextEditingController(text: field.controller!.text);
             if (field.obscureText) _activeSecretEditor = editor;
             final l = AppLocalizations.of(context)!;
             try {
@@ -174,6 +178,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
                       obscureText: field.obscureText,
                       autocorrect: false,
                       enableSuggestions: !field.obscureText,
+                      decoration: field.decoration,
                     ),
                   ),
                   actions: [
@@ -243,9 +248,25 @@ class _CloudBackupPageState extends State<CloudBackupPage>
                     maxLength: 2048,
                     keyboardType: TextInputType.url,
                     autocorrect: false,
-                    decoration: const InputDecoration(),
+                    decoration: InputDecoration(
+                      helperText: widget.smb ? l.smbUrlExample : null,
+                      helperMaxLines: 3,
+                    ),
                   ),
                 ),
+                if (widget.smb)
+                  action(
+                    l.smbAddressImport,
+                    Icons.file_open_outlined,
+                    () => _run(
+                      () async {
+                        final address =
+                            await DocumentFiles.pickSmbAddress(context);
+                        if (address != null && mounted) _url.text = address;
+                      },
+                      failureMessage: l.smbAddressImportError,
+                    ),
+                  ),
                 _labelledInput(
                   l.cloudUser,
                   TextField(

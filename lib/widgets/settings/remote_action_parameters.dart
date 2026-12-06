@@ -53,7 +53,7 @@ class _RemoteActionParametersState extends State<RemoteActionParameters>
   bool _importing = false;
   final _importFocus = FocusNode();
 
-  late final _editor = TextEditingController(text: widget.target);
+  late final _editor = RemoteTextEditingController(text: widget.target);
   bool _editing = false;
   bool get _webhook => _action == 'webhook';
 
@@ -64,21 +64,20 @@ class _RemoteActionParametersState extends State<RemoteActionParameters>
     widget.fieldFocus.addListener(_finishEditing);
   }
 
-  void _startEditing() {
+  void _startEditing({bool fromTap = false}) {
     if (_importing) return;
+    // Focus and the readOnly -> editable transition already open the connection.
+    if (_editing && widget.fieldFocus.hasFocus && !fromTap) {
+      widget.fieldFocus.context
+          ?.findAncestorStateOfType<EditableTextState>()
+          ?.requestKeyboard();
+    }
     if (!_editing) {
       setState(() {
         _editing = true;
       });
     }
     widget.fieldFocus.requestFocus();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _editing && widget.fieldFocus.hasFocus) {
-        widget.fieldFocus.context
-            ?.findAncestorStateOfType<EditableTextState>()
-            ?.requestKeyboard();
-      }
-    });
   }
 
   void _finishEditing() {
@@ -183,7 +182,7 @@ class _RemoteActionParametersState extends State<RemoteActionParameters>
               controller: _editor,
               focusNode: widget.fieldFocus,
               readOnly: !_editing || _importing,
-              onTap: _startEditing,
+              onTap: () => _startEditing(fromTap: true),
               obscureText: _webhook,
               autocorrect: false,
               enableSuggestions: false,

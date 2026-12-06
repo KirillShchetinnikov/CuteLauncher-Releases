@@ -21,7 +21,7 @@ class AppNameDialog extends StatefulWidget {
 class _AppNameDialogState extends State<AppNameDialog> {
   final _form = GlobalKey<FormState>();
   final _saveFocus = FocusNode();
-  late final _name = TextEditingController(text: widget.initialName);
+  late final _name = RemoteTextEditingController(text: widget.initialName);
 
   @override
   void dispose() {

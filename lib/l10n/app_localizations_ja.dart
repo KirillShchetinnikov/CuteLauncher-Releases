@@ -2424,6 +2424,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get panelTextSize => 'テキストとボタンのサイズ';
 
   @override
+  String get panelHeight => 'パネルの高さ';
+
+  @override
   String get panelFont => 'テキストフォント';
 
   @override
@@ -6407,6 +6410,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smbUrl => 'フォルダ SMB アドレス';
 
   @override
+  String get smbUrlExample => '例：smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => 'ファイルからSMBアドレスをインポート';
+
+  @override
+  String get smbAddressImportError =>
+      'SMBアドレスをインポートできませんでした。smb:// で始まるアドレスを1件だけ記載したUTF-8のテキストファイルを選んでください。';
+
+  @override
   String get smbPassword => 'パスワード';
 
   @override
@@ -6914,4 +6927,85 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get newYearAccents => '見出しのライト';
+
+  @override
+  String get backupCopiesTitle => 'バックアップ';
+
+  @override
+  String get backupSetupCopy => 'バックアップを設定';
+
+  @override
+  String get backupSetupSync => '同期を設定';
+
+  @override
+  String get backupCreating => 'バックアップ作成中';
+
+  @override
+  String get backupExchanging => '同期中';
+
+  @override
+  String get backupChooseAccount => 'アカウントを選択';
+
+  @override
+  String get backupCreateAccount => '新規作成';
+
+  @override
+  String get backupSelectThis => 'このアカウントを使用';
+
+  @override
+  String get backupAccountName => 'アカウント名';
+
+  @override
+  String get backupDeleteAccount => 'アカウントを削除';
+
+  @override
+  String get backupLocalSettings => 'ローカルバックアップ設定';
+
+  @override
+  String get backupSetPassword => 'パスワードを設定';
+
+  @override
+  String get backupChangePassword => 'パスワードを変更';
+
+  @override
+  String get backupRemovePassword => 'パスワードを削除';
+
+  @override
+  String get backupStay => 'この画面に戻る';
+
+  @override
+  String get backupDiscard => '変更を破棄';
+
+  @override
+  String get backupPasswordTitle => 'バックアップのパスワード';
+
+  @override
+  String get backupExchangeHint => 'テレビの設定と保存先の設定を照合しています。';
+
+  @override
+  String get backupCreatingHint => '選択した保存先にテレビの設定を保存しています。';
+
+  @override
+  String get backupCopyOptions => 'バックアップ設定';
+
+  @override
+  String get backupStorageMissing => '保存先が未設定です';
+
+  @override
+  String get backupSetupHint => 'テレビの設定の保存先を選択してください。';
+
+  @override
+  String get backupAfterSetup => '設定後';
+
+  @override
+  String get backupPasswordSet => '設定済み';
+
+  @override
+  String get backupPasswordUnset => '未設定';
+
+  @override
+  String get backupCopyFailedTitle => 'バックアップに失敗しました';
+
+  @override
+  String get backupSyncFailedTitle => '同期に失敗しました';
 }

@@ -2395,6 +2395,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get panelTextSize => '文本和按钮大小';
 
   @override
+  String get panelHeight => '面板高度';
+
+  @override
   String get panelFont => '文字字体';
 
   @override
@@ -6300,6 +6303,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smbUrl => '文件夹SMB地址';
 
   @override
+  String get smbUrlExample => '例如：smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => '从文件导入 SMB 地址';
+
+  @override
+  String get smbAddressImportError =>
+      '无法导入 SMB 地址。请选择仅包含一个 smb:// 地址的 UTF-8 文本文件。';
+
+  @override
   String get smbPassword => '密码';
 
   @override
@@ -6805,4 +6818,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get newYearAccents => '标题旁的小灯';
+
+  @override
+  String get backupCopiesTitle => '备份';
+
+  @override
+  String get backupSetupCopy => '设置备份';
+
+  @override
+  String get backupSetupSync => '设置同步';
+
+  @override
+  String get backupCreating => '正在创建备份';
+
+  @override
+  String get backupExchanging => '正在同步';
+
+  @override
+  String get backupChooseAccount => '选择账号';
+
+  @override
+  String get backupCreateAccount => '新建账号';
+
+  @override
+  String get backupSelectThis => '使用此账号';
+
+  @override
+  String get backupAccountName => '账号名称';
+
+  @override
+  String get backupDeleteAccount => '删除账号';
+
+  @override
+  String get backupLocalSettings => '本地备份设置';
+
+  @override
+  String get backupSetPassword => '设置密码';
+
+  @override
+  String get backupChangePassword => '更改密码';
+
+  @override
+  String get backupRemovePassword => '移除密码';
+
+  @override
+  String get backupStay => '继续编辑';
+
+  @override
+  String get backupDiscard => '放弃更改';
+
+  @override
+  String get backupPasswordTitle => '备份密码';
+
+  @override
+  String get backupExchangeHint => '正在比较电视设置与存储中的设置。';
+
+  @override
+  String get backupCreatingHint => '正在将电视设置保存到所选存储。';
+
+  @override
+  String get backupCopyOptions => '备份设置';
+
+  @override
+  String get backupStorageMissing => '尚未设置存储位置';
+
+  @override
+  String get backupSetupHint => '请选择电视设置的存储位置。';
+
+  @override
+  String get backupAfterSetup => '设置后';
+
+  @override
+  String get backupPasswordSet => '已设置';
+
+  @override
+  String get backupPasswordUnset => '未设置';
+
+  @override
+  String get backupCopyFailedTitle => '备份失败';
+
+  @override
+  String get backupSyncFailedTitle => '同步失败';
 }

@@ -172,6 +172,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
+    final lookup = Completer<Map<String, dynamic>?>();
     var requests = 0, installs = 0;
     final service = UpdateService(preferences,
         environment: () async => {
@@ -183,17 +184,7 @@ void main() {
             },
         lookup: () async {
           requests++;
-          return {
-            'tag_name': 'v1.1.0+3',
-            'assets': [
-              {
-                'name': 'CuteLauncher-universal-release.apk',
-                'size': 3,
-                'browser_download_url':
-                    'https://github.com/$updateRepository/releases/download/v1.1.0/app.apk'
-              }
-            ]
-          };
+          return lookup.future;
         },
         download: (_, _, progress) async {
           progress(1);
@@ -238,10 +229,24 @@ void main() {
     expect(Focus.of(tester.element(find.text('Поддержать разработчика'))).hasFocus, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(Focus.of(tester.element(find.text('Проверить сейчас'))).hasFocus, isTrue);
+    final check = find.text('Проверить сейчас');
+    expect(Focus.of(tester.element(check)).hasPrimaryFocus, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(requests, 1);
+    expect(Focus.of(tester.element(check)).hasPrimaryFocus, isTrue);
+    lookup.complete({
+      'tag_name': 'v1.1.0+3',
+      'assets': [
+        {
+          'name': 'CuteLauncher-universal-release.apk',
+          'size': 3,
+          'browser_download_url':
+              'https://github.com/$updateRepository/releases/download/v1.1.0/app.apk',
+        },
+      ],
+    });
+    await tester.pumpAndSettle();
     final updateSection = find.widgetWithText(SettingsSection, 'Обновление');
     for (final label in [
       'Установлено: 1.0.0',
@@ -254,14 +259,11 @@ void main() {
     }
     expect(find.textContaining('v1.1.0'), findsWidgets);
     expect(find.textContaining('v1.1.0+3'), findsNothing);
-    await tester.ensureVisible(find.text('Показывать уведомления об обновлении'));
-    await tester.tap(find.text('Показывать уведомления об обновлении'));
-    await tester.pumpAndSettle();
-    expect(service.notificationsEnabled, isFalse);
-    expect(preferences.getBool(updateNotificationsKey), isFalse);
-    expect(service.release, isNotNull);
-    await tester.ensureVisible(find.text('Скачать и установить'));
-    await tester.tap(find.text('Скачать и установить'));
+    final download = find.text('Скачать и установить');
+    expect(Focus.of(tester.element(download)).hasPrimaryFocus, isTrue);
+    expect(download.hitTestable(), findsOneWidget);
+    expect(installs, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(installs, 1);
     expect(find.text('Установить загруженное обновление'), findsOneWidget);
@@ -273,6 +275,12 @@ void main() {
     await tester.tap(find.text(l.updateInstall));
     await tester.pumpAndSettle();
     expect(installs, 2);
+    await tester.ensureVisible(find.text('Показывать уведомления об обновлении'));
+    await tester.tap(find.text('Показывать уведомления об обновлении'));
+    await tester.pumpAndSettle();
+    expect(service.notificationsEnabled, isFalse);
+    expect(preferences.getBool(updateNotificationsKey), isFalse);
+    expect(service.release, isNotNull);
     expect(tester.takeException(), isNull);
   });
 }

@@ -115,20 +115,24 @@ class BridgeChannel extends MethodChannel {
   ]) async {
     final timer = Stopwatch()..start();
     final context = <String, Object?>{};
-    final importsWeatherToken = method == 'pickWeatherTokenDocument' ||
-        method == 'pickWeatherServerDocument' ||
-        (method == 'localDocumentOperation' && arguments is Map &&
-            (arguments['operation'] == 'pickWeatherTokenDocument' ||
-             arguments['operation'] == 'pickWeatherServerDocument'));
+    final privateTextImport = const {
+      'pickWeatherTokenDocument',
+      'pickWeatherServerDocument',
+      'pickSmbAddressDocument',
+    }.contains(
+      method == 'localDocumentOperation' && arguments is Map
+          ? arguments['operation']
+          : method,
+    );
     if (name == 'cutelauncher/adb' && arguments is Map) {
       // Project only fixed action names, never targets, commands or addresses.
       context['action'] = arguments['action'];
       context['requestedOperation'] = arguments['operation'];
     }
     BridgeResult<T> finish(BridgeResult<T> result) {
-      if (importsWeatherToken) context.clear();
+      if (privateTextImport) context.clear();
       context['durationMs'] = timer.elapsedMilliseconds;
-      if (!importsWeatherToken && !result.isSuccess &&
+      if (!privateTextImport && !result.isSuccess &&
           name != 'cutelauncher/remote_battery') {
         context['arguments'] = arguments;
       }
@@ -185,6 +189,7 @@ class BridgeChannel extends MethodChannel {
                   method == 'pickDriveClientDocument' ||
                   method == 'pickWeatherTokenDocument' ||
                   method == 'pickWeatherServerDocument' ||
+                  method == 'pickSmbAddressDocument' ||
                   method == 'pickWallpaperFolder') &&
               raw == null ||
           method == 'saveBackupDocument' && raw == false) {

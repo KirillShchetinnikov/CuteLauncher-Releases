@@ -98,10 +98,58 @@ class BackupAutomationService extends ChangeNotifier
   String accountId(BackupDestination type) =>
       preferences.getString('backup_transport_account_${type.name}') ??
       'default';
-  BackupDataProtection get protection => BackupDataProtection(mode.name);
+  String get accountType => switch (destination) {
+    BackupDestination.googleDrive => 'drive',
+    BackupDestination.yandexDisk => 'yandex',
+    BackupDestination.webdav => 'webdav',
+    BackupDestination.smb => 'smb',
+    BackupDestination.local => 'local',
+  };
+  BackupDataProtection protectionFor(String id) => BackupDataProtection(
+    mode.name,
+    type: accountType,
+    profile: id,
+    legacy: accounts?.legacy(accountType, id) ?? true,
+  );
+  BackupDataProtection get protection => destination == BackupDestination.local
+      ? BackupDataProtection(mode.name)
+      : protectionFor(accountId(destination));
   bool get setupComplete =>
       preferences.getBool('backup_transport_setup_complete') ?? false;
   bool _setupActive = false;
+  final _setupPasswords = <(String, String), String>{};
+  Future<bool> accountPasswordConfigured(String id) async {
+    final pending = _setupPasswords[(accountType, id)];
+    return pending == null
+        ? protectionFor(id).configured()
+        : pending.isNotEmpty;
+  }
+
+  Future<void> saveAccountPassword(String id, String value) async {
+    if (_setupActive) {
+      _setupPasswords[(accountType, id)] = value;
+      return;
+    }
+    await protectionFor(id).setPassword(value);
+  }
+
+  Future<void> forgetAccountPassword(String id) async {
+    _setupPasswords.remove((accountType, id));
+    await protectionFor(id).forget();
+  }
+
+  Future<void> applySetupPasswords() async {
+    for (final key in _setupPasswords.keys.toList()) {
+      await BackupDataProtection(
+        mode.name,
+        type: key.$1,
+        profile: key.$2,
+        legacy: accounts?.legacy(key.$1, key.$2) ?? true,
+      ).setPassword(_setupPasswords[key]!);
+      _setupPasswords.remove(key);
+    }
+  }
+
   Future<Map<String, Object>> beginSetup() async {
     await initialized;
     if (busy || _setupActive) throw StateError('Operation busy');
@@ -147,6 +195,7 @@ class BackupAutomationService extends ChangeNotifier
       }
     }
     _setupActive = false;
+    _setupPasswords.clear();
     _listenAccounts();
     _notify();
     _schedule();
@@ -193,7 +242,12 @@ class BackupAutomationService extends ChangeNotifier
             .contains(id)) {
       throw StateError('Account unavailable');
     }
+    if (id == accountId(destination)) return;
     await _set('backup_transport_account_${destination.name}', id);
+    await preferences.remove('backup_transport_success_${destination.name}');
+    await preferences.remove(
+      'backup_transport_checked_${destination.name}_${mode.name}',
+    );
     _listenAccounts();
     if (mode == BackupMode.synchronization) {
       await _set('backup_transport_enabled', false);
@@ -211,6 +265,20 @@ class BackupAutomationService extends ChangeNotifier
   }
 
   final List<ChangeNotifier> sources;
+  Future<void> editAccount(Future<void> Function() action) async {
+    if (busy) throw StateError('Operation busy');
+    busy = true;
+    _timer?.cancel();
+    _notify();
+    try {
+      await action();
+    } finally {
+      busy = false;
+      _notify();
+      _schedule();
+    }
+  }
+
   final Future<Map?> Function() identityLoader;
   String get deviceLabel =>
       preferences.getString('backup_transport_device_label') ?? 'TV';
@@ -838,7 +906,10 @@ class BackupAutomationService extends ChangeNotifier
           '${webdav.account.url}/${webdav.account.user}/${drive.clientId}',
   ]);
 
-  Future<void> _saveBaseline(BackupSyncDocument document, {String? context}) async {
+  Future<void> _saveBaseline(
+    BackupSyncDocument document, {
+    String? context,
+  }) async {
     final file = await _stateFile();
     final pending = File('${file.path}.partial');
     final fingerprint = await fingerprintBackup(document.backup);
@@ -863,7 +934,9 @@ class BackupAutomationService extends ChangeNotifier
 
   Future<void> _checkpoint() async {
     // Called by importLatest while it still owns the operation gate.
-    if (_disposed || !_foreground || _setupActive) throw StateError('Cancelled');
+    if (_disposed || !_foreground || _setupActive) {
+      throw StateError('Cancelled');
+    }
     final revision = _revision;
     final root = await (await getTemporaryDirectory()).createTemp(
       'backup-checkpoint-',
@@ -1204,7 +1277,11 @@ class BackupAutomationService extends ChangeNotifier
       try {
         if (await pending.exists()) await pending.delete();
       } on FileSystemException catch (error, stack) {
-        DiagnosticsStore.instance.recordException('backupCleanup', error, stack);
+        DiagnosticsStore.instance.recordException(
+          'backupCleanup',
+          error,
+          stack,
+        );
       }
     }
     await backup.cleanupUnusedAssets();

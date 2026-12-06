@@ -345,7 +345,7 @@ class _ProfileDialog extends StatefulWidget {
 }
 
 class _ProfileDialogState extends State<_ProfileDialog> {
-  late final _editor = TextEditingController(text: widget.initial);
+  late final _editor = RemoteTextEditingController(text: widget.initial);
   @override
   void dispose() {
     _editor.dispose();

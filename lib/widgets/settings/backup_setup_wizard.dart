@@ -18,12 +18,10 @@ import 'backup_sync_groups_page.dart';
 import 'focusable_settings_tile.dart';
 import 'settings_checkbox_tile.dart';
 import 'settings_section.dart';
-import 'settings_help.dart';
 import 'settings_option_tile.dart';
 import 'settings_page_layout.dart';
 import 'settings_panel_style.dart';
 import 'settings_read_only_value.dart';
-import 'settings_text_tile.dart';
 import 'settings_time_tile.dart';
 import 'settings_value_stepper.dart';
 
@@ -75,57 +73,29 @@ class BackupSetupWizard extends StatefulWidget {
   State<BackupSetupWizard> createState() => _BackupSetupWizardState();
 }
 
-class _BackupSetupWizardState extends State<BackupSetupWizard>
-    with WidgetsBindingObserver {
+class _BackupSetupWizardState extends State<BackupSetupWizard> {
   int _step = 0;
   bool _busy = false,
       _firstCopy = true,
       _all = true,
       _attempted = false,
-      _configuredPassword = false,
       _allowPop = false;
   Set<BackupSyncGroup> _custom = {};
-  String? _password;
-  String _confirmation = '';
   String? _error;
   DateTime? _remote;
   BackupSyncResumeChoice? _choice;
   BackupAutomationService get service =>
       context.read<BackupAutomationService>();
   bool get sync => service.mode == BackupMode.synchronization;
-  int get lastStep => sync ? 4 : 3;
+  int get lastStep => sync ? 3 : 2;
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _custom = {
       for (final g in BackupSyncGroup.values)
         if (!service.syncGroupEnabled(g)) g,
     };
     _all = _custom.isEmpty;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _run(() async {
-        _configuredPassword = await service.protection.configured();
-      }),
-    );
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _password = null;
-    _confirmation = '';
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && mounted) {
-      setState(() {
-        _password = null;
-        _confirmation = '';
-      });
-    }
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -163,11 +133,7 @@ class _BackupSetupWizardState extends State<BackupSetupWizard>
 
   Future<void> _next() => _run(() async {
     final l = AppLocalizations.of(context)!;
-    if (_step == 2 && _password != null && _password != _confirmation) {
-      _error = l.backupPasswordMismatch;
-      return;
-    }
-    if (_step == 2 && sync) {
+    if (_step == 1 && sync) {
       _remote = await service.inspectSynchronization();
       _choice = null;
     }
@@ -177,13 +143,13 @@ class _BackupSetupWizardState extends State<BackupSetupWizard>
     }
     _attempted = true;
     await service.configure(enabled: false);
-    if (_password != null) await service.setPassword(_password!);
+    await service.applySetupPasswords();
     final ok = sync
         ? await service.resumeSynchronization((_, remote) async {
             if (_remote != remote) {
               _remote = remote;
               _choice = null;
-              _step = 3;
+              _step = 2;
               return null;
             }
             return _choice;
@@ -208,7 +174,6 @@ class _BackupSetupWizardState extends State<BackupSetupWizard>
     final titles = [
       l.backupStorage,
       sync ? l.backupSyncSettings : l.backupOptions,
-      l.backupPassword,
       if (sync) l.backupFirstExchange,
       l.backupSetupSummary,
     ];
@@ -427,35 +392,7 @@ class _BackupSetupWizardState extends State<BackupSetupWizard>
         ),
       );
     }
-    if (_step == 2) {
-      contents.addAll([
-        value(
-          l.backupPassword,
-          _configuredPassword ? l.backupConfigured : l.backupNotConfigured,
-        ),
-        SettingsTextTile(
-          title: l.backupPassword,
-          value: _password ?? '',
-          obscureText: true,
-          maxLength: 1024,
-          enabled: !busy,
-          onChanged: (v) => setState(() => _password = v),
-        ),
-        SettingsTextTile(
-          title: l.backupPasswordRepeat,
-          value: _confirmation,
-          obscureText: true,
-          maxLength: 1024,
-          enabled: !busy,
-          onChanged: (v) => setState(() => _confirmation = v),
-        ),
-        SettingsHelp(
-          title: l.backupPassword,
-          text: l.backupPasswordOptionalHelp,
-        ),
-      ]);
-    }
-    if (sync && _step == 3) {
+    if (sync && _step == 2) {
       contents.add(
         value(
           l.backupFirstExchange,
@@ -518,12 +455,6 @@ class _BackupSetupWizardState extends State<BackupSetupWizard>
                 .format(DateTime(2026, 10, 4 + schedule.weekday)),
           ),
         if (!sync) value(l.automaticBackupsKeep, '${local.keepCount}'),
-        value(
-          l.backupPassword,
-          (_password?.isNotEmpty ?? _configuredPassword)
-              ? l.enabled
-              : l.disabled,
-        ),
         if (!sync)
           SettingsCheckboxTile(
             title: Text(l.backupFirstCopy),
@@ -537,7 +468,7 @@ class _BackupSetupWizardState extends State<BackupSetupWizard>
     final groupsValid =
         !sync || _step != 1 || BackupSyncGroup.values.any(s.syncGroupEnabled);
     final choiceValid =
-        !sync || _step != 3 || _remote == null || _choice != null;
+        !sync || _step != 2 || _remote == null || _choice != null;
     return PopScope(
       canPop: _allowPop,
       onPopInvokedWithResult: (didPop, result) {

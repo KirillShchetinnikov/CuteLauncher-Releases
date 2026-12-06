@@ -8,7 +8,7 @@ import '../launcher_dialog.dart';
 import '../remote_text_input.dart';
 import 'format_editor_exit_guard.dart';
 
-class DatePatternEditingController extends TextEditingController {
+class DatePatternEditingController extends RemoteTextEditingController {
   DatePatternEditingController({super.text});
 
   @override

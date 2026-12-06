@@ -2787,6 +2787,7 @@ void main() {
       final panel = RemotePanelService(prefs);
       final appearance = AppearanceService(prefs);
       final settings = SettingsService(prefs);
+      await appearance.set('panelHeight', 88);
       for (final id in RemotePanelService.ids) {
         if (!['settings', 'time'].contains(id)) await panel.show(id, false);
       }
@@ -2802,6 +2803,8 @@ void main() {
       final state = tester.state<FocusAwareAppBarState>(bar);
       state.focusSettings();
       await tester.pumpAndSettle();
+      final toolbar = find.byKey(const Key('top_panel_visibility'));
+      expect(tester.getSize(toolbar).height, 88);
       await tester.tap(find.byIcon(Icons.settings_outlined).first);
       await tester.pumpAndSettle();
       final root = tester.element(find.byType(SettingsPanelPage));
@@ -2809,6 +2812,16 @@ void main() {
       await tester.tap(find.text(l.widgetsAndPanels));
       await tester.pumpAndSettle();
       expect(find.byType(WidgetsAndPanelsPage), findsOneWidget);
+      await tester.tap(find.text(l.topPanel));
+      await tester.pumpAndSettle();
+      final side = find.byType(SidePanelDialog);
+      expect(tester.widget<SidePanelDialog>(side).topInset, 88);
+      await appearance.set('panelHeight', 92);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(toolbar).height, 92);
+      expect(tester.widget<SidePanelDialog>(side).topInset, 92);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l.remotePanel));
       await tester.pumpAndSettle();
       expect(panel.previewActive, isTrue);

@@ -18,6 +18,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flauncher/theme/interface_style.dart';
 
+import '../../helpers/tv_text_input.dart';
+
 void main() {
   Future<void> mount(
     WidgetTester tester, {
@@ -305,6 +307,7 @@ void main() {
     testWidgets(
       'opening IME ignores its late end-of-text selection: floating=$floating',
       (tester) async {
+        useTvTextInput(tester);
         final events = StreamController<bool>(sync: true);
         addTearDown(events.close);
         addTearDown(tester.view.resetViewInsets);
@@ -317,6 +320,7 @@ void main() {
         controller.selection = caret;
         tester.testTextInput.hide();
         await tester.pumpAndSettle();
+        tester.testTextInput.log.clear();
         if (floating) {
           // Reopening by tapping an already focused field must also keep it.
           await tester.tapAt(
@@ -326,6 +330,8 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         }
         await tester.pumpAndSettle();
+        expect(tester.testTextInput.log.where((c) => c.method == 'TextInput.show'),
+            hasLength(1));
         tester.testTextInput.updateEditingValue(
           const TextEditingValue(
             text: text,

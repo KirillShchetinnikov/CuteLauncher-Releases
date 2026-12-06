@@ -77,7 +77,7 @@ class _SettingsManagementSectionState extends State<SettingsManagementSection>
         FocusableSettingsTile(
           autofocus: widget.autofocus,
           leading: const Icon(Icons.backup_outlined),
-          title: Text(localizations.backupSaveMode),
+          title: Text(localizations.backupCopiesTitle),
           busy: _busy,
           onPressed: () =>
               _run(() => openBackupFeature(context, BackupMode.backup)),

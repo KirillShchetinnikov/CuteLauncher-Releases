@@ -66,12 +66,23 @@ void main() {
     expect(find.text('WebDAV / Nextcloud'), findsNothing);
     expect(find.text(l.smbHelp), findsNothing);
     expect(find.text(l.cloudUrl), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('cloud-url-button')));
+    await tester.pumpAndSettle();
+    expect(find.text(l.smbUrlExample), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('cloud-url')),
+      'smb://nas/share',
+    );
+    expect(find.text(l.smbUrlExample), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, l.cancel));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('cloud-password-button')));
     await tester.pumpAndSettle();
     final field = tester.widget<TextField>(
       find.byKey(const ValueKey('cloud-password')),
     );
     expect(field.obscureText, true);
+    expect(find.text(l.smbUrlExample), findsNothing);
     expect(tester.takeException(), isNull);
   });
   for (final language in ['ru', 'en']) {

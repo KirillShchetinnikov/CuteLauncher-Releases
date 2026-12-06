@@ -220,7 +220,7 @@ class _InputNameDialog extends StatefulWidget {
 }
 
 class _InputNameDialogState extends State<_InputNameDialog> {
-  late final _editor = TextEditingController(text: widget.initialName);
+  late final _editor = RemoteTextEditingController(text: widget.initialName);
   @override
   void dispose() {
     _editor.dispose();

@@ -26,6 +26,7 @@ import 'combined_information.dart';
 import '../providers/remote_panel_service.dart';
 import 'package:flauncher/widgets/launcher_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -59,11 +60,19 @@ import 'quick_actions_menu.dart';
 
 class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget {
   final RemotePanelService? remotePanel;
-  const FocusAwareAppBar({super.key, this.remotePanel});
+  final double height;
+  const FocusAwareAppBar({
+    super.key,
+    this.remotePanel,
+    this.height = kToolbarHeight,
+  });
+
+  double get toolbarHeight => remotePanel == null ? height : kToolbarHeight;
+
   @override
   State<FocusAwareAppBar> createState() => FocusAwareAppBarState();
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(toolbarHeight);
 }
 
 class FocusAwareAppBarState extends State<FocusAwareAppBar> {
@@ -143,8 +152,16 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
         styleDialog: false,
         barrierColor: Colors.transparent,
         builder: (_) => inputs
-            ? InputsPanel(isRightSide: onRight, topInset: kToolbarHeight, anchor: anchor)
-            : NotificationsPanel(isRightSide: onRight, topInset: kToolbarHeight, anchor: anchor),
+            ? InputsPanel(
+                isRightSide: onRight,
+                topInset: widget.toolbarHeight,
+                anchor: anchor,
+              )
+            : NotificationsPanel(
+                isRightSide: onRight,
+                topInset: widget.toolbarHeight,
+                anchor: anchor,
+              ),
       );
     } finally {
       if (mounted) {
@@ -259,6 +276,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
         styleDialog: false,
         builder: (_) => InformationMenu(
           anchor: anchor,
+          topInset: widget.toolbarHeight,
           initialAction: action,
           resolveAction: () {
             final composition = _informationComposition();
@@ -415,7 +433,10 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
         useSafeArea: false,
         styleDialog: false,
         barrierColor: Colors.transparent,
-        builder: (_) => RemoteBatteryMenu(anchor: anchor),
+        builder: (_) => RemoteBatteryMenu(
+          anchor: anchor,
+          topInset: widget.toolbarHeight,
+        ),
       );
     } finally {
       if (mounted) {
@@ -782,8 +803,25 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
           settings.sleepTimerConfiguration.overlayPosition == OverlayPosition.widget)
         'sleepTimer': sleepTimerKey,
     };
+    final hasSystemInset = MediaQuery.paddingOf(context).top > 0;
+    final title = LayoutBuilder(
+      builder: (context, constraints) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            textDirection: TextDirection.ltr,
+            children: [left, const SizedBox(width: 12), right],
+          ),
+        ),
+      ),
+    );
     final panel = PanelAppearanceScope(appearance: appearance, child: RepaintBoundary(
       child: AppBar(
+        toolbarHeight: widget.toolbarHeight,
         flexibleSpace: widget.remotePanel != null ? ColoredBox(
           color: (appearance.color('panelColor') ?? Colors.black).withValues(alpha: appearance.number('panelOpacity') ?? 0),
           child: const SizedBox.expand()) : PanelAppearanceSurface(
@@ -796,21 +834,25 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
         backgroundColor: Colors.transparent,
         title: PanelOverlayAnchors(widgets: overlayWidgets,
           publishAppearance: widget.remotePanel == null,
-          child: LayoutBuilder(
-          builder: (context, constraints) => FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                textDirection: TextDirection.ltr,
-                children: [left, const SizedBox(width: 12), right],
-              ),
-            ),
-          ),
-        )),
+          // Keep the button row's scale when the system bar takes up part of the panel.
+          child: widget.remotePanel == null
+              ? LayoutBuilder(builder: (context, constraints) {
+                  final height = constraints.maxHeight;
+                  if (hasSystemInset && height > 0 && height < kToolbarHeight) {
+                    return OverflowBox(
+                      minHeight: 0,
+                      maxHeight: kToolbarHeight,
+                      fit: OverflowBoxFit.deferToChild,
+                      child: title,
+                    );
+                  }
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: kToolbarHeight),
+                    child: title,
+                  );
+                })
+              : title,
+        ),
       ),
     ));
     return StorageStatusWatch(
@@ -826,7 +868,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
         curve: Curves.decelerate,
         height: widget.remotePanel == null && settings.autoHideAppBarEnabled && !focused && !_settingsOpen
             ? 0
-            : kToolbarHeight,
+            : widget.toolbarHeight,
         clipBehavior: Clip.hardEdge,
         decoration: const BoxDecoration(),
         child: panel,

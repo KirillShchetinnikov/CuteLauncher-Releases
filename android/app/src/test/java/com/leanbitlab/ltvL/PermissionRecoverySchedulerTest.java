@@ -10,10 +10,13 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.SQLiteMode;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 36}, application = LauncherApplication.class)
+// Exercise unique WorkManager scheduling on both SDKs without host SQLite JNI.
+@SQLiteMode(SQLiteMode.Mode.LEGACY)
 public class PermissionRecoverySchedulerTest {
     @Test public void repeatedEntryPointsKeepOnlyOnePeriodicAndOneDelayedCheck() throws Exception {
         var context = RuntimeEnvironment.getApplication();

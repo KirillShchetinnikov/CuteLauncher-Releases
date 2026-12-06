@@ -679,7 +679,7 @@
         960,
         540
       ],
-      "sha256": "e6dba56977dea418b3315b14f0563972cce097135378c0e373cf68c6942b289c"
+      "sha256": "be866b6125e3ab11ed639e7f002bddc387844d4142b38ef50cedaa15944a34d7"
     },
     {
       "name": "settings-nested-right",
@@ -711,7 +711,7 @@
         960,
         540
       ],
-      "sha256": "f01643d09eb9fb887d4d5f290487ca27c7ac925ccfc4ceb93dfd2113c377aa62"
+      "sha256": "eae55ba44acaac0dbdfe007c46ca0dbda318d2699c1b3cdf550063bef91bdc8e"
     },
     {
       "name": "dialog-editor-right",
@@ -727,7 +727,7 @@
         960,
         540
       ],
-      "sha256": "5cfcdee9cf948b57d9e950cd28ad23143c29eb7f858cca2cf4d1699c1942c836"
+      "sha256": "a4061fe9bf876d530ae62f8e2dea704076e914b6a58a9c48cd58cda6857e11ea"
     },
     {
       "name": "dialog-adb-left",
@@ -775,7 +775,7 @@
         960,
         540
       ],
-      "sha256": "eb0d0734196f1a306b3a436d37d109e7f9ebe1f26b802dd66eda80c388c1788f"
+      "sha256": "88817767417de687a34f9d82e7768cd5b8f81fff35aeb2947d70c535833031ab"
     },
     {
       "name": "settings-notification-style",
@@ -935,7 +935,7 @@
         960,
         540
       ],
-      "sha256": "f9af3f39c4edde4b40e48c2573d5a31550e9aa97ea44349f45d0226bbb1cc76f"
+      "sha256": "04c0fe8eeaa34f632ed187e0f1ce9cbbc86199600bb80d1ab9bd81c5d2b612fd"
     },
     {
       "name": "settings-style-glass",
@@ -951,7 +951,7 @@
         960,
         540
       ],
-      "sha256": "e9bd3370d3b4410b4b7e7c11b1e2225c20cae4cb07e2c278c6919e78f794ff60"
+      "sha256": "6bab06750c126fa1541cdfb812a1e7f3f6a8ff9b3cce17735578f10271375387"
     },
     {
       "name": "settings-style-soft",
@@ -967,7 +967,7 @@
         960,
         540
       ],
-      "sha256": "3d1fe7597d98510a6fc408c9ae2bda2b14aff16df0623691091ec9325258b488"
+      "sha256": "360534b546e8f977178faf204b8dfe34560d39267d429270a5895e97011808c4"
     },
     {
       "name": "settings-style-calm",
@@ -983,7 +983,7 @@
         960,
         540
       ],
-      "sha256": "309650c832fbd702812eaa1d22af52b27ff0354db3aadbd3855c5e71be00bddb"
+      "sha256": "d9456c12a955e3a8b177d0e4d2815c2f6846b7d6b30dd7e78c47829b34efafc9"
     },
     {
       "name": "settings-style-outline",
@@ -999,7 +999,7 @@
         960,
         540
       ],
-      "sha256": "e67ab6e005e2a297f092db1cd7a8f88e3493271ae518985b1c8e4cd00d1e6464"
+      "sha256": "21ff413959c6bb8b50c24b99308f07b1b318f6a8d11183cd8e8ec2d8405990b2"
     },
     {
       "name": "home-combined-information",
@@ -1031,7 +1031,7 @@
         960,
         540
       ],
-      "sha256": "3834a21a7e41a5b09d62cdb211eecad482fb6ab7f0c224aafbdc4d6ea6a05717"
+      "sha256": "6e42b42c96a2ef73b17e1b01f41047c6755d889a451c69074f32a3e841e78a22"
     },
     {
       "name": "settings-font-onest",
@@ -1047,7 +1047,7 @@
         960,
         540
       ],
-      "sha256": "7873d5912cba8c9107825818aa7895d300f6476884caa2858b3ac53ffc2ef70e"
+      "sha256": "902e9666a746f98efa8363dfa9e55e02bd8eff0fc19e82c3544d69982651598e"
     },
     {
       "name": "settings-font-manrope",
@@ -1063,7 +1063,7 @@
         960,
         540
       ],
-      "sha256": "e9bd3370d3b4410b4b7e7c11b1e2225c20cae4cb07e2c278c6919e78f794ff60"
+      "sha256": "6bab06750c126fa1541cdfb812a1e7f3f6a8ff9b3cce17735578f10271375387"
     },
     {
       "name": "settings-information-empty",
@@ -1128,7 +1128,7 @@
         1280,
         720
       ],
-      "sha256": "5b2d0aff4717f83fa4172378776695873e9163ad33c9ad907aee08342af50037"
+      "sha256": "86639a130daa2a290b140da900584f5df9501fc21b19faa9487d827129b4e58b"
     },
     {
       "name": "home-skeleton-rtl",
@@ -1144,7 +1144,7 @@
         1280,
         720
       ],
-      "sha256": "ed5306297361e4c724157220b645cc6dcb4f705c546436e00256bfecc1c4b33f"
+      "sha256": "31b3aa87f7a60d9459e9748bd1199d29a007bfb63c828ffc9614d92236efd742"
     }
   ]
 }

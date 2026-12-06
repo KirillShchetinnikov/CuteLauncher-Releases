@@ -2485,6 +2485,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get panelTextSize => 'Metin ve düğme boyutu';
 
   @override
+  String get panelHeight => 'Panel yüksekliği';
+
+  @override
   String get panelFont => 'Metin yazı tipi';
 
   @override
@@ -6591,6 +6594,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get smbUrl => 'Klasör SMB adresi';
 
   @override
+  String get smbUrlExample => 'Örnek: smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => 'SMB adresini dosyadan içe aktar';
+
+  @override
+  String get smbAddressImportError =>
+      'SMB adresi içe aktarılamadı. Tek bir smb:// adresi içeren UTF-8 metin dosyası seçin.';
+
+  @override
   String get smbPassword => 'Parola';
 
   @override
@@ -7108,4 +7121,87 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get newYearAccents => 'Başlık yanında ışıklar';
+
+  @override
+  String get backupCopiesTitle => 'Yedekler';
+
+  @override
+  String get backupSetupCopy => 'Yedeklemeyi ayarla';
+
+  @override
+  String get backupSetupSync => 'Eşitlemeyi ayarla';
+
+  @override
+  String get backupCreating => 'Yedek oluşturuluyor';
+
+  @override
+  String get backupExchanging => 'Eşitleniyor';
+
+  @override
+  String get backupChooseAccount => 'Hesap seç';
+
+  @override
+  String get backupCreateAccount => 'Yeni oluştur';
+
+  @override
+  String get backupSelectThis => 'Bu hesabı seç';
+
+  @override
+  String get backupAccountName => 'Hesap adı';
+
+  @override
+  String get backupDeleteAccount => 'Hesabı sil';
+
+  @override
+  String get backupLocalSettings => 'Yerel yedek ayarları';
+
+  @override
+  String get backupSetPassword => 'Parola belirle';
+
+  @override
+  String get backupChangePassword => 'Parolayı değiştir';
+
+  @override
+  String get backupRemovePassword => 'Parolayı kaldır';
+
+  @override
+  String get backupStay => 'Kal';
+
+  @override
+  String get backupDiscard => 'Değişiklikleri at';
+
+  @override
+  String get backupPasswordTitle => 'Yedek parolası';
+
+  @override
+  String get backupExchangeHint =>
+      'TV ayarları depolanan ayarlarla karşılaştırılıyor.';
+
+  @override
+  String get backupCreatingHint =>
+      'TV ayarları seçilen depolamaya kaydediliyor.';
+
+  @override
+  String get backupCopyOptions => 'Yedekleme ayarları';
+
+  @override
+  String get backupStorageMissing => 'Depolama ayarlanmadı';
+
+  @override
+  String get backupSetupHint => 'TV ayarları için depolama seçin.';
+
+  @override
+  String get backupAfterSetup => 'Kurulumdan sonra';
+
+  @override
+  String get backupPasswordSet => 'Ayarlı';
+
+  @override
+  String get backupPasswordUnset => 'Ayarlanmadı';
+
+  @override
+  String get backupCopyFailedTitle => 'Yedekleme başarısız';
+
+  @override
+  String get backupSyncFailedTitle => 'Eşitleme başarısız';
 }

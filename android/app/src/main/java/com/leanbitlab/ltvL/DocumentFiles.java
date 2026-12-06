@@ -28,6 +28,8 @@ import io.flutter.plugin.common.MethodChannel;
 final class DocumentFiles {
     static final int REQUEST = 4107;
     static final int TOKEN_DOCUMENT_LIMIT = 4096;
+    static final int SMB_ADDRESS_DOCUMENT_LIMIT = 8192;
+    static final String PICK_SMB_ADDRESS = "pickSmbAddressDocument";
     private final Activity activity;
     private final ExecutorService executor;
     private final LegacyStorageAccess storageAccess;
@@ -35,7 +37,7 @@ final class DocumentFiles {
     private String savePath;
     private long limit;
     private boolean includeDisplayName;
-    private boolean tokenDocument;
+    private String textOperation;
     private boolean apkDocument;
 
     DocumentFiles(Activity activity, ExecutorService executor) {
@@ -63,7 +65,7 @@ final class DocumentFiles {
             case "pickImageDocument" -> readIntent("image/*");
             case "pickReplacementApk" -> readIntent(AppReplacement.MIME);
             case "pickWallpaperDocument" -> wallpaperIntent();
-            case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument" -> readIntent("text/plain");
+            case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument", PICK_SMB_ADDRESS -> readIntent("text/plain");
             case "pickDriveClientDocument", "pickBackupDocument", "pickCleanerDocument", "pickCleanerListDocument", "pickAdbCommandDocument" -> readIntent("*/*");
             default -> throw new IllegalArgumentException("Unknown picker operation");
         };
@@ -90,9 +92,9 @@ final class DocumentFiles {
         if (pending == result) apkDocument = AppReplacement.MIME.equals(mime);
     }
 
-    void openWeatherToken(MethodChannel.Result result) {
-        open("text/plain", TOKEN_DOCUMENT_LIMIT, result);
-        if (pending == result) tokenDocument = true;
+    void openTextDocument(String operation, long maximumBytes, MethodChannel.Result result) {
+        open("text/plain", maximumBytes, result);
+        if (pending == result) textOperation = operation;
     }
 
     void openWallpaper(MethodChannel.Result result) {
@@ -226,7 +228,7 @@ final class DocumentFiles {
         }
         pending = result;
         includeDisplayName = false;
-        tokenDocument = false;
+        textOperation = null;
         apkDocument = false;
         savePath = source;
         limit = maximumBytes;
@@ -264,14 +266,14 @@ final class DocumentFiles {
         final String source = savePath;
         final long maximumBytes = limit;
         final boolean named = includeDisplayName;
-        final boolean token = tokenDocument;
+        final String text = textOperation;
         final boolean apk = apkDocument;
         executor.execute(() -> {
             File temporary = null;
             try {
-                if (token) {
-                    byte[] bytes = readWeatherToken(activity.getContentResolver().openInputStream(uri));
-                    new Handler(Looper.getMainLooper()).post(() -> result.success(bytes));
+                if (text != null) {
+                    Object value = readTextDocument(text, activity.getContentResolver().openInputStream(uri), maximumBytes);
+                    new Handler(Looper.getMainLooper()).post(() -> result.success(value));
                 } else if (source == null) {
                     temporary = File.createTempFile("selected-document-", apk ? ".apk" : ".bin", activity.getCacheDir());
                     try (InputStream input = activity.getContentResolver().openInputStream(uri);
@@ -299,10 +301,11 @@ final class DocumentFiles {
         });
     }
 
-    static byte[] readWeatherToken(InputStream input) throws Exception {
+    static Object readTextDocument(String operation, InputStream input, long maximumBytes) throws Exception {
         try (input; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            copy(input, output, TOKEN_DOCUMENT_LIMIT);
-            return output.toByteArray();
+            copy(input, output, maximumBytes);
+            byte[] bytes = output.toByteArray();
+            return PICK_SMB_ADDRESS.equals(operation) ? SmbBackupPolicy.addressFromDocument(bytes) : bytes;
         }
     }
 

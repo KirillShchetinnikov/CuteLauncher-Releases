@@ -20,8 +20,6 @@ import '../../providers/automatic_backup_service.dart';
 import '../../providers/backup_automation_service.dart';
 import 'backup_management_block.dart';
 import 'backup_sync_groups_page.dart';
-import 'sync_protection_page.dart';
-import 'sync_files_page.dart';
 import '../rounded_switch_list_tile.dart';
 import '../action_notice.dart';
 import 'cloud_backup_page.dart';
@@ -373,7 +371,7 @@ class BackupOptionsPage extends StatelessWidget {
       ),
     );
     return SettingsPageLayout(
-      title: Text(sync ? l.backupSyncOptions : l.backupOptions),
+      title: Text(sync ? l.backupSyncOptions : l.backupCopyOptions),
       child: ListView(
         children: [
           BackupAutomationSwitch(sync: sync, autofocus: true),
@@ -464,26 +462,6 @@ class BackupOptionsPage extends StatelessWidget {
               ],
             ),
           if (sync) ...[
-            FocusableSettingsTile(
-              leading: const Icon(Icons.folder_open_outlined),
-              title: Text(l.syncFiles),
-              busy: automation.busy,
-              onPressed: automation.busy
-                  ? null
-                  : () => Navigator.of(context).push(
-                      SettingsRoute(builder: (_) => const SyncFilesPage()),
-                    ),
-            ),
-            FocusableSettingsTile(
-              leading: const Icon(Icons.lock_outline),
-              title: Text(l.backupPassword),
-              busy: automation.busy,
-              onPressed: automation.busy
-                  ? null
-                  : () => Navigator.of(context).push(
-                      SettingsRoute(builder: (_) => const SyncProtectionPage()),
-                    ),
-            ),
             if (!localOnly)
               FocusableSettingsTile(
                 title: Text(sync ? l.backupSyncScope : l.backupScope),

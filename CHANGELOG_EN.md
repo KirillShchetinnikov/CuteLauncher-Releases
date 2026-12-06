@@ -2,6 +2,25 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.10 — 2026-12-06
+
+### Backup and synchronization
+
+- **Updated settings and setup wizards.** The separate backup and synchronization pages show the last result and let you start a backup or sync. Automation settings, storage, files, and setup are grouped below. The backup wizard has three steps, and the sync wizard has four, including the first sync.
+- **Network account management.** In storage settings, you can select a saved account or create one, name it, and check the connection before saving. Saving returns focus to the account in the list. Leaving with unsaved changes opens a confirmation.
+- **Backup password per account.** Set the password in the network account settings. Backups and synchronization through that account use the same password. Previous passwords can still unlock older encrypted backups.
+- **Import an SMB address from a file.** The address field has a format example and an import button below it. A UTF-8 text file containing one `smb://` address fills the field so you can review and edit it.
+- **Synchronization files.** The file list has its own entry on the synchronization page.
+
+### Top panel
+
+- **Top panel height.** Choose the height in the appearance settings. The panel contents and the information block on the wallpaper adapt to the selected height.
+
+### Settings and remote
+
+- **On-screen keyboard.** Fixed the keyboard opening twice and the cursor being reset when editing text with the remote.
+- **Installing updates.** When a manual check finds an update, focus moves to the install action if the check button still has focus.
+
 ## v1.9.0-test.8 — 2026-12-05
 
 - **A small New Year’s gift has been added**. You can already find it and turn it on in Settings. Well done if you find it! Everyone else will see it closer to the New Year.

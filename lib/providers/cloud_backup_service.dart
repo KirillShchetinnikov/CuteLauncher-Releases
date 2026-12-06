@@ -89,7 +89,13 @@ class CloudBackupService extends ChangeNotifier with WidgetsBindingObserver {
       _check(operation);
       return await action(operation).timeout(budget);
     } on CloudBackupException catch (error, stack) {
-      if (error.code != 'cancelled') DiagnosticsStore.instance.recordException('cloudTransfer', error, stack);
+      if (error.code != 'cancelled') {
+        DiagnosticsStore.instance.recordException(
+          'cloudTransfer',
+          error,
+          stack,
+        );
+      }
       rethrow;
     } on TimeoutException catch (error, stack) {
       DiagnosticsStore.instance.recordException('cloudTransfer', error, stack);
@@ -203,25 +209,28 @@ class CloudBackupService extends ChangeNotifier with WidgetsBindingObserver {
           cloudDirectory(target.toString()) != auth.directory) {
         throw const CloudBackupException('unsupported');
       }
-      final collection = entry.findElements('propstat', namespaceUri: 'DAV:').any((
-        stat,
-      ) {
-        final statuses = stat.findElements('status', namespaceUri: 'DAV:');
-        return statuses.length == 1 &&
-            RegExp(r'^HTTP/[0-9.]+ 200(?: |$)')
-                .hasMatch(statuses.single.innerText.trim()) &&
-            stat
-                .findElements('prop', namespaceUri: 'DAV:')
-                .any(
-                  (prop) => prop
-                      .findElements('resourcetype', namespaceUri: 'DAV:')
-                      .any(
-                        (type) => type
-                            .findElements('collection', namespaceUri: 'DAV:')
-                            .isNotEmpty,
-                      ),
-                );
-      });
+      final collection = entry
+          .findElements('propstat', namespaceUri: 'DAV:')
+          .any((stat) {
+            final statuses = stat.findElements('status', namespaceUri: 'DAV:');
+            return statuses.length == 1 &&
+                RegExp(r'^HTTP/[0-9.]+ 200(?: |$)')
+                    .hasMatch(statuses.single.innerText.trim()) &&
+                stat
+                    .findElements('prop', namespaceUri: 'DAV:')
+                    .any(
+                      (prop) => prop
+                          .findElements('resourcetype', namespaceUri: 'DAV:')
+                          .any(
+                            (type) => type
+                                .findElements(
+                                  'collection',
+                                  namespaceUri: 'DAV:',
+                                )
+                                .isNotEmpty,
+                          ),
+                    );
+          });
       if (!collection) throw const CloudBackupException('unsupported');
     } on CloudBackupException {
       rethrow;
@@ -237,6 +246,27 @@ class CloudBackupService extends ChangeNotifier with WidgetsBindingObserver {
     return _work((operation) async {
       await _verify(CloudAuthorization(directory, header), operation);
       _check(operation);
+      await accounts.save(directory.toString(), user, password);
+      final current = await accounts.info();
+      _check(operation);
+      account = current;
+    });
+  }
+
+  Future<void> checkCredentials(String url, String user, String password) =>
+      _work(
+        (operation) => _verify(
+          CloudAuthorization(
+            cloudDirectory(url),
+            cloudBasicAuthorization(user, password),
+          ),
+          operation,
+        ),
+      );
+  Future<void> saveCredentials(String url, String user, String password) {
+    final directory = cloudDirectory(url);
+    cloudBasicAuthorization(user, password);
+    return _work((operation) async {
       await accounts.save(directory.toString(), user, password);
       final current = await accounts.info();
       _check(operation);

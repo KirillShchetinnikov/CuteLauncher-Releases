@@ -28,6 +28,7 @@ class BackgroundInformationLayoutControl extends StatelessWidget {
     final geometry = BackgroundInformationGeometry(
       screen,
       appearance.backgroundInformationVerticalOffset,
+      panelHeight: appearance.panelHeight,
     );
     return ValueListenableBuilder<BackgroundInformationMetrics?>(
       valueListenable: service.backgroundInformationMetrics,

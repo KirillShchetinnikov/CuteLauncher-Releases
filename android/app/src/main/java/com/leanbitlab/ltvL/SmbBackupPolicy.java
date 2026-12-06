@@ -1,6 +1,8 @@
 package com.leanbitlab.ltvL;
 
 import java.net.URI;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
@@ -32,6 +34,18 @@ final class SmbBackupPolicy {
         share = parts.remove(0);
         folder = String.join("\\", parts);
         url = uri.toASCIIString();
+    }
+    static String addressFromDocument(byte[] bytes) {
+        try {
+            String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+            if (text.startsWith("\uFEFF")) text = text.substring(1);
+            String address = text.replaceAll("^[ \\t\\r\\n]+|[ \\t\\r\\n]+$", "");
+            new SmbBackupPolicy(address);
+            return address;
+        } catch (Exception ignored) {
+            // A URI syntax exception can include the original input in its message.
+            throw new IllegalArgumentException("Expected one SMB folder address in UTF-8");
+        }
     }
     static boolean validName(String name, boolean temporary) {
         if (name == null) return false;

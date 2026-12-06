@@ -44,7 +44,7 @@ class _DriveBackupPageState extends State<DriveBackupPage>
 
   Future<void> _edit(bool secret) async {
     final l = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: secret ? _secret : _id);
+    final controller = RemoteTextEditingController(text: secret ? _secret : _id);
     if (secret) _activeSecretEditor = controller;
     try {
       final value = await showLauncherDialog<String>(

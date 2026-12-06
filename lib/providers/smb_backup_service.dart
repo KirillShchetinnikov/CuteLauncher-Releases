@@ -112,6 +112,35 @@ class SmbBackupService extends CloudBackupService {
   }
 
   @override
+  Future<void> saveCredentials(String url, String user, String password) async {
+    if (await calls.call<bool>('save', {
+          'url': url,
+          'user': user,
+          'password': password,
+        }) !=
+        true) {
+      throw const CloudBackupException('storage');
+    }
+    await refreshAccount();
+  }
+
+  @override
+  Future<void> checkCredentials(
+    String url,
+    String user,
+    String password,
+  ) async {
+    if (await calls.call<bool>('verify', {
+          'url': url,
+          'user': user,
+          'password': password,
+        }) !=
+        true) {
+      throw const CloudBackupException('storage');
+    }
+  }
+
+  @override
   Future<void> checkAccount() async {
     if (busy || _smbDisposed) throw const CloudBackupException('busy');
     busy = true;

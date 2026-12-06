@@ -268,28 +268,37 @@ class _SettingsPanelState extends State<SettingsPanel> {
   }
 
   Widget _layout(BuildContext context, bool onRight, bool obscured) {
+    final remotePreview = context.select<RemotePanelService?, bool>(
+      (service) => service?.previewActive ?? false,
+    );
+    final panelHeight = remotePreview
+        ? kToolbarHeight
+        : (context.read<AppearanceService?>()?.appearance.panelHeight ?? kToolbarHeight);
+    final topInset = _topPanel ? panelHeight : 0.0;
     return SettingsPanelStyle(
       builder: (context) => SettingsMenuLayout(
         onRight: onRight,
         informationObscured: obscured,
-        topInset: _topPanel ? kToolbarHeight : 0,
+        topInset: topInset,
         child: SettingsPanelPresentation(
           child: LandscapeDemoPresentation(
-            child: Builder(builder: (context) => _buildPanel(context, onRight)),
+            child: Builder(
+              builder: (context) => _buildPanel(context, onRight, topInset),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPanel(BuildContext context, bool onRight) {
+  Widget _buildPanel(BuildContext context, bool onRight, double topInset) {
     final demoActive = LandscapeDemoScope.activeOf(context);
     final panel = Scaffold(
         backgroundColor: Colors.transparent,
         body: Stack(
           children: [
             Positioned.fill(
-              top: _topPanel ? kToolbarHeight : 0,
+              top: topInset,
               child: const LauncherPanelBackdrop(),
             ),
             // Tap outside to close
@@ -300,7 +309,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             // The side panel
             SidePanelDialog(
               seasonalFrame: true,
-              topInset: _topPanel ? kToolbarHeight : 0,
+              topInset: topInset,
               width: LauncherStyle.of(context).settingsWidth,
               isRightSide: onRight,
               child: Navigator(

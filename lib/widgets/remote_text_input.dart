@@ -6,6 +6,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Give Android a valid caret with the first editing state of a new TV editor.
+class RemoteTextEditingController extends TextEditingController {
+  RemoteTextEditingController({String text = ''})
+    : super.fromValue(TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      ));
+}
+
 /// Keep TV remote navigation with the IME until the keyboard is dismissed.
 class RemoteTextInput extends StatefulWidget {
   final Widget child;

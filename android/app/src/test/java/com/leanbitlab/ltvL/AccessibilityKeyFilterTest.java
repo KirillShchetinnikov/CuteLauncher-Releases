@@ -14,12 +14,14 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.SQLiteMode;
 import org.robolectric.shadows.ShadowService;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 36}, shadows = AccessibilityKeyFilterTest.KeyFilterShadow.class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
+@SQLiteMode(SQLiteMode.Mode.LEGACY)
 public class AccessibilityKeyFilterTest {
     @Test public void serviceFiltersOnlyForSavedSettingsOrActiveLearning() {
         var controller = Robolectric.buildService(LauncherAccessibilityService.class).create();

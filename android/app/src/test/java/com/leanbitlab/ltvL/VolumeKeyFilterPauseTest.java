@@ -32,6 +32,7 @@ public class VolumeKeyFilterPauseTest {
 
     @Test public void restoresAfterFiveSecondsAndPreservesOtherCurrentFlags() {
         info.flags = FILTER | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+        pause.setDemand(true, false);
         show();
         assertTrue(pause.paused()); assertEquals(1, cancelled);
         assertEquals(AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS, info.flags);
@@ -40,17 +41,20 @@ public class VolumeKeyFilterPauseTest {
         advance(1);
         assertFalse(pause.paused()); assertTrue((info.flags & FILTER) != 0);
         assertTrue((info.flags & AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS) != 0);
-        assertEquals(2, writes); pause.close(); assertEquals(2, writes);
+        assertEquals(2, writes); pause.close(); assertEquals(3, writes);
+        assertEquals(AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS | AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS, info.flags);
     }
-    @Test public void repeatedPanelEventsExtendOneTimerAndCloseRestoresImmediately() {
+    @Test public void repeatedPanelEventsExtendOneTimerAndCloseReleasesFilter() {
         info.flags = FILTER;
+        pause.setDemand(true, false);
         show(); advance(4000); show(); advance(1001);
         assertTrue(pause.paused()); assertEquals(1, cancelled); assertEquals(1, writes);
-        pause.close(); assertEquals(FILTER, info.flags); assertFalse(pause.paused());
-        advance(6000); show(); assertEquals(2, writes);
+        pause.close(); assertEquals(0, info.flags); assertFalse(pause.paused());
+        advance(6000); show(); assertEquals(1, writes);
     }
     @Test public void unrelatedWindowsAndAppImpersonationCannotPauseFiltering() {
         info.flags = FILTER;
+        pause.setDemand(true, false);
         pause.event(event("other.app", "com.tcl.volume.view.TclVolumeDialog"));
         pause.event(event("com.android.systemui", "android.app.Dialog"));
         pause.event(event("com.android.systemui", "com.android.systemui.brightness.BrightnessDialog"));

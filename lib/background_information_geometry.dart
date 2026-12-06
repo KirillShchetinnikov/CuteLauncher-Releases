@@ -18,9 +18,14 @@ class BackgroundInformationGeometry {
   static const maximumStoredSize = 4096;
   final Size screen;
   final double verticalOffset;
-  const BackgroundInformationGeometry(this.screen, this.verticalOffset);
+  final double panelHeight;
+  const BackgroundInformationGeometry(
+    this.screen,
+    this.verticalOffset, {
+    this.panelHeight = kToolbarHeight,
+  });
   double get middle => screen.height * .5;
-  double get minimumTop => math.min(kToolbarHeight + 8, middle);
+  double get minimumTop => math.min(panelHeight + 8, middle);
   // Imported endpoints keep a small visible area instead of hiding the block.
   double get _travel => math.max(0, middle - minimumTop - 8);
   double get top => minimumTop + _travel * verticalOffset.clamp(0, 100) / 100;

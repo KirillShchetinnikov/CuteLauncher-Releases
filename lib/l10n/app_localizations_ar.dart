@@ -2465,6 +2465,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get panelTextSize => 'حجم النص والزر';
 
   @override
+  String get panelHeight => 'ارتفاع اللوحة';
+
+  @override
   String get panelFont => 'خط النص';
 
   @override
@@ -6569,6 +6572,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get smbUrl => 'عنوان المجلد SMB';
 
   @override
+  String get smbUrlExample => 'مثال: smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => 'استيراد عنوان SMB من ملف';
+
+  @override
+  String get smbAddressImportError =>
+      'تعذّر استيراد عنوان SMB. اختر ملف TXT بترميز UTF-8 يحتوي على عنوان smb:// واحد.';
+
+  @override
   String get smbPassword => 'كلمة المرور';
 
   @override
@@ -7081,4 +7094,87 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newYearAccents => 'أضواء قرب العناوين';
+
+  @override
+  String get backupCopiesTitle => 'النسخ الاحتياطية';
+
+  @override
+  String get backupSetupCopy => 'إعداد النسخ الاحتياطي';
+
+  @override
+  String get backupSetupSync => 'إعداد المزامنة';
+
+  @override
+  String get backupCreating => 'جارٍ إنشاء نسخة';
+
+  @override
+  String get backupExchanging => 'جارٍ المزامنة';
+
+  @override
+  String get backupChooseAccount => 'اختيار الحساب';
+
+  @override
+  String get backupCreateAccount => 'إنشاء حساب جديد';
+
+  @override
+  String get backupSelectThis => 'استخدام هذا الحساب';
+
+  @override
+  String get backupAccountName => 'اسم الحساب';
+
+  @override
+  String get backupDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get backupLocalSettings => 'إعدادات النسخ المحلية';
+
+  @override
+  String get backupSetPassword => 'تعيين كلمة مرور';
+
+  @override
+  String get backupChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get backupRemovePassword => 'إزالة كلمة المرور';
+
+  @override
+  String get backupStay => 'البقاء';
+
+  @override
+  String get backupDiscard => 'تجاهل التغييرات';
+
+  @override
+  String get backupPasswordTitle => 'كلمة مرور النسخ الاحتياطية';
+
+  @override
+  String get backupExchangeHint =>
+      'تتم مقارنة إعدادات التلفزيون بالإعدادات المخزنة.';
+
+  @override
+  String get backupCreatingHint =>
+      'يتم حفظ إعدادات التلفزيون في وحدة التخزين المحددة.';
+
+  @override
+  String get backupCopyOptions => 'إعدادات النسخ الاحتياطي';
+
+  @override
+  String get backupStorageMissing => 'لم يتم إعداد التخزين';
+
+  @override
+  String get backupSetupHint => 'اختر مكان تخزين إعدادات التلفزيون.';
+
+  @override
+  String get backupAfterSetup => 'بعد الإعداد';
+
+  @override
+  String get backupPasswordSet => 'معيّنة';
+
+  @override
+  String get backupPasswordUnset => 'غير معيّنة';
+
+  @override
+  String get backupCopyFailedTitle => 'تعذر إنشاء النسخة';
+
+  @override
+  String get backupSyncFailedTitle => 'تعذرت المزامنة';
 }

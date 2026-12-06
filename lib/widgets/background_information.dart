@@ -90,6 +90,7 @@ class BackgroundInformation extends StatelessWidget {
         final screen = constraints.biggest;
         final geometry = BackgroundInformationGeometry(
           screen, appearance.backgroundInformationVerticalOffset,
+          panelHeight: appearance.panelHeight,
         );
         final time = RepaintBoundary(
           child: DateTimeWidget(

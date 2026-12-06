@@ -2425,6 +2425,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get panelTextSize => '텍스트 및 버튼 크기';
 
   @override
+  String get panelHeight => '패널 높이';
+
+  @override
   String get panelFont => '텍스트 글꼴';
 
   @override
@@ -6408,6 +6411,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smbUrl => '폴더 SMB 주소';
 
   @override
+  String get smbUrlExample => '예: smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => '파일에서 SMB 주소 가져오기';
+
+  @override
+  String get smbAddressImportError =>
+      'SMB 주소를 가져올 수 없습니다. smb:// 주소 하나만 들어 있는 UTF-8 텍스트 파일을 선택하세요.';
+
+  @override
   String get smbPassword => '비밀번호';
 
   @override
@@ -6916,4 +6929,85 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get newYearAccents => '제목 옆 조명';
+
+  @override
+  String get backupCopiesTitle => '백업';
+
+  @override
+  String get backupSetupCopy => '백업 설정';
+
+  @override
+  String get backupSetupSync => '동기화 설정';
+
+  @override
+  String get backupCreating => '백업 생성 중';
+
+  @override
+  String get backupExchanging => '동기화 중';
+
+  @override
+  String get backupChooseAccount => '계정 선택';
+
+  @override
+  String get backupCreateAccount => '새로 만들기';
+
+  @override
+  String get backupSelectThis => '이 계정 사용';
+
+  @override
+  String get backupAccountName => '계정 이름';
+
+  @override
+  String get backupDeleteAccount => '계정 삭제';
+
+  @override
+  String get backupLocalSettings => '로컬 백업 설정';
+
+  @override
+  String get backupSetPassword => '비밀번호 설정';
+
+  @override
+  String get backupChangePassword => '비밀번호 변경';
+
+  @override
+  String get backupRemovePassword => '비밀번호 제거';
+
+  @override
+  String get backupStay => '계속 편집';
+
+  @override
+  String get backupDiscard => '변경 사항 버리기';
+
+  @override
+  String get backupPasswordTitle => '백업 비밀번호';
+
+  @override
+  String get backupExchangeHint => 'TV 설정과 저장된 설정을 비교하고 있습니다.';
+
+  @override
+  String get backupCreatingHint => '선택한 저장소에 TV 설정을 저장하고 있습니다.';
+
+  @override
+  String get backupCopyOptions => '백업 설정';
+
+  @override
+  String get backupStorageMissing => '저장소가 설정되지 않음';
+
+  @override
+  String get backupSetupHint => 'TV 설정을 저장할 위치를 선택하세요.';
+
+  @override
+  String get backupAfterSetup => '설정 후';
+
+  @override
+  String get backupPasswordSet => '설정됨';
+
+  @override
+  String get backupPasswordUnset => '설정되지 않음';
+
+  @override
+  String get backupCopyFailedTitle => '백업 실패';
+
+  @override
+  String get backupSyncFailedTitle => '동기화 실패';
 }

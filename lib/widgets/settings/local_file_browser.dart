@@ -20,7 +20,7 @@ Future<String?> enterWallpaperFolderPath(
   String initial,
 ) async {
   final l = AppLocalizations.of(context)!;
-  final controller = TextEditingController(text: initial);
+  final controller = RemoteTextEditingController(text: initial);
   try {
     return await showLauncherDialog<String>(
       context: context,

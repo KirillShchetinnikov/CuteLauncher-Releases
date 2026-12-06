@@ -11,6 +11,9 @@ import 'drive_backup_page.dart';
 import 'local_backup_page.dart';
 import 'focusable_settings_tile.dart';
 import 'settings_option_tile.dart';
+import 'backup_account_editor.dart';
+import '../../providers/backup_accounts.dart';
+import 'settings_section.dart';
 import 'settings_help.dart';
 import 'settings_page_layout.dart';
 import 'settings_route.dart';
@@ -25,14 +28,51 @@ String backupDestinationLabel(AppLocalizations l, BackupDestination d) =>
       BackupDestination.local => l.backupLocal,
     };
 String backupAccountLabel(AppLocalizations l, BackupAutomationService s) {
-  final ids =
-      s.accounts?.ids(
-        s.destination == BackupDestination.googleDrive,
-        yandex: s.destination == BackupDestination.yandexDisk,
-        smb: s.destination == BackupDestination.smb,
-      ) ??
-      ['default'];
-  return '${l.backupAccount} ${ids.indexOf(s.accountId(s.destination)) + 1}';
+  return labelForAccount(l, s, s.accountId(s.destination));
+}
+
+String labelForAccount(
+  AppLocalizations l,
+  BackupAutomationService s,
+  String id,
+) {
+  final a = s.accounts;
+  if (a == null) return '${l.backupAccount} 1';
+  final name = a.name(s.accountType, id);
+  return name.isEmpty
+      ? '${l.backupAccount} ${a.number(s.accountType, id)}'
+      : name;
+}
+
+Future<T?> _page<T>(
+  BuildContext context,
+  BackupAutomationService s,
+  Widget child,
+) {
+  final navigator = Navigator.of(context);
+  final page = backupServiceScope(s, child);
+  final fullscreen = navigator == Navigator.of(context, rootNavigator: true);
+  return navigator.push(
+    SettingsRoute<T>(
+      builder: (_) => fullscreen
+          ? SettingsPanelStyle(
+              builder: (_) => Scaffold(
+                body: SafeArea(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: page,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : page,
+    ),
+  );
 }
 
 class BackupStoragePage extends StatelessWidget {
@@ -58,6 +98,13 @@ class BackupStorageControls extends StatefulWidget {
 }
 
 class _BackupStorageControlsState extends State<BackupStorageControls> {
+  final _menuFocus = FocusNode();
+  @override
+  void dispose() {
+    _menuFocus.dispose();
+    super.dispose();
+  }
+
   bool _busy = false;
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
@@ -77,46 +124,42 @@ class _BackupStorageControlsState extends State<BackupStorageControls> {
     }
   }
 
+  Future<void> _picker(BackupAutomationService s, {String? focus}) async {
+    await _page<void>(context, s, _AccountPicker(focus: focus));
+    if (mounted) _menuFocus.requestFocus();
+  }
+
   Future<void> _connect(BackupAutomationService s) async {
-    final fullscreen =
-        Navigator.of(context) == Navigator.of(context, rootNavigator: true);
-    final page = backupServiceScope(s, switch (s.destination) {
-      BackupDestination.googleDrive => const DriveBackupPage(),
-      BackupDestination.yandexDisk => const DriveBackupPage(),
-      BackupDestination.webdav => const CloudBackupPage(),
-      BackupDestination.smb => const CloudBackupPage(smb: true),
-      BackupDestination.local => const LocalBackupPage(),
-    });
-    await Navigator.of(context).push(
-      SettingsRoute(
-        builder: (_) => fullscreen
-            ? SettingsPanelStyle(
-                builder: (_) => Scaffold(
-                  body: SafeArea(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 960),
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: page,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            : page,
+    if (s.destination == BackupDestination.local) {
+      await _page<void>(context, s, const LocalBackupPage());
+      return;
+    }
+    if (s.accounts == null) {
+      await _page<void>(
+        context,
+        s,
+        s.destination == BackupDestination.webdav ||
+                s.destination == BackupDestination.smb
+            ? CloudBackupPage(smb: s.destination == BackupDestination.smb)
+            : const DriveBackupPage(),
+      );
+      return;
+    }
+    final id = s.accountId(s.destination);
+    final result = await _page<AccountEditResult>(
+      context,
+      s,
+      BackupAccountEditor(
+        id: id,
+        fresh: false,
+        title: backupDestinationLabel(
+          AppLocalizations.of(context)!,
+          s.destination,
+        ),
       ),
     );
-    if (s.destination == BackupDestination.googleDrive) {
-      await s.drive.refreshAccount();
-    }
-    if (s.destination == BackupDestination.yandexDisk) {
-      await s.yandex.refreshAccount();
-    }
-    if (s.destination == BackupDestination.smb) await s.smb.refreshAccount();
-    if (s.destination == BackupDestination.webdav) {
-      await s.webdav.refreshAccount();
+    if (mounted && result == AccountEditResult.saved) {
+      await _picker(s, focus: id);
     }
   }
 
@@ -125,13 +168,18 @@ class _BackupStorageControlsState extends State<BackupStorageControls> {
     final l = AppLocalizations.of(context)!;
     final s = context.watch<BackupAutomationService>();
     final busy = _busy || s.busy;
-    final ids =
-        s.accounts?.ids(
-          s.destination == BackupDestination.googleDrive,
-          yandex: s.destination == BackupDestination.yandexDisk,
-          smb: s.destination == BackupDestination.smb,
-        ) ??
-        ['default'];
+    final selected =
+        s.accounts == null ||
+        s.configured ||
+        s.accounts!.recorded(s.accountType, s.accountId(s.destination)) ||
+        (s.accountId(s.destination) != 'default' &&
+            s.accounts!
+                .ids(
+                  s.destination == BackupDestination.googleDrive,
+                  smb: s.destination == BackupDestination.smb,
+                  yandex: s.destination == BackupDestination.yandexDisk,
+                )
+                .contains(s.accountId(s.destination)));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -147,48 +195,182 @@ class _BackupStorageControlsState extends State<BackupStorageControls> {
             if (selected != null) await s.configure(destination: selected);
           }),
         ),
-        if (s.destination != BackupDestination.local) ...[
-          for (final id in ids)
-            SettingsOptionTile(
-              title: Text(
-                '${l.backupAccount} ${ids.indexOf(id) + 1}${s.accounts?.usedByOther(s.mode.name, s.destination == BackupDestination.googleDrive, id, yandex: s.destination == BackupDestination.yandexDisk, smb: s.destination == BackupDestination.smb) == null ? '' : ' · ${s.mode == BackupMode.backup ? l.backupSyncMode : l.backupSaveMode}'}',
-              ),
-              selected: s.accountId(s.destination) == id,
-              enabled: !busy,
-              onPressed: () => _run(() async {
-                if (s.accounts != null) await s.selectAccount(id);
-              }),
+        if (s.destination != BackupDestination.local && s.accounts != null)
+          FocusableSettingsTile(
+            leading: const Icon(Icons.manage_accounts_outlined),
+            focusNode: _menuFocus,
+            title: Text(l.backupChooseAccount),
+            trailing: Text(
+              selected ? backupAccountLabel(l, s) : l.settingsValueNotSet,
             ),
-          if (s.accounts != null)
-            FocusableSettingsTile(
-              leading: const Icon(Icons.person_add_alt_1_outlined),
-              title: Text(l.backupNewAccount),
-              busy: busy,
-              onPressed: () => _run(() async {
-                final id = await s.accounts!.create(
-                  s.destination == BackupDestination.googleDrive,
-                  yandex: s.destination == BackupDestination.yandexDisk,
-                  smb: s.destination == BackupDestination.smb,
-                );
-                await s.selectAccount(id);
-                if (mounted) await _connect(s);
-              }),
+            busy: busy,
+            onPressed: () => _run(() => _picker(s)),
+          ),
+        if (s.destination == BackupDestination.local || selected)
+          FocusableSettingsTile(
+            title: Text(
+              s.destination == BackupDestination.local
+                  ? l.backupLocalSettings
+                  : l.backupConnection,
             ),
-        ],
-        FocusableSettingsTile(
-          title: Text(
-            s.destination == BackupDestination.local
-                ? l.backupLocal
-                : l.backupConnection,
+            trailing: Text(
+              s.configured ? l.backupConfigured : l.backupNotConfigured,
+            ),
+            busy: busy,
+            onPressed: () => _run(() => _connect(s)),
           ),
-          trailing: Text(
-            s.configured ? l.backupConfigured : l.backupNotConfigured,
-          ),
-          busy: busy,
-          onPressed: () => _run(() => _connect(s)),
-        ),
-        SettingsHelp(title: l.backupAccount, text: l.backupAccountLocalHelp),
+        if (s.destination != BackupDestination.local && selected)
+          SettingsHelp(title: l.backupAccount, text: l.backupAccountLocalHelp),
       ],
+    );
+  }
+}
+
+class _AccountPicker extends StatefulWidget {
+  final String? focus;
+  const _AccountPicker({this.focus});
+  @override
+  State<_AccountPicker> createState() => _AccountPickerState();
+}
+
+class _AccountPickerState extends State<_AccountPicker> {
+  final nodes = <String, FocusNode>{};
+  final confirmFocus = FocusNode();
+  String? candidate;
+  bool busy = false, legacyDefault = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final s = context.read<BackupAutomationService>(), a = s.accounts!;
+      try {
+        if (s.destination == BackupDestination.googleDrive ||
+            s.destination == BackupDestination.yandexDisk) {
+          final service = s.destination == BackupDestination.yandexDisk
+              ? a.yandex('default')
+              : a.drive('default');
+          await service.refreshAccount();
+          legacyDefault = service.configured;
+        } else {
+          final service = s.destination == BackupDestination.smb
+              ? a.smb('default')
+              : a.webdav('default');
+          await service.refreshAccount();
+          legacyDefault = service.account.configured;
+        }
+      } catch (_) {}
+      if (mounted) {
+        setState(() {});
+        _focus(widget.focus);
+      }
+    });
+  }
+
+  void _focus(String? id) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && id != null) nodes[id]?.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final n in nodes.values) {
+      n.dispose();
+    }
+    confirmFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<BackupAutomationService>(),
+        l = AppLocalizations.of(context)!,
+        a = s.accounts!;
+    final google = s.destination == BackupDestination.googleDrive,
+        yandex = s.destination == BackupDestination.yandexDisk,
+        smb = s.destination == BackupDestination.smb;
+    final ids = a
+        .ids(google, yandex: yandex, smb: smb)
+        .where(
+          (id) =>
+              id != 'default' ||
+              legacyDefault ||
+              a.recorded(s.accountType, id) ||
+              s.accountId(s.destination) == id && s.configured,
+        )
+        .toList();
+    return SettingsPageLayout(
+      title: Text(l.backupChooseAccount),
+      subtitle: Text(backupDestinationLabel(l, s.destination)),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final id in ids)
+              SettingsOptionTile(
+                key: ValueKey(id),
+                focusNode: nodes.putIfAbsent(id, FocusNode.new),
+                autofocus: id == (widget.focus ?? s.accountId(s.destination)),
+                title: Text(labelForAccount(l, s, id)),
+                selected: id == s.accountId(s.destination),
+                enabled: !busy,
+                onPressed: () {
+                  setState(() => candidate = id);
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) confirmFocus.requestFocus();
+                  });
+                },
+              ),
+            SettingsSection(
+              title: l.manage,
+              children: [
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.person_add_alt_1_outlined),
+                  title: Text(l.backupCreateAccount),
+                  autofocus: ids.isEmpty,
+                  enabled: !busy && ids.length < 20,
+                  onPressed: () async {
+                    final id = BackupAccounts.newId();
+                    final result = await _page<AccountEditResult>(
+                      context,
+                      s,
+                      BackupAccountEditor(
+                        id: id,
+                        fresh: true,
+                        title: backupDestinationLabel(l, s.destination),
+                      ),
+                    );
+                    if (!mounted) return;
+                    setState(() => candidate = null);
+                    if (result == AccountEditResult.saved) _focus(id);
+                  },
+                ),
+                if (ids.isNotEmpty)
+                  FocusableSettingsTile(
+                    leading: const Icon(Icons.check),
+                    focusNode: confirmFocus,
+                    title: Text(l.backupSelectThis),
+                    enabled: !busy && ids.contains(candidate),
+                    onPressed: () async {
+                      setState(() => busy = true);
+                      try {
+                        await s.selectAccount(candidate!);
+                        if (context.mounted) Navigator.pop(context);
+                      } catch (_) {
+                        if (context.mounted) {
+                          showActionNotice(context, l.appError, error: true);
+                        }
+                      } finally {
+                        if (mounted) setState(() => busy = false);
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

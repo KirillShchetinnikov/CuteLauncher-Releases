@@ -228,8 +228,11 @@ void main() {
         expect(gapY, lessThan(tester.getTopLeft(find.byType(ResetStyleTile)).dy + position.pixels));
       }
       Future<void> open() async {
-        await tester.scrollUntilVisible(find.text(l.categoryBackground), -150);
-        await tester.tap(find.text(l.categoryBackground));
+        final row = find.text(l.categoryBackground);
+        await tester.scrollUntilVisible(row, id == null ? -150 : 150);
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row);
         await tester.pumpAndSettle();
       }
       await open();
@@ -258,6 +261,8 @@ void main() {
       final l = AppLocalizations.of(tester.element(find.byType(SectionStylePage)))!;
       Finder slider(String title) => find.byWidgetPredicate(
         (w) => w is SettingsSliderTile && w.title == title);
+      await tester.scrollUntilVisible(slider(l.styleTransparency), 160);
+      await tester.pumpAndSettle();
       expect(tester.widget<SettingsSliderTile>(slider(l.styleTransparency)).enabled, isFalse);
       expect(tester.widget<SettingsSliderTile>(slider(l.tileCornerRadius)).enabled, isFalse);
       if (id == null) {
@@ -331,7 +336,7 @@ void main() {
     const title = 'Применять прозрачность и к неактивным лентам';
     final toggle = find.widgetWithText(RoundedSwitchListTile, title);
     await pump(tester, const SectionStylePage());
-    await tester.ensureVisible(toggle);
+    await tester.scrollUntilVisible(toggle, 160);
     await tester.pumpAndSettle();
     expect(tester.widget<RoundedSwitchListTile>(toggle).value, isFalse);
     await tester.tap(find.text(title));

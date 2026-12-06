@@ -6,6 +6,7 @@ import 'weather_forecast_menu.dart';
 /// Keeps the same menu route while its configured content changes in settings.
 class InformationMenu extends StatefulWidget {
   final Rect anchor;
+  final double topInset;
   final String initialAction;
   final bool weatherOrigin;
   final String? Function()? resolveAction;
@@ -13,6 +14,7 @@ class InformationMenu extends StatefulWidget {
   const InformationMenu({
     super.key,
     required this.anchor,
+    this.topInset = kToolbarHeight,
     required this.initialAction,
     required this.weatherOrigin,
     this.resolveAction,
@@ -44,11 +46,13 @@ class _InformationMenuState extends State<InformationMenu> {
   Widget build(BuildContext context) => _action == 'calendar'
       ? PanelCalendarDialog(
           anchor: widget.anchor,
+          topInset: widget.topInset,
           autofocusSettings: _restoreSettingsFocus,
           onSettingsClosed: _settingsClosed,
         )
       : WeatherForecastMenu(
           anchor: widget.anchor,
+          topInset: widget.topInset,
           showCalendar: _action == 'both',
           autofocusSettings: _restoreSettingsFocus ? true : null,
           onSettingsClosed: _settingsClosed,

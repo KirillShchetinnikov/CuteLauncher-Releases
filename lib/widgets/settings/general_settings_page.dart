@@ -121,10 +121,10 @@ class GeneralSettingsPage extends StatelessWidget {
               ),
             ],
           ),
-          const MemorySettingsSection(),
           const SettingsManagementSection(),
+          const MemorySettingsSection(),
           SettingsSection(
-            title: l.fileSettingsGroup,
+            title: l.filePickerBuiltIn,
             children: [
               Consumer<SettingsService>(
                 builder: (context, settings, _) =>

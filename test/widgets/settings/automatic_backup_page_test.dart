@@ -25,7 +25,7 @@ class _Local extends ChangeNotifier implements BackupAutomationService {
 void main() {
   for (final language in ['ru', 'en']) {
     testWidgets(
-      'local settings contain only folder; selection and cancellation $language',
+      'local folder draft, explicit Save and cancellation $language',
       (tester) async {
         final service = _Local();
         const channel = MethodChannel('me.efesser.flauncher/method');
@@ -60,7 +60,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final l = await AppLocalizations.delegate.load(Locale(language));
-        expect(find.byType(FocusableSettingsTile), findsOneWidget);
+        expect(find.byType(FocusableSettingsTile), findsNWidgets(2));
         expect(find.text(l.backupPrivateFolder), findsOneWidget);
         await tester.tap(
           find.widgetWithText(FocusableSettingsTile, l.backupFolderPath),
@@ -75,6 +75,9 @@ void main() {
         await tester.tap(
           find.widgetWithText(FocusableSettingsTile, l.filePickerSystem),
         );
+        await tester.pumpAndSettle();
+        expect(service.localFolder, isNull);
+        await tester.tap(find.widgetWithText(FocusableSettingsTile,l.save));
         await tester.pumpAndSettle();
         expect(service.localFolder, reply);
         expect(picks, 1);
@@ -101,6 +104,8 @@ void main() {
         await tester.tap(
           find.widgetWithText(FocusableSettingsTile, l.backupPrivateFolder),
         );
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FocusableSettingsTile,l.save));
         await tester.pumpAndSettle();
         expect(service.localFolder, isNull);
         expect(find.text(l.automaticBackupCreateNow), findsNothing);

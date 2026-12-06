@@ -1518,9 +1518,12 @@ void main() {
     final field = find.descendant(of: picker, matching: find.byType(TextField));
     expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
     expect(tester.widget<TextField>(field).readOnly, isTrue);
+    tester.testTextInput.log.clear();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(field).readOnly, isFalse);
+    expect(tester.testTextInput.log.where((c) => c.method == 'TextInput.show'),
+        hasLength(1));
     await tester.enterText(field, 'invalid');
     await tester.tap(find.descendant(of: picker, matching: find.text('Сохранить')));
     await tester.pumpAndSettle();

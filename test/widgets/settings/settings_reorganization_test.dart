@@ -129,7 +129,7 @@ void main() {
     expect(find.descendant(of: maintenance, matching: find.text('Разрешения приложениям')), findsOneWidget);
   });
 
-  testWidgets('launcher settings orders maintenance, memory and backup actions', (tester) async {
+  testWidgets('launcher settings orders maintenance, backup and memory actions', (tester) async {
     await pump(tester, const SettingsPanel(initialRoute: GeneralSettingsPage.routeName), language: 'ru');
     final page = find.byType(GeneralSettingsPage);
     final l = AppLocalizations.of(tester.element(page))!;
@@ -141,11 +141,11 @@ void main() {
       (widget) => widget is SettingsSection && widget.title == l.settingsMaintenanceGroup,
     );
     expect(maintenance, 1);
-    expect(groups[maintenance + 1], isA<MemorySettingsSection>());
-    expect(groups[maintenance + 2], isA<SettingsManagementSection>());
+    expect(groups[maintenance + 1], isA<SettingsManagementSection>());
+    expect(groups[maintenance + 2], isA<MemorySettingsSection>());
     final section = find.byType(SettingsManagementSection);
     await tester.scrollUntilVisible(section, 180);
-    for (final title in [l.backupSaveMode, l.backupSyncMode, l.exportBackup, l.importBackup]) {
+    for (final title in [l.backupCopiesTitle, l.backupSyncMode, l.exportBackup, l.importBackup]) {
       expect(find.descendant(of: section, matching: find.text(title)), findsOneWidget);
     }
     expect(find.text(l.automaticBackups), findsNothing);

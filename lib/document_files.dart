@@ -141,6 +141,9 @@ class DocumentFiles {
   static Future<String?> pickWeatherServerText(BuildContext context) =>
       _pickWeatherText(context, 'pickWeatherServerDocument');
 
+  static Future<String?> pickSmbAddress(BuildContext context) =>
+      FileSelection.select<String>(context, 'pickSmbAddressDocument');
+
   static Future<String?> _pickWeatherText(
     BuildContext context,
     String operation,

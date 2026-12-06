@@ -512,7 +512,8 @@ public class LauncherActivity extends FlutterActivity {
                 case "pickBackupDocument" -> documentFiles.open("*/*", 64L * 1024 * 1024, result);
                 case "pickWebhookDocument" -> documentFiles.open("text/plain", 64L * 1024, result);
                 case "pickAdbCommandDocument" -> documentFiles.open("*/*", LocalDocumentFiles.limit("pickAdbCommandDocument"), result);
-                case "pickWeatherTokenDocument", "pickWeatherServerDocument" -> documentFiles.openWeatherToken(result);
+                case "pickWeatherTokenDocument", "pickWeatherServerDocument", DocumentFiles.PICK_SMB_ADDRESS ->
+                    documentFiles.openTextDocument(call.method, LocalDocumentFiles.limit(call.method), result);
                 case "pickCleanerListDocument" -> documentFiles.openNamed("*/*", 256L * 1024, result);
                 case "pickCleanerDocument" -> documentFiles.open("*/*", 256L * 1024, result);
                 case "saveBackupDocument" -> documentFiles.save(call.argument("path"), call.argument("name"), result);

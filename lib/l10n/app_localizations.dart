@@ -4688,6 +4688,12 @@ abstract class AppLocalizations {
   /// **'Text and button size'**
   String get panelTextSize;
 
+  /// No description provided for @panelHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Panel height'**
+  String get panelHeight;
+
   /// No description provided for @panelFont.
   ///
   /// In en, this message translates to:
@@ -12092,6 +12098,24 @@ abstract class AppLocalizations {
   /// **'Folder SMB address'**
   String get smbUrl;
 
+  /// No description provided for @smbUrlExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: smb://192.168.1.10/Backups/CuteLauncher'**
+  String get smbUrlExample;
+
+  /// No description provided for @smbAddressImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import SMB address from file'**
+  String get smbAddressImport;
+
+  /// No description provided for @smbAddressImportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import the SMB address. Choose a UTF-8 text file containing one smb:// address.'**
+  String get smbAddressImportError;
+
   /// No description provided for @smbPassword.
   ///
   /// In en, this message translates to:
@@ -13075,6 +13099,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lights beside headings'**
   String get newYearAccents;
+
+  /// No description provided for @backupCopiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get backupCopiesTitle;
+
+  /// No description provided for @backupSetupCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up backups'**
+  String get backupSetupCopy;
+
+  /// No description provided for @backupSetupSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up synchronization'**
+  String get backupSetupSync;
+
+  /// No description provided for @backupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating a backup'**
+  String get backupCreating;
+
+  /// No description provided for @backupExchanging.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronizing'**
+  String get backupExchanging;
+
+  /// No description provided for @backupChooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get backupChooseAccount;
+
+  /// No description provided for @backupCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new'**
+  String get backupCreateAccount;
+
+  /// No description provided for @backupSelectThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this account'**
+  String get backupSelectThis;
+
+  /// No description provided for @backupAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get backupAccountName;
+
+  /// No description provided for @backupDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get backupDeleteAccount;
+
+  /// No description provided for @backupLocalSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Local backup settings'**
+  String get backupLocalSettings;
+
+  /// No description provided for @backupSetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Set password'**
+  String get backupSetPassword;
+
+  /// No description provided for @backupChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get backupChangePassword;
+
+  /// No description provided for @backupRemovePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove password'**
+  String get backupRemovePassword;
+
+  /// No description provided for @backupStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get backupStay;
+
+  /// No description provided for @backupDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get backupDiscard;
+
+  /// No description provided for @backupPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get backupPasswordTitle;
+
+  /// No description provided for @backupExchangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing TV settings with stored settings.'**
+  String get backupExchangeHint;
+
+  /// No description provided for @backupCreatingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving TV settings to the selected storage.'**
+  String get backupCreatingHint;
+
+  /// No description provided for @backupCopyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup settings'**
+  String get backupCopyOptions;
+
+  /// No description provided for @backupStorageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage is not configured'**
+  String get backupStorageMissing;
+
+  /// No description provided for @backupSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose storage for this TV’s settings.'**
+  String get backupSetupHint;
+
+  /// No description provided for @backupAfterSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'After setup'**
+  String get backupAfterSetup;
+
+  /// No description provided for @backupPasswordSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get backupPasswordSet;
+
+  /// No description provided for @backupPasswordUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get backupPasswordUnset;
+
+  /// No description provided for @backupCopyFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup failed'**
+  String get backupCopyFailedTitle;
+
+  /// No description provided for @backupSyncFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization failed'**
+  String get backupSyncFailedTitle;
 }
 
 class _AppLocalizationsDelegate

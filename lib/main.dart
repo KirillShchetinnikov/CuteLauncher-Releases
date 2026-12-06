@@ -43,7 +43,7 @@ import 'widgets/settings/backup_restore_actions.dart';
 import 'providers/update_service.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Directory;
+import 'dart:io' show Directory, Platform;
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
@@ -110,7 +110,11 @@ Future<void> allAppsMain() => _runLauncher(remotePanel: true, allApps: true);
 
 Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false, bool allApps = false}) async {
   StartupTrace.mark('main');
-  WidgetsFlutterBinding.ensureInitialized();
+  if (remotePanel && Platform.isAndroid) {
+    LauncherWidgetsBinding.ensureInitialized(secondaryEngine: true);
+  } else {
+    WidgetsFlutterBinding.ensureInitialized();
+  }
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['dadb'],
         await rootBundle.loadString('docs/DADB_LICENSE.txt'));

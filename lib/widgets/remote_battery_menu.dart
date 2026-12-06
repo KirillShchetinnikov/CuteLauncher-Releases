@@ -16,7 +16,12 @@ import 'side_panel_dialog.dart';
 
 class RemoteBatteryMenu extends StatefulWidget {
   final Rect anchor;
-  const RemoteBatteryMenu({super.key, required this.anchor});
+  final double topInset;
+  const RemoteBatteryMenu({
+    super.key,
+    required this.anchor,
+    this.topInset = kToolbarHeight,
+  });
 
   @override
   State<RemoteBatteryMenu> createState() => _RemoteBatteryMenuState();
@@ -76,7 +81,7 @@ class _RemoteBatteryMenuState extends State<RemoteBatteryMenu> {
               ),
               SidePanelDialog(
                 anchor: widget.anchor,
-                topInset: kToolbarHeight,
+                topInset: widget.topInset,
                 width: 400,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

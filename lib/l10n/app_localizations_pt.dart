@@ -2505,6 +2505,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get panelTextSize => 'Tamanho do texto e do botão';
 
   @override
+  String get panelHeight => 'Altura do painel';
+
+  @override
   String get panelFont => 'Fonte do texto';
 
   @override
@@ -6674,6 +6677,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get smbUrl => 'Endereço da pasta SMB';
 
   @override
+  String get smbUrlExample =>
+      'Exemplo: smb://192.168.1.10/Backups/CuteLauncher';
+
+  @override
+  String get smbAddressImport => 'Importar endereço SMB de um ficheiro';
+
+  @override
+  String get smbAddressImportError =>
+      'Não foi possível importar o endereço SMB. Escolha um ficheiro de texto UTF-8 com um único endereço smb://.';
+
+  @override
   String get smbPassword => 'Senha';
 
   @override
@@ -7195,4 +7209,87 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get newYearAccents => 'Luzes junto aos títulos';
+
+  @override
+  String get backupCopiesTitle => 'Cópias de segurança';
+
+  @override
+  String get backupSetupCopy => 'Configurar cópias';
+
+  @override
+  String get backupSetupSync => 'Configurar sincronização';
+
+  @override
+  String get backupCreating => 'Criando cópia';
+
+  @override
+  String get backupExchanging => 'Sincronizando';
+
+  @override
+  String get backupChooseAccount => 'Escolher conta';
+
+  @override
+  String get backupCreateAccount => 'Criar nova';
+
+  @override
+  String get backupSelectThis => 'Usar esta conta';
+
+  @override
+  String get backupAccountName => 'Nome da conta';
+
+  @override
+  String get backupDeleteAccount => 'Excluir conta';
+
+  @override
+  String get backupLocalSettings => 'Configurações das cópias locais';
+
+  @override
+  String get backupSetPassword => 'Definir senha';
+
+  @override
+  String get backupChangePassword => 'Alterar senha';
+
+  @override
+  String get backupRemovePassword => 'Remover senha';
+
+  @override
+  String get backupStay => 'Ficar';
+
+  @override
+  String get backupDiscard => 'Descartar alterações';
+
+  @override
+  String get backupPasswordTitle => 'Senha das cópias';
+
+  @override
+  String get backupExchangeHint =>
+      'Comparando as configurações da TV com as armazenadas.';
+
+  @override
+  String get backupCreatingHint =>
+      'Salvando as configurações no armazenamento escolhido.';
+
+  @override
+  String get backupCopyOptions => 'Configurações de backup';
+
+  @override
+  String get backupStorageMissing => 'Armazenamento não configurado';
+
+  @override
+  String get backupSetupHint => 'Escolha onde salvar as configurações da TV.';
+
+  @override
+  String get backupAfterSetup => 'Após configurar';
+
+  @override
+  String get backupPasswordSet => 'Definida';
+
+  @override
+  String get backupPasswordUnset => 'Não definida';
+
+  @override
+  String get backupCopyFailedTitle => 'Falha no backup';
+
+  @override
+  String get backupSyncFailedTitle => 'Falha na sincronização';
 }
