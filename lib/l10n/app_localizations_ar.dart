@@ -6585,8 +6585,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get smbPassword => 'كلمة المرور';
 
   @override
+  String get smbAnonymousAccess => 'وصول مجهول';
+
+  @override
   String get smbHelp =>
-      'أدخل مجلد شبكة موجودًا: smb://server/share/CuteLauncher. أدخل اسم المستخدم وكلمة المرور المصرح لهما؛ لحساب المجال استخدم DOMAIN\\user. يُختار SMB 2 أو 3 تلقائيًا. يتطلب النسخ الاحتياطي والمزامنة أذونات القراءة والكتابة والحذف.';
+      'أدخل مجلد شبكة موجودًا: smb://server/share/CuteLauncher. أدخل اسم المستخدم وكلمة المرور المصرح لهما؛ لحساب المجال استخدم DOMAIN\\user. فعّل الوصول المجهول إذا كان الخادم يسمح بالاتصال دون بيانات اعتماد. يُختار SMB 2 أو 3 تلقائيًا. يتطلب النسخ الاحتياطي والمزامنة أذونات القراءة والكتابة والحذف.';
 
   @override
   String get recentRamTitle => 'ذاكرة RAM';

@@ -6705,8 +6705,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get smbPassword => 'Password';
 
   @override
+  String get smbAnonymousAccess => 'Accesso anonimo';
+
+  @override
   String get smbHelp =>
-      'Indica una cartella di rete esistente: smb://server/share/CuteLauncher. Inserisci nome utente e password autorizzati; usa DOMAIN\\user per un account di dominio. SMB 2 o 3 viene scelto automaticamente. Backup e sincronizzazione richiedono permessi di lettura, scrittura ed eliminazione.';
+      'Indica una cartella di rete esistente: smb://server/share/CuteLauncher. Inserisci nome utente e password autorizzati; usa DOMAIN\\user per un account di dominio. Attiva l’accesso anonimo se il server consente connessioni senza credenziali. SMB 2 o 3 viene scelto automaticamente. Backup e sincronizzazione richiedono permessi di lettura, scrittura ed eliminazione.';
 
   @override
   String get recentRamTitle => 'Memoria RAM';

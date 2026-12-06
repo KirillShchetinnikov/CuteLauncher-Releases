@@ -27,7 +27,8 @@
     "internal/diagnostics/inventories/vontar-x5-android14-20261128.json",
     "internal/diagnostics/inventories/tox1-android9-20261130-ur02.json",
     "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-input.json",
-    "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-release.json"
+    "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-release.json",
+    "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json"
   ],
   "packages": {
     "android": {
@@ -66,7 +67,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "android.auto_generated_rro__": {
@@ -102,7 +104,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "android.auto_generated_rro_vendor__": {
@@ -121,7 +124,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "google-tv-streamer-uttk-20261115-landscape-263"
+        "google-tv-streamer-uttk-20261115-landscape-263",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "android.autoinstalls.config.BRAND_NAME": {
@@ -157,7 +161,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "android.autoinstalls.config.google.sabrina": {
@@ -332,7 +337,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -688,7 +694,8 @@
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -699,7 +706,8 @@
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -1805,7 +1813,8 @@
         "tcl-beyondtv4-ar11-20261125",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -1825,7 +1834,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "preinstalled"
     },
@@ -1844,7 +1854,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.app.cus.aging": {
@@ -1891,7 +1902,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.bluetooth": {
@@ -1927,7 +1939,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.bluetoothmidiservice": {
@@ -1982,7 +1995,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.captiveportallogin": {
@@ -2018,7 +2032,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.certinstaller": {
@@ -2057,7 +2072,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.companiondevicemanager": {
@@ -2096,7 +2112,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.connectivity.resources": {
@@ -2119,7 +2136,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.cts.ctsshim": {
@@ -2158,7 +2176,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.cts.priv.ctsshim": {
@@ -2194,7 +2213,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.deskclock": {
@@ -2227,7 +2247,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.documentsui": {
@@ -2285,7 +2306,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.dynsystem": {
@@ -2319,7 +2341,8 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.externalstorage": {
@@ -2358,7 +2381,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.federatedcompute.services": {
@@ -2376,7 +2400,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.gallery3d": {
@@ -2402,7 +2427,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.health.connect.backuprestore": {
@@ -2420,7 +2446,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.healthconnect.controller": {
@@ -2438,7 +2465,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.hotspot2.osulogin": {
@@ -2467,7 +2495,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.htmlviewer": {
@@ -2506,7 +2535,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.inputdevices": {
@@ -2545,7 +2575,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.inputmethod.latin": {
@@ -2585,7 +2616,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.keychain": {
@@ -2624,7 +2656,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.launcher3": {
@@ -2676,7 +2709,8 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.location.fused": {
@@ -2715,7 +2749,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.managedprovisioning": {
@@ -2742,7 +2777,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.modulemetadata": {
@@ -2826,7 +2862,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.networkstack": {
@@ -2847,7 +2884,8 @@
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.networkstack.inprocess": {
@@ -2915,7 +2953,8 @@
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.networkstack.tethering.droidlogic": {
@@ -2965,7 +3004,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.overlay.modules.documentsui": {
@@ -3035,7 +3075,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.permissioncontroller": {
@@ -3081,7 +3122,8 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.calendar": {
@@ -3119,7 +3161,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.contacts": {
@@ -3157,7 +3200,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.contacts.auto_generated_rro_product__": {
@@ -3211,7 +3255,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.downloads.ui": {
@@ -3269,7 +3314,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.media.module": {
@@ -3298,7 +3344,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.settings": {
@@ -3337,7 +3384,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.settings.auto_generated_rro_product__": {
@@ -3356,7 +3404,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.settings.auto_generated_rro_vendor__": {
@@ -3372,7 +3421,8 @@
         "tcl-g10",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.tv": {
@@ -3411,7 +3461,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.providers.userdictionary": {
@@ -3446,7 +3497,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.proxyhandler": {
@@ -3485,7 +3537,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.rkpdapp": {
@@ -3503,7 +3556,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.sdksandbox": {
@@ -3521,7 +3575,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.se": {
@@ -3560,7 +3615,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.settings": {
@@ -3618,7 +3674,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.sharedstoragebackup": {
@@ -3654,7 +3711,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.shell": {
@@ -3693,7 +3751,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.soundpicker": {
@@ -3753,7 +3812,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.systemui": {
@@ -3792,7 +3852,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.systemui.auto_generated_rro_vendor__": {
@@ -3807,7 +3868,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tethering.overlay": {
@@ -3829,7 +3891,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tethering.overlay.gsi": {
@@ -3851,7 +3914,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.feedbackconsent": {
@@ -3871,7 +3935,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "google-tv-streamer-uttk-20261115-landscape-263"
+        "google-tv-streamer-uttk-20261115-landscape-263",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.frameworkpackagestubs": {
@@ -3897,7 +3962,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.globalkeyhandler.overlay": {
@@ -3925,7 +3991,8 @@
         "tcl-g10",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.overlay.framework": {
@@ -3989,7 +4056,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.overlay.settingsprovider": {
@@ -4034,7 +4102,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.sei.overlay.framework": {
@@ -4085,7 +4154,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.settings.gms.resoverlay": {
@@ -4111,7 +4181,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.settings.google.resoverlay": {
@@ -4135,7 +4206,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.settings.mediatek.resoverlay.subatomic": {
@@ -4150,7 +4222,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.tv.settings.vendor.resoverlay": {
@@ -4171,7 +4244,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.uwb.resources": {
@@ -4189,7 +4263,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.vending": {
@@ -4227,7 +4302,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.virtualmachine.res": {
@@ -4248,7 +4324,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.vpndialogs": {
@@ -4287,7 +4364,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.wallpaper.livepicker": {
@@ -4348,7 +4426,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.wallpapercropper": {
@@ -4398,7 +4477,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.wifi.resources": {
@@ -4427,7 +4507,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.android.zdtd.service": {
@@ -4544,7 +4625,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.dolby.android.audio.service": {
@@ -4564,7 +4646,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "google-tv-streamer-uttk-20261115-landscape-263"
+        "google-tv-streamer-uttk-20261115-landscape-263",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.droid27.transparentclockweather": {
@@ -4798,7 +4881,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.apps.tv.dreamx": {
@@ -4822,7 +4906,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.apps.tv.launcherx": {
@@ -4847,7 +4932,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.appsearch.apk": {
@@ -4862,7 +4948,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.atv.widget": {
@@ -4995,7 +5082,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.ext.shared": {
@@ -5034,7 +5122,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.feedback": {
@@ -5065,7 +5154,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.gms": {
@@ -5103,7 +5193,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.gsf": {
@@ -5141,7 +5232,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.inputmethod.latin": {
@@ -5175,7 +5267,8 @@
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.katniss": {
@@ -5213,7 +5306,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.landscape": {
@@ -5295,7 +5389,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.modulemetadata": {
@@ -5323,7 +5418,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.networkstack.tethering.google": {
@@ -5385,7 +5481,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.overlay.gtvsconfig": {
@@ -5418,7 +5515,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.overlay.gtvssettingsprovider": {
@@ -5441,7 +5539,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.overlay.modules.ext.services": {
@@ -5468,7 +5567,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.overlay.modules.modulemetadata.forframework": {
@@ -5493,7 +5593,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.overlay.modules.permissioncontroller": {
@@ -5520,7 +5621,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.overlay.modules.permissioncontroller.forframework": {
@@ -5547,7 +5649,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.packageinstaller": {
@@ -5578,7 +5681,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.partnersetup": {
@@ -5612,7 +5716,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.permissioncontroller": {
@@ -5643,7 +5748,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.play.games": {
@@ -5663,7 +5769,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "preinstalled"
     },
@@ -5684,7 +5791,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "google-tv-streamer-uttk-20261115-landscape-263"
+        "google-tv-streamer-uttk-20261115-landscape-263",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.sss.authbridge": {
@@ -5744,7 +5852,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.syncadapters.contacts": {
@@ -5815,7 +5924,8 @@
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.tungsten.setupwraith": {
@@ -5850,7 +5960,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.tv.axel": {
@@ -5962,7 +6073,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.tv.settings.energymodes.resoverlay": {
@@ -5982,7 +6094,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "google-tv-streamer-uttk-20261115-landscape-263"
+        "google-tv-streamer-uttk-20261115-landscape-263",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.tvlauncher": {
@@ -6100,7 +6213,8 @@
         "tcl-beyondtv4-ar11-20261125",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.google.android.youtube.tv": {
@@ -6232,7 +6346,8 @@
       "safeToDisable": false,
       "source": "catalog/inventories (presence only)",
       "observedOn": [
-        "droidlogic-x98q-android11-20261026"
+        "droidlogic-x98q-android11-20261026",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.laker.weatime": {
@@ -6300,7 +6415,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.airplaydaemon": {
@@ -6315,7 +6431,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.android.tv.mdns.offload": {
@@ -6330,7 +6447,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.android.tv.mdns.offload.overlay": {
@@ -6345,7 +6463,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.backgrounddetection": {
@@ -6360,7 +6479,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.network": {
@@ -6375,7 +6495,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.speakerservice": {
@@ -6390,7 +6511,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mediatek.support.webview": {
@@ -6405,7 +6527,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.miracastsink": {
@@ -6558,7 +6681,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "preinstalled"
     },
@@ -6583,7 +6707,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.opengapps.atvoverlay": {
@@ -7145,7 +7270,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.airplay2": {
@@ -7165,7 +7291,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.android.webview": {
@@ -7205,7 +7332,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.channelplus": {
@@ -7226,7 +7354,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.dashboard": {
@@ -7244,7 +7373,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.esticker": {
@@ -7265,7 +7395,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.eva": {
@@ -7280,7 +7411,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.exhibit": {
@@ -7300,7 +7432,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.factory.view": {
@@ -7322,7 +7455,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.gamebar": {
@@ -7343,7 +7477,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.globalkeyoverlay": {
@@ -7363,7 +7498,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.guard": {
@@ -7385,7 +7521,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.hearaid": {
@@ -7406,7 +7543,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.hotelmenu": {
@@ -7426,7 +7564,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.initsetup": {
@@ -7448,7 +7587,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.inputmethod.international": {
@@ -7470,7 +7610,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.interactive": {
@@ -7490,7 +7631,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.logkit": {
@@ -7511,7 +7653,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.magiconnectfree": {
@@ -7529,7 +7672,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.messagebox": {
@@ -7550,7 +7694,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.miracast": {
@@ -7569,7 +7714,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.ocean.instructions": {
@@ -7590,7 +7736,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.overlay.frameworkres": {
@@ -7606,7 +7753,8 @@
         "tcl-g10",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.partnercustomizer": {
@@ -7627,7 +7775,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.providers.config": {
@@ -7649,7 +7798,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.repairguide": {
@@ -7669,7 +7819,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.smartalexa": {
@@ -7687,7 +7838,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.smartlink.core": {
@@ -7703,7 +7855,8 @@
         "tcl-g10",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.suspension": {
@@ -7724,7 +7877,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.systemserver": {
@@ -7744,7 +7898,8 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
-        "tcl-g10-as16-20261116-home-tile-images"
+        "tcl-g10-as16-20261116-home-tile-images",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.systemui.plugin": {
@@ -7760,7 +7915,8 @@
         "tcl-g10",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.t_solo": {
@@ -7781,7 +7937,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.ttvs": {
@@ -7802,7 +7959,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.tv": {
@@ -7824,7 +7982,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.tv.overlay": {
@@ -7839,7 +7998,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.tv.tclhome_passive": {
@@ -7861,7 +8021,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.tvinput": {
@@ -7883,7 +8044,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.ui_mediaCenter": {
@@ -7905,7 +8067,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.useragreement": {
@@ -7926,7 +8089,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.usercenter": {
@@ -7947,7 +8111,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.waterfall.overseas": {
@@ -7968,7 +8133,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tcl.webview": {
@@ -7983,7 +8149,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.topjohnwu.magisk": {
@@ -8016,7 +8183,8 @@
         "tcl-g10",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tvos": {
@@ -8038,7 +8206,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.tvvoicesearch.app": {
@@ -8049,7 +8218,8 @@
         "slimbox-x3-android9-20261122-adb",
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -8352,7 +8522,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -8535,7 +8706,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -8570,7 +8742,8 @@
         "slimbox-x3-android9-20261122-adb",
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -8781,7 +8954,8 @@
         "slimbox-x3-android9-20261122-adb",
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "preinstalled"
     },
@@ -8926,7 +9100,8 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "org.myklos.adbhelper": {
@@ -9059,7 +9234,8 @@
       "observedOn": [
         "slimbox-x3-android9-20261122-adb",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -9073,7 +9249,8 @@
       "source": "catalog/inventories (presence only)",
       "observedOn": [
         "droidlogic-x98q-android11-20261026",
-        "google-tanix-w2-android11-20261101"
+        "google-tanix-w2-android11-20261101",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "rtb.mobile.android": {
@@ -9181,7 +9358,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "preinstalled"
     },
@@ -9205,7 +9383,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "preinstalled"
     },
@@ -9325,7 +9504,8 @@
       "observedOn": [
         "google-tanix-w2-android11-20261101",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -9422,7 +9602,8 @@
         "slimbox-x3-android9-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ],
       "category": "user"
     },
@@ -9721,7 +9902,8 @@
         "tcl-g08",
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "tv.okko.androidtv": {
@@ -9859,7 +10041,8 @@
       "source": "https://github.com/Gathin23/cleanyourtv/blob/3e06c1b2e731aff1b9f5d169c59d9e4d4a3fe4be/examples/tcl-g03-google-tv/debloat.txt; catalog/inventories/tcl-g08-au04-20261104.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "tcl-g08-au04-20261104",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.wolf.lm": {
@@ -10205,7 +10388,8 @@
         "slimbox-x3-android9-20261122-adb",
         "slimbox-tanix-w2-android11-20261122-adb",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "com.mi.bluetooth": {
@@ -10762,7 +10946,8 @@
       "safeToDisable": false,
       "source": "internal/diagnostics/inventories/vontar-x5-android14-20261128.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-au04-20261206-smb"
       ]
     },
     "slim.box.tv.atvapplist": {
@@ -11014,6 +11199,60 @@
         "slimbox-x3-android9-20261202-ur02-release"
       ],
       "source": "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-input.json (user diagnostic metadata; presence only)"
+    },
+    "ag.freedom.media": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-au04-20261206-smb"
+      ]
+    },
+    "io.github.kiryuhak.smarttubevot.stable": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-au04-20261206-smb"
+      ]
+    },
+    "io.github.muntashirakon.AppManager": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-au04-20261206-smb"
+      ]
+    },
+    "org.cygnusx1.electriceel.stable": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-au04-20261206-smb"
+      ]
+    },
+    "ru.yourok.torrserve.silo": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-au04-20261206-smb"
+      ]
+    },
+    "ua.strumok": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-au04-20261206-smb"
+      ]
     }
   }
 }

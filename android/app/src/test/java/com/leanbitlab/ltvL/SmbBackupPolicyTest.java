@@ -62,17 +62,25 @@ public class SmbBackupPolicyTest {
         assertThrows(IllegalArgumentException.class, () -> target.path("personal.txt", false));
     }
     @Test public void negotiatesOnlySmb2And3WithSigningAndNoDfs() throws Exception {
-        var config = SmbBackupBridge.config(new SmbBackupBridge.Job(), new SmbBackupPolicy("smb://nas/share"));
+        var job = new SmbBackupBridge.Job();
+        var target = new SmbBackupPolicy("smb://nas/share");
+        var config = SmbBackupBridge.config(job, target, false, false);
         assertEquals(Set.of(SMB2Dialect.SMB_2_0_2, SMB2Dialect.SMB_2_1, SMB2Dialect.SMB_3_0,
             SMB2Dialect.SMB_3_0_2, SMB2Dialect.SMB_3_1_1), config.getSupportedDialects());
         assertTrue(config.isSigningRequired()); assertFalse(config.isDfsEnabled());
         assertEquals(1, config.getSupportedAuthenticators().size());
+        var anonymous = SmbBackupBridge.config(job, target, true, false);
+        assertFalse(anonymous.isSigningRequired());
+        assertFalse(anonymous.isDfsEnabled());
+        assertEquals(config.getSupportedDialects(), anonymous.getSupportedDialects());
+        assertEquals(Set.of(SMB2Dialect.SMB_2_0_2, SMB2Dialect.SMB_2_1),
+            SmbBackupBridge.config(job, target, true, true).getSupportedDialects());
     }
     @Test public void cancellationClosesSocketAndForbidsServerRedirect() throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
             var target = new SmbBackupPolicy("smb://127.0.0.1:" + server.getLocalPort() + "/share");
             var job = new SmbBackupBridge.Job();
-            var factory = SmbBackupBridge.config(job, target).getSocketFactory();
+            var factory = SmbBackupBridge.config(job, target, false, false).getSocketFactory();
             try (Socket socket = factory.createSocket(target.host, target.port); Socket peer = server.accept()) {
                 job.cancel(false);
                 assertTrue(socket.isClosed());
@@ -82,9 +90,11 @@ public class SmbBackupPolicyTest {
         }
     }
     @Test public void serverCannotDowngradeLoginToGuestOrAnonymous() throws Exception {
-        SmbBackupBridge.requireAuthenticated(false, false);
-        assertThrows(SmbBackupBridge.Failure.class, () -> SmbBackupBridge.requireAuthenticated(true, false));
-        assertThrows(SmbBackupBridge.Failure.class, () -> SmbBackupBridge.requireAuthenticated(false, true));
+        SmbBackupBridge.validateSession(false, false, false);
+        assertThrows(SmbBackupBridge.Failure.class, () -> SmbBackupBridge.validateSession(false, true, false));
+        assertThrows(SmbBackupBridge.Failure.class, () -> SmbBackupBridge.validateSession(false, false, true));
+        SmbBackupBridge.validateSession(true, true, false);
+        SmbBackupBridge.validateSession(true, false, true);
     }
     @Test public void nativeTransfersCannotReadAccountVaultOrOutsideFiles() throws Exception {
         var app = RuntimeEnvironment.getApplication();

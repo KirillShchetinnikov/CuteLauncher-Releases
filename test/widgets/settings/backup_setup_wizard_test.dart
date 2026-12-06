@@ -276,6 +276,31 @@ void main() {
       tester.getTopLeft(example).dy,
       greaterThan(tester.getTopLeft(field).dy),
     );
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    final anonymous = find.text('Анонимный доступ');
+    await tester.ensureVisible(anonymous);
+    await tester.tap(anonymous);
+    await tester.pumpAndSettle();
+    expect(find.text(l.cloudUser), findsNothing);
+    expect(find.text(l.smbPassword), findsNothing);
+    const smbChannel = MethodChannel('cutelauncher/smb_backup');
+    final methods = <String>[];
+    messenger.setMockMethodCallHandler(smbChannel, (call) async {
+      methods.add(call.method);
+      expect(call.method, 'verify');
+      expect(call.arguments['url'], updatedAddress);
+      expect(call.arguments['anonymous'], isTrue);
+      expect(call.arguments, isNot(contains('user')));
+      expect(call.arguments, isNot(contains('password')));
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(smbChannel, null));
+    final check = find.text(l.cloudCheck);
+    await tester.scrollUntilVisible(check, 120);
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(methods, ['verify']);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

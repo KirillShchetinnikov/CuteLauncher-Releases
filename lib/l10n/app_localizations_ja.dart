@@ -6423,8 +6423,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smbPassword => 'パスワード';
 
   @override
+  String get smbAnonymousAccess => '匿名アクセス';
+
+  @override
   String get smbHelp =>
-      '既存のネットワークフォルダーを入力してください：smb://server/share/CuteLauncher。アクセス権のあるユーザー名とパスワードを入力し、ドメインアカウントには DOMAIN\\user を使用してください。SMB 2 または 3 が自動選択されます。バックアップと同期には読み取り・書き込み・削除の権限が必要です。';
+      '既存のネットワークフォルダーを入力してください：smb://server/share/CuteLauncher。アクセス権のあるユーザー名とパスワードを入力し、ドメインアカウントには DOMAIN\\user を使用してください。サーバーが認証情報なしの接続を許可する場合は、匿名アクセスを有効にしてください。SMB 2 または 3 が自動選択されます。バックアップと同期には読み取り・書き込み・削除の権限が必要です。';
 
   @override
   String get recentRamTitle => 'メモリ';

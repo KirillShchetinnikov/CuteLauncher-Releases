@@ -16,6 +16,7 @@ import '../../providers/smb_backup_service.dart';
 import '../action_notice.dart';
 import '../launcher_dialog.dart';
 import '../remote_text_input.dart';
+import '../rounded_switch_list_tile.dart';
 import 'cloud_error_message.dart';
 import 'discard_account_changes.dart';
 import 'focusable_settings_tile.dart';
@@ -110,6 +111,7 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
           'name': s.accounts!.name(type, widget.id),
           'url': cloud?.account.url ?? '',
           'user': cloud?.account.user ?? '',
+          if (cloud?.account.anonymous == true) 'anonymous': 'true',
           'client': drive?.clientId ?? '',
           'secret': drive?.clientSecret ?? '',
           ...Map<String, String>.from(jsonDecode(raw ?? '{}') as Map),
@@ -193,15 +195,17 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
   String get user => values['user'] ?? '';
   String get client => values['client'] ?? '';
   String get secret => values['secret'] ?? '';
+  bool get anonymous => type == 'smb' && values['anonymous'] == 'true';
   bool get credentialsChanged => [
     'url',
     'user',
+    'anonymous',
     'client',
     'secret',
   ].any((k) => (values[k] ?? '') != (initial[k] ?? ''));
-  bool get complete =>
-      secret.isNotEmpty &&
-      (oauth ? client.isNotEmpty : url.isNotEmpty && user.isNotEmpty);
+  bool get complete => oauth
+      ? client.isNotEmpty && secret.isNotEmpty
+      : url.isNotEmpty && (anonymous || user.isNotEmpty && secret.isNotEmpty);
   bool get connected => oauth ? drive!.configured : cloud!.account.configured;
   bool get authorizedDraft =>
       drive?.hasPendingAccount == true &&
@@ -247,7 +251,12 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
         if (drive!.busy) return;
       }
     } else if (credentialsChanged || !connected) {
-      await cloud!.checkCredentials(url, user, secret);
+      final service = cloud!;
+      if (service is SmbBackupService) {
+        await service.checkCredentials(url, user, secret, anonymous: anonymous);
+      } else {
+        await service.checkCredentials(url, user, secret);
+      }
     } else {
       await cloud!.checkAccount();
     }
@@ -261,7 +270,17 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
       if (oauth) {
         await drive!.savePendingAccount();
       } else {
-        await cloud!.saveCredentials(url, user, secret);
+        final service = cloud!;
+        if (service is SmbBackupService) {
+          await service.saveCredentials(
+            url,
+            user,
+            secret,
+            anonymous: anonymous,
+          );
+        } else {
+          await service.saveCredentials(url, user, secret);
+        }
       }
     } else if (credentialsChanged && oldConnected) {
       // Changed credentials must never keep using the previous session.
@@ -277,8 +296,13 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
         ...slot,
         'value': jsonEncode({
           if (oauth) 'client': client,
-          if (!oauth) ...{'url': url, 'user': user},
-          'secret': secret,
+          if (!oauth) 'url': url,
+          if (anonymous)
+            'anonymous': 'true'
+          else ...{
+            if (!oauth) 'user': user,
+            'secret': secret,
+          },
         }),
       });
     } else {
@@ -447,28 +471,36 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
                       leading: const Icon(Icons.file_open_outlined),
                       title: Text(l.smbAddressImport),
                       busy: busy,
-                      onPressed: () => _run(
-                        () async {
-                          final address =
-                              await DocumentFiles.pickSmbAddress(context);
-                          if (address != null && mounted) {
-                            setState(() => values['url'] = address);
-                          }
-                        },
-                        failureMessage: l.smbAddressImportError,
-                      ),
+                      onPressed: () => _run(() async {
+                        final address = await DocumentFiles.pickSmbAddress(
+                          context,
+                        );
+                        if (address != null && mounted) {
+                          setState(() => values['url'] = address);
+                        }
+                      }, failureMessage: l.smbAddressImportError),
                     ),
-                  field('user', l.cloudUser),
+                  if (type == 'smb')
+                    RoundedSwitchListTile(
+                      title: Text(l.smbAnonymousAccess),
+                      value: anonymous,
+                      busy: busy,
+                      onChanged: (value) => setState(() {
+                        values['anonymous'] = value ? 'true' : '';
+                      }),
+                    ),
+                  if (!anonymous) field('user', l.cloudUser),
                 ],
-                field(
-                  'secret',
-                  oauth
-                      ? l.backupClientSecret
-                      : type == 'smb'
-                      ? l.smbPassword
-                      : l.cloudPassword,
-                  hidden: true,
-                ),
+                if (!anonymous)
+                  field(
+                    'secret',
+                    oauth
+                        ? l.backupClientSecret
+                        : type == 'smb'
+                        ? l.smbPassword
+                        : l.cloudPassword,
+                    hidden: true,
+                  ),
               ],
             ),
             SettingsSection(

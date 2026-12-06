@@ -6601,8 +6601,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get smbPassword => 'पासवर्ड';
 
   @override
+  String get smbAnonymousAccess => 'अनाम पहुँच';
+
+  @override
   String get smbHelp =>
-      'मौजूदा नेटवर्क फ़ोल्डर दर्ज करें: smb://server/share/CuteLauncher। पहुँच वाला उपयोगकर्ता नाम और पासवर्ड दें; डोमेन खाते के लिए DOMAIN\\user इस्तेमाल करें। SMB 2 या 3 अपने आप चुना जाता है। बैकअप और सिंक के लिए पढ़ने, लिखने और हटाने की अनुमति चाहिए।';
+      'मौजूदा नेटवर्क फ़ोल्डर दर्ज करें: smb://server/share/CuteLauncher। पहुँच वाला उपयोगकर्ता नाम और पासवर्ड दें; डोमेन खाते के लिए DOMAIN\\user इस्तेमाल करें। अगर सर्वर बिना क्रेडेंशियल के कनेक्शन की अनुमति देता है, तो अनाम पहुँच चालू करें। SMB 2 या 3 अपने आप चुना जाता है। बैकअप और सिंक के लिए पढ़ने, लिखने और हटाने की अनुमति चाहिए।';
 
   @override
   String get recentRamTitle => 'रैम';

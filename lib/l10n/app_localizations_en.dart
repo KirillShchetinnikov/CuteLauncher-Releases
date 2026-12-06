@@ -6609,8 +6609,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smbPassword => 'Password';
 
   @override
+  String get smbAnonymousAccess => 'Anonymous access';
+
+  @override
   String get smbHelp =>
-      'Enter an existing network folder: smb://server/share/CuteLauncher. Enter a username and password with access to the folder; use DOMAIN\\user for a domain account. SMB 2 and 3 are negotiated automatically. Backups and synchronization require read, write and delete permissions.';
+      'Enter an existing network folder: smb://server/share/CuteLauncher. Enter a username and password with access to the folder; use DOMAIN\\user for a domain account. Enable anonymous access if the server allows connections without credentials. SMB 2 and 3 are negotiated automatically. Backups and synchronization require read, write and delete permissions.';
 
   @override
   String get recentRamTitle => 'RAM';

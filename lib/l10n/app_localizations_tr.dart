@@ -6607,8 +6607,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get smbPassword => 'Parola';
 
   @override
+  String get smbAnonymousAccess => 'Anonim erişim';
+
+  @override
   String get smbHelp =>
-      'Mevcut bir ağ klasörü girin: smb://server/share/CuteLauncher. Klasöre erişimi olan kullanıcı adı ve parola girin; etki alanı hesabı için DOMAIN\\user kullanın. SMB 2 veya 3 otomatik seçilir. Yedekleme ve eşitleme için okuma, yazma ve silme izinleri gerekir.';
+      'Mevcut bir ağ klasörü girin: smb://server/share/CuteLauncher. Klasöre erişimi olan kullanıcı adı ve parola girin; etki alanı hesabı için DOMAIN\\user kullanın. Sunucu kimlik bilgileri olmadan bağlantıya izin veriyorsa anonim erişimi açın. SMB 2 veya 3 otomatik seçilir. Yedekleme ve eşitleme için okuma, yazma ve silme izinleri gerekir.';
 
   @override
   String get recentRamTitle => 'RAM';

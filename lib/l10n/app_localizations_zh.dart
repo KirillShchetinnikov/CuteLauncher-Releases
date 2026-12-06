@@ -6316,8 +6316,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smbPassword => '密码';
 
   @override
+  String get smbAnonymousAccess => '匿名访问';
+
+  @override
   String get smbHelp =>
-      '输入现有网络文件夹：smb://server/share/CuteLauncher。输入有权访问该文件夹的用户名和密码；域账号使用 DOMAIN\\user。自动协商 SMB 2 或 3。备份和同步需要读取、写入和删除权限。';
+      '输入现有网络文件夹：smb://server/share/CuteLauncher。输入有权访问该文件夹的用户名和密码；域账号使用 DOMAIN\\user。如果服务器允许无需凭据的连接，请启用匿名访问。自动协商 SMB 2 或 3。备份和同步需要读取、写入和删除权限。';
 
   @override
   String get recentRamTitle => '运行内存';

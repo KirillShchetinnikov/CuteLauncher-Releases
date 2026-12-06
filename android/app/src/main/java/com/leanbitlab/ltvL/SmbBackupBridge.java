@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import com.hierynomus.msdtyp.AccessMask;
+import com.hierynomus.mserref.NtStatus;
 import com.hierynomus.msfscc.FileAttributes;
 import com.hierynomus.msfscc.fileinformation.FileStandardInformation;
 import com.hierynomus.mssmb2.*;
@@ -12,6 +13,8 @@ import com.hierynomus.smbj.SMBClient;
 import com.hierynomus.smbj.SmbConfig;
 import com.hierynomus.smbj.auth.AuthenticationContext;
 import com.hierynomus.smbj.auth.NtlmAuthenticator;
+import com.hierynomus.smbj.session.SMB2GuestSigningRequiredException;
+import com.hierynomus.smbj.session.Session;
 import com.hierynomus.smbj.share.DiskShare;
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodCall;
@@ -43,12 +46,14 @@ final class SmbBackupBridge {
             try { if (socket != null) socket.close(); } catch (IOException ignored) { }
         }
     }
-    static SmbConfig config(Job job, SmbBackupPolicy target) {
+    static SmbConfig config(Job job, SmbBackupPolicy target, boolean anonymous, boolean smb2Only) {
         return SmbConfig.builder()
-            .withDialects(SMB2Dialect.SMB_2_0_2, SMB2Dialect.SMB_2_1,
-                SMB2Dialect.SMB_3_0, SMB2Dialect.SMB_3_0_2, SMB2Dialect.SMB_3_1_1)
+            .withDialects(smb2Only
+                ? new SMB2Dialect[]{SMB2Dialect.SMB_2_0_2, SMB2Dialect.SMB_2_1}
+                : new SMB2Dialect[]{SMB2Dialect.SMB_2_0_2, SMB2Dialect.SMB_2_1,
+                    SMB2Dialect.SMB_3_0, SMB2Dialect.SMB_3_0_2, SMB2Dialect.SMB_3_1_1})
             .withAuthenticators(new NtlmAuthenticator.Factory())
-            .withSigningRequired(true).withDfsEnabled(false)
+            .withSigningRequired(!anonymous).withDfsEnabled(false)
             .withTimeout(20, TimeUnit.SECONDS).withSoTimeout(20, TimeUnit.SECONDS)
             .withReadBufferSize(64 * 1024).withWriteBufferSize(64 * 1024)
             .withSocketFactory(new ProxySocketFactory(8000) {
@@ -106,6 +111,7 @@ final class SmbBackupBridge {
     static String errorCode(Exception error) {
         if (error instanceof Failure failure) return failure.code;
         if (error instanceof IllegalArgumentException || error instanceof URISyntaxException) return "configuration";
+        if (error instanceof SMB2GuestSigningRequiredException) return "authorization";
         if (error instanceof SMBApiException smb) {
             return switch (smb.getStatus()) {
                 case STATUS_ACCESS_DENIED, STATUS_LOGON_FAILURE, STATUS_ACCOUNT_DISABLED -> "authorization";
@@ -118,8 +124,52 @@ final class SmbBackupBridge {
         if (error instanceof SecurityException) return "storage";
         return "network";
     }
-    static void requireAuthenticated(boolean guest, boolean anonymous) throws Failure {
-        if (guest || anonymous) throw new Failure("authorization");
+    static void validateSession(boolean allowAnonymous, boolean guest, boolean anonymous) throws Failure {
+        if (!allowAnonymous && (guest || anonymous)) throw new Failure("authorization");
+    }
+
+    private record SmbSession(SMBClient client, Session session, DiskShare share) implements AutoCloseable {
+        @Override public void close() throws IOException {
+            try (client; session; share) { }
+        }
+    }
+
+    private static SmbSession openSession(Job job, SmbBackupPolicy target, AuthenticationContext auth,
+            boolean anonymous, boolean smb2Only) throws IOException {
+        job.check();
+        SMBClient client = new SMBClient(config(job, target, anonymous, smb2Only));
+        try {
+            var connection = client.connect(target.host, target.port);
+            var session = connection.authenticate(auth);
+            validateSession(anonymous, session.isGuest(), session.isAnonymous());
+            if (!(session.connectShare(target.share) instanceof DiskShare share)) throw new IllegalArgumentException();
+            return new SmbSession(client, session, share);
+        } catch (IOException | RuntimeException error) {
+            client.close();
+            throw error;
+        }
+    }
+
+    private static SmbSession openAnonymousSession(Job job, SmbBackupPolicy target) throws IOException {
+        try {
+            try {
+                return openSession(job, target, AuthenticationContext.anonymous(), true, false);
+            } catch (NullPointerException error) {
+                // SMBJ #872 can try to derive an SMB3 signing key for a null session.
+                return openSession(job, target, AuthenticationContext.anonymous(), true, true);
+            }
+        } catch (SMBApiException error) {
+            if (error.getStatus() != NtStatus.STATUS_LOGON_FAILURE
+                    && error.getStatus() != NtStatus.STATUS_ACCESS_DENIED) throw error;
+            return openSession(job, target, AuthenticationContext.guest(), true, false);
+        }
+    }
+
+    private static void saveAccount(CloudAccountStore store, SmbBackupPolicy target,
+            String user, String password, boolean anonymous) throws Exception {
+        JSONObject payload = new JSONObject().put("url", target.url).put("password", password);
+        if (anonymous) payload.put("anonymous", true);
+        store.save("https://smb.invalid/", anonymous ? "anonymous" : user, payload.toString());
     }
     private static String identity(JSONObject account) throws Exception {
         if (account == null) return "";
@@ -142,41 +192,46 @@ final class SmbBackupBridge {
         if (call.method.equals("info")) {
             if (account == null) return Map.of("configured", false, "url", "", "user", "");
             JSONObject payload = new JSONObject(account.getString("password"));
-            return Map.of("configured", true, "url", payload.getString("url"), "user", account.getString("user"));
+            boolean anonymous = payload.optBoolean("anonymous");
+            return Map.of("configured", true, "url", payload.getString("url"),
+                "user", anonymous ? "" : account.getString("user"), "anonymous", anonymous);
         }
         boolean connecting = Set.of("connect","verify","save").contains(call.method);
         String user, password, url;
+        boolean anonymous;
         String previous = identity(account);
         if (connecting) {
-            user = call.argument("user"); password = call.argument("password"); url = call.argument("url");
-            CloudAccountStore.validate(user, password);
+            anonymous = Boolean.TRUE.equals(call.argument("anonymous"));
+            user = anonymous ? "" : call.argument("user");
+            password = anonymous ? "" : call.argument("password");
+            url = call.argument("url");
+            if (!anonymous) CloudAccountStore.validate(user, password);
         } else {
             String expected = call.argument("identity");
             if (account == null || expected == null || !expected.equals(previous)) throw new SecurityException();
             JSONObject payload = new JSONObject(account.getString("password"));
+            anonymous = payload.optBoolean("anonymous");
             user = account.getString("user"); password = payload.getString("password"); url = payload.getString("url");
         }
         SmbBackupPolicy target = new SmbBackupPolicy(url);
         int split = user.indexOf('\\');
         String domain = split < 0 ? "" : user.substring(0, split);
         String login = split < 0 ? user : user.substring(split + 1);
-        if (login.isEmpty() || login.contains("\\")) throw new IllegalArgumentException();
+        if (!anonymous && (login.isEmpty() || login.contains("\\"))) throw new IllegalArgumentException();
         if(call.method.equals("save")){
             synchronized(lock){synchronized(job){
                 job.check();
                 if(job.revision!=REVISIONS.get(profile).get())throw new SecurityException();
-                store.save("https://smb.invalid/", user, new JSONObject().put("url",target.url).put("password",password).toString());
+                saveAccount(store, target, user, password, anonymous);
             }}
             return true;
         }
         char[] secret = password.toCharArray();
-        try (SMBClient client = new SMBClient(config(job, target));
-             var connection = client.connect(target.host, target.port);
-             var session = connection.authenticate(new AuthenticationContext(login, secret, domain))) {
-            requireAuthenticated(session.isGuest(), session.isAnonymous());
-            try (var resource = session.connectShare(target.share)) {
+        try (var connection = anonymous
+                ? openAnonymousSession(job, target)
+                : openSession(job, target, new AuthenticationContext(login, secret, domain), false, false)) {
             job.check();
-            if (!(resource instanceof DiskShare share)) throw new IllegalArgumentException();
+            DiskShare share = connection.share();
             if (connecting || call.method.equals("check") || call.method.equals("list") || call.method.equals("listTemporary")) {
                 try (var directory = share.openDirectory(target.folder, EnumSet.of(AccessMask.FILE_LIST_DIRECTORY),
                         EnumSet.noneOf(FileAttributes.class), EnumSet.allOf(SMB2ShareAccess.class), SMB2CreateDisposition.FILE_OPEN,
@@ -187,7 +242,7 @@ final class SmbBackupBridge {
                             job.check();
                             if (job.revision != REVISIONS.get(profile).get()) throw new SecurityException();
                             if (!identity(store.snapshot()).equals(previous)) throw new SecurityException();
-                            store.save("https://smb.invalid/", user, new JSONObject().put("url", target.url).put("password", password).toString());
+                            saveAccount(store, target, user, password, anonymous);
                         } }
                         return true;
                     }
@@ -257,7 +312,6 @@ final class SmbBackupBridge {
                 default -> throw new IllegalArgumentException();
             }
             return true;
-            }
         } finally { Arrays.fill(secret, '\0'); }
     }
     static java.io.File localFile(Context app, String path) throws IOException {

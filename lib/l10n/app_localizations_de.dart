@@ -6692,8 +6692,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get smbPassword => 'Passwort';
 
   @override
+  String get smbAnonymousAccess => 'Anonymer Zugriff';
+
+  @override
   String get smbHelp =>
-      'Gib einen vorhandenen Netzwerkordner an: smb://server/share/CuteLauncher. Benutzername und Passwort benötigen Zugriff auf den Ordner; für Domänenkonten gilt DOMAIN\\user. SMB 2 oder 3 wird automatisch gewählt. Backups und Synchronisierung benötigen Lese-, Schreib- und Löschrechte.';
+      'Gib einen vorhandenen Netzwerkordner an: smb://server/share/CuteLauncher. Benutzername und Passwort benötigen Zugriff auf den Ordner; für Domänenkonten gilt DOMAIN\\user. Aktiviere den anonymen Zugriff, wenn der Server eine Verbindung ohne Anmeldedaten erlaubt. SMB 2 oder 3 wird automatisch gewählt. Backups und Synchronisierung benötigen Lese-, Schreib- und Löschrechte.';
 
   @override
   String get recentRamTitle => 'Arbeitsspeicher';

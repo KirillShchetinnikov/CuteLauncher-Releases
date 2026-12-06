@@ -41,10 +41,11 @@ String cloudBasicAuthorization(String user, String password) {
 }
 
 class CloudAccountInfo {
-  final bool configured;
+  final bool configured, anonymous;
   final String url, user;
   const CloudAccountInfo({
     this.configured = false,
+    this.anonymous = false,
     this.url = '',
     this.user = '',
   });

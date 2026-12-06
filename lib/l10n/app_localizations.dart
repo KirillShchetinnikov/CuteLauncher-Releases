@@ -12122,10 +12122,16 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get smbPassword;
 
+  /// No description provided for @smbAnonymousAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous access'**
+  String get smbAnonymousAccess;
+
   /// No description provided for @smbHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter an existing network folder: smb://server/share/CuteLauncher. Enter a username and password with access to the folder; use DOMAIN\\user for a domain account. SMB 2 and 3 are negotiated automatically. Backups and synchronization require read, write and delete permissions.'**
+  /// **'Enter an existing network folder: smb://server/share/CuteLauncher. Enter a username and password with access to the folder; use DOMAIN\\user for a domain account. Enable anonymous access if the server allows connections without credentials. SMB 2 and 3 are negotiated automatically. Backups and synchronization require read, write and delete permissions.'**
   String get smbHelp;
 
   /// No description provided for @recentRamTitle.

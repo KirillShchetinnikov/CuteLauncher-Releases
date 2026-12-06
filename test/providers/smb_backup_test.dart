@@ -113,6 +113,29 @@ void main() {
     expect(methods, ['identity', 'check']);
     expect(service.busy, false);
   });
+  test('saves and reloads an anonymous profile without credentials', () async {
+    const url = 'smb://nas/share/backups';
+    handler = (call) async {
+      if (call.method == 'save') {
+        expect(call.arguments['url'], url);
+        expect(call.arguments['anonymous'], isTrue);
+        expect(call.arguments, isNot(contains('user')));
+        expect(call.arguments, isNot(contains('password')));
+        return true;
+      }
+      return {'configured': true, 'anonymous': true, 'url': url, 'user': ''};
+    };
+    await service.saveCredentials(
+      url,
+      'old user',
+      'old password',
+      anonymous: true,
+    );
+    expect(methods, ['save', 'info']);
+    expect(service.account.configured, true);
+    expect(service.account.anonymous, true);
+    expect(service.account.user, isEmpty);
+  });
   test(
     'lists owned files, freezes identity and streams through local paths',
     () async {

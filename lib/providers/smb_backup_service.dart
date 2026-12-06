@@ -84,23 +84,43 @@ class SmbBackupService extends CloudBackupService {
     if (data == null) throw const CloudBackupException('storage');
     account = CloudAccountInfo(
       configured: data['configured'] == true,
+      anonymous: data['anonymous'] == true,
       url: data['url'] as String,
       user: data['user'] as String,
     );
     notifyListeners();
   }
 
+  Map<String, Object> _credentials(
+    String url,
+    String user,
+    String password,
+    bool anonymous,
+  ) => {
+    'url': url,
+    if (anonymous)
+      'anonymous': true
+    else ...{
+      'user': user,
+      'password': password,
+    },
+  };
+
   @override
-  Future<void> signIn(String url, String user, String password) async {
+  Future<void> signIn(
+    String url,
+    String user,
+    String password, {
+    bool anonymous = false,
+  }) async {
     if (busy || _smbDisposed) throw const CloudBackupException('busy');
     busy = true;
     notifyListeners();
     try {
-      if (await calls.call<bool>('connect', {
-            'url': url,
-            'user': user,
-            'password': password,
-          }) !=
+      if (await calls.call<bool>(
+            'connect',
+            _credentials(url, user, password, anonymous),
+          ) !=
           true) {
         throw const CloudBackupException('storage');
       }
@@ -112,12 +132,16 @@ class SmbBackupService extends CloudBackupService {
   }
 
   @override
-  Future<void> saveCredentials(String url, String user, String password) async {
-    if (await calls.call<bool>('save', {
-          'url': url,
-          'user': user,
-          'password': password,
-        }) !=
+  Future<void> saveCredentials(
+    String url,
+    String user,
+    String password, {
+    bool anonymous = false,
+  }) async {
+    if (await calls.call<bool>(
+          'save',
+          _credentials(url, user, password, anonymous),
+        ) !=
         true) {
       throw const CloudBackupException('storage');
     }
@@ -128,13 +152,13 @@ class SmbBackupService extends CloudBackupService {
   Future<void> checkCredentials(
     String url,
     String user,
-    String password,
-  ) async {
-    if (await calls.call<bool>('verify', {
-          'url': url,
-          'user': user,
-          'password': password,
-        }) !=
+    String password, {
+    bool anonymous = false,
+  }) async {
+    if (await calls.call<bool>(
+          'verify',
+          _credentials(url, user, password, anonymous),
+        ) !=
         true) {
       throw const CloudBackupException('storage');
     }

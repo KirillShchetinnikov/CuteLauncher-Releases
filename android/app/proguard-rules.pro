@@ -10,6 +10,10 @@
 -keepclassmembers class com.hierynomus.smbj.** {
     @net.engio.mbassy.listener.Handler <methods>;
 }
+# SubscriptionFactory finds the default invocation constructor with getConstructor().
+-keepclassmembers,allowobfuscation class net.engio.mbassy.dispatch.ReflectiveHandlerInvocation {
+    public <init>(net.engio.mbassy.subscription.SubscriptionContext);
+}
 
 # Optional desktop APIs: this client explicitly uses NTLM, and SMBJ handlers
 # have no EL conditions. Android does not provide Kerberos/JGSS or Java EL.

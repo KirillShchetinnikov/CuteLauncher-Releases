@@ -2,6 +2,13 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0-test.11 — 2026-12-06
+
+### Backup and synchronization
+
+- **Connecting to Samba / SMB.** Fixed an issue that could make the launcher immediately report a network error or timeout when connecting to a network folder.
+- **Anonymous SMB access.** Turn on “Anonymous access” in the connection settings and enter the folder address. This mode works when the server allows guest access.
+
 ## v1.9.0-test.10 — 2026-12-06
 
 ### Backup and synchronization

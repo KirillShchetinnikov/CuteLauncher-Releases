@@ -3,6 +3,7 @@ import 'settings_read_only_value.dart';
 import 'settings_section.dart';
 import 'settings_help.dart';
 import '../remote_text_input.dart';
+import '../rounded_switch_list_tile.dart';
 
 import 'package:flauncher/widgets/launcher_dialog.dart';
 
@@ -15,6 +16,7 @@ import '../../document_files.dart';
 import '../../l10n/app_localizations.dart';
 
 import '../../providers/cloud_backup_service.dart';
+import '../../providers/smb_backup_service.dart';
 
 import 'focusable_settings_tile.dart';
 import 'settings_page_layout.dart';
@@ -37,6 +39,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
   int _generation = 0;
   String? _message;
   bool _messageFailed = false;
+  bool _anonymous = false;
   TextEditingController? _activeSecretEditor;
   @override
   void initState() {
@@ -50,6 +53,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
           if (!mounted) return;
           _url.text = _service.account.url;
           _user.text = _service.account.user;
+          _anonymous = _service.account.anonymous;
         });
       }
     });
@@ -83,7 +87,8 @@ class _CloudBackupPageState extends State<CloudBackupPage>
     } catch (error) {
       if (mounted && (failureMessage != null || _current(generation))) {
         final l = AppLocalizations.of(context)!;
-        _message = failureMessage ?? cloudErrorMessage(l, error, smb: widget.smb);
+        _message =
+            failureMessage ?? cloudErrorMessage(l, error, smb: widget.smb);
         _messageFailed = true;
       }
     } finally {
@@ -121,7 +126,17 @@ class _CloudBackupPageState extends State<CloudBackupPage>
     final generation = _generation;
     final l = AppLocalizations.of(context)!;
     try {
-      await _service.signIn(_url.text.trim(), _user.text, _password.text);
+      final service = _service;
+      if (service is SmbBackupService) {
+        await service.signIn(
+          _url.text.trim(),
+          _user.text,
+          _password.text,
+          anonymous: _anonymous,
+        );
+      } else {
+        await service.signIn(_url.text.trim(), _user.text, _password.text);
+      }
       if (_current(generation)) {
         _message = l.cloudSuccess;
       }
@@ -140,6 +155,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
       _password.clear();
       _url.clear();
       _user.clear();
+      _anonymous = false;
       _message = l.cloudSuccess;
     }
   });
@@ -160,7 +176,9 @@ class _CloudBackupPageState extends State<CloudBackupPage>
     ),
     onPressed: field.enabled == true
         ? () async {
-            final editor = RemoteTextEditingController(text: field.controller!.text);
+            final editor = RemoteTextEditingController(
+              text: field.controller!.text,
+            );
             if (field.obscureText) _activeSecretEditor = editor;
             final l = AppLocalizations.of(context)!;
             try {
@@ -210,8 +228,8 @@ class _CloudBackupPageState extends State<CloudBackupPage>
   Widget _input(TextField field) => RemoteTextInput(child: field);
   bool get _hasCredentials =>
       _url.text.trim().isNotEmpty &&
-      _user.text.trim().isNotEmpty &&
-      _password.text.trim().isNotEmpty;
+      (_anonymous ||
+          _user.text.trim().isNotEmpty && _password.text.trim().isNotEmpty);
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -258,39 +276,46 @@ class _CloudBackupPageState extends State<CloudBackupPage>
                   action(
                     l.smbAddressImport,
                     Icons.file_open_outlined,
-                    () => _run(
-                      () async {
-                        final address =
-                            await DocumentFiles.pickSmbAddress(context);
-                        if (address != null && mounted) _url.text = address;
-                      },
-                      failureMessage: l.smbAddressImportError,
+                    () => _run(() async {
+                      final address = await DocumentFiles.pickSmbAddress(
+                        context,
+                      );
+                      if (address != null && mounted) _url.text = address;
+                    }, failureMessage: l.smbAddressImportError),
+                  ),
+                if (widget.smb)
+                  RoundedSwitchListTile(
+                    title: Text(l.smbAnonymousAccess),
+                    value: _anonymous,
+                    busy: !enabled,
+                    onChanged: (value) => setState(() => _anonymous = value),
+                  ),
+                if (!_anonymous)
+                  _labelledInput(
+                    l.cloudUser,
+                    TextField(
+                      key: const ValueKey('cloud-user'),
+                      controller: _user,
+                      enabled: enabled,
+                      maxLength: 256,
+                      autocorrect: false,
+                      decoration: const InputDecoration(),
                     ),
                   ),
-                _labelledInput(
-                  l.cloudUser,
-                  TextField(
-                    key: const ValueKey('cloud-user'),
-                    controller: _user,
-                    enabled: enabled,
-                    maxLength: 256,
-                    autocorrect: false,
-                    decoration: const InputDecoration(),
+                if (!_anonymous)
+                  _labelledInput(
+                    widget.smb ? l.smbPassword : l.cloudPassword,
+                    TextField(
+                      key: const ValueKey('cloud-password'),
+                      controller: _password,
+                      enabled: enabled,
+                      maxLength: 4096,
+                      obscureText: true,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      decoration: const InputDecoration(),
+                    ),
                   ),
-                ),
-                _labelledInput(
-                  widget.smb ? l.smbPassword : l.cloudPassword,
-                  TextField(
-                    key: const ValueKey('cloud-password'),
-                    controller: _password,
-                    enabled: enabled,
-                    maxLength: 4096,
-                    obscureText: true,
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    decoration: const InputDecoration(),
-                  ),
-                ),
               ],
             ),
             SettingsSection(
@@ -309,10 +334,13 @@ class _CloudBackupPageState extends State<CloudBackupPage>
                     value: service.account.url,
                     textDirection: TextDirection.ltr,
                   ),
-                  SettingsReadOnlyValue(
-                    label: l.cloudUser,
-                    value: service.account.user,
-                  ),
+                  if (service.account.anonymous)
+                    SettingsMessage(text: l.smbAnonymousAccess)
+                  else
+                    SettingsReadOnlyValue(
+                      label: l.cloudUser,
+                      value: service.account.user,
+                    ),
                 ],
                 action(
                   l.cloudConnect,

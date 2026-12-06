@@ -1916,11 +1916,14 @@ status. For a configured account, the button reads “Reconnect Google Drive”.
 Help is at the bottom of the page.
 
 For a NAS or computer network folder, select “Samba / SMB 2–3”. Enter an
-existing directory, such as `smb://192.168.1.10/share/CuteLauncher`, a username
-and a password. Use `DOMAIN\user` for a domain account. An optional port can
-be specified in the address: `smb://server:445/share/folder`. SMB 2.0.2/2.1 and
-SMB 3.0/3.0.2/3.1.1 are negotiated automatically; SMB1 and guest login are not
-used. The server must support SMB message signing. Checking the connection
+existing directory, such as `smb://192.168.1.10/share/CuteLauncher`. For an
+account, enter the username and password. Use `DOMAIN\user` for a domain
+account. Enable “Anonymous access” if the server allows access to the folder
+without credentials. This hides the SMB username and password fields.
+You can specify a port in the address, for example `smb://server:445/share/folder`.
+SMB 2.0.2/2.1 and SMB 3.0/3.0.2/3.1.1 are negotiated automatically. Account
+sign-in requires SMB message signing. Anonymous sessions use the server's
+guest permissions. Checking the connection
 confirms login and folder access; creating, restoring and cleaning backups
 also requires write, read and delete permissions. The launcher works only
 with its backup and synchronization files. The password is stored securely
@@ -1929,8 +1932,8 @@ Both TVs must have access to the same network folder for synchronization.
 
 Below the address field, select “Import SMB address from file”. Put one `smb://`
 address in a UTF-8 text file up to 8 KiB and open it from the TV or a USB drive.
-The import fills in the address field. Enter the credentials separately, then
-save the changes or connect.
+The import fills in the address field. For account sign-in, enter the credentials
+separately. Save the changes or connect to apply them.
 
 For Yandex Disk, select the separate “Yandex Disk” storage option. Enter the
 Client ID and Client Secret of your [Yandex OAuth](https://oauth.yandex.ru/) app

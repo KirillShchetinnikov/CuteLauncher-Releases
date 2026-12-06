@@ -6424,8 +6424,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smbPassword => '비밀번호';
 
   @override
+  String get smbAnonymousAccess => '익명 액세스';
+
+  @override
   String get smbHelp =>
-      '기존 네트워크 폴더를 입력하세요: smb://server/share/CuteLauncher. 접근 권한이 있는 사용자 이름과 비밀번호를 입력하고 도메인 계정은 DOMAIN\\user 형식을 사용하세요. SMB 2 또는 3을 자동 선택합니다. 백업과 동기화에는 읽기, 쓰기, 삭제 권한이 필요합니다.';
+      '기존 네트워크 폴더를 입력하세요: smb://server/share/CuteLauncher. 접근 권한이 있는 사용자 이름과 비밀번호를 입력하고 도메인 계정은 DOMAIN\\user 형식을 사용하세요. 서버에서 로그인 정보 없이 연결을 허용하면 익명 액세스를 켜세요. SMB 2 또는 3을 자동 선택합니다. 백업과 동기화에는 읽기, 쓰기, 삭제 권한이 필요합니다.';
 
   @override
   String get recentRamTitle => '메모리';
