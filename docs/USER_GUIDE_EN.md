@@ -422,6 +422,11 @@ outlines, zoom and animations, accent color, categories, and the top panel.
 Menus and notifications have background, transparency, color, and text-scale
 settings. Menus can open on either side. Reset individual groups or all appearance.
 
+**New Year decorations** turn on by default every year from December 1 through
+January 10, using the TV's local time. To turn them off, select the tree next to
+the gear in the top panel and set **When to enable** to **Off**. During the season,
+you can also open this page from **Settings → Launcher settings → Appearance → New Year decorations**.
+
 **Inactive section transparency** applies to app categories, the app feeds group,
 and Continue watching. The last selected section stays fully opaque when
 you move to the top panel or settings.

@@ -7110,7 +7110,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get newYearWhen => 'Cuándo activar';
 
   @override
-  String get newYearDates => 'Del 24 de diciembre al 10 de enero';
+  String get newYearDates => 'Del 1 de diciembre al 10 de enero';
 
   @override
   String get newYearAlways => 'Siempre activo';

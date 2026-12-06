@@ -7035,7 +7035,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newYearWhen => 'Когда включать';
 
   @override
-  String get newYearDates => 'Включено с 24 декабря по 10 января';
+  String get newYearDates => 'Включено с 1 декабря по 10 января';
 
   @override
   String get newYearAlways => 'Включено всегда';

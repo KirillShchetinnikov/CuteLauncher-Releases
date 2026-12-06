@@ -12869,7 +12869,7 @@ abstract class AppLocalizations {
   /// No description provided for @newYearDates.
   ///
   /// In en, this message translates to:
-  /// **'December 24 through January 10'**
+  /// **'December 1 through January 10'**
   String get newYearDates;
 
   /// No description provided for @newYearAlways.

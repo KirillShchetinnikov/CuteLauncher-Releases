@@ -6,8 +6,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('local seasonal dates include both boundary days across years', () {
     for (final (date, active) in [
-      (DateTime(2026, 12, 23, 23, 59), false),
-      (DateTime(2026, 12, 24), true),
+      (DateTime(2026, 11, 30, 23, 59), false),
+      (DateTime(2026, 12, 1), true),
       (DateTime(2027, 1, 10, 23, 59), true),
       (DateTime(2027, 1, 11), false),
       (DateTime(2027, 7, 1), false),
@@ -154,7 +154,7 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      var now = DateTime(2026, 12, 3);
+      var now = DateTime(2026, 11, 28);
       final s = NewYearService(prefs, clock: () => now);
       expect(s.active, false);
       expect(s.inSeason, false);

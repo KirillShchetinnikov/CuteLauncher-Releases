@@ -167,7 +167,7 @@ void main() {
   testWidgets('seasonal shortcut stays round outside the season', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final holiday = NewYearService(prefs, clock: () => DateTime(2026, 12, 3));
+    final holiday = NewYearService(prefs, clock: () => DateTime(2026, 11, 30));
     await tester.pumpWidget(MultiProvider(
       providers: [
         ChangeNotifierProvider<NewYearService>(create: (_) => holiday),

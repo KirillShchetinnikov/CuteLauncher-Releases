@@ -27,7 +27,7 @@ void main() {
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         final settings = SettingsService(await SharedPreferences.getInstance());
-        final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 12, 3));
+        final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 11, 30));
         final watch = MockWatchNextService();
         final refreshes = ValueNotifier<int>(0);
         when(watch.posterRefreshes).thenReturn(refreshes);

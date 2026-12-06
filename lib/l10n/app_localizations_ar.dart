@@ -6979,7 +6979,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newYearWhen => 'وقت التفعيل';
 
   @override
-  String get newYearDates => 'من 24 ديسمبر إلى 10 يناير';
+  String get newYearDates => 'من 1 ديسمبر إلى 10 يناير';
 
   @override
   String get newYearAlways => 'مفعّل دائمًا';

@@ -6812,7 +6812,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newYearWhen => '表示する時期';
 
   @override
-  String get newYearDates => '12月24日から1月10日まで';
+  String get newYearDates => '12月1日から1月10日まで';
 
   @override
   String get newYearAlways => '常にオン';

@@ -7006,7 +7006,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get newYearWhen => 'Ne zaman etkin';
 
   @override
-  String get newYearDates => '24 Aralık–10 Ocak';
+  String get newYearDates => '1 Aralık–10 Ocak';
 
   @override
   String get newYearAlways => 'Her zaman açık';

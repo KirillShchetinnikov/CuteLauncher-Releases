@@ -112,8 +112,8 @@ class NewYearService extends ChangeNotifier with WidgetsBindingObserver {
   final bool forceAlwaysOn;
   Timer? _timer;
   static bool season(DateTime date) =>
-      (date.month == 12 && date.day >= 24) ||
-      (date.month == 1 && date.day <= 10);
+      date.month == DateTime.december ||
+      (date.month == DateTime.january && date.day <= 10);
   bool get inSeason => season(_clock());
   bool get awaitingNewYear => _clock().month != DateTime.january;
   T _enum<T extends Enum>(String key, List<T> values, T fallback) =>

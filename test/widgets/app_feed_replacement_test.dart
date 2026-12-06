@@ -98,7 +98,7 @@ void main() {
             ..data = [catalog('old', 1)]
             ..posterResponse = () async => kTransparentImage;
           final service = AppChannelsService(channel, settings);
-          final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 12, 3));
+          final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 11, 30));
           final focus = CategoryFocusController();
           await tester.pumpWidget(
             MultiProvider(

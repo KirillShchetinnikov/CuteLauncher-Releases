@@ -2,6 +2,86 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.0 — 2026-12-06
+
+### New Year decorations
+
+A small New Year gift is included. By default, New Year decorations turn on every year **from December 1 through January 10**, using the TV’s local time.
+
+**How to turn them off**
+
+1. On the home screen, select the tree next to the gear and press **OK**.
+2. Open **When to enable** and select **Off**.
+
+During the season, you can also open the same page from **CuteLauncher settings → Launcher settings → Appearance → New Year decorations**. To turn the automatic schedule back on, select **December 1 through January 10**.
+
+### Wallpapers and weather
+
+- **Aerial Views video wallpapers.** Added the Apple Aerial, Amazon, Robin Fourcade, and mixed collections. Videos play without sound and pause when you leave the home screen. If a new video is unavailable, the previous wallpaper stays in place.
+- **Freeze online wallpapers.** The current photo or video stays in place after restarting. Use **Refresh wallpaper** to change the background manually and keep it frozen.
+- **Download online wallpapers.** Save the current photo or video to Downloads even while offline.
+- **Weather animation on regular wallpapers.** Enable rain, snow, and sleet on photos and gradients. This setting works independently of the weather widget.
+- **Lightning and shooting stars.** With weather animation enabled, regular wallpapers show lightning during thunderstorms and meteors on clear nights.
+- **Smooth image transitions.** The previous image fades into the next one when changing online wallpapers, day and night backgrounds, slideshow images, and photos from a folder.
+- **Switch videos from a folder on a timer.** The current clip loops until the interval expires. By default, the next clip starts when the current one ends.
+- **Smooth transitions between videos from a folder.** The final frame of the previous clip stays visible until the next clip starts, then fades out.
+- **Realistic landscape.** Wind moves the clouds, heavy rain falls faster and more vertically, and six-pointed snowflakes vary in size and speed. Weather effects stay visible when you return to the home screen while the data refreshes.
+- **wttr.in weather source.** Works without a key and shows current weather and a three-day forecast including today.
+- **Chance of precipitation.** Appears in the forecast when the provider supplies it. You can also add today’s chance to a custom weather text format.
+- **Wind direction.** You can show a wind direction arrow in the forecast and include it in a custom weather text format.
+- **Weather icon scale.** Icons scale with the font, and you can adjust their size from ×1.0 to ×2.0. Fixed the cloud size in precipitation icons.
+- **Weather after waking the TV.** Data from the past 12 hours stays visible during a refresh. If the refresh fails, the reading is hidden until a successful update.
+
+### Home screen and feeds
+
+- **Smooth scrolling.** Enable horizontal tile scrolling and vertical section scrolling separately and set the speed for each. The focused card stays visible while you scroll quickly through feeds.
+- **Replace a tile in a section.** Use **Replace in section** to swap in another installed app in Favorites or a custom section. The new tile takes the previous position in manually ordered sections.
+- **Replace an app from an APK.** **Replace from APK** removes the old app and its data, installs the selected APK using local ADB, and keeps the tile positions in manually ordered sections.
+- **Feed names.** Rename feeds and hide app names in feed headings globally or for individual feeds.
+- **Feed genres.** Hide genres in section settings. KinoTrend genres are now supported.
+- **Rating format.** Choose `7.4/10`, `★ 7.4`, or `7.4`. Five-point NUM and KinoTrend ratings convert to a ten-point scale, percentages keep the `%` sign, and ratings with an unknown scale appear as supplied. NUM ratings no longer appear twice in the genre line.
+- **Section appearance.** Spacing between section backgrounds is consistent, and tile glow remains visible with zero spacing below the heading. The preview scrolls to the feed you are editing.
+- **Faster startup and return.** Saved tiles become usable sooner and visible artwork and feeds load earlier. Loaded cards stay in memory when you return quickly.
+- **Memory saving.** The hidden home screen releases some cached data. With memory saving enabled, the home screen unloads after six seconds in another app.
+
+### Remote, panels, and widgets
+
+- **Remote action sequences.** Assign separate sequences of up to 10 steps to a short press and a hold. Edit steps individually. Added delays from 0.1 to 120 seconds, arrow keys and OK, sound, channel and playback commands, and shortcuts to Android settings.
+- **Assignment editor.** Categories and commands appear side by side. Configure a delay, webhook, or ADB command in the same window. Accessibility status and the assignment list are on the remapper page.
+- **Media buttons.** Choose between a standard Android media command and a key press sent through local ADB.
+- **On-demand key filtering.** Filtering turns on when the remapper is active, Home is overridden, a button is being learned, or a button report is being recorded. Home override is off by default.
+- **All apps over the current window.** Open the list with an assigned remote button or an Android system action. Back returns you to the current app. Fixed the night filter being applied twice in this window.
+- **Quick actions on the quick settings panel.** The lightning button is visible by default. You can hide it or move it. The home screen and the panel share the same actions.
+- **Top panel height.** Choose the panel height in appearance settings. Information shown on the wallpaper adjusts to the selected height.
+- **Remote battery history.** See eight weeks of readings, plus average drain and estimated time remaining once enough readings are available. History is stored separately for each remote. Fixed reading the charge of remotes with a Keyboard suffix in their name.
+- **Widget readings.** Remote battery, network speed, and CPU usage show the last reading while a fresh measurement is collected. Pressing Home again on the home screen keeps the current polling cycle.
+- **Sleep timer by remote.** Start an interval from the sleep timer widget with a dedicated assignment or as a step in a sequence. The timer cancels when the TV enters standby. On compatible TCL TVs with local ADB, it also works in Audio Only mode.
+
+### ADB connection
+
+- **Separate connections.** Background polling, manual actions, and quick remote commands use separate connections. Persistent sessions for background and manual operations can be configured independently, and remote commands can use a fresh connection for each call.
+- **Remapper recovery.** If the remapper is selected in Accessibility and its service fails to connect, recovery through local ADB can begin after three seconds on the visible home screen.
+
+### Backup and synchronization
+
+- **Separate pages and wizards.** The backup and sync pages show the last result and provide an action to run again. The backup wizard has three steps, and the sync wizard has four, including the first sync.
+- **Network accounts.** Save named connections, select one, and test access before saving. Leaving with unsaved changes prompts for confirmation.
+- **Account backup password.** Set a password in the network account settings for backups and sync through that account. Older encrypted backups can be opened with their previous password.
+- **Sync files.** The sync page has a separate entry for viewing the file list.
+- **Import an SMB address from a file.** Load an `smb://` address from a UTF-8 text file. An example appears below the address field.
+- **Anonymous SMB access.** Enter just the folder address when the server allows guest access.
+- **SMB connection fix.** Fixed an issue that could immediately report a network error or timeout when connecting to a network folder.
+
+### Settings and updates
+
+- **Wrap settings navigation.** Enable arrow navigation from the last item on a page to the first, and back.
+- **Numeric settings by remote.** A short press changes the value by one step. Holding the button updates the value in the row, and releasing it applies the appearance change.
+- **On-screen keyboard.** Fixed the keyboard reopening and the cursor position resetting while editing.
+- **App updates.** The installed version, update checks, and available update actions are grouped together. If a manual check finds an update, focus moves to Install while it is still on the check button.
+- **Take a screenshot from settings.** The screenshot settings page has a capture button that uses the selected folder and delay. A configured local ADB connection is required.
+- **Memory and maintenance.** Image limits moved to the main Memory settings page, and Maintenance appears above Memory.
+- **Open Android Accessibility.** When the firmware lacks a direct shortcut, the launcher opens the main Android settings.
+
 ## v1.9.0-test.11 — 2026-12-06
 
 ### Backup and synchronization

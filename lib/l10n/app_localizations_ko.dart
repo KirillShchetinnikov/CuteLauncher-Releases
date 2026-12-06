@@ -6814,7 +6814,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get newYearWhen => '사용 기간';
 
   @override
-  String get newYearDates => '12월 24일부터 1월 10일까지';
+  String get newYearDates => '12월 1일부터 1월 10일까지';
 
   @override
   String get newYearAlways => '항상 켜기';

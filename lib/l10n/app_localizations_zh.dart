@@ -6703,7 +6703,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get newYearWhen => '启用时间';
 
   @override
-  String get newYearDates => '12 月 24 日至 1 月 10 日';
+  String get newYearDates => '12 月 1 日至 1 月 10 日';
 
   @override
   String get newYearAlways => '始终开启';

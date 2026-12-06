@@ -6996,7 +6996,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get newYearWhen => 'कब चालू करें';
 
   @override
-  String get newYearDates => '24 दिसंबर से 10 जनवरी तक';
+  String get newYearDates => '1 दिसंबर से 10 जनवरी तक';
 
   @override
   String get newYearAlways => 'हमेशा चालू';

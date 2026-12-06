@@ -7039,7 +7039,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get newYearWhen => 'Коли вмикати';
 
   @override
-  String get newYearDates => 'Увімкнено з 24 грудня до 10 січня';
+  String get newYearDates => 'Увімкнено з 1 грудня до 10 січня';
 
   @override
   String get newYearAlways => 'Завжди ввімкнено';

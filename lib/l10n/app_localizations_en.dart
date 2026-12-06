@@ -7005,7 +7005,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newYearWhen => 'When to enable';
 
   @override
-  String get newYearDates => 'December 24 through January 10';
+  String get newYearDates => 'December 1 through January 10';
 
   @override
   String get newYearAlways => 'Always on';
