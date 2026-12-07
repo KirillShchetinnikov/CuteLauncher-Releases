@@ -39,7 +39,7 @@ class AppContentChannel {
             feedSubtitle: _feedSubtitle(value, packageName),
           );
           final existing = old[next.id];
-          return existing != null && _sameProgram(existing, next)
+          return existing != null && existing.sameContent(next)
               ? existing
               : next;
         })
@@ -194,19 +194,4 @@ class AppContentChannel {
         ? '$minutes:$rest'
         : '$hours:${minutes.toString().padLeft(2, '0')}:$rest';
   }
-
-  static bool _sameProgram(WatchNextProgram a, WatchNextProgram b) =>
-      a.id == b.id &&
-      a.packageName == b.packageName &&
-      a.title == b.title &&
-      a.description == b.description &&
-      a.feedSubtitle == b.feedSubtitle &&
-      a.watchNextType == b.watchNextType &&
-      a.lastEngagementTime == b.lastEngagementTime &&
-      a.playbackPosition == b.playbackPosition &&
-      a.duration == b.duration &&
-      a.intentUri == b.intentUri &&
-      a.posterArtUri == b.posterArtUri &&
-      a.thumbnailUri == b.thumbnailUri &&
-      a.posterAspectRatio == b.posterAspectRatio;
 }

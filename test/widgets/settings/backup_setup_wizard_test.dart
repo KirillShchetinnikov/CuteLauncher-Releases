@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flauncher/widgets/launcher_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +25,76 @@ import 'package:flauncher/providers/drive_backup_service.dart';
 import 'package:flauncher/widgets/settings/local_backup_page.dart';
 import 'package:flauncher/widgets/settings/backup_storage_page.dart';
 import 'package:flauncher/widgets/settings/backup_account_editor.dart';
+import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
+import 'package:flauncher/widgets/settings/settings_section.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _OAuthHeaders extends Fake implements HttpHeaders {
+  @override
+  ContentType? contentType;
+}
+
+class _OAuthResponse extends Fake implements HttpClientResponse {
+  _OAuthResponse(this.statusCode, this.body);
+
+  @override
+  final int statusCode;
+  final Map<String, Object> body;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int>)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream.value(utf8.encode(jsonEncode(body))).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+}
+
+class _OAuthRequest extends Fake implements HttpClientRequest {
+  _OAuthRequest(this.response);
+
+  final HttpClientResponse response;
+  @override
+  bool followRedirects = true;
+  @override
+  final HttpHeaders headers = _OAuthHeaders();
+  @override
+  void write(Object? object) {}
+  @override
+  Future<HttpClientResponse> close() async => response;
+}
+
+class _OAuthClient extends Fake implements HttpClient {
+  final paths = <String>[];
+  static const verificationUrl = 'https://www.google.com/device';
+
+  @override
+  Duration? connectionTimeout;
+
+  @override
+  Future<HttpClientRequest> postUrl(Uri uri) async {
+    paths.add(uri.path);
+    return _OAuthRequest(switch (uri.path) {
+      '/token' => _OAuthResponse(503, {'error': 'temporarily_unavailable'}),
+      '/device/code' => _OAuthResponse(200, {
+        'device_code': 'test-device-code',
+        'user_code': 'NEW-CODE',
+        'verification_url': verificationUrl,
+        'expires_in': 900,
+      }),
+      _ => throw StateError('Unexpected OAuth request path ${uri.path}'),
+    });
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
 
 class _Cloud extends CloudBackupService {
   @override
@@ -104,8 +177,11 @@ class _Setup extends ChangeNotifier implements BackupAutomationService {
   @override
   BackupAccounts? accounts;
   @override
-  String get accountType =>
-      destination == BackupDestination.smb ? 'smb' : 'webdav';
+  String get accountType => switch (destination) {
+    BackupDestination.smb => 'smb',
+    BackupDestination.googleDrive => 'drive',
+    _ => 'webdav',
+  };
   @override
   Future<void> editAccount(Future<void> Function() action) => action();
   final disabled = <BackupSyncGroup>{};
@@ -172,6 +248,95 @@ class _Setup extends ChangeNotifier implements BackupAutomationService {
 }
 
 void main() {
+  testWidgets(
+    'Google Drive requests and displays a new QR after a check error',
+    (tester) async {
+      tester.view.physicalSize = const Size(520, 460);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      SharedPreferences.setMockInitialValues({});
+      final service = _Setup()..destination = BackupDestination.googleDrive;
+      final accounts = BackupAccounts(
+        await SharedPreferences.getInstance(),
+        service.webdav,
+        service.drive,
+      );
+      service.accounts = accounts;
+      addTearDown(accounts.dispose);
+      addTearDown(service.dispose);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      const accountChannel = MethodChannel('cutelauncher/drive_account');
+      const syncChannel = MethodChannel('cutelauncher/native_sync');
+      final accountMethods = <String>[];
+      messenger.setMockMethodCallHandler(accountChannel, (call) async {
+        accountMethods.add(call.method);
+        expect(call.method, 'read');
+        return {
+          'clientId': 'test-client',
+          'payload': jsonEncode({
+            'clientSecret': 'test-secret',
+            'refreshToken': 'test-refresh-token',
+            'scope': DriveBackupService.scope,
+          }),
+        };
+      });
+      messenger.setMockMethodCallHandler(syncChannel, (call) async {
+        expect(call.method, 'readAccountDraft');
+        return '{}';
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(accountChannel, null),
+      );
+      addTearDown(() => messenger.setMockMethodCallHandler(syncChannel, null));
+      final client = _OAuthClient();
+
+      await HttpOverrides.runZoned(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ru'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: backupServiceScope(
+                service,
+                const BackupAccountEditor(
+                  id: 'default',
+                  fresh: false,
+                  title: 'Google Drive',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final l = AppLocalizations.of(
+          tester.element(find.byType(BackupAccountEditor)),
+        )!;
+        final check = find.text(l.cloudCheck);
+        await tester.ensureVisible(check);
+        await tester.tap(check);
+        await tester.pumpAndSettle();
+        expect(find.text(l.backupConnectionCheckFailed), findsOneWidget);
+        expect(find.byType(QrImageView), findsNothing);
+        expect(client.paths, ['/token']);
+
+        expect(find.text(l.backupConfigureConnection), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        final qr = find.byType(QrImageView).hitTestable();
+        expect(qr, findsOneWidget);
+        expect(find.text(_OAuthClient.verificationUrl), findsOneWidget);
+        expect(find.text('NEW-CODE'), findsOneWidget);
+        expect(client.paths, ['/token', '/device/code']);
+        expect(accountMethods, ['read']);
+
+        await tester.pumpWidget(const SizedBox());
+      }, createHttpClient: (_) => client);
+    },
+  );
+
   testWidgets('SMB sync account imports the address into the editable draft', (
     tester,
   ) async {
@@ -237,6 +402,30 @@ void main() {
     final l = AppLocalizations.of(
       tester.element(find.byType(BackupAccountEditor)),
     )!;
+    Finder section(String title) => find.byWidgetPredicate(
+      (widget) => widget is SettingsSection && widget.title == title,
+    );
+    final parameters = section(l.settingsGroupCredentials);
+    final connection = section(l.networkConnection);
+    final password = find.text(l.backupPasswordTitle);
+    expect(
+      tester.widget<SettingsSection>(parameters).children.last,
+      tester.widget(
+        find
+            .ancestor(
+              of: password,
+              matching: find.byType(FocusableSettingsTile),
+            )
+            .first,
+      ),
+    );
+    expect(
+      find.descendant(
+        of: connection,
+        matching: find.text(l.backupConfigureConnection),
+      ),
+      findsOneWidget,
+    );
     Future<void> importAddress({bool builtIn = false}) async {
       final button = find.text(l.smbAddressImport);
       await tester.ensureVisible(button);
@@ -286,6 +475,7 @@ void main() {
     expect(find.text(l.smbPassword), findsNothing);
     const smbChannel = MethodChannel('cutelauncher/smb_backup');
     final methods = <String>[];
+    var networkAvailable = false;
     messenger.setMockMethodCallHandler(smbChannel, (call) async {
       methods.add(call.method);
       expect(call.method, 'verify');
@@ -293,6 +483,7 @@ void main() {
       expect(call.arguments['anonymous'], isTrue);
       expect(call.arguments, isNot(contains('user')));
       expect(call.arguments, isNot(contains('password')));
+      if (!networkAvailable) throw PlatformException(code: 'network');
       return true;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(smbChannel, null));
@@ -300,7 +491,45 @@ void main() {
     await tester.scrollUntilVisible(check, 120);
     await tester.tap(check);
     await tester.pumpAndSettle();
-    expect(methods, ['verify']);
+    final recovery = find.text(l.backupConfigureConnection);
+    expect(check, findsNothing);
+    expect(find.descendant(of: connection, matching: recovery), findsOneWidget);
+    expect(find.text(l.cloudNetworkError), findsOneWidget);
+    final focused = FocusManager.instance.primaryFocus?.context;
+    expect(
+      find.ancestor(
+        of: recovery,
+        matching: find.byElementPredicate((element) => element == focused),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(recovery, findsNothing);
+    final addressFocus = FocusManager.instance.primaryFocus?.context;
+    expect(
+      find.ancestor(
+        of: find.text(l.smbUrl),
+        matching: find.byElementPredicate((element) => element == addressFocus),
+      ),
+      findsOneWidget,
+    );
+
+    networkAvailable = true;
+    await tester.ensureVisible(check);
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(methods, ['verify', 'verify']);
+    expect(find.text(l.backupConnectionVerified), findsOneWidget);
+    expect(find.text(l.cloudNetworkError), findsNothing);
+    expect(
+      find.descendant(
+        of: connection,
+        matching: find.byIcon(Icons.check_circle_outline),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

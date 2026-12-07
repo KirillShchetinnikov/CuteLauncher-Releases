@@ -2,6 +2,20 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.1 — 2026-12-07
+
+### Sync and network accounts
+
+- **One sync file per TV group.** In shared settings mode, the first successful sync merges data from the old per-TV files into one shared file. Update CuteLauncher on every TV in the group so that older versions stop creating separate files.
+- **Sync files screen.** The shared scope now shows one file and its last updated date. You can delete it after confirming. The next sync may recreate it. Use the cleanup action to merge any remaining files for the shared group.
+- **Network account editor.** The Connection section shows the status and the **Check connection** button. If a check fails, it shows the reason and lets you configure the connection. The backup password is now at the end of the account settings section.
+- **New QR code when signing back in to cloud storage.** If the connection check fails for Google Drive or Yandex Disk, **Configure connection** requests a new QR code when the Client ID and Client Secret are filled in.
+
+### Feeds
+
+- **LIVE badge.** A red dot and a LIVE label appear on live broadcast artwork when the app reports its live status.
+- **Finer control over artwork size.** In the custom appearance mode, the size step goes from 8 to 4 dp in App feeds and Continue Watching.
+
 ## v1.9.0 — 2026-12-06
 
 ### New Year decorations

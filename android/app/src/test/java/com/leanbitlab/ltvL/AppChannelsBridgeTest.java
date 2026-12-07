@@ -36,6 +36,8 @@ public class AppChannelsBridgeTest {
         boolean tclFavorites;
         boolean rejectGenre;
         int genreRequests;
+        boolean rejectLive;
+        int liveRequests;
         public boolean onCreate() { return true; }
         public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
             if (denied) throw new SecurityException("denied");
@@ -67,18 +69,22 @@ public class AppChannelsBridgeTest {
                 }
             } else {
                 assertEquals(TvContract.buildPreviewProgramsUriForChannel(2), uri);
+                if (c.getColumnIndex(TvContract.PreviewPrograms.COLUMN_LIVE) >= 0) {
+                    liveRequests++;
+                    if (rejectLive) throw new IllegalArgumentException("Invalid column live");
+                }
                 boolean includeGenre = c.getColumnIndex("genre") >= 0;
                 if (includeGenre) {
                     genreRequests++;
                     if (rejectGenre) throw new IllegalArgumentException("Invalid column genre");
                 }
                 programQueries++;
-                addProgram(c, 1L, "other.app", "Wrong owner", "", "video://wrong", "", "", null, null,
+                addProgram(c, null, 1L, "other.app", "Wrong owner", "", "video://wrong", "", "", null, null,
                         null, null, null, null, null, null);
-                addProgram(c, 2L, "video.app", "No intent", "", "", "", "", null, null,
+                addProgram(c, null, 2L, "video.app", "No intent", "", "", "", "", null, null,
                         null, null, null, null, null, null);
                 for (int i = 0; i < 60; i++) {
-                    addProgram(c, 10L + i, "video.app", "Item " + i, "Description",
+                    addProgram(c, i < 3 ? i : null, 10L + i, "video.app", "Item " + i, "Description",
                             "video://watch/" + i, missingPosterProvider ? "content://missing.poster/" + i
                                     : posterArt ? "https://images.test/poster/" + i : "",
                             "https://images.test/thumbnail/" + i, unknownAspect ? 99 : 0, unknownAspect ? 99 : 4,
@@ -87,10 +93,11 @@ public class AppChannelsBridgeTest {
             }
             return c;
         }
-        private static void addProgram(MatrixCursor cursor, Object... values) {
+        private static void addProgram(MatrixCursor cursor, Integer live, Object... values) {
             var row = cursor.newRow();
             for (Object value : values) row.add(value);
             row.add("genre", "Drama");
+            row.add(TvContract.PreviewPrograms.COLUMN_LIVE, live);
         }
         public String getType(Uri uri) { return null; }
         public Uri insert(Uri uri, ContentValues values) { throw new AssertionError("read only"); }
@@ -167,6 +174,10 @@ public class AppChannelsBridgeTest {
             assertEquals("https://images.test/thumbnail/0", programs.get(0).get("posterArtUri"));
             assertEquals("video://watch/0", programs.get(0).get("intentUri"));
             assertEquals("Drama", programs.get(0).get("providerGenre"));
+            assertEquals(false, programs.get(0).get("isLive"));
+            assertEquals(true, programs.get(1).get("isLive"));
+            assertEquals(false, programs.get(2).get("isLive"));
+            assertEquals(false, programs.get(3).get("isLive"));
             assertEquals(2.0 / 3, (Double) programs.get(0).get("posterAspectRatio"), 0.0001);
             provider.posterArt = true;
             programs = (List<Map<String, Object>>) bridge.channels(List.of("video.app:2")).get(1).get("programs");
@@ -199,8 +210,29 @@ public class AppChannelsBridgeTest {
                 var programs = (List<?>) bridge.channels(List.of("video.app:2")).get(1).get("programs");
                 assertEquals(50, programs.size());
                 assertFalse(((Map<?, ?>) programs.get(0)).containsKey("providerGenre"));
+                assertEquals(true, ((Map<?, ?>) programs.get(1)).get("isLive"));
             }
             assertEquals(1, provider.genreRequests);
+        }
+    }
+
+    @Test public void providersWithoutLiveColumnKeepCardsAndGenre() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var activity = controller.get();
+            installPublisher(activity, "video.app");
+            Shadows.shadowOf(activity.getApplication()).grantPermissions("android.permission.READ_TV_LISTINGS");
+            Provider provider = Robolectric.buildContentProvider(Provider.class).create().get();
+            provider.rejectLive = true;
+            ShadowContentResolver.registerProviderInternal(TvContract.AUTHORITY, provider);
+            var bridge = new AppChannelsBridge(activity);
+            for (int i = 0; i < 2; i++) {
+                var programs = (List<?>) bridge.channels(List.of("video.app:2")).get(1).get("programs");
+                assertEquals(50, programs.size());
+                var program = (Map<?, ?>) programs.get(1);
+                assertEquals(false, program.get("isLive"));
+                assertEquals("Drama", program.get("providerGenre"));
+            }
+            assertEquals(2, provider.liveRequests);
         }
     }
 

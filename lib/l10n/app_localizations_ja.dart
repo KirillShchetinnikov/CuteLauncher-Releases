@@ -3039,6 +3039,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupConfigured => '設定済み';
 
   @override
+  String get backupConfigureConnection => '接続を設定';
+
+  @override
+  String get backupCheckingConnection => '接続を確認しています…';
+
+  @override
+  String get backupConnectionVerified => '接続を確認できました';
+
+  @override
+  String get backupConnectionCheckFailed => '接続を確認できませんでした。';
+
+  @override
   String get backupConnection => '接続設定';
 
   @override
@@ -6323,11 +6335,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncCleanupFailed => '一部の古いファイルを削除できませんでした。もう一度整理してください。';
 
   @override
-  String get syncRetire => '端末を除外';
+  String get syncDeleteConfirm => '選択した同期ファイルを削除しますか？';
 
   @override
-  String get syncRetireConfirm =>
-      'この端末をグループから除外しますか？古い状態は適用されなくなります。再参加には新しい同期グループが必要です。';
+  String get syncDeleteFailed => '同期ファイルを削除できませんでした。削除権限を確認して、もう一度お試しください。';
 
   @override
   String get backupAccount => 'アカウント';
@@ -6624,6 +6635,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'セクション設定';
+
+  @override
+  String get appFeedLiveBadge => 'ライブ';
 
   @override
   String get appFeedShowGenre => 'ジャンルを表示';

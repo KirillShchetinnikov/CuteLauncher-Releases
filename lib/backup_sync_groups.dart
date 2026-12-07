@@ -150,7 +150,6 @@ BackupSyncGroup? backupSyncPartGroup(String part) {
     return BackupSyncGroup.tiles;
   }
   final key = part.substring('setting:'.length);
-  if (key.startsWith('sync_member_')) return null;
   if (key.startsWith('native_secret_weather_')) {
     return BackupSyncGroup.weatherSource;
   }

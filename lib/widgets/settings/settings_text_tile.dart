@@ -16,6 +16,7 @@ class SettingsTextTile extends StatelessWidget {
   final int? maxLength;
   final int maxLines;
   final TextInputType? keyboardType;
+  final FocusNode? focusNode;
   final bool busy;
   final bool guardChanges;
   const SettingsTextTile({
@@ -32,10 +33,12 @@ class SettingsTextTile extends StatelessWidget {
     this.emptyLabel,
     this.helperText,
     this.keyboardType,
+    this.focusNode,
   });
 
   @override
   Widget build(BuildContext context) => FocusableSettingsTile(
+    focusNode: focusNode,
     title: Text(title),
     enabled: enabled,
     busy: busy,

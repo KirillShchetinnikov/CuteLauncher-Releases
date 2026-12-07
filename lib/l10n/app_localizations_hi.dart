@@ -3118,6 +3118,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get backupConfigured => 'विन्यस्त';
 
   @override
+  String get backupConfigureConnection => 'कनेक्शन सेट अप करें';
+
+  @override
+  String get backupCheckingConnection => 'कनेक्शन की जाँच हो रही है…';
+
+  @override
+  String get backupConnectionVerified => 'कनेक्शन की जाँच सफल रही';
+
+  @override
+  String get backupConnectionCheckFailed => 'कनेक्शन की जाँच नहीं हो सकी।';
+
+  @override
   String get backupConnection => 'कनेक्शन सेटिंग्स';
 
   @override
@@ -6500,11 +6512,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'कुछ पुरानी फ़ाइलें नहीं हट सकीं। फिर से साफ़ करने की कोशिश करें।';
 
   @override
-  String get syncRetire => 'डिवाइस बाहर करें';
+  String get syncDeleteConfirm => 'चुनी गई सिंक फ़ाइल हटाएँ?';
 
   @override
-  String get syncRetireConfirm =>
-      'इस डिवाइस को समूह से बाहर करें? इसकी पुरानी स्थितियाँ लागू नहीं होंगी। वापस आने के लिए नया सिंक्रोनाइज़ेशन समूह चाहिए।';
+  String get syncDeleteFailed =>
+      'सिंक फ़ाइल नहीं हट सकी। हटाने की अनुमति जाँचें और फिर से कोशिश करें।';
 
   @override
   String get backupAccount => 'खाता';
@@ -6806,6 +6818,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'सेक्शन की सेटिंग';
+
+  @override
+  String get appFeedLiveBadge => 'लाइव';
 
   @override
   String get appFeedShowGenre => 'शैली दिखाएँ';

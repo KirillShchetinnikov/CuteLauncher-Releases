@@ -3039,6 +3039,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backupConfigured => '구성됨';
 
   @override
+  String get backupConfigureConnection => '연결 설정';
+
+  @override
+  String get backupCheckingConnection => '연결 확인 중…';
+
+  @override
+  String get backupConnectionVerified => '연결 확인 완료';
+
+  @override
+  String get backupConnectionCheckFailed => '연결을 확인할 수 없습니다.';
+
+  @override
   String get backupConnection => '연결 설정';
 
   @override
@@ -6325,11 +6337,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncCleanupFailed => '일부 이전 파일을 삭제하지 못했습니다. 정리를 다시 시도하세요.';
 
   @override
-  String get syncRetire => '기기 제외';
+  String get syncDeleteConfirm => '선택한 동기화 파일을 삭제할까요?';
 
   @override
-  String get syncRetireConfirm =>
-      '이 기기를 그룹에서 제외할까요? 이전 상태가 더 이상 적용되지 않습니다. 다시 참여하려면 새 동기화 그룹이 필요합니다.';
+  String get syncDeleteFailed => '동기화 파일을 삭제할 수 없습니다. 삭제 권한을 확인하고 다시 시도하세요.';
 
   @override
   String get backupAccount => '계정';
@@ -6625,6 +6636,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => '섹션 설정';
+
+  @override
+  String get appFeedLiveBadge => '라이브';
 
   @override
   String get appFeedShowGenre => '장르 표시';

@@ -60,14 +60,16 @@ class BackupSyncDocument {
           backupSyncGroupsKey: settings[backupSyncGroupsKey] ?? <String>[],
         },
       },
-      'revisions': {
-        for (final e in revisions.entries)
-          if (e.key != 'setting:$backupSyncGroupsKey' &&
-              backupSyncPartEnabled(e.key, backup['settings'] as Map))
-            e.key: e.value,
-      },
+      'revisions': exchangeRevisions(),
     };
   }
+
+  Map<String, dynamic> exchangeRevisions() => {
+    for (final e in revisions.entries)
+      if (e.key != 'setting:$backupSyncGroupsKey' &&
+          backupSyncPartEnabled(e.key, backup['settings'] as Map))
+        e.key: e.value,
+  };
 
   static Map<String, dynamic> parts(
     Map<String, dynamic> backup, {
@@ -99,10 +101,13 @@ class BackupSyncDocument {
     if (backup['version'] != 3 || backup['settings'] is! Map) {
       throw const FormatException('Invalid backup');
     }
-    disabledBackupSyncGroups((backup['settings'] as Map)[backupSyncGroupsKey]);
+    final settings = Map<String, dynamic>.from(backup['settings'] as Map)
+      ..removeWhere((key, _) => key.startsWith('sync_member_'));
+    backup['settings'] = settings;
+    disabledBackupSyncGroups(settings[backupSyncGroupsKey]);
     final legacy = source['syncVersion'] != 3;
     if (source['syncVersion'] != 1 &&
-        !(backup['settings'] as Map).containsKey(backupSyncGroupsKey)) {
+        !settings.containsKey(backupSyncGroupsKey)) {
       throw const FormatException('Missing sync policy');
     }
     final tables = databaseKeys.where(backup.containsKey).length;
@@ -118,10 +123,7 @@ class BackupSyncDocument {
     // Older broad policies may carry fields now assigned to a finer block.
     if (source['syncVersion'] != 1 &&
         (!legacy ||
-            !hasLegacyBackupSyncGroups(
-              (backup['settings'] as Map)[backupSyncGroupsKey],
-            ))) {
-      final settings = backup['settings'] as Map;
+            !hasLegacyBackupSyncGroups(settings[backupSyncGroupsKey]))) {
       bool enabled(String key) {
         if (legacy && key == 'setting:information_clock_behavior') {
           return backupSyncPartEnabled('setting:tile_appearance', settings);
@@ -164,7 +166,8 @@ class BackupSyncDocument {
 
   static Map<String, dynamic> readRevisions(Object? source) {
     if (source is! Map) throw const FormatException('Invalid revisions');
-    final revisions = Map<String, dynamic>.from(source);
+    final revisions = Map<String, dynamic>.from(source)
+      ..removeWhere((key, _) => key.startsWith('setting:sync_member_'));
     if (revisions.length > 4096) {
       throw const FormatException('Too many revisions');
     }
@@ -260,6 +263,18 @@ class BackupSyncDocument {
     if (!partial) validateBackup(result);
     return BackupSyncDocument(result, clocks);
   }
+
+  BackupSyncDocument withSharedPolicy() => BackupSyncDocument({
+    ...backup,
+    'settings': {
+      ...(backup['settings'] as Map).cast<String, dynamic>(),
+      backupSyncGroupsKey: [
+        if (!databaseKeys.every(backup.containsKey))
+          BackupSyncGroup.sections.name,
+        if (!backup.containsKey('resources')) BackupSyncGroup.background.name,
+      ],
+    },
+  }, revisions);
 
   static bool _newer(Map? a, Map? b) =>
       a != null &&

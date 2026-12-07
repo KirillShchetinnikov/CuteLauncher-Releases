@@ -231,6 +231,9 @@ a grid, or additional content cards.
 
 ## App feeds
 
+Live broadcasts have a red dot and a **LIVE** badge in the top corner of the cover
+when the app provides live status. The badge updates when the feed refreshes.
+
 To read a long card label, turn on **Scroll long labels in content rows** under
 **Home screen → Sections and order → App feeds → Category appearance**.
 The same switch is available under Continue Watching's category appearance
@@ -274,7 +277,9 @@ Press OK on the App feeds row. Under the name, you'll find the Show category swi
 followed by Feeds and order, Section settings, and Category appearance.
 Appearance controls include preview size, corner radius,
 horizontal spacing, label size and color, feed titles, padding,
-and background. In **Appearance source**, choose **Custom appearance** (the
+and background. With **Custom appearance**, the arrow buttons adjust preview
+size in 4 dp steps in both App feeds and Continue Watching.
+In **Appearance source**, choose **Custom appearance** (the
 default), **Shared appearance**, or an app section such as All Apps. Shared
 appearance uses the common tile size, proportions, and style. A selected app
 section supplies its tile style and calculated size, including sizing by
@@ -1974,6 +1979,11 @@ Use an updated CuteLauncher version on other TVs to read the new file names.
 Synchronize selected settings groups between TVs while leaving other groups local.
 Multiple TVs need a shared accessible folder or cloud storage; their internal
 folders are not shared storage.
+**Same settings for all TVs** keeps one current synchronization file for the group.
+The first successful exchange migrates settings from the previous per-TV files.
+Simultaneous uploads can briefly produce multiple files. A successful merge
+leaves one. Update CuteLauncher on every TV in the group so that older versions
+do not recreate their individual files.
 
 When you change the account, storage type,
 local folder, or sync scope, turn synchronization on again in its settings.
@@ -1994,18 +2004,20 @@ transfers its order, sizes, fonts, colors and combined information layout.
 Tile settings can stay local. Startup, background apps, KVN, recent apps and
 Home interception preferences are transferred as well.
 
-The optional **Backup password** belongs to a network account and is set in its connection settings. Backup and sync through that account use the same password. It encrypts the entire file, including portable tokens. Use the same password on another TV to read an encrypted file. Confirm **Remove password** and save the account to turn off encryption for new files. Previous passwords are retained on the device for reading older backups.
+In a network account’s settings, the **Connection** section shows its status and the **Check connection** button. If the check fails, the section shows the error and a **Configure connection** button. For Google Drive and Yandex Disk, this button requests a new QR code when the Client ID and Client Secret are filled in.
+
+The optional **Backup password** is the last item in **Client parameters** for Google Drive and Yandex Disk, or **Connection details** for WebDAV and SMB. Backup and sync through that account use the same password. It encrypts the entire file, including portable tokens. Use the same password on another TV to read an encrypted file. Confirm **Remove password** and save the account to turn off encryption for new files. Previous passwords are retained on the device for reading older backups.
 WebDAV credentials, OAuth tokens and Google Drive and Yandex Disk client settings always stay
 local: synchronization and restoration never replace them. Configure storage
 access on each TV separately. Use an updated CuteLauncher on all participants.
 
-**Synchronization files** lists TV states in the selected scope. You can delete
-your own file after confirmation or exclude another TV: its old states are no
-longer applied and it stops synchronization on its next exchange. To let it return,
-create a new shared folder. **Clean up old files** verifies the latest own state,
-then removes its predecessors and own incomplete uploads older than a day.
-Other devices' files and recent uploads are kept. Cleanup errors are shown
-separately and do not mean the settings were not transferred.
+**Synchronization files** shows one file and its last update date when you
+choose the same settings for all TVs. You can delete the selected file after
+confirming. A TV can recreate the file at the next exchange. In a separate
+scope you can delete your own file. **Clean up old files** merges remaining shared states or removes
+previous states from your own separate scope. It also removes incomplete uploads
+older than a day in that scope. Cleanup errors appear separately from the result
+of the exchange.
 
 App channel IDs, local paths and folder grants, active connections, caches and
 hardware workarounds stay on each TV. Synchronization does not install apps or

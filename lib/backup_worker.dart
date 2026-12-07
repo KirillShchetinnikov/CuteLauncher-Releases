@@ -16,6 +16,13 @@ Future<void> writeBackupJson(String file, Object? document) => Isolate.run(() as
   await File(file).writeAsString(jsonEncode(document), flush: true);
 });
 
+Future<void> writeSharedBackupJson(String file, BackupSyncDocument document) =>
+    Isolate.run(() async {
+      final payload = document.toJson();
+      BackupSyncDocument.parse(payload);
+      await File(file).writeAsString(jsonEncode(payload), flush: true);
+    });
+
 Future<String> fingerprintBackup(Object? document) =>
     Isolate.run(() => backupFingerprint(document));
 
@@ -23,8 +30,24 @@ Future<BackupSyncDocument> captureBackup(Map<String, dynamic> data,
     BackupSyncDocument? baseline, String device, DateTime now, Map<String, int> times) =>
     Isolate.run(() => BackupSyncDocument.capture(data, baseline, device, now, changedTimes: times));
 
-Future<BackupSyncDocument> mergeBackup(BackupSyncDocument local, Map<String, dynamic> remote) =>
-    Isolate.run(() => local.merge(BackupSyncDocument.parse(remote)));
+Future<BackupSyncDocument> mergeBackup(
+  BackupSyncDocument local,
+  Map<String, dynamic> remote,
+) => Isolate.run(() => local.merge(BackupSyncDocument.parse(remote)));
+
+Future<BackupSyncDocument> mergeSharedBackup(
+  BackupSyncDocument shared,
+  BackupSyncDocument local,
+) => Isolate.run(
+  () => shared
+      .merge(BackupSyncDocument.parse(local.toJson()), partial: true)
+      .withSharedPolicy(),
+);
+
+Future<BackupSyncDocument> mergeSharedIntoLocal(
+  BackupSyncDocument local,
+  BackupSyncDocument shared,
+) => Isolate.run(() => local.merge(shared).preserveLocalGroups(local));
 
 Future<(BackupSyncDocument, Map<String, dynamic>?)> mergeRemoteBackup(
   BackupSyncDocument local,

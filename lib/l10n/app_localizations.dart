@@ -5816,6 +5816,30 @@ abstract class AppLocalizations {
   /// **'Configured'**
   String get backupConfigured;
 
+  /// No description provided for @backupConfigureConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure connection'**
+  String get backupConfigureConnection;
+
+  /// No description provided for @backupCheckingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking connection…'**
+  String get backupCheckingConnection;
+
+  /// No description provided for @backupConnectionVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection check passed'**
+  String get backupConnectionVerified;
+
+  /// No description provided for @backupConnectionCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the connection.'**
+  String get backupConnectionCheckFailed;
+
   /// No description provided for @backupConnection.
   ///
   /// In en, this message translates to:
@@ -11936,17 +11960,17 @@ abstract class AppLocalizations {
   /// **'Some old files could not be removed. Try cleaning up again.'**
   String get syncCleanupFailed;
 
-  /// No description provided for @syncRetire.
+  /// No description provided for @syncDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Exclude device'**
-  String get syncRetire;
+  /// **'Delete the selected synchronization file?'**
+  String get syncDeleteConfirm;
 
-  /// No description provided for @syncRetireConfirm.
+  /// No description provided for @syncDeleteFailed.
   ///
   /// In en, this message translates to:
-  /// **'Exclude this device from the group? Its old states will no longer be applied. Returning requires a new synchronization group.'**
-  String get syncRetireConfirm;
+  /// **'Could not delete the synchronization file. Check delete permissions and try again.'**
+  String get syncDeleteFailed;
 
   /// No description provided for @backupAccount.
   ///
@@ -12499,6 +12523,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Section settings'**
   String get appChannelsSectionSettings;
+
+  /// Short badge over app feed artwork for a live broadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get appFeedLiveBadge;
 
   /// No description provided for @appFeedShowGenre.
   ///

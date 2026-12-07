@@ -20,6 +20,7 @@ import '../rounded_switch_list_tile.dart';
 import 'cloud_error_message.dart';
 import 'discard_account_changes.dart';
 import 'focusable_settings_tile.dart';
+import 'settings_information.dart';
 import 'settings_page_layout.dart';
 import 'settings_section.dart';
 import 'settings_text_tile.dart';
@@ -47,6 +48,11 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
   late final String type;
   DriveBackupService? drive;
   CloudBackupService? cloud;
+  final _credentialsFocus = FocusNode();
+  Object? _connectionError;
+  bool _checkingConnection = false;
+  bool _connectionVerified = false;
+  bool _retryAvailable = false;
   Map<String, String> initial = {}, values = {};
   String? newPassword;
   bool protected = false,
@@ -92,7 +98,20 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
   }
 
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      final service = drive!;
+      // Device authorization can finish after connect() returns its QR code.
+      if (_checkingConnection && !working && !service.busy) {
+        _checkingConnection = false;
+        _connectionVerified = authorizedDraft;
+        if (service.failed) {
+          _connectionError = CloudBackupException(
+            service.failureCode ?? 'unknown',
+          );
+        }
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -132,6 +151,7 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
       BackupAccountEditor.confirmHomeExit = null;
     }
     WidgetsBinding.instance.removeObserver(this);
+    _credentialsFocus.dispose();
     drive?.removeListener(_refresh);
     drive?.dispose();
     if (widget.fresh) cloud?.dispose();
@@ -146,7 +166,11 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       newPassword = null;
-      values['secret'] = initial['secret'] ?? '';
+      final savedSecret = initial['secret'] ?? '';
+      if (values['secret'] != savedSecret) {
+        values['secret'] = savedSecret;
+        _resetConnectionResult();
+      }
       cloud?.cancel();
     }
   }
@@ -211,6 +235,37 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
       drive?.hasPendingAccount == true &&
       drive!.clientId == client &&
       drive!.clientSecret == secret;
+
+  bool get _canCheck => complete || connected && !credentialsChanged;
+
+  void _resetConnectionResult() {
+    _connectionError = null;
+    _connectionVerified = false;
+    _retryAvailable = false;
+  }
+
+  void _configureConnection() {
+    if (oauth && complete && _connectionError != null) {
+      _check(reconnect: true);
+      return;
+    }
+    setState(() => _retryAvailable = true);
+    _credentialsFocus.requestFocus();
+  }
+
+  String _connectionErrorMessage(Object error) {
+    final message = cloudErrorMessage(
+      l,
+      error,
+      drive: oauth,
+      yandex: type == 'yandex',
+      smb: type == 'smb',
+    );
+    return message == null || message == l.cloudFailed
+        ? l.backupConnectionCheckFailed
+        : message;
+  }
+
   Future<void> _run(
     Future<void> Function() task, {
     String? failureMessage,
@@ -240,27 +295,53 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
     }
   }
 
-  Future<void> _check() async {
-    if (oauth) {
-      if (connected &&
-          drive!.clientId == client &&
-          drive!.clientSecret == secret) {
-        await drive!.authorization();
+  Future<void> _check({bool reconnect = false}) async {
+    if (busy) return;
+    setState(() {
+      _resetConnectionResult();
+      _checkingConnection = working = true;
+    });
+    try {
+      if (oauth) {
+        if (!reconnect &&
+            connected &&
+            drive!.clientId == client &&
+            drive!.clientSecret == secret) {
+          await drive!.authorization();
+        } else {
+          await drive!.connect(client, secret);
+          // A QR code starts authorization. It is not a successful check yet.
+          return;
+        }
+      } else if (credentialsChanged || !connected) {
+        final service = cloud!;
+        if (service is SmbBackupService) {
+          await service.checkCredentials(
+            url,
+            user,
+            secret,
+            anonymous: anonymous,
+          );
+        } else {
+          await service.checkCredentials(url, user, secret);
+        }
       } else {
-        await drive!.connect(client, secret);
-        if (drive!.busy) return;
+        await cloud!.checkAccount();
       }
-    } else if (credentialsChanged || !connected) {
-      final service = cloud!;
-      if (service is SmbBackupService) {
-        await service.checkCredentials(url, user, secret, anonymous: anonymous);
-      } else {
-        await service.checkCredentials(url, user, secret);
+      if (mounted) _connectionVerified = true;
+    } catch (error) {
+      if (mounted &&
+          !(error is CloudBackupException && error.code == 'cancelled')) {
+        _connectionError = error;
       }
-    } else {
-      await cloud!.checkAccount();
+    } finally {
+      if (mounted) {
+        setState(() {
+          working = false;
+          _checkingConnection = drive?.busy == true;
+        });
+      }
     }
-    if (mounted) showActionNotice(context, l.cloudSuccess);
   }
 
   Future<void> _save() async {
@@ -410,17 +491,25 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
     emptyLabel: placeholder,
     helperText: helperText,
     obscureText: hidden,
+    focusNode: key == 'url' || key == 'client' ? _credentialsFocus : null,
     busy: busy,
     maxLength: key == 'url'
         ? 2048
         : hidden
         ? 4096
         : 256,
-    onChanged: (v) => setState(() => values[key] = hidden ? v : v.trim()),
+    onChanged: (v) => setState(() {
+      final value = hidden ? v : v.trim();
+      if (key != 'name' && values[key] != value) _resetConnectionResult();
+      values[key] = value;
+    }),
   );
   @override
   Widget build(BuildContext context) {
     final name = s.accounts!.number(type, widget.id);
+    final configured = connected && !credentialsChanged && !authorizedDraft;
+    final error = _connectionError;
+    final configure = !_canCheck || error != null && !_retryAvailable;
     return PopScope<Object?>(
       canPop: !working && !dirty,
       onPopInvokedWithResult: (popped, _) async {
@@ -430,144 +519,167 @@ class _BackupAccountEditorState extends State<BackupAccountEditor>
       },
       child: SettingsPageLayout(
         title: Text(widget.title),
-        child: ListView(
-          children: [
-            if (loading) const LinearProgressIndicator(),
-            if (loadFailed) Text(l.cloudStorageError),
-            SettingsSection(
-              title: oauth ? l.settingsGroupClient : l.settingsGroupCredentials,
-              children: [
-                field(
-                  'name',
-                  l.backupAccountName,
-                  placeholder: '${l.backupAccount} $name',
-                ),
-                if (type == 'drive')
-                  FocusableSettingsTile(
-                    title: Text(l.backupDriveClientImport),
-                    busy: busy,
-                    onPressed: () => _run(() async {
-                      final raw = await DocumentFiles.pickDriveClientText(
-                        context: context,
-                      );
-                      if (raw == null || !mounted) return;
-                      final parsed = DriveClientConfiguration.parse(raw);
-                      setState(() {
-                        values['client'] = parsed.clientId;
-                        values['secret'] = parsed.clientSecret;
-                      });
-                    }),
-                  ),
-                if (oauth)
-                  field('client', l.backupClientId)
-                else ...[
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (loading) const LinearProgressIndicator(),
+              if (loadFailed) Text(l.cloudStorageError),
+              SettingsSection(
+                title: oauth
+                    ? l.settingsGroupClient
+                    : l.settingsGroupCredentials,
+                children: [
                   field(
-                    'url',
-                    type == 'smb' ? l.smbUrl : l.cloudUrl,
-                    helperText: type == 'smb' ? l.smbUrlExample : null,
+                    'name',
+                    l.backupAccountName,
+                    placeholder: '${l.backupAccount} $name',
                   ),
-                  if (type == 'smb')
+                  if (type == 'drive')
                     FocusableSettingsTile(
-                      leading: const Icon(Icons.file_open_outlined),
-                      title: Text(l.smbAddressImport),
+                      title: Text(l.backupDriveClientImport),
                       busy: busy,
                       onPressed: () => _run(() async {
-                        final address = await DocumentFiles.pickSmbAddress(
-                          context,
+                        final raw = await DocumentFiles.pickDriveClientText(
+                          context: context,
                         );
-                        if (address != null && mounted) {
-                          setState(() => values['url'] = address);
-                        }
-                      }, failureMessage: l.smbAddressImportError),
-                    ),
-                  if (type == 'smb')
-                    RoundedSwitchListTile(
-                      title: Text(l.smbAnonymousAccess),
-                      value: anonymous,
-                      busy: busy,
-                      onChanged: (value) => setState(() {
-                        values['anonymous'] = value ? 'true' : '';
+                        if (raw == null || !mounted) return;
+                        final parsed = DriveClientConfiguration.parse(raw);
+                        setState(() {
+                          _resetConnectionResult();
+                          values['client'] = parsed.clientId;
+                          values['secret'] = parsed.clientSecret;
+                        });
                       }),
                     ),
-                  if (!anonymous) field('user', l.cloudUser),
+                  if (oauth)
+                    field('client', l.backupClientId)
+                  else ...[
+                    field(
+                      'url',
+                      type == 'smb' ? l.smbUrl : l.cloudUrl,
+                      helperText: type == 'smb' ? l.smbUrlExample : null,
+                    ),
+                    if (type == 'smb')
+                      FocusableSettingsTile(
+                        leading: const Icon(Icons.file_open_outlined),
+                        title: Text(l.smbAddressImport),
+                        busy: busy,
+                        onPressed: () => _run(() async {
+                          final address = await DocumentFiles.pickSmbAddress(
+                            context,
+                          );
+                          if (address != null && mounted) {
+                            setState(() {
+                              _resetConnectionResult();
+                              values['url'] = address;
+                            });
+                          }
+                        }, failureMessage: l.smbAddressImportError),
+                      ),
+                    if (type == 'smb')
+                      RoundedSwitchListTile(
+                        title: Text(l.smbAnonymousAccess),
+                        value: anonymous,
+                        busy: busy,
+                        onChanged: (value) => setState(() {
+                          _resetConnectionResult();
+                          values['anonymous'] = value ? 'true' : '';
+                        }),
+                      ),
+                    if (!anonymous) field('user', l.cloudUser),
+                  ],
+                  if (!anonymous)
+                    field(
+                      'secret',
+                      oauth
+                          ? l.backupClientSecret
+                          : type == 'smb'
+                          ? l.smbPassword
+                          : l.cloudPassword,
+                      hidden: true,
+                    ),
+                  FocusableSettingsTile(
+                    leading: const Icon(Icons.lock_outline),
+                    title: Text(l.backupPasswordTitle),
+                    trailing: Text(
+                      (newPassword?.isNotEmpty ?? protected)
+                          ? l.backupPasswordSet
+                          : l.backupPasswordUnset,
+                    ),
+                    busy: busy,
+                    onPressed: _editPassword,
+                  ),
                 ],
-                if (!anonymous)
-                  field(
-                    'secret',
-                    oauth
-                        ? l.backupClientSecret
-                        : type == 'smb'
-                        ? l.smbPassword
-                        : l.cloudPassword,
-                    hidden: true,
+              ),
+              SettingsSection(
+                title: l.networkConnection,
+                children: [
+                  if (!loading)
+                    SettingsMessage(
+                      text: _checkingConnection
+                          ? l.backupCheckingConnection
+                          : error != null
+                          ? _connectionErrorMessage(error)
+                          : configured
+                          ? l.backupConfigured
+                          : _connectionVerified
+                          ? l.backupConnectionVerified
+                          : l.backupNotConfigured,
+                      kind: error == null
+                          ? SettingsMessageKind.info
+                          : SettingsMessageKind.error,
+                      icon:
+                          error == null &&
+                              !_checkingConnection &&
+                              (configured || _connectionVerified)
+                          ? Icons.check_circle_outline
+                          : null,
+                    ),
+                  if (drive?.code.isNotEmpty == true) ...[
+                    SelectableText(drive!.code),
+                    Text(drive!.verificationUrl),
+                    QrImageView(
+                      data: drive!.verificationUrl,
+                      size: 140,
+                      backgroundColor: Colors.white,
+                    ),
+                  ],
+                  FocusableSettingsTile(
+                    key: const ValueKey('backupConnectionAction'),
+                    leading: Icon(
+                      configure ? Icons.settings_outlined : Icons.link,
+                    ),
+                    title: Text(
+                      configure ? l.backupConfigureConnection : l.cloudCheck,
+                    ),
+                    enabled: !loadFailed,
+                    busy: busy,
+                    onPressed: configure ? _configureConnection : _check,
                   ),
-              ],
-            ),
-            SettingsSection(
-              title: l.networkConnection,
-              children: [
-                Text(connected ? l.backupConfigured : l.backupNotConfigured),
-                if (drive?.code.isNotEmpty == true) ...[
-                  SelectableText(drive!.code),
-                  Text(drive!.verificationUrl),
-                  QrImageView(
-                    data: drive!.verificationUrl,
-                    size: 140,
-                    backgroundColor: Colors.white,
+                  if (_checkingConnection) const LinearProgressIndicator(),
+                ],
+              ),
+              SettingsSection(
+                title: l.manage,
+                children: [
+                  FocusableSettingsTile(
+                    leading: const Icon(Icons.save_outlined),
+                    title: Text(l.save),
+                    enabled: !loadFailed && dirty,
+                    busy: busy,
+                    onPressed: () => _run(() => s.editAccount(_save)),
+                  ),
+                  FocusableSettingsTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: Text(l.backupDeleteAccount),
+                    busy: busy,
+                    onPressed: () => _run(() => s.editAccount(_delete)),
                   ),
                 ],
-                if (drive?.failed == true)
-                  Text(
-                    cloudErrorMessage(
-                          l,
-                          CloudBackupException(drive!.failureCode ?? 'unknown'),
-                          drive: true,
-                          yandex: type == 'yandex',
-                        ) ??
-                        l.cloudFailed,
-                  ),
-                if (busy && !loading) const LinearProgressIndicator(),
-                FocusableSettingsTile(
-                  leading: const Icon(Icons.lock_outline),
-                  title: Text(l.backupPasswordTitle),
-                  trailing: Text(
-                    (newPassword?.isNotEmpty ?? protected)
-                        ? l.backupPasswordSet
-                        : l.backupPasswordUnset,
-                  ),
-                  busy: busy,
-                  onPressed: _editPassword,
-                ),
-              ],
-            ),
-            SettingsSection(
-              title: l.manage,
-              children: [
-                FocusableSettingsTile(
-                  leading: const Icon(Icons.link),
-                  title: Text(l.cloudCheck),
-                  enabled:
-                      !loadFailed &&
-                      (complete || connected && !credentialsChanged),
-                  busy: busy,
-                  onPressed: () => _run(_check),
-                ),
-                FocusableSettingsTile(
-                  leading: const Icon(Icons.save_outlined),
-                  title: Text(l.save),
-                  enabled: !loadFailed && dirty,
-                  busy: busy,
-                  onPressed: () => _run(() => s.editAccount(_save)),
-                ),
-                FocusableSettingsTile(
-                  leading: const Icon(Icons.delete_outline),
-                  title: Text(l.backupDeleteAccount),
-                  busy: busy,
-                  onPressed: () => _run(() => s.editAccount(_delete)),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

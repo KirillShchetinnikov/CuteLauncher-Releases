@@ -440,6 +440,48 @@
           "appBuild": "1.8.0-test.13+274",
           "summary": "Владелец Formuler Z10 Pro MAX подтвердил перезагрузку из меню «Быстрые действия» на тестовой сборке ARMv7, которая открывает службу reboot: через встроенный ADB. Источник — сообщение владельца в ЛС 4PDA.",
           "evidenceSection": "Formuler Z10 Pro MAX: перезагрузка из «Быстрых действий» — 18 ноября 2026"
+        },
+        {
+          "feature": "smb-connection-authorization",
+          "status": "failed",
+          "date": "2026-12-06",
+          "appBuild": "1.9.0-test.11+347",
+          "summary": "В расширенном отчёте при проверке сохранённого SMB-подключения получен отказ authorization за 543 мс. Лаунчер показал сообщение о доступе к папке. Точный этап, режим входа и первичный статус SMB не записаны. Перенесены наблюдения 109 пакетов.",
+          "evidenceSection": "Formuler Z10 Pro MAX: отказ авторизации SMB — 6 декабря 2026"
+        },
+        {
+          "feature": "smb-anonymous-connection",
+          "status": "failed",
+          "date": "2026-12-07",
+          "appBuild": "1.9.0+348",
+          "summary": "В расширенном отчёте проверка SMB с anonymous=true завершилась кодом authorization за 566 мс. URL скрыт, исходный статус SMB не записан. Журнал Windows к сообщению не приложен. Состав инвентаризации совпадает с предыдущим отчётом: 109 пакетов.",
+          "evidenceSection": "Formuler Z10 Pro MAX: отказ анонимного SMB — 7 декабря 2026"
+        }
+      ]
+    },
+    {
+      "id": "formuler-z10-pro-max-20261206-smb",
+      "label": "Formuler Z10 Pro MAX — обычный отчёт о подключении SMB",
+      "kind": "physical",
+      "exactMatch": false,
+      "identity": {
+        "manufacturer": "FORMULER",
+        "model": "Formuler Z10 Pro MAX",
+        "device": null,
+        "fingerprint": null,
+        "firmware": "QT 2606261233 release-keys",
+        "android": "10",
+        "sdk": "29",
+        "abis": null
+      },
+      "results": [
+        {
+          "feature": "smb-connection",
+          "status": "unverified",
+          "date": "2026-12-06",
+          "appBuild": "1.9.0-test.11+347",
+          "summary": "Пользователь сообщил об отказе подключения. В обычном отчёте нет операций SMB, кода ошибки и инвентаризации приложений. Причина отказа и точная идентичность устройства по fingerprint не установлены.",
+          "evidenceSection": "Formuler Z10 Pro MAX: сообщение о подключении SMB — 6 декабря 2026"
         }
       ]
     },

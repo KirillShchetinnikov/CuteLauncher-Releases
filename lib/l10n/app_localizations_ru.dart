@@ -3133,6 +3133,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupConfigured => 'Настроено';
 
   @override
+  String get backupConfigureConnection => 'Настроить подключение';
+
+  @override
+  String get backupCheckingConnection => 'Проверяем подключение…';
+
+  @override
+  String get backupConnectionVerified => 'Проверка пройдена';
+
+  @override
+  String get backupConnectionCheckFailed => 'Не удалось проверить подключение.';
+
+  @override
   String get backupConnection => 'Настройки подключения';
 
   @override
@@ -6535,11 +6547,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось удалить часть старых файлов. Повторите очистку.';
 
   @override
-  String get syncRetire => 'Исключить устройство';
+  String get syncDeleteConfirm => 'Удалить выбранный файл синхронизации?';
 
   @override
-  String get syncRetireConfirm =>
-      'Исключить это устройство из группы? Его старые состояния больше не будут применяться. Для возвращения потребуется новая группа синхронизации.';
+  String get syncDeleteFailed =>
+      'Не удалось удалить файл синхронизации. Проверьте права на удаление и повторите попытку.';
 
   @override
   String get backupAccount => 'Аккаунт';
@@ -6845,6 +6857,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Настройки раздела';
+
+  @override
+  String get appFeedLiveBadge => 'В эфире';
 
   @override
   String get appFeedShowGenre => 'Показывать жанр';

@@ -2991,6 +2991,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupConfigured => '已配置';
 
   @override
+  String get backupConfigureConnection => '配置连接';
+
+  @override
+  String get backupCheckingConnection => '正在检查连接…';
+
+  @override
+  String get backupConnectionVerified => '连接检查通过';
+
+  @override
+  String get backupConnectionCheckFailed => '无法检查连接。';
+
+  @override
   String get backupConnection => '连接设置';
 
   @override
@@ -6219,10 +6231,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncCleanupFailed => '部分旧文件未能删除。请重试清理。';
 
   @override
-  String get syncRetire => '排除设备';
+  String get syncDeleteConfirm => '删除所选的同步文件？';
 
   @override
-  String get syncRetireConfirm => '将此设备从组中排除？其旧状态将不再应用。重新加入需要新的同步组。';
+  String get syncDeleteFailed => '无法删除同步文件。请检查删除权限后重试。';
 
   @override
   String get backupAccount => '账号';
@@ -6517,6 +6529,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => '分区设置';
+
+  @override
+  String get appFeedLiveBadge => '直播';
 
   @override
   String get appFeedShowGenre => '显示类型';

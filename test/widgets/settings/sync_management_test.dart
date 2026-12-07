@@ -23,27 +23,24 @@ class _Service extends ChangeNotifier implements BackupAutomationService {
   final protection = _Protection();
   @override
   String get device => 'a' * 32;
-  int deletes = 0, excludes = 0;
+  @override
+  bool shared = false;
+  final deleted = <String>[];
   @override
   Future<List<RemoteBackupFile>> synchronizationFiles() async => [
+    if (shared)
+      RemoteBackupFile(
+        'cute-sync-shared-${'0' * 32}-100-${'c' * 16}-Group.json',
+        'shared',
+      ),
     RemoteBackupFile(
-      'cute-sync-shared-$device-100-${'c' * 16}-Own_TV.json',
+      'cute-sync-${shared ? 'shared' : device}-$device-100-${'c' * 16}-Own_TV.json',
       'own',
     ),
-    RemoteBackupFile(
-      'cute-sync-shared-${'b' * 32}-100-${'c' * 16}-Other_TV.json',
-      'other',
-    ),
-  ];
+  ].where((file) => !deleted.contains(file.id)).toList();
   @override
   Future<void> deleteSynchronizationFile(RemoteBackupFile file) async {
-    deletes++;
-  }
-
-  @override
-  Future<bool> excludeSyncDevice(RemoteBackupFile file) async {
-    excludes++;
-    return true;
+    deleted.add(file.id);
   }
 
   @override
@@ -65,6 +62,32 @@ Widget _app(_Service service, Widget page, String locale) =>
     );
 
 void main() {
+  testWidgets('shared scope shows one file and confirms deletion', (
+    tester,
+  ) async {
+    final service = _Service()..shared = true;
+    await tester.pumpWidget(_app(service, const SyncFilesPage(), 'ru'));
+    await tester.pumpAndSettle();
+    final file = find.textContaining('Для всех единые настройки');
+    expect(file, findsOneWidget);
+    expect(find.textContaining('Own TV'), findsNothing);
+    await tester.tap(file);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Удалить выбранный файл синхронизации?'),
+      findsOneWidget,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(service.deleted, isEmpty);
+    await tester.tap(file);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить').last);
+    await tester.pumpAndSettle();
+    expect(service.deleted, ['shared']);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final locale in ['ru', 'ar']) {
     testWidgets('password editor is masked and cleared on background $locale', (
       tester,
@@ -93,24 +116,18 @@ void main() {
       expect(find.text('test-only password'), findsNothing);
       expect(tester.takeException(), isNull);
     });
-    testWidgets(
-      'file deletion and device exclusion default to cancel $locale',
-      (tester) async {
-        final service = _Service();
-        await tester.pumpWidget(_app(service, const SyncFilesPage(), locale));
-        await tester.pumpAndSettle();
-        await tester.tap(find.textContaining('Own TV'));
-        await tester.pumpAndSettle();
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pumpAndSettle();
-        expect(service.deletes, 0);
-        await tester.tap(find.textContaining('Other TV'));
-        await tester.pumpAndSettle();
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pumpAndSettle();
-        expect(service.excludes, 0);
-        expect(tester.takeException(), isNull);
-      },
-    );
+    testWidgets('separate file deletion defaults to cancel $locale', (
+      tester,
+    ) async {
+      final service = _Service();
+      await tester.pumpWidget(_app(service, const SyncFilesPage(), locale));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Own TV'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(service.deleted, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
   }
 }

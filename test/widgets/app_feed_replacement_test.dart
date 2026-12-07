@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flauncher/feed_format.dart';
+import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/models/watch_next_program.dart';
 import 'package:flauncher/providers/app_channels_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -21,6 +22,92 @@ import 'package:transparent_image/transparent_image.dart';
 import '../support/app_channels.dart';
 
 void main() {
+  testWidgets('a small feed card updates its live badge and keeps focus', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    await settings.setAppChannelFormat('video.app:1', FeedFormat.portrait);
+    await settings.setSelectedAppChannels(['video.app:1']);
+    final source = feed(1, count: 1, poster: 'content://art/live');
+    final program = (source['programs'] as List).single as Map;
+    final channel = FeedChannel()
+      ..data = [source]
+      ..posterResponse = () async => kTransparentImage;
+    final service = AppChannelsService(channel, settings);
+    final focus = CategoryFocusController()..configure(['100']);
+    addTearDown(settings.dispose);
+    addTearDown(channel.events.close);
+    addTearDown(service.dispose);
+    addTearDown(focus.dispose);
+    Future<void> pumpCard() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+    }
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: service),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: CategoryFocus(
+              controller: focus,
+              child: Consumer<AppChannelsService>(
+                builder: (_, feeds, _) {
+                  final row = feeds.channels.firstOrNull;
+                  if (row == null) return const SizedBox();
+                  return AppContentRow(
+                    channel: row,
+                    programs: row.programs,
+                    appearance: const TileAppearance({'size': 64}),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpCard();
+    final badge = find.text('В эфире');
+    final card = find.byType(ContentPreviewCard);
+    final inkWell = find.descendant(of: card, matching: find.byType(InkWell));
+    final node = tester.widget<InkWell>(inkWell).focusNode!;
+    node.requestFocus();
+    await pumpCard();
+    expect(badge, findsNothing);
+    expect(node.hasPrimaryFocus, isTrue);
+
+    program['isLive'] = true;
+    channel.events.add(null);
+    await pumpCard();
+    expect(badge, findsOneWidget);
+    final artwork = tester.getRect(find.byType(Image));
+    final label = tester.getRect(badge);
+    expect(artwork.contains(label.topLeft), isTrue);
+    expect(artwork.contains(label.bottomRight), isTrue);
+    expect(label.center.dy, lessThan(artwork.center.dy));
+    expect(node.hasPrimaryFocus, isTrue);
+
+    program['isLive'] = false;
+    channel.events.add(null);
+    await pumpCard();
+    expect(badge, findsNothing);
+    expect(tester.widget<InkWell>(inkWell).focusNode, same(node));
+    expect(node.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(channel.launches.single, ('video://watch/1/0', 'video.app'));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('memory saving limits offscreen feed cards and restores them on toggle', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = SettingsService(await SharedPreferences.getInstance());

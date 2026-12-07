@@ -3132,6 +3132,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupConfigured => 'Yapılandırılmış';
 
   @override
+  String get backupConfigureConnection => 'Bağlantıyı yapılandır';
+
+  @override
+  String get backupCheckingConnection => 'Bağlantı kontrol ediliyor…';
+
+  @override
+  String get backupConnectionVerified => 'Bağlantı kontrolü başarılı';
+
+  @override
+  String get backupConnectionCheckFailed => 'Bağlantı kontrol edilemedi.';
+
+  @override
   String get backupConnection => 'Bağlantı ayarları';
 
   @override
@@ -6506,11 +6518,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bazı eski dosyalar silinemedi. Temizlemeyi yeniden deneyin.';
 
   @override
-  String get syncRetire => 'Cihazı hariç tut';
+  String get syncDeleteConfirm => 'Seçilen eşitleme dosyası silinsin mi?';
 
   @override
-  String get syncRetireConfirm =>
-      'Bu cihaz gruptan çıkarılsın mı? Eski durumları artık uygulanmaz. Dönüş için yeni bir eşitleme grubu gerekir.';
+  String get syncDeleteFailed =>
+      'Eşitleme dosyası silinemedi. Silme izinlerini kontrol edip tekrar deneyin.';
 
   @override
   String get backupAccount => 'Hesap';
@@ -6814,6 +6826,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Bölüm ayarları';
+
+  @override
+  String get appFeedLiveBadge => 'Canlı';
 
   @override
   String get appFeedShowGenre => 'Türü göster';

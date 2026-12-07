@@ -19,6 +19,7 @@ final class AppChannelsBridge {
     private static final int PROGRAM_LIMIT = 50;
     private static final String PROVIDER_GENRE = "genre";
     private final Context context;
+    private volatile boolean hasLiveColumn = true;
     private volatile boolean hasProviderGenre = true;
     AppChannelsBridge(Context context) { this.context = context; }
 
@@ -143,6 +144,7 @@ final class AppChannelsBridge {
                 TvContract.PreviewPrograms.COLUMN_DURATION_MILLIS};
         try (Cursor c = queryPrograms(channel, projection)) {
             if (c == null) return result;
+            int liveColumn = c.getColumnIndex(TvContract.PreviewPrograms.COLUMN_LIVE);
             int providerGenreColumn = c.getColumnIndex(PROVIDER_GENRE);
             while (c.moveToNext() && result.size() < PROGRAM_LIMIT) {
                 if (!owner.equals(c.getString(1)) || c.isNull(4) || c.getString(4).isEmpty()) continue;
@@ -179,6 +181,8 @@ final class AppChannelsBridge {
                 }
                 row.put("author", c.getString(13));
                 if (!c.isNull(14)) row.put("duration", c.getLong(14));
+                row.put("isLive", liveColumn >= 0 && !c.isNull(liveColumn)
+                        && c.getInt(liveColumn) == 1);
                 if (providerGenreColumn >= 0) {
                     row.put("providerGenre", c.getString(providerGenreColumn));
                 }
@@ -189,6 +193,23 @@ final class AppChannelsBridge {
     }
 
     private Cursor queryPrograms(long channel, String[] projection) {
+        if (hasLiveColumn) {
+            String[] extended = Arrays.copyOf(projection, projection.length + 1);
+            extended[projection.length] = TvContract.PreviewPrograms.COLUMN_LIVE;
+            try {
+                Cursor cursor = queryProgramsWithGenre(channel, extended);
+                if (cursor != null) return cursor;
+            } catch (IllegalArgumentException | SQLiteException unsupportedProjection) {
+                // Preserve feeds on TV providers that reject the live column.
+            }
+            Cursor cursor = queryProgramsWithGenre(channel, projection);
+            if (cursor != null) hasLiveColumn = false;
+            return cursor;
+        }
+        return queryProgramsWithGenre(channel, projection);
+    }
+
+    private Cursor queryProgramsWithGenre(long channel, String[] projection) {
         var resolver = context.getContentResolver();
         Uri uri = TvContract.buildPreviewProgramsUriForChannel(channel);
         String order = "weight DESC, _id ASC";

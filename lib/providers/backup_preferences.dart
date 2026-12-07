@@ -12,8 +12,7 @@ class BackupPreferences implements SharedPreferences {
     'backup_transport_local_migrated',
   };
   String key(String key) =>
-      (key.startsWith('backup_transport_') && !shared.contains(key)) ||
-          key.startsWith('sync_member_')
+      key.startsWith('backup_transport_') && !shared.contains(key)
       ? 'backup_transport_profile_${mode}_$key'
       : key;
   Future<void> migrate() async {
@@ -30,8 +29,7 @@ class BackupPreferences implements SharedPreferences {
               .getKeys()
               .where(
                 (k) =>
-                    (k.startsWith('backup_transport_') ||
-                        k.startsWith('sync_member_')) &&
+                    k.startsWith('backup_transport_') &&
                     !k.startsWith('backup_transport_profile_') &&
                     !shared.contains(k),
               )

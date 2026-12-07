@@ -47,6 +47,7 @@ class _Storage extends BackupStorage {
   bool failUpload = false;
   bool failDelete = false;
   Future<void> Function()? beforeDownload;
+  Future<void> Function()? beforeUpload;
   _Storage(this.files, super.webdav, super.drive) : super(google: false);
   @override
   Future<List<RemoteBackupFile>> list() async => [
@@ -56,6 +57,7 @@ class _Storage extends BackupStorage {
   @override
   Future<void> upload(File file, String name) async {
     if (failUpload) throw const CloudBackupException('network');
+    await beforeUpload?.call();
     files[name] = await file.readAsBytes();
   }
 
@@ -78,6 +80,17 @@ class _Storage extends BackupStorage {
   ];
   @override
   Future<void> deleteTemporary(RemoteBackupFile file) => delete(file);
+}
+
+Future<String> _legacyHead(_TV tv, Map<String, List<int>> files) async {
+  await tv.automation.configure(shared: false);
+  expect(await tv.automation.run(manual: true), true);
+  final prefix = 'cute-sync-${tv.automation.device}-';
+  final own = files.keys.singleWhere((name) => name.startsWith(prefix));
+  final shared = own.replaceFirst(prefix, 'cute-sync-shared-');
+  files[shared] = files.remove(own)!;
+  await tv.automation.configure(shared: true);
+  return shared;
 }
 
 class _Native extends NativeSync {
@@ -496,39 +509,32 @@ void main() {
     final first = jsonDecode(
       await File('${a.root.path}/backup_sync_state.json').readAsString(),
     ) as Map;
-    await a.prefs.setBool('sync_member_${'b' * 32}', true);
     files.clear();
     a.native.contextId = 'account-two';
     expect(await a.automation.run(manual: true, exportOnly: true), true);
-    expect(a.prefs.containsKey('sync_member_${'b' * 32}'), true);
-    final afterExport = jsonDecode(await File('${a.root.path}/backup_sync_state.json').readAsString()) as Map;
+    final afterExport = jsonDecode(
+      await File('${a.root.path}/backup_sync_state.json').readAsString(),
+    ) as Map;
     expect(afterExport['context'], first['context']);
     expect(await a.automation.run(manual: true), true);
     final second = jsonDecode(
       await File('${a.root.path}/backup_sync_state.json').readAsString(),
     ) as Map;
     expect(first['context'], isNot(second['context']));
-    expect(a.prefs.containsKey('sync_member_${'b' * 32}'), false);
   });
-  test('excluding a device quarantines its corrupted state without deleting it', () async {
+  test('migration leaves existing files intact when a legacy snapshot is unreadable', () async {
     expect(await a.automation.run(manual: true), true);
-    expect(await b.automation.run(manual: true), true);
-    final name = files.keys.singleWhere((name) => name.contains(b.automation.device));
+    final name = await _legacyHead(b, files);
     files[name] = utf8.encode('invalid data');
+    final originals = Map.of(files);
     expect(await a.automation.run(manual: true), false);
-    expect(await a.automation.excludeSyncDevice(RemoteBackupFile(name, name)), true);
-    expect(files.containsKey(name), true);
-    expect(await a.automation.run(manual: true), true);
+    expect(files, originals);
   });
-  test('manual cleanup deletes only old owned partials, keeps recent and foreign files', () async {
+  test('manual cleanup removes stale group partials and keeps recent and foreign files', () async {
     expect(await a.automation.run(manual: true), true);
     expect(await b.automation.run(manual: true), true);
-    final own = files.keys.firstWhere(
-      (name) => name.contains(a.automation.device),
-    );
-    final foreign = files.keys.firstWhere(
-      (name) => name.contains(b.automation.device),
-    );
+    final own = files.keys.single;
+    final foreign = own.replaceFirst('0' * 32, b.automation.device);
     String partial(String name, int stamp) {
       final parts = name.split('-');
       parts[4] = '$stamp';
@@ -550,22 +556,57 @@ void main() {
     expect(files.containsKey(other), true);
   });
   test(
-    'excluded participant cannot republish stale settings after returning',
+    'old membership metadata is discarded and does not block shared sync',
     () async {
       expect(await a.automation.run(manual: true), true);
-      expect(await b.automation.run(manual: true), true);
-      final other = files.keys.firstWhere(
-        (name) => name.contains(b.automation.device),
-      );
-      expect(
-        await a.automation.excludeSyncDevice(RemoteBackupFile(other, other)),
-        true,
-      );
+      final old = files.keys.single;
+      final data = jsonDecode(utf8.decode(files[old]!)) as Map;
+      final obsolete = 'sync_member_${b.automation.device}';
+      data['participants'] = {
+        a.automation.device: {
+          'label': 'TCL',
+          'stamp': a.clock.millisecondsSinceEpoch,
+        },
+      };
+      data['backup']['settings'][obsolete] = true;
+      data['revisions']['setting:$obsolete'] = {
+        'device': a.automation.device,
+        'time': a.clock.millisecondsSinceEpoch,
+        'hash': backupFingerprint(true),
+      };
+      files[old] = utf8.encode(jsonEncode(data));
+      await b.prefs.setBool(obsolete, true);
       await b.settings.setAppLanguage('de');
-      expect(await b.automation.run(manual: true), false);
-      expect(b.automation.enabled, false);
+      expect(await b.automation.run(manual: true), true);
+      final current = jsonDecode(utf8.decode(files.values.single)) as Map;
+      expect(current.containsKey('participants'), false);
+      expect(current['backup']['settings'].containsKey(obsolete), false);
+      expect(current['revisions'].containsKey('setting:$obsolete'), false);
       expect(await a.automation.run(manual: true), true);
-      expect(a.settings.appLanguage, isNot('de'));
+      expect(a.settings.appLanguage, 'de');
+    },
+  );
+  test(
+    'a TV can delete the exact shared file and keeps backup files intact',
+    () async {
+      expect(await a.automation.run(manual: true), true);
+      final old = (await a.automation.synchronizationFiles()).single;
+      expect(await a.automation.run(manual: true), true);
+      expect(await a.automation.run(manual: true, exportOnly: true), true);
+      final backup = (await a.automation.availableCopies()).single;
+      final selected = (await b.automation.synchronizationFiles()).single;
+
+      await expectLater(
+        b.automation.deleteSynchronizationFile(old),
+        throwsStateError,
+      );
+      await expectLater(
+        b.automation.deleteSynchronizationFile(backup),
+        throwsStateError,
+      );
+      expect(files.keys, unorderedEquals([selected.name, backup.name]));
+      await b.automation.deleteSynchronizationFile(selected);
+      expect(files.keys, [backup.name]);
     },
   );
   for (final choice in BackupSyncResumeChoice.values) {
@@ -728,7 +769,6 @@ void main() {
   test('manual backup in sync mode is full, separate and cannot restore/delete sync heads', () async {
     await a.settings.setAppLanguage('ru');
     expect(await a.automation.run(manual: true), true);
-    final syncName = files.keys.single;
     final stateBefore = await File('${a.root.path}/backup_sync_state.json')
         .readAsString();
     final lastSuccess = a.automation.lastSuccess;
@@ -737,6 +777,7 @@ void main() {
     );
     await b.settings.setAppLanguage('en');
     expect(await b.automation.run(manual: true), true);
+    final syncName = files.keys.single;
     await a.automation.setSyncGroupEnabled(BackupSyncGroup.language, false);
     a.clock = a.clock.add(const Duration(hours: 1));
     expect(await a.automation.run(manual: true, exportOnly: true), true);
@@ -922,13 +963,13 @@ void main() {
       expect(b.settings.appLanguage, 'en');
       final copies = await b.automation.availableCopies();
       expect(copies, isEmpty); // Sync heads are never ordinary restore points.
-      expect(files.length, 2);
+      expect(files.length, 1);
       final sync = files.keys.first;
       await expectLater(
         b.automation.deleteCopy(RemoteBackupFile(sync, sync)),
         throwsStateError,
       );
-      expect(files.length, 2);
+      expect(files.length, 1);
     },
   );
   test(
@@ -967,8 +1008,62 @@ void main() {
     expect(b.settings.showCategoryTitles, false);
     expect(a.local.entries, isNotEmpty);
     expect(a.applies, 1);
-    expect(files.length, 2);
+    expect(await a.automation.synchronizationFiles(), hasLength(1));
   });
+  test('legacy shared snapshots survive a failed migration, then merge into one file', () async {
+    await a.settings.setAppLanguage('en');
+    final first = await _legacyHead(a, files);
+    await b.settings.setShowCategoryTitles(false);
+    final second = await _legacyHead(b, files);
+    expect(await a.automation.run(manual: true, exportOnly: true), true);
+    final backup = (await a.automation.availableCopies()).single;
+
+    a.storage.failUpload = true;
+    expect(await a.automation.run(manual: true), false);
+    expect(files.keys, unorderedEquals([first, second, backup.name]));
+
+    a.storage.failUpload = false;
+    expect(await a.automation.run(manual: true), true);
+    final group = (await a.automation.synchronizationFiles()).single;
+    expect(BackupAutomationService.isSharedSyncFile(group), true);
+    expect(files.keys, unorderedEquals([group.name, backup.name]));
+    expect(await b.automation.run(manual: true), true);
+    expect(b.settings.appLanguage, 'en');
+    expect(a.settings.showCategoryTitles, false);
+  });
+
+  test(
+    'parallel shared writes preserve both updates and converge to one file',
+    () async {
+      expect(await a.automation.run(manual: true), true);
+      expect(await b.automation.run(manual: true), true);
+      await a.settings.setAppLanguage('en');
+      await b.settings.setShowCategoryTitles(false);
+      final ready = Completer<void>();
+      var pending = 0;
+      Future<void> overlap() async {
+        if (++pending == 2) ready.complete();
+        await ready.future.timeout(const Duration(seconds: 5));
+      }
+
+      a.storage.beforeUpload = b.storage.beforeUpload = overlap;
+      expect(
+        await Future.wait([
+          a.automation.run(manual: true),
+          b.automation.run(manual: true),
+        ]),
+        [true, true],
+      );
+      a.storage.beforeUpload = b.storage.beforeUpload = null;
+
+      expect(await a.automation.run(manual: true), true);
+      final shared = (await a.automation.synchronizationFiles()).single;
+      final data = jsonDecode(utf8.decode(files[shared.name]!)) as Map;
+      expect(data['backup']['settings']['app_language'], 'en');
+      expect(data['backup']['settings']['show_category_titles'], false);
+      expect(a.settings.showCategoryTitles, false);
+    },
+  );
   test('later synchronization does not change timestamps of already applied server values', () async {
     await a.settings.setAppLanguage('en');
     expect(await a.automation.run(manual: true), true);
@@ -1177,7 +1272,9 @@ void main() {
       ),
       true,
     );
-    await b.automation.importLatest(selected: RemoteBackupFile(source, source));
+    expect(await a.automation.run(manual: true), true);
+    final shared = (await b.automation.synchronizationFiles()).single;
+    await b.automation.importLatest(selected: shared);
     expect(b.prefs.getString('app_language'), 'en');
     expect(b.prefs.getInt('custom_local_setting'), 42);
     expect(
@@ -1209,18 +1306,16 @@ void main() {
     await b.settings.setAccentColor('000000');
     await a.settings.setAppLanguage('ru');
     await b.settings.setAppLanguage('en');
+    expect(await b.automation.run(manual: true), true);
     await a.automation.setSyncGroupEnabled(BackupSyncGroup.accent, false);
     await a.automation.setSyncGroupEnabled(BackupSyncGroup.language, false);
     expect(await a.automation.run(manual: true), true);
-    final copy = files.keys.firstWhere(
-      (name) =>
-          name.startsWith('cute-sync-') && name.contains(a.automation.device),
-    );
+    final copy = files.keys.single;
     final packet = jsonDecode(utf8.decode(files[copy]!)) as Map;
     final values = packet['backup']['settings'] as Map;
-    expect(values.containsKey('accent_color'), false);
-    expect(values.containsKey('app_language'), false);
-    expect(values[backupSyncGroupsKey], ['accent', 'language']);
+    expect(values['accent_color'], '000000');
+    expect(values['app_language'], 'en');
+    expect(values[backupSyncGroupsKey], isEmpty);
     expect(await b.automation.run(manual: true), true);
     expect(b.automation.syncGroupEnabled(BackupSyncGroup.accent), true);
     expect(b.prefs.getString('accent_color'), '000000');
@@ -1228,10 +1323,7 @@ void main() {
     expect(await a.automation.run(manual: true), true);
     expect(a.prefs.getString('accent_color'), 'FFFFFF');
     expect(a.prefs.getString('app_language'), 'ru');
-    final currentCopy = files.keys.firstWhere(
-      (name) =>
-          name.startsWith('cute-sync-') && name.contains(a.automation.device),
-    );
+    final currentCopy = files.keys.single;
     final selected = RemoteBackupFile(currentCopy, currentCopy);
     await b.automation.importLatest(selected: selected);
     expect(b.prefs.getString('accent_color'), '000000');

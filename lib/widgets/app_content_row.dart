@@ -156,6 +156,7 @@ class _AppContentRowState extends State<AppContentRow> {
             format: format,
             showGenre: showGenre,
           ),
+          artworkBadge: shown.isLive ? const _LiveArtworkBadge() : null,
           onReplacementReady: identical(shown, program) ? null : () {
             if (!mounted || index >= widget.programs.length ||
                 !identical(widget.programs[index], program)) {
@@ -187,6 +188,48 @@ class _AppContentRowState extends State<AppContentRow> {
       },
     );
   }
+}
+
+class _LiveArtworkBadge extends StatelessWidget {
+  const _LiveArtworkBadge();
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Color(0xEB121212),
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(
+              dimension: 8,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color(0xFFFF5C63),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              AppLocalizations.of(context)!.appFeedLiveBadge,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class ContentPreviewRow extends StatefulWidget {

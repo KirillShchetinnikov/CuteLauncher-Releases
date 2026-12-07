@@ -10,7 +10,6 @@ import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../backup_assets.dart';
 import '../backup_sync.dart';
 import '../backup_worker.dart';
 import '../backup_sync_groups.dart';
@@ -44,6 +43,21 @@ typedef ChooseBackupSyncResume = Future<BackupSyncResumeChoice?> Function(
   DateTime remoteCopy,
 );
 
+class _SharedSyncState {
+  const _SharedSyncState({
+    required this.document,
+    required this.files,
+    this.previous,
+    this.previousDocument,
+  });
+
+  final BackupSyncDocument document;
+  final List<RemoteBackupFile> files;
+  RemoteBackupFile? get latest => files.firstOrNull;
+  final RemoteBackupFile? previous;
+  final BackupSyncDocument? previousDocument;
+}
+
 class BackupOperationGate extends ChangeNotifier {
   Object? owner;
   void changed() => notifyListeners();
@@ -51,6 +65,12 @@ class BackupOperationGate extends ChangeNotifier {
 
 class BackupAutomationService extends ChangeNotifier
     with WidgetsBindingObserver {
+  static const _groupId = '00000000000000000000000000000000';
+  static const _groupPrefix = 'cute-sync-shared-$_groupId-';
+  static const _maximumSyncStateBytes = 2 * 1024 * 1024;
+  static bool isSharedSyncFile(RemoteBackupFile file) =>
+      file.name.startsWith(_groupPrefix);
+
   final SharedPreferences preferences;
   final BackupService backup;
   final SettingsService settings;
@@ -321,6 +341,8 @@ class BackupAutomationService extends ChangeNotifier
   late final Future<void> initialized;
   BackupSyncDocument? _baseline;
   String? _baselineFingerprint;
+  Map<String, dynamic>? _groupPublishedRevisions;
+  DateTime? _groupPublishedAt;
   String? _stateContext;
   bool cleanupFailed = false;
   bool _syncStateBroken = false;
@@ -680,7 +702,10 @@ class BackupAutomationService extends ChangeNotifier
       if (await file.exists()) {
         final state = jsonDecode(
           utf8.decode(
-            await readBoundedImage(file.openRead(), limit: 1024 * 1024),
+            await readBoundedImage(
+              file.openRead(),
+              limit: _maximumSyncStateBytes,
+            ),
           ),
         ) as Map;
         if (state['stateVersion'] != 1 ||
@@ -695,6 +720,15 @@ class BackupAutomationService extends ChangeNotifier
         );
         _baselineFingerprint = state['fingerprint'] as String;
         _stateContext = state['context'] as String?;
+        if (state['groupPublishedAt'] case final int stamp) {
+          _groupPublishedAt = _date(stamp);
+          _groupPublishedRevisions =
+              state.containsKey('groupPublishedRevisions')
+              ? BackupSyncDocument.readRevisions(
+                  state['groupPublishedRevisions'],
+                )
+              : _baseline!.revisions;
+        }
       }
       await local.initialized;
       if (!preferences.containsKey('backup_transport_enabled')) {
@@ -909,20 +943,31 @@ class BackupAutomationService extends ChangeNotifier
   Future<void> _saveBaseline(
     BackupSyncDocument document, {
     String? context,
+    DateTime? groupPublishedAt,
   }) async {
     final file = await _stateFile();
     final pending = File('${file.path}.partial');
     final fingerprint = await fingerprintBackup(document.backup);
+    final publishedRevisions = groupPublishedAt == null
+        ? _groupPublishedRevisions
+        : document.exchangeRevisions();
     await pending.writeAsString(
       jsonEncode({
         'stateVersion': 1,
         'context': context ?? _stateContext,
         'fingerprint': fingerprint,
         'revisions': document.revisions,
+        if (groupPublishedAt ?? _groupPublishedAt case final published?) ...{
+          'groupPublishedAt': published.millisecondsSinceEpoch,
+          if (publishedRevisions != null &&
+              (groupPublishedAt == null ||
+                  publishedRevisions.length != document.revisions.length))
+            'groupPublishedRevisions': publishedRevisions,
+        },
       }),
       flush: true,
     );
-    if (await pending.length() > 1024 * 1024) {
+    if (await pending.length() > _maximumSyncStateBytes) {
       await pending.delete();
       throw const FormatException('Oversized sync state');
     }
@@ -930,6 +975,10 @@ class BackupAutomationService extends ChangeNotifier
     if (context != null) _stateContext = context;
     _baseline = BackupSyncDocument({}, document.revisions);
     _baselineFingerprint = fingerprint;
+    if (groupPublishedAt != null) {
+      _groupPublishedAt = groupPublishedAt;
+      _groupPublishedRevisions = publishedRevisions;
+    }
   }
 
   Future<void> _checkpoint() async {
@@ -1032,6 +1081,7 @@ class BackupAutomationService extends ChangeNotifier
 
     _notify();
     final operationMode = exportOnly ? BackupMode.backup : mode;
+    final sharedSync = shared && operationMode == BackupMode.synchronization;
     Directory? stage;
     final storage = _makeStorage();
     _storage = storage;
@@ -1048,13 +1098,10 @@ class BackupAutomationService extends ChangeNotifier
       if (updateHistory && _stateContext != null && context != _stateContext) {
         _baseline = null;
         _baselineFingerprint = null;
+        _groupPublishedAt = null;
+        _groupPublishedRevisions = null;
         _changeTimes.clear();
         await _set('backup_transport_change_times', '{}');
-        for (final key in preferences.getKeys().where(
-          (key) => key.startsWith('sync_member_'),
-        )) {
-          await preferences.remove(key);
-        }
       }
       if (updateHistory) _stateContext = context;
       if (operationMode == BackupMode.synchronization && _syncStateBroken) {
@@ -1091,43 +1138,72 @@ class BackupAutomationService extends ChangeNotifier
       final prefix =
           'cute-${operationMode == BackupMode.backup ? 'backup' : 'sync'}-$scope-';
       var applyChanges = false;
+      _SharedSyncState? sharedState;
       if (operationMode == BackupMode.synchronization) {
-        final rawHeads = _syncHeads(files, prefix);
-        final heads = await _activeSyncHeads(
-          rawHeads,
-          originalDocument,
-          storage,
-          root,
-        );
-        if (choose == null) {
-          for (final file in heads.values) {
-            final downloaded = await storage.download(file, root);
-            localDocument = await mergeBackup(
-              localDocument,
-              await _readTransfer(downloaded),
-            );
-            await downloaded.delete();
-          }
-          localDocument = await preserveBackupGroups(
-            localDocument,
-            originalDocument,
-          );
-        }
         var confirmed = false;
-        if (choose != null && heads.isNotEmpty) {
-          final prepared = await _prepareResume(
-            originalDocument,
-            originalFingerprint!,
-            heads,
-            storage,
-            root,
-            prefix,
-            captureRevision,
-            choose,
-            _headsSignature(rawHeads),
-          );
-          if (prepared == null) return false;
-          (localDocument, confirmed) = prepared;
+        if (sharedSync) {
+          sharedState = await _readSharedSync(files, storage, root);
+          if (choose == null) {
+            localDocument = await mergeSharedIntoLocal(
+              originalDocument,
+              sharedState.document,
+            );
+          } else if (sharedState.latest case final latest?) {
+            final signature = _filesSignature(sharedState.files);
+            final prepared = await _confirmResume(
+              original: originalDocument,
+              originalFingerprint: originalFingerprint!,
+              remote: sharedState.document,
+              common:
+                  sharedState.previousDocument?.revisions ??
+                  _groupPublishedRevisions ??
+                  <String, dynamic>{},
+              previous: sharedState.previous == null
+                  ? _groupPublishedAt
+                  : createdAt(sharedState.previous!),
+              latest: latest,
+              revision: captureRevision,
+              choose: choose,
+              remoteUnchanged: () async =>
+                  _filesSignature(_sharedFiles(await storage.list())) ==
+                  signature,
+            );
+            if (prepared == null) return false;
+            (localDocument, confirmed) = prepared;
+          }
+        } else {
+          final heads = _syncHeads(files, prefix);
+          if (heads.length > 64) {
+            throw StateError('Too many synchronization states');
+          }
+          if (choose == null) {
+            for (final file in heads.values) {
+              final downloaded = await storage.download(file, root);
+              localDocument = await mergeBackup(
+                localDocument,
+                await _readTransfer(downloaded),
+              );
+              await downloaded.delete();
+            }
+            localDocument = await preserveBackupGroups(
+              localDocument,
+              originalDocument,
+            );
+          } else if (heads.isNotEmpty) {
+            final prepared = await _prepareResume(
+              originalDocument,
+              originalFingerprint!,
+              heads,
+              storage,
+              root,
+              prefix,
+              captureRevision,
+              choose,
+              _headsSignature(heads),
+            );
+            if (prepared == null) return false;
+            (localDocument, confirmed) = prepared;
+          }
         }
         _requireSyncRevision(captureRevision);
         applyChanges =
@@ -1149,14 +1225,28 @@ class BackupAutomationService extends ChangeNotifier
         (preferences.getInt('backup_transport_sequence') ?? 0) + 1,
       );
       await _set('backup_transport_sequence', stamp);
-      final name = '$prefix$device-$stamp-${_random(8)}-$deviceLabel.json';
+      final previousGroup = sharedState?.latest;
+      final groupStamp = previousGroup == null
+          ? stamp
+          : max(stamp, _stamp(previousGroup) + 1);
+      final name = sharedSync
+          ? '$_groupPrefix$groupStamp-${_random(8)}-Group.json'
+          : '$prefix$device-$stamp-${_random(8)}-$deviceLabel.json';
       final upload = File('${root.path}/upload.json');
-      await writeBackupJson(
-        upload.path,
-        operationMode == BackupMode.backup
-            ? localDocument.backup
-            : localDocument.toJson(),
-      );
+      if (sharedState == null) {
+        await writeBackupJson(
+          upload.path,
+          operationMode == BackupMode.backup
+              ? localDocument.backup
+              : localDocument.toJson(),
+        );
+      } else {
+        final document = await mergeSharedBackup(
+          sharedState.document,
+          localDocument,
+        );
+        await writeSharedBackupJson(upload.path, document);
+      }
       if (operationMode == BackupMode.synchronization) {
         _requireSyncRevision(captureRevision);
       }
@@ -1171,7 +1261,10 @@ class BackupAutomationService extends ChangeNotifier
         if (applyChanges) {
           await _applySyncDocument(localDocument, root, captureRevision);
         }
-        await _saveBaseline(localDocument);
+        await _saveBaseline(
+          localDocument,
+          groupPublishedAt: sharedSync ? _date(stamp) : null,
+        );
       }
       if (operationMode == BackupMode.backup && mode == BackupMode.backup) {
         await _saveBaseline(localDocument);
@@ -1186,19 +1279,28 @@ class BackupAutomationService extends ChangeNotifier
         'backup_transport_checked_${destination.name}_${operationMode.name}',
         now().millisecondsSinceEpoch,
       );
-      final owned =
-          files.where((f) => f.name.startsWith('$prefix$device-')).toList()
-            ..sort((a, b) => _stamp(b).compareTo(_stamp(a)));
-      final retain = operationMode == BackupMode.synchronization
-          ? 1
-          : local.keepCount;
-      for (final old in owned.skip(retain - 1)) {
-        if (_disposed || !_foreground) break;
-        try {
-          await storage.delete(old);
-        } catch (_) {
-          cleanupFailed = true;
+      if (sharedState != null) {
+        await _deleteConsumed(storage, sharedState.files);
+        if (!cleanupFailed && !_disposed && _foreground) {
+          try {
+            await _compactSharedSync(
+              storage,
+              root,
+              await storage.list(),
+              publishedName: name,
+            );
+          } catch (_) {
+            cleanupFailed = true;
+          }
         }
+      } else {
+        final owned =
+            files.where((f) => f.name.startsWith('$prefix$device-')).toList()
+              ..sort((a, b) => _stamp(b).compareTo(_stamp(a)));
+        final retain = operationMode == BackupMode.synchronization
+            ? 1
+            : local.keepCount;
+        await _deleteConsumed(storage, owned.skip(retain - 1));
       }
       if (enableAfterSync) await _set('backup_transport_enabled', true);
       return true;
@@ -1353,6 +1455,33 @@ class BackupAutomationService extends ChangeNotifier
       if (own != null) common = own;
       await downloaded.delete();
     }
+    final previous = heads[device];
+    return _confirmResume(
+      original: original,
+      originalFingerprint: originalFingerprint,
+      remote: remote,
+      common: common,
+      previous: previous == null ? null : createdAt(previous),
+      latest: heads.values.reduce((a, b) => _compareFiles(a, b) > 0 ? a : b),
+      revision: revision,
+      choose: choose,
+      remoteUnchanged: () async =>
+          _headsSignature(_syncHeads(await storage.list(), prefix)) ==
+          headsSignature,
+    );
+  }
+
+  Future<(BackupSyncDocument, bool)?> _confirmResume({
+    required BackupSyncDocument original,
+    required String originalFingerprint,
+    required BackupSyncDocument remote,
+    required Map<String, dynamic> common,
+    required DateTime? previous,
+    required RemoteBackupFile latest,
+    required int revision,
+    required ChooseBackupSyncResume choose,
+    required Future<bool> Function() remoteUnchanged,
+  }) async {
     final candidate = await resumeBackup(
       original,
       remote,
@@ -1364,16 +1493,10 @@ class BackupAutomationService extends ChangeNotifier
       return (candidate, false);
     }
     _requireSyncRevision(revision);
-    final latest = heads.values.reduce((a, b) => _stamp(a) > _stamp(b) ? a : b);
-    final previous = heads[device];
-    final choice = await choose(
-      previous == null ? null : createdAt(previous),
-      createdAt(latest),
-    );
+    final choice = await choose(previous, createdAt(latest));
     if (choice == null) return null;
     _requireSyncRevision(revision);
-    final current = _syncHeads(await storage.list(), prefix);
-    if (_headsSignature(current) != headsSignature) {
+    if (!await remoteUnchanged()) {
       throw StateError('Remote settings changed during synchronization');
     }
     if (choice == BackupSyncResumeChoice.remote) return (candidate, true);
@@ -1414,64 +1537,101 @@ class BackupAutomationService extends ChangeNotifier
           entry.key: [entry.value.name, entry.value.id],
       });
 
-  Future<Map<String, RemoteBackupFile>> _activeSyncHeads(
-    Map<String, RemoteBackupFile> heads,
-    BackupSyncDocument localDocument,
+  static List<RemoteBackupFile> _sharedFiles(List<RemoteBackupFile> files) =>
+      files.where((file) => file.name.startsWith('cute-sync-shared-')).toList()
+        ..sort((a, b) => _compareFiles(b, a));
+
+  static String _filesSignature(List<RemoteBackupFile> files) =>
+      backupFingerprint([
+        for (final file in files) [file.name, file.id],
+      ]);
+
+  Future<_SharedSyncState> _readSharedSync(
+    List<RemoteBackupFile> files,
     BackupStorage storage,
     Directory root,
   ) async {
-    if (heads.length > 64) {
-      throw StateError('Too many synchronization participants');
+    final listed = _sharedFiles(files);
+    final groupFiles = listed.where(isSharedSyncFile).toList();
+    final legacyHeads = _syncHeads(
+      listed.where((file) => !isSharedSyncFile(file)).toList(),
+      'cute-sync-shared-',
+    );
+    if (groupFiles.length > 64 || legacyHeads.length > 64) {
+      throw StateError('Too many synchronization states');
     }
-    final membership = <String, (Map, bool)>{};
-    void collect(BackupSyncDocument doc) {
-      final values = doc.backup['settings'] as Map;
-      for (final e in doc.revisions.entries) {
-        if (!e.key.startsWith('setting:sync_member_')) continue;
-        final id = e.key.substring('setting:sync_member_'.length);
-        if (!RegExp(r'^[a-f0-9]{32}$').hasMatch(id)) {
-          throw const FormatException('Invalid participant');
-        }
-        final value = values['sync_member_$id'];
-        if (value != null && value is! bool) {
-          throw const FormatException('Invalid participant state');
-        }
-        final revision = e.value as Map, old = membership[id]?.$1;
-        if (old == null ||
-            revision['time'] > old['time'] ||
-            revision['time'] == old['time'] &&
-                (revision['device'] as String).compareTo(
-                      old['device'] as String,
-                    ) >
-                    0) {
-          membership[id] = (revision, value == true);
-        }
-      }
-    }
-
-    collect(localDocument);
-    final unreadable = <String>{};
-    for (final entry in heads.entries) {
-      if (membership[entry.key]?.$2 == true) continue;
+    final previous = legacyHeads[device];
+    BackupSyncDocument? previousDocument;
+    var remote = BackupSyncDocument({'version': 3, 'settings': {}}, {});
+    for (final head in [...groupFiles, ...legacyHeads.values]) {
+      _requireForegroundSync();
+      final downloaded = await storage.download(head, root);
       try {
-        final downloaded = await storage.download(entry.value, root);
-        collect(BackupSyncDocument.parse(await _readTransfer(downloaded)));
+        final document = BackupSyncDocument.parse(
+          await _readTransfer(downloaded),
+        );
+        remote = await mergeSharedBackup(remote, document);
+        if (head == previous) previousDocument = document;
+      } finally {
         await downloaded.delete();
-      } catch (_) {
-        unreadable.add(entry.key);
       }
     }
-    if (unreadable.any((id) => membership[id]?.$2 != true)) {
-      throw StateError('An active synchronization state is unreadable');
+    return _SharedSyncState(
+      document: remote.withSharedPolicy(),
+      files: listed,
+      previous: previous,
+      previousDocument: previousDocument,
+    );
+  }
+
+  Future<void> _compactSharedSync(
+    BackupStorage storage,
+    Directory root,
+    List<RemoteBackupFile> files, {
+    bool includeLegacy = false,
+    String? publishedName,
+  }) async {
+    final groupFiles = files
+        .where(isSharedSyncFile)
+        .sorted((a, b) => _compareFiles(b, a));
+    if (groupFiles.length < 2 &&
+        !(includeLegacy &&
+            groupFiles.isNotEmpty &&
+            _sharedFiles(files).length > 1)) {
+      return;
     }
-    if (membership[device]?.$2 == true) {
-      await _set('backup_transport_enabled', false);
-      throw StateError('Device excluded from synchronization group');
+    // Let one publisher reconcile the concurrent files when they see the same listing.
+    if (publishedName != null && groupFiles.first.name != publishedName) return;
+    final state = await _readSharedSync(files, storage, root);
+    if (state.files.length < 2) return;
+    final stamp = max(now().millisecondsSinceEpoch, _stamp(state.latest!) + 1);
+    final staged = File('${root.path}/compact.json');
+    await writeSharedBackupJson(staged.path, state.document);
+    await protection.transform(staged, encrypt: true);
+    _requireForegroundSync();
+    await storage.upload(
+      staged,
+      '$_groupPrefix$stamp-${_random(8)}-Group.json',
+    );
+    await _deleteConsumed(storage, state.files);
+  }
+
+  void _requireForegroundSync() {
+    if (_disposed || !_foreground) throw StateError('Cancelled');
+  }
+
+  Future<void> _deleteConsumed(
+    BackupStorage storage,
+    Iterable<RemoteBackupFile> files,
+  ) async {
+    for (final file in files) {
+      if (_disposed || !_foreground) break;
+      try {
+        await storage.delete(file);
+      } catch (_) {
+        cleanupFailed = true;
+      }
     }
-    return {
-      for (final e in heads.entries)
-        if (membership[e.key]?.$2 != true) e.key: e.value,
-    };
   }
 
   Future<List<RemoteBackupFile>> synchronizationFiles() async {
@@ -1511,12 +1671,21 @@ class BackupAutomationService extends ChangeNotifier
     Directory? stage;
     try {
       final prefix = 'cute-sync-$scope-$device-';
-      final files =
-          (await storage.list())
-              .where((f) => f.name.startsWith(prefix))
-              .toList()
-            ..sort((a, b) => _compareFiles(b, a));
-      if (files.length > 1) {
+      final published = await storage.list();
+      if (shared && published.any(isSharedSyncFile)) {
+        stage = await (await getTemporaryDirectory()).createTemp(
+          'sync-cleanup-',
+        );
+        await _compactSharedSync(
+          storage,
+          stage,
+          published,
+          includeLegacy: true,
+        );
+      }
+      final files = published.where((f) => f.name.startsWith(prefix)).toList()
+        ..sort((a, b) => _compareFiles(b, a));
+      if (stage == null && files.length > 1) {
         stage = await (await getTemporaryDirectory()).createTemp(
           'sync-cleanup-',
         );
@@ -1533,7 +1702,10 @@ class BackupAutomationService extends ChangeNotifier
       }
       for (final partial in await storage.temporaryFiles()) {
         final name = partial.name.substring(0, partial.name.length - 8);
-        if (!name.startsWith(prefix)) continue;
+        if (!name.startsWith(prefix) &&
+            !(shared && name.startsWith(_groupPrefix))) {
+          continue;
+        }
         final stamp = _stamp(RemoteBackupFile(name, partial.id));
         if (stamp >=
                 now()
@@ -1561,25 +1733,15 @@ class BackupAutomationService extends ChangeNotifier
     }
   }
 
-  Future<bool> excludeSyncDevice(RemoteBackupFile selected) async {
-    final files = await synchronizationFiles();
-    if (!files.any((f) => f.id == selected.id && f.name == selected.name)) {
-      throw StateError('Device missing');
-    }
-    final id = selected.name.split('-')[3];
-    if (id == device) throw StateError('Cannot exclude this TV');
-    await preferences.setBool('sync_member_$id', true);
-    _changed();
-    return run(manual: true);
-  }
-
   Future<void> deleteSynchronizationFile(RemoteBackupFile selected) async {
     await initialized;
     if (busy || !configured || !_foreground || _disposed) {
       throw StateError('Storage unavailable');
     }
-    if (!selected.name.startsWith('cute-sync-$scope-$device-')) {
-      throw StateError('Not owned');
+    final prefix = shared ? 'cute-sync-shared-' : 'cute-sync-$device-$device-';
+    if (!BackupStorage.validName.hasMatch(selected.name) ||
+        !selected.name.startsWith(prefix)) {
+      throw StateError('File is outside the chosen synchronization scope');
     }
     busy = true;
     _timer?.cancel();
@@ -1618,10 +1780,9 @@ class BackupAutomationService extends ChangeNotifier
 
   static int _stamp(RemoteBackupFile file) =>
       int.parse(file.name.split('-')[4]);
-  static DateTime createdAt(RemoteBackupFile file) =>
-      DateTime.fromMillisecondsSinceEpoch(
-        _stamp(file).clamp(0, 8640000000000000),
-      );
+  static DateTime createdAt(RemoteBackupFile file) => _date(_stamp(file));
+  static DateTime _date(int stamp) =>
+      DateTime.fromMillisecondsSinceEpoch(stamp.clamp(0, 8640000000000000));
   Future<List<RemoteBackupFile>> availableCopies() async {
     await initialized;
     if (_disposed || !_foreground || busy || !configured) {
@@ -1685,26 +1846,14 @@ class BackupAutomationService extends ChangeNotifier
         throw StateError('Copy unavailable');
       }
       final file = await storage.download(selected ?? files.first, root);
-      final data = jsonDecode(
-        utf8.decode(
-          await readBoundedImage(file.openRead(), limit: maximumBackupBytes),
-        ),
-      );
-      if (data is Map && data.containsKey('syncVersion')) {
-        await file.writeAsString(
-          jsonEncode(
-            BackupSyncDocument.parse(data).restoreOver(await _capture(root)),
-          ),
-        );
+      var data = await _readTransfer(file);
+      if (data.containsKey('syncVersion')) {
+        data = BackupSyncDocument.parse(data).restoreOver(await _capture(root));
       }
       if (!await local.createNow()) throw StateError('Restore point failed');
       if (_disposed || !_foreground) throw StateError('Cancelled');
       _capturedNative = await nativeSync.capture();
-      await _applySyncDocument(
-        BackupSyncDocument(await _readTransfer(file), {}),
-        root,
-        _revision,
-      );
+      await _applySyncDocument(BackupSyncDocument(data, {}), root, _revision);
       for (final key in {
         ...?_baseline?.revisions.keys,
         ..._settingsHashes().keys,

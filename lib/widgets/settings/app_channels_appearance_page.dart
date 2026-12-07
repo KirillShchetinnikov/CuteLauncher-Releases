@@ -85,7 +85,7 @@ class AppChannelsAppearancePage extends StatelessWidget {
               ),
               if (!style.contentAppTileStyle) ...[
                 value('size', l.tileSize, style.tileSize, [
-                  for (var n = 64; n <= 256; n += 8) n,
+                  for (var n = 64; n <= 256; n += 4) n,
                 ]),
                 InheritedSetting(
                   categoryId: categoryId,

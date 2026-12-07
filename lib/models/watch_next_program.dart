@@ -23,6 +23,7 @@ class WatchNextProgram {
   final String posterArtUri;
   final String thumbnailUri;
   final double? posterAspectRatio;
+  final bool isLive;
   final FeedSubtitle? feedSubtitle;
   String get displayTitle => title.trim().isEmpty ? description.trim() : title.trim();
 
@@ -48,7 +49,7 @@ class WatchNextProgram {
   bool sameContent(WatchNextProgram other) => _content == other._content;
   Object get _content => (id, packageName, title, description, watchNextType,
     lastEngagementTime, playbackPosition, duration, intentUri, posterArtUri,
-    thumbnailUri, posterAspectRatio, feedSubtitle);
+    thumbnailUri, posterAspectRatio, isLive, feedSubtitle);
 
   WatchNextProgram({
     required this.id,
@@ -63,6 +64,7 @@ class WatchNextProgram {
     required this.posterArtUri,
     this.thumbnailUri = '',
     this.posterAspectRatio,
+    this.isLive = false,
     this.feedSubtitle,
   });
 
@@ -83,6 +85,7 @@ class WatchNextProgram {
       posterArtUri: map['posterArtUri'] as String? ?? '',
       thumbnailUri: map['thumbnailUri'] as String? ?? '',
       posterAspectRatio: (map['posterAspectRatio'] as num?)?.toDouble(),
+      isLive: map['isLive'] == true,
       feedSubtitle: feedSubtitle,
     );
   }

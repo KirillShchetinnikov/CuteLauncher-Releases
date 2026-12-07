@@ -3167,6 +3167,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupConfigured => 'Configurato';
 
   @override
+  String get backupConfigureConnection => 'Configura connessione';
+
+  @override
+  String get backupCheckingConnection => 'Verifica della connessione in corso…';
+
+  @override
+  String get backupConnectionVerified => 'Verifica della connessione riuscita';
+
+  @override
+  String get backupConnectionCheckFailed =>
+      'Impossibile verificare la connessione.';
+
+  @override
   String get backupConnection => 'Impostazioni di connessione';
 
   @override
@@ -6602,11 +6615,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile eliminare alcuni vecchi file. Riprova la pulizia.';
 
   @override
-  String get syncRetire => 'Escludi dispositivo';
+  String get syncDeleteConfirm =>
+      'Eliminare il file di sincronizzazione selezionato?';
 
   @override
-  String get syncRetireConfirm =>
-      'Escludere questo dispositivo dal gruppo? I suoi vecchi stati non saranno più applicati. Per tornare serve un nuovo gruppo di sincronizzazione.';
+  String get syncDeleteFailed =>
+      'Impossibile eliminare il file di sincronizzazione. Controlla le autorizzazioni di eliminazione e riprova.';
 
   @override
   String get backupAccount => 'Account';
@@ -6913,6 +6927,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'Impostazioni della sezione';
+
+  @override
+  String get appFeedLiveBadge => 'In diretta';
 
   @override
   String get appFeedShowGenre => 'Mostra genere';

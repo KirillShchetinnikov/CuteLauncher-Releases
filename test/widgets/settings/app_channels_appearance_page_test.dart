@@ -84,7 +84,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           appearance.tilesFor(group.id).tileSize,
-          136,
+          132,
         );
         expect(appearance.appearance.tileSize, 128);
         final scroll = find.byType(Scrollable).first;

@@ -397,7 +397,7 @@ void main() {
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      expect(appearance.tilesFor(page.categoryId).tileSize, 136);
+      expect(appearance.tilesFor(page.categoryId).tileSize, 132);
       expect(appearance.appearance.tileSize, 128);
       expect(tester.widget<SettingsChoiceTile<int>>(mode).value, -1);
       await tester.tap(mode);

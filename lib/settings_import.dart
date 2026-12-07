@@ -300,6 +300,7 @@ bool isDeviceLocalBackupKey(String key) => key == 'native_secret_drive' || key =
     key.startsWith(feedTitleAppNameOverridePrefix) ||
     (key == 'app_channel_formats' || key == 'app_channel_detected_formats') ||
     key.startsWith('settings_sync_') ||
+    key.startsWith('sync_member_') ||
     key.startsWith('cloud_') ||
     key.startsWith('backup_transport_') ||
     key.startsWith('automatic_backup_') ||

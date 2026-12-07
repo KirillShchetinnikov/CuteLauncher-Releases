@@ -28,7 +28,9 @@
     "internal/diagnostics/inventories/tox1-android9-20261130-ur02.json",
     "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-input.json",
     "internal/diagnostics/inventories/slimbox-x3-android9-20261202-ur02-release.json",
-    "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json"
+    "internal/diagnostics/inventories/tcl-g08-au04-20261206-smb.json",
+    "internal/diagnostics/inventories/formuler-z10-pro-max-20261206-smb-authorization.json",
+    "internal/diagnostics/inventories/formuler-z10-pro-max-20261207-smb-anonymous.json"
   ],
   "packages": {
     "android": {
@@ -68,7 +70,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "android.auto_generated_rro__": {
@@ -140,7 +144,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "android.autoinstalls.config.google.gtvpai": {
@@ -338,7 +344,9 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -382,7 +390,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -854,7 +864,9 @@
       "safeToDisable": false,
       "source": "catalog/inventories/formuler-z11-pro-max-rvc-20261113-video-folder.json",
       "observedOn": [
-        "formuler-z11-pro-max-rvc-20261113-video-folder"
+        "formuler-z11-pro-max-rvc-20261113-video-folder",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.github.dimzon.owntv": {
@@ -1814,7 +1826,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -1903,7 +1917,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.bluetooth": {
@@ -1940,7 +1956,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.bluetoothmidiservice": {
@@ -2033,7 +2051,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.certinstaller": {
@@ -2073,7 +2093,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.companiondevicemanager": {
@@ -2113,7 +2135,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.connectivity.resources": {
@@ -2177,7 +2201,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.cts.priv.ctsshim": {
@@ -2214,7 +2240,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.deskclock": {
@@ -2229,7 +2257,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.devicelockcontroller": {
@@ -2307,7 +2337,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.dynsystem": {
@@ -2342,7 +2374,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.externalstorage": {
@@ -2382,7 +2416,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.federatedcompute.services": {
@@ -2428,7 +2464,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.health.connect.backuprestore": {
@@ -2536,7 +2574,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.inputdevices": {
@@ -2576,7 +2616,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.inputmethod.latin": {
@@ -2657,7 +2699,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.launcher3": {
@@ -2674,7 +2718,9 @@
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.localtransport": {
@@ -2710,7 +2756,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.location.fused": {
@@ -2750,7 +2798,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.managedprovisioning": {
@@ -2796,7 +2846,9 @@
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.mtp": {
@@ -2831,7 +2883,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.musicfx": {
@@ -2907,7 +2961,9 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.networkstack.permissionconfig": {
@@ -2932,7 +2988,9 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.networkstack.tethering": {
@@ -3076,7 +3134,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.permissioncontroller": {
@@ -3123,7 +3183,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.calendar": {
@@ -3162,7 +3224,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.contacts": {
@@ -3201,7 +3265,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.contacts.auto_generated_rro_product__": {
@@ -3256,7 +3322,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.downloads.ui": {
@@ -3275,7 +3343,9 @@
         "formuler-z11-pro-max-rvc-20261113-video-folder",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.media": {
@@ -3315,7 +3385,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.media.module": {
@@ -3385,7 +3457,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.settings.auto_generated_rro_product__": {
@@ -3462,7 +3536,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.providers.userdictionary": {
@@ -3498,7 +3574,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.proxyhandler": {
@@ -3538,7 +3616,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.rkpdapp": {
@@ -3616,7 +3696,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.settings": {
@@ -3675,7 +3757,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.sharedstoragebackup": {
@@ -3712,7 +3796,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.shell": {
@@ -3752,7 +3838,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.soundpicker": {
@@ -3813,7 +3901,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.systemui": {
@@ -3853,7 +3943,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.systemui.auto_generated_rro_vendor__": {
@@ -4155,7 +4247,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.tv.settings.gms.resoverlay": {
@@ -4303,7 +4397,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.virtualmachine.res": {
@@ -4365,7 +4461,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.wallpaper.livepicker": {
@@ -4427,7 +4525,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.android.wallpapercropper": {
@@ -4541,7 +4641,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -4557,7 +4659,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.cxinventor.file.explorer": {
@@ -4585,7 +4689,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -4600,7 +4706,9 @@
         "tcl-g08-au04-20261107-weather-read-error",
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "xiaomi-mibox4-oneday-20261116-aerialviews"
+        "xiaomi-mibox4-oneday-20261116-aerialviews",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -4657,7 +4765,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -5083,7 +5193,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.ext.shared": {
@@ -5123,7 +5235,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.feedback": {
@@ -5155,7 +5269,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.gms": {
@@ -5194,7 +5310,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.gsf": {
@@ -5233,7 +5351,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.inputmethod.latin": {
@@ -5268,7 +5388,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.katniss": {
@@ -5307,7 +5429,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.landscape": {
@@ -5390,7 +5514,9 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.modulemetadata": {
@@ -5456,7 +5582,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.overlay.googlewebview": {
@@ -5682,7 +5810,9 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.partnersetup": {
@@ -5717,7 +5847,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.permissioncontroller": {
@@ -5749,7 +5881,9 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.play.games": {
@@ -5815,7 +5949,9 @@
         "tcl-beyondtv4-ar11-20261125",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.syncadapters.calendar": {
@@ -5853,7 +5989,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.syncadapters.contacts": {
@@ -5874,7 +6012,9 @@
         "vontar-x5-android14-20261128",
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.theme.color": {
@@ -5925,7 +6065,9 @@
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.tungsten.setupwraith": {
@@ -6010,7 +6152,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tox1-android9-20261130-ur02"
+        "tox1-android9-20261130-ur02",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.tv.googletvremotepairer": {
@@ -6074,7 +6218,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.tv.settings.energymodes.resoverlay": {
@@ -6214,7 +6360,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.google.android.youtube.tv": {
@@ -6244,7 +6392,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "preinstalled"
     },
@@ -6300,7 +6450,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -6312,7 +6464,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -6358,7 +6512,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -6400,7 +6556,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.mediatek.AirplayAPK": {
@@ -6542,7 +6700,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.neilturner.aerialviews": {
@@ -6564,7 +6724,9 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.nes.blerc": {
@@ -6975,7 +7137,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.realtek.tv.mdnsoffloadmanager.resoverlay": {
@@ -7057,7 +7221,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.rtk.partnerconfig": {
@@ -7072,7 +7238,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.rtk.partnerinterface": {
@@ -7087,7 +7255,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.rtk.prplmesh": {
@@ -7101,7 +7271,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "com.ruet_cse_1503050.ragib.appbackup.pro": {
@@ -8389,7 +8561,9 @@
       "safeToDisable": false,
       "source": "catalog/inventories/google-tv-streamer-uttk-20261115-quick-settings-toast.json (user diagnostic metadata; presence only)",
       "observedOn": [
-        "google-tv-streamer-uttk-20261115-quick-settings-toast"
+        "google-tv-streamer-uttk-20261115-quick-settings-toast",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -8707,7 +8881,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -8727,7 +8903,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "slimbox-x3-android9-20261122-adb",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9061,7 +9239,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9101,7 +9281,9 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "org.myklos.adbhelper": {
@@ -9112,7 +9294,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9170,7 +9354,9 @@
         "slimbox-x3-android9-20261122-adb",
         "vontar-x5-android14-20261128",
         "slimbox-x3-android9-20261202-ur02-input",
-        "slimbox-x3-android9-20261202-ur02-release"
+        "slimbox-x3-android9-20261202-ur02-release",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "preinstalled"
     },
@@ -9212,7 +9398,9 @@
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
-        "slimbox-tanix-w2-android11-20261122-adb"
+        "slimbox-tanix-w2-android11-20261122-adb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9384,7 +9572,9 @@
         "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "preinstalled"
     },
@@ -9538,7 +9728,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9566,7 +9758,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9577,7 +9771,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9696,7 +9892,9 @@
       "safeToDisable": false,
       "source": "catalog/inventories/formuler-z11-pro-max-rvc-20261113-video-folder.json",
       "observedOn": [
-        "formuler-z11-pro-max-rvc-20261113-video-folder"
+        "formuler-z11-pro-max-rvc-20261113-video-folder",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tgmodzz.zona": {
@@ -9760,7 +9958,9 @@
       "observedOn": [
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -9776,7 +9976,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.productservice": {
@@ -9791,7 +9993,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.real.upgrade": {
@@ -9806,7 +10010,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.remoteupgrade.z": {
@@ -9821,7 +10027,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.service.networkstorage.real": {
@@ -9836,7 +10044,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.service.real": {
@@ -9851,7 +10061,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.siptv.leanbacklauncher.real": {
@@ -9866,7 +10078,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ]
     },
     "tv.formuler.tvprovider": {
@@ -9991,7 +10205,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -10017,7 +10233,9 @@
         "formuler-z10-pro-max-android10-20261102",
         "formuler-z11-pro-max-user-adb-20261104",
         "formuler-z11-pro-max-rvc-20261113-video-folder",
-        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot"
+        "formuler-z10-pro-max-android10-20261118-quick-actions-reboot",
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
       ],
       "category": "user"
     },
@@ -11253,6 +11471,16 @@
       "observedOn": [
         "tcl-g08-au04-20261206-smb"
       ]
+    },
+    "com.connect.enduser": {
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/formuler-z10-pro-max-20261206-smb-authorization.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "formuler-z10-pro-max-20261206-smb-authorization",
+        "formuler-z10-pro-max-20261207-smb-anonymous"
+      ],
+      "category": "user"
     }
   }
 }

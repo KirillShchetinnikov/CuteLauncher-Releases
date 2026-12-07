@@ -18,6 +18,7 @@ class SyncFilesPage extends StatefulWidget {
 
 class _SyncFilesPageState extends State<SyncFilesPage> {
   List<RemoteBackupFile> _files = [];
+  final _refreshFocus = FocusNode();
   bool _busy = false, _failed = false;
   bool _loaded = false;
   int _page = 0;
@@ -27,6 +28,12 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
+  @override
+  void dispose() {
+    _refreshFocus.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     if (!mounted || _busy) return;
     setState(() {
@@ -34,14 +41,22 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
       _failed = false;
     });
     try {
-      final files = await context
-          .read<BackupAutomationService>()
-          .synchronizationFiles();
+      final service = context.read<BackupAutomationService>();
+      final files = await service.synchronizationFiles();
+      final visible = service.shared && files.isNotEmpty
+          ? [
+              files.firstWhere(
+                BackupAutomationService.isSharedSyncFile,
+                orElse: () => files.first,
+              ),
+            ]
+          : files;
       if (mounted) {
         setState(() {
-          _files = files;
+          _files = visible;
           _loaded = true;
-          _page = _page.clamp(0, files.isEmpty ? 0 : (files.length - 1) ~/ 20);
+          final count = visible.length;
+          _page = _page.clamp(0, count == 0 ? 0 : (count - 1) ~/ 20);
         });
       }
     } catch (_) {
@@ -56,19 +71,14 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
     }
   }
 
-  Future<void> _action(RemoteBackupFile file) async {
+  Future<void> _delete(RemoteBackupFile file, String label) async {
     final service = context.read<BackupAutomationService>();
     final l = AppLocalizations.of(context)!;
-    final own =
-        BackupAutomationService.copyBelongsToDevice(file, service.device) ==
-        true;
     final confirmed = await showLauncherDialog<bool>(
       context: context,
       builder: (dialog) => LauncherAlertDialog(
-        title: Text(own ? l.delete : l.syncRetire),
-        content: Text(
-          '${BackupAutomationService.copyDeviceLabel(file)}\n${own ? l.backupDeleteConfirm : l.syncRetireConfirm}',
-        ),
+        title: Text(l.delete),
+        content: Text('$label\n${l.syncDeleteConfirm}'),
         actions: [
           LauncherDialogButton(
             autofocus: true,
@@ -78,7 +88,7 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
           ),
           LauncherDialogButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: Text(own ? l.delete : l.syncRetire),
+            child: Text(l.delete),
           ),
         ],
       ),
@@ -86,23 +96,16 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      if (own) {
-        await service.deleteSynchronizationFile(file);
-      } else if (!await service.excludeSyncDevice(file)) {
-        throw StateError('Sync failed');
-      }
+      await service.deleteSynchronizationFile(file);
     } catch (_) {
       if (mounted) {
-        showActionNotice(
-          context,
-          own ? l.backupDeleteFailed : l.backupSyncRefreshFailed,
-          error: true,
-        );
+        showActionNotice(context, l.syncDeleteFailed, error: true);
       }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
         await _load();
+        if (mounted && _files.isEmpty) _refreshFocus.requestFocus();
       }
     }
   }
@@ -112,12 +115,35 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
     final l = AppLocalizations.of(context)!;
     final service = context.watch<BackupAutomationService>();
     final busy = _busy || service.busy;
+    final material = MaterialLocalizations.of(context);
+    Widget fileTile(RemoteBackupFile file) {
+      final label = service.shared
+          ? l.backupShared
+          : BackupAutomationService.copyDeviceLabel(file);
+      final canDelete =
+          service.shared ||
+          BackupAutomationService.copyBelongsToDevice(file, service.device) ==
+              true;
+      return FocusableSettingsTile(
+        key: ValueKey(file.id),
+        leading: const Icon(Icons.description_outlined),
+        trailing: canDelete ? const Icon(Icons.delete_outline) : null,
+        showActionChevron: false,
+        title: Text(
+          '$label\n${material.formatMediumDate(BackupAutomationService.createdAt(file))}',
+        ),
+        busy: busy,
+        onPressed: busy || !canDelete ? null : () => _delete(file, label),
+      );
+    }
+
     return SettingsPageLayout(
       title: Text(l.syncFiles),
       child: ListView(
         children: [
           FocusableSettingsTile(
             autofocus: true,
+            focusNode: _refreshFocus,
             leading: const Icon(Icons.refresh),
             showActionChevron: false,
             title: Text(l.backupSyncRefresh),
@@ -167,16 +193,7 @@ class _SyncFilesPageState extends State<SyncFilesPage> {
               text: l.syncFilesEmpty,
             ),
           if (_busy) const LinearProgressIndicator(),
-          for (final file in _files.skip(_page * 20).take(20))
-            FocusableSettingsTile(
-              key: ValueKey(file.id),
-              leading: const Icon(Icons.devices),
-              title: Text(
-                '${BackupAutomationService.copyDeviceLabel(file)}\n${MaterialLocalizations.of(context).formatMediumDate(BackupAutomationService.createdAt(file))}',
-              ),
-              busy: busy,
-              onPressed: busy ? null : () => _action(file),
-            ),
+          for (final file in _files.skip(_page * 20).take(20)) fileTile(file),
           if (_page > 0)
             FocusableSettingsTile(
               title: Text(

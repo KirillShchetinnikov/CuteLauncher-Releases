@@ -3103,6 +3103,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupConfigured => 'تم تكوينه';
 
   @override
+  String get backupConfigureConnection => 'إعداد الاتصال';
+
+  @override
+  String get backupCheckingConnection => 'جارٍ التحقق من الاتصال…';
+
+  @override
+  String get backupConnectionVerified => 'نجح التحقق من الاتصال';
+
+  @override
+  String get backupConnectionCheckFailed => 'تعذّر التحقق من الاتصال.';
+
+  @override
   String get backupConnection => 'إعدادات الاتصال';
 
   @override
@@ -6484,11 +6496,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر حذف بعض الملفات القديمة. أعد محاولة التنظيف.';
 
   @override
-  String get syncRetire => 'استبعاد الجهاز';
+  String get syncDeleteConfirm => 'هل تريد حذف ملف المزامنة المحدد؟';
 
   @override
-  String get syncRetireConfirm =>
-      'هل تريد استبعاد هذا الجهاز من المجموعة؟ لن تُطبّق حالاته القديمة. تتطلب العودة مجموعة مزامنة جديدة.';
+  String get syncDeleteFailed =>
+      'تعذّر حذف ملف المزامنة. تحقّق من أذونات الحذف وحاول مرة أخرى.';
 
   @override
   String get backupAccount => 'الحساب';
@@ -6790,6 +6802,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appChannelsSectionSettings => 'إعدادات القسم';
+
+  @override
+  String get appFeedLiveBadge => 'مباشر';
 
   @override
   String get appFeedShowGenre => 'عرض النوع';
