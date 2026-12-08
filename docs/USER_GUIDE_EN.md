@@ -1275,6 +1275,9 @@ card appears only when a media session is available; the player determines its a
 Path: **Widgets and panels → Widget settings → Inputs**.
 
 Use **Display** to set placement for the whole widget and **HDMI-CEC** to choose how device names and states are detected. Open a port in **Input Sources** to edit its name and icon.
+To switch inputs from the home screen, enable the **Inputs** widget on the top
+panel. You can also assign an available HDMI input or live TV to a remote
+button in the **TV** category of the action picker.
 
 The launcher lists available system inputs and switches to the selected input.
 The menu opens immediately with the last known list and refreshes it in the background.
@@ -1427,6 +1430,12 @@ ADB connection, home app selection, and Home interception are under
   depends on HDMI-CEC and firmware.
 - Open **Default launcher and ADB → ADB connection** to set the port, check
   the local TCP/RSA connection, and authorize CuteLauncher on the TV.
+  If developer options are hidden, go to **System → About** or
+  **Device Preferences → About**, then press OK seven times on **Android TV OS
+  build** or **Build number**. In **Developer options**, turn on **USB debugging**
+  and, if your firmware has a separate **Network debugging** or **ADB over TCP**
+  switch, turn it on as well. Check that the device has a TCP port available for
+  ADB. CuteLauncher uses `5555` by default.
   **Persistent session for background commands** and **Persistent session for manual actions**
   can be set independently. For example, the recent apps panel and the Stop action
   in an app’s details use the manual connection. Both switches are on by default.
@@ -1446,8 +1455,14 @@ ADB connection, home app selection, and Home interception are under
   brings back the built-in launcher. CuteLauncher checks Android's actual
   selection. Select **Default launcher and ADB → Choose launcher in Android** to open Android’s default launcher picker.
   Disabling the built-in launcher may cause some remote buttons and
-  manufacturer-specific TV menus to stop working. Use the ADB restore action
-  to undo this.
+  manufacturer-specific TV menus to stop working. For example, on some TCL TVs
+  the picture and sound panel disappears or the channel button stops working.
+  Use the ADB restore action to see whether these controls return.
+  On some Google TV devices, the **Accounts & Sign In** page depends on the
+  stock launcher. If it is empty after disabling the launcher, restore the
+  previous launcher via ADB and choose the profile from the Google TV home
+  screen. If you switch profiles often, you can leave the stock launcher
+  enabled and use the Home override.
   On TCL Smart TV Pro G10 with Android 14, the system app menu has no Disable
   button after Google TV is re-enabled. Returning to CuteLauncher by disabling
   Google TV requires a working ADB connection.
@@ -1544,6 +1559,14 @@ Path: **Launcher features → Remote button remapper**.
 In “Button assignments”, “Enable remapping” is the first control. Open “Button
 assignments” below it to edit your remote actions. The last row, “Accessibility”,
 shows the permission status and opens the access settings.
+
+If the gear button on a TCL TV stops opening the TV’s quick settings and the
+remapper can capture it, assign it to open system settings. Create a short-press
+assignment and choose **Add action → Applications → Settings**. If the system
+entry is missing or fails to open, connect local ADB, choose **Add action →
+Automation → ADB command**, and enter `am start -a android.settings.SETTINGS`.
+If the remapper cannot capture the gear button, assign the action to another
+button.
 
 **Separate ADB session for each action** is off by default. Turn it on to open
 a connection for the duration of each ADB action triggered by a button. Fast
@@ -1689,8 +1712,12 @@ explicit choice is preserved. The pause can be 3, 5, 10, 15 or 30 seconds.
 Auto extends it while the system window is visible, up to one minute; an
 unavailable window falls back to the timer. Assignments and Home interception
 are unavailable during a pause. Custom repeat requires volume keys to reach
-the service. See the [FAQ](FAQ_EN.md#why-does-holding-a-volume-button-change-only-one-step)
-for the initial single step and choosing another mode.
+the service. The first hold sometimes changes the volume by one step. Release
+the button and hold it again while the system volume indicator is still visible.
+If Auto is unreliable, try Timed pause. If Custom repeat changes the volume in
+double steps, switch modes. If the service stops detecting the system volume
+window after an update, try turning the service off and back on in Android’s
+accessibility settings.
 
 
 ## Open apps
@@ -1837,6 +1864,8 @@ and document-save actions:
 If no compatible external handler is available, or it becomes unavailable before
 launch, the built-in browser opens. Cancelling the external picker ends selection.
 The preference persists between launches and is included in backups and synchronization.
+If the system picker opens but does not let you select a file or folder, set
+**How to choose files** to **Built-in** and try again.
 
 **Launcher settings → Files → Built-in file browser options** provides:
 
@@ -2036,6 +2065,10 @@ into test releases, and download APKs for the Android installer. Updates check
 package and certificate compatibility and need Android installation permission.
 Normal updates preserve user settings. Store-distributed versions have their
 own update-channel restrictions.
+
+To receive test builds, turn on **Update to prereleases** and select **Check
+now**. When updating manually, install a newer APK of the same app with the same
+signature over the existing installation without uninstalling it first.
 
 When a check finds a compatible update, **Update available** appears below
 the settings heading with the version number. Press **OK** on the row to open
