@@ -6,7 +6,11 @@ Menu paths start at the CuteLauncher gear icon unless they refer to Android sett
 
 ## Which APK should I download, and which devices does CuteLauncher support?
 
-For an ARM-based TV or box running Android TV or Google TV, download `universal`. It supports ARMv7 and ARM64. For x86_64, choose the separate APK. You only need one file. [Download the APK and check compatibility](README_EN.md#downloads-and-installation).
+For an ARM-based TV or box running Android TV or Google TV, download `universal`. It supports ARMv7 and ARM64. For x86_64, choose the separate APK. You only need one file. [Download the APK and check compatibility](README_EN.md#downloads-and-installation). CuteLauncher requires Android 9 or later. If Android asks for permission to install apps from the selected source, grant it.
+
+## Which permissions does CuteLauncher need?
+
+Launching apps requires no extra permissions. Grant them as needed. Enable **Accessibility** for button remapping and the Home override, **Notification access** for notifications and the media card, and **Display over other apps** for the night filter outside the launcher. Android may ask for **Nearby devices** access to read a Bluetooth remote’s battery level. [See the user guide for details](USER_GUIDE_EN.md#permissions-and-limitations).
 
 ## How do I make CuteLauncher the home screen?
 

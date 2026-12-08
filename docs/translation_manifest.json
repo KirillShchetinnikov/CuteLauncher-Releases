@@ -28,8 +28,8 @@
     {
       "ru": "docs/FAQ_RU.md",
       "en": "docs/FAQ_EN.md",
-      "ruSha256": "857837c8f5b101c06a119093cb18c38684e792af9f49863b26c7c05461fcbcbc",
-      "enSha256": "95a735d2f569acebe4c911f2ed07199b644201821ecce0649d2a26294e304d03"
+      "ruSha256": "200edd8021daec6164fa43acc40accef367e0c83ab4a1cb751b3eb98ff1ec15e",
+      "enSha256": "3ff98e780a3e51ce1ec04c7aead046d8951945245d1209d10db457e139d64227"
     },
     {
       "ru": "CHANGELOG_RU.md",
