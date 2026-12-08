@@ -107,6 +107,48 @@ void main() {
     expect(jsonEncode(report), isNot(contains('AC:BD:EF:12:34:56')));
   });
 
+  test('both reports include the remapper history and clearing removes it', () async {
+    const channel = MethodChannel('me.efesser.flauncher/method');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final press = {
+      'keyCode': 183,
+      'receivedDown': true,
+      'receivedUp': true,
+      'trigger': 'press',
+      'steps': [
+        {
+          'action': 'app',
+          'result': 'unavailable',
+          'launchRoute': 'settings_action',
+          'launchReason': 'security_exception',
+        },
+      ],
+    };
+    var history = <String, Object>{'presses': [press], 'dropped': 0};
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      switch (call.method) {
+        case 'getDiagnosticEnvironment':
+          return {'androidApi': 29, 'remoteRemapper': history};
+        case 'clearRemoteRemapDiagnostics':
+          history = {'presses': [], 'dropped': 0};
+          return true;
+        default:
+          return null;
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    for (final extended in [false, true]) {
+      final report = await collectDiagnostics(extended: extended);
+      expect(report['remoteRemapper'], history);
+      expect((report['system'] as Map).containsKey('remoteRemapper'), isFalse);
+    }
+    await clearDiagnostics();
+    expect((await collectDiagnostics())['remoteRemapper'], {
+      'presses': [],
+      'dropped': 0,
+    });
+  });
+
   test('battery report keeps names, selection and the last unsuccessful read', () async {
     final store = DiagnosticsStore.instance..clear();
     addTearDown(store.clear);

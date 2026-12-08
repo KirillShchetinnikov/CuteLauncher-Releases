@@ -250,6 +250,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
         RemoteKeyRepeatGuard.INSTANCE.observeRelease(event);
+        if (remapper != null) remapper.observeKey(event);
         boolean handled = handleLauncherKey(event);
         RemoteInputDiagnostics.observe("accessibility", event, handled);
         return handled;

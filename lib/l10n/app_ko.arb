@@ -1388,6 +1388,7 @@
   "remoteMappingChannelDown": "채널 −",
   "remoteMappingLastChannel": "직전에 본 채널",
   "remoteMappingMediaPlayPause": "재생 / 일시정지",
+  "remoteMappingMediaPlay": "재생",
   "remoteMappingMediaStop": "정지",
   "remoteMappingMediaPrevious": "이전 트랙",
   "remoteMappingMediaRewind": "되감기",

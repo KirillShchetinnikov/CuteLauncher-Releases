@@ -4023,6 +4023,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get remoteMappingMediaPlayPause => 'Воспроизведение / пауза';
 
   @override
+  String get remoteMappingMediaPlay => 'Воспроизвести';
+
+  @override
   String get remoteMappingMediaStop => 'Остановить';
 
   @override

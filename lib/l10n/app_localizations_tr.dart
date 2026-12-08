@@ -4023,6 +4023,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get remoteMappingMediaPlayPause => 'Oynat / duraklat';
 
   @override
+  String get remoteMappingMediaPlay => 'Oynat';
+
+  @override
   String get remoteMappingMediaStop => 'Durdur';
 
   @override

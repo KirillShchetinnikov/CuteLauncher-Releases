@@ -3898,6 +3898,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get remoteMappingMediaPlayPause => '再生 / 一時停止';
 
   @override
+  String get remoteMappingMediaPlay => '再生';
+
+  @override
   String get remoteMappingMediaStop => '停止';
 
   @override

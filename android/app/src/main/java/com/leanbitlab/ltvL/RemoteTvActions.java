@@ -11,6 +11,7 @@ import android.media.tv.TvContract;
 import android.provider.Settings;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 final class RemoteTvActions {
@@ -73,22 +74,61 @@ final class RemoteTvActions {
     }
 
     static boolean openSettings(Context context) {
-        return start(context, new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            || (tvSettingsActivity(context) != null
-                && start(context, new Intent().setComponent(TV_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+        return launchSettings(context, null).result() == LaunchResult.STARTED;
     }
 
-    static ActivityInfo tvSettingsActivity(Context context) {
+    record SettingsLaunch(String route, LaunchResult result) {}
+
+    static SettingsLaunch launchSettings(Context context, String targetPackage) {
+        Intent settings = new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (targetPackage != null) settings.setPackage(targetPackage);
+        LaunchResult result = tryStartActivity(context, settings);
+        if (result != LaunchResult.STARTED && (targetPackage == null || TV_SETTINGS.getPackageName().equals(targetPackage))
+                && tvSettingsActivity(context) != null) {
+            Intent component = new Intent().setComponent(TV_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return new SettingsLaunch("settings_component", tryStartActivity(context, component));
+        }
+        return new SettingsLaunch("settings_action", result);
+    }
+
+    static ActivityInfo settingsActivity(Context context) {
+        ActivityInfo info = new Intent(Settings.ACTION_SETTINGS).resolveActivityInfo(context.getPackageManager(), 0);
+        return info != null ? info : tvSettingsActivity(context);
+    }
+
+    static boolean isSettingsPackage(Context context, String targetPackage) {
+        try {
+            ActivityInfo info = settingsActivity(context);
+            return (info != null && targetPackage.equals(info.packageName) && enabledSystemActivity(context, info))
+                || (TV_SETTINGS.getPackageName().equals(targetPackage) && tvSettingsActivity(context) != null);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private static ActivityInfo tvSettingsActivity(Context context) {
         return systemActivity(context, TV_SETTINGS);
     }
 
-    private static boolean start(Context context, Intent intent) {
+    enum LaunchResult {
+        STARTED, NO_LAUNCH_INTENT, ACTIVITY_NOT_FOUND, SECURITY_EXCEPTION;
+
+        String code() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    static LaunchResult tryStartActivity(Context context, Intent intent) {
         try {
             context.startActivity(intent);
-            return true;
-        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
-            return false;
+            return LaunchResult.STARTED;
+        } catch (android.content.ActivityNotFoundException unavailable) {
+            return LaunchResult.ACTIVITY_NOT_FOUND;
+        } catch (SecurityException unavailable) {
+            return LaunchResult.SECURITY_EXCEPTION;
         }
+    }
+
+    private static boolean start(Context context, Intent intent) {
+        return tryStartActivity(context, intent) == LaunchResult.STARTED;
     }
 
     static boolean toggleMute(Context context) {
@@ -141,12 +181,16 @@ final class RemoteTvActions {
     private static ActivityInfo systemActivity(Context context, ComponentName component) {
         try {
             ActivityInfo info = context.getPackageManager().getActivityInfo(component, 0);
-            return info.enabled && info.applicationInfo.enabled
-                && (info.applicationInfo.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
-                && accessible(context, info) ? info : null;
+            return enabledSystemActivity(context, info) ? info : null;
         } catch (PackageManager.NameNotFoundException unavailable) {
             return null;
         }
+    }
+
+    private static boolean enabledSystemActivity(Context context, ActivityInfo info) {
+        return info.enabled && info.applicationInfo != null && info.applicationInfo.enabled
+            && (info.applicationInfo.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
+            && accessible(context, info);
     }
 
     private static boolean accessible(Context context, ActivityInfo info) {

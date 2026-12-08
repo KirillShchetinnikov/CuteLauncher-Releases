@@ -57,6 +57,27 @@ public class RemoteTvActionsTest {
         assertEquals(RemoteTvActions.XIAOMI_PICTURE_SETTINGS, started.get(0).getComponent());
         assertTrue(RemoteTvActions.openSettings(caller));
         assertEquals(RemoteTvActions.TV_SETTINGS, started.get(1).getComponent());
+
+        var fallback = RemoteTvActions.launchSettings(caller, info.packageName);
+        assertEquals("settings_component", fallback.route());
+        assertEquals(RemoteTvActions.LaunchResult.STARTED, fallback.result());
+        assertEquals(RemoteTvActions.TV_SETTINGS, started.get(2).getComponent());
+
+        var absent = RemoteTvActions.launchSettings(caller, "vendor.other.settings");
+        assertEquals("settings_action", absent.route());
+        assertEquals(RemoteTvActions.LaunchResult.ACTIVITY_NOT_FOUND, absent.result());
+        assertEquals(3, started.size());
+    }
+
+    @Test public void permissionDenialIsDistinctFromMissingActivity() {
+        var caller = new ContextWrapper(RuntimeEnvironment.getApplication()) {
+            @Override public void startActivity(Intent intent) {
+                throw new SecurityException();
+            }
+        };
+        var launch = RemoteTvActions.launchSettings(caller, "vendor.settings");
+        assertEquals("settings_action", launch.route());
+        assertEquals(RemoteTvActions.LaunchResult.SECURITY_EXCEPTION, launch.result());
     }
 
     @Test public void settingsUseOnlyAccessibleSystemHandlers() {

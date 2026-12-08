@@ -98,10 +98,7 @@ final class ApplicationCatalog {
         }
 
         if (!settingsPresent) {
-            PackageManager packageManager = context.getPackageManager();
-            Intent settingsIntent = new Intent(Settings.ACTION_SETTINGS);
-            ActivityInfo activityInfo = settingsIntent.resolveActivityInfo(packageManager, 0);
-            if (activityInfo == null) activityInfo = RemoteTvActions.tvSettingsActivity(context);
+            ActivityInfo activityInfo = RemoteTvActions.settingsActivity(context);
 
             if (activityInfo != null) {
                 if (packages.add(activityInfo.packageName)) {

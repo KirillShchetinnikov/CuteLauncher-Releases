@@ -4007,6 +4007,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get remoteMappingMediaPlayPause => 'चलाएँ / रोकें';
 
   @override
+  String get remoteMappingMediaPlay => 'चलाएँ';
+
+  @override
   String get remoteMappingMediaStop => 'बंद करें';
 
   @override

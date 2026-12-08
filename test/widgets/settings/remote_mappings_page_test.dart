@@ -528,6 +528,8 @@ void main() {
 
   const mediaKeycodes = <String, String>{
     'media_play_pause': 'Воспроизведение / пауза',
+    'media_play': 'Воспроизвести',
+    'media_pause': 'Пауза',
     'media_stop': 'Остановить',
     'media_next': 'Следующий трек',
     'media_previous': 'Предыдущий трек',

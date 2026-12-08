@@ -31,6 +31,8 @@ final class RemoteButtonRemapper implements AutoCloseable {
         Map.entry("captions", KeyEvent.KEYCODE_CAPTIONS));
     private static final Map<String, Integer> MEDIA_KEY_CODES = Map.of(
         "media_play_pause", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+        "media_play", KeyEvent.KEYCODE_MEDIA_PLAY,
+        "media_pause", KeyEvent.KEYCODE_MEDIA_PAUSE,
         "media_stop", KeyEvent.KEYCODE_MEDIA_STOP,
         "media_next", KeyEvent.KEYCODE_MEDIA_NEXT,
         "media_previous", KeyEvent.KEYCODE_MEDIA_PREVIOUS,
@@ -69,10 +71,22 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private Execution recentsRequest;
     private Execution screenshotRequest;
     private Runnable pendingScreenshot;
-    private final ConcurrentMap<String, Object> sequences = new ConcurrentHashMap<>();
-    private record Execution(RemoteMappingConfiguration.Binding mapping, int index, Object token) {
+    private final ConcurrentMap<String, Sequence> sequences = new ConcurrentHashMap<>();
+    private static final class Sequence {
+        private final RemoteRemapDiagnostics.Press press;
+        Sequence(RemoteRemapDiagnostics.Press press) { this.press = press; }
+        void cancelUnstarted() { if (press != null) press.cancelUnstarted(); }
+    }
+    private record Execution(RemoteMappingConfiguration.Binding mapping, int index, Sequence token,
+                             RemoteRemapDiagnostics.Press press) {
         String action() { return mapping.steps().get(index).action(); }
         String target() { return mapping.steps().get(index).target(); }
+        void record(String result) {
+            if (press != null) press.result(index, "idle".equals(result) ? "cancelled" : result);
+        }
+        void recordLaunch(String route, String reason) {
+            if (press != null) press.launch(index, route, reason);
+        }
     }
     private boolean current(Execution step) {
         return !closed && (step.token() == null || sequences.get(step.mapping().slot()) == step.token())
@@ -85,8 +99,12 @@ final class RemoteButtonRemapper implements AutoCloseable {
         if (value && current != null) current.cancelSequences();
     }
     private void cancelSequences() {
-        for (var token : sequences.values()) main.removeCallbacksAndMessages(token);
+        for (var token : sequences.values()) cancelSequence(token);
         sequences.clear();
+    }
+    private void cancelSequence(Sequence token) {
+        main.removeCallbacksAndMessages(token);
+        token.cancelUnstarted();
     }
     private record HeldKey(int device, int code) {}
     private final java.util.Map<HeldKey, Runnable> holdTimers = new java.util.HashMap<>();
@@ -156,7 +174,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
             current.generation++;
             current.cancelSequences();
             current.applyConfiguration(configuration);
-            current.recentsRequest = null;
+            current.cancelRecents();
             current.cancelPowerConfirmation();
             if (!configuration.enabled || configuration.bindings.values().stream()
                     .noneMatch(binding -> binding.enabled() && binding.contains("black_overlay"))) {
@@ -176,15 +194,32 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private boolean assignmentsPaused() {
         return confirmingPower() || editing || RemoteButtonsBridge.capturing() || RemoteButtonLearning.active();
     }
+    void observeKey(KeyEvent event) {
+        int action = event.getAction();
+        if (action != KeyEvent.ACTION_UP && (action != KeyEvent.ACTION_DOWN || event.getRepeatCount() != 0)) return;
+        if (isAdbEcho(event)) return;
+        int code = event.getKeyCode();
+        var config = configuration;
+        boolean assigned = config.bindings.containsKey(code + ":press") || config.bindings.containsKey(code + ":hold");
+        boolean continuing = action == KeyEvent.ACTION_UP && RemoteRemapDiagnostics.find(event) != null;
+        if (continuing || assigned && !event.isPrintingKey()) {
+            RemoteRemapDiagnostics.observe(event);
+        }
+    }
+    private boolean isAdbEcho(KeyEvent event) {
+        return event.getKeyCode() == injectingKeyCode && event.getDeviceId() == KeyCharacterMap.VIRTUAL_KEYBOARD
+            && event.getScanCode() == 0 && event.getSource() == InputDevice.SOURCE_KEYBOARD;
+    }
     boolean event(KeyEvent event) {
         // Shell key events can echo into the filter on some firmware while the command runs.
-        if (event.getKeyCode() == injectingKeyCode && event.getDeviceId() == KeyCharacterMap.VIRTUAL_KEYBOARD
-                && event.getScanCode() == 0 && event.getSource() == InputDevice.SOURCE_KEYBOARD) return false;
+        if (isAdbEcho(event)) return false;
         boolean suspended = assignmentsPaused();
         RemoteMappingConfiguration.Binding binding = shortBinding(event.getKeyCode(), suspended);
         RemoteMappingConfiguration.Binding hold = suspended ? null : configuration.binding(event.getKeyCode(), "hold");
         RemoteMappingPolicy.Decision decision = policy.event(event.getDeviceId(), event.getKeyCode(),
             event.getAction(), event.getRepeatCount(), event.getDownTime(), event.getEventTime(), event.isCanceled(), binding, hold);
+        var press = decision.consume() && event.getRepeatCount() == 0 ? RemoteRemapDiagnostics.find(event) : null;
+        if (press != null) press.handled();
         HeldKey key = new HeldKey(event.getDeviceId(), event.getKeyCode());
         if (event.getAction() == KeyEvent.ACTION_UP || event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             Runnable old = holdTimers.remove(key); if (old != null) main.removeCallbacks(old);
@@ -196,30 +231,35 @@ final class RemoteButtonRemapper implements AutoCloseable {
                 boolean paused = closed || assignmentsPaused();
                 var action = policy.hold(key.device, key.code, downTime, android.os.SystemClock.uptimeMillis(),
                     shortBinding(key.code, paused), paused ? null : configuration.binding(key.code, "hold"));
-                if (action != null) execute(action);
+                if (action != null) execute(action, press);
             };
             holdTimers.put(key, timer);
             main.postAtTime(timer, downTime + RemoteMappingPolicy.HOLD_MS);
         }
-        if (decision.fire() != null) execute(decision.fire());
+        if (decision.fire() != null) execute(decision.fire(), press);
         return decision.consume();
     }
-    private void execute(RemoteMappingConfiguration.Binding binding) {
-        Object token = null;
+    private void execute(RemoteMappingConfiguration.Binding binding, RemoteRemapDiagnostics.Press press) {
+        if (press != null) press.select(binding);
+        Sequence token = null;
         if (binding.steps().size() > 1 || binding.action().equals("pause")) {
-            token = new Object();
-            Object previous = sequences.put(binding.slot(), token);
-            if (previous != null) main.removeCallbacksAndMessages(previous);
+            token = new Sequence(press);
+            Sequence previous = sequences.put(binding.slot(), token);
+            if (previous != null) cancelSequence(previous);
         }
-        executeStep(new Execution(binding, 0, token));
+        executeStep(new Execution(binding, 0, token, press));
     }
 
     private void executeStep(Execution binding) {
-        if (!current(binding)) return;
+        if (!current(binding)) {
+            binding.record("cancelled");
+            return;
+        }
         if (assignmentsPaused()) {
             complete(binding, "idle");
             return;
         }
+        binding.record("pending");
         try {
             String result = dispatch(binding);
             if (result != null) complete(binding, result);
@@ -285,15 +325,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
                     yield null;
                 }
             }
-            case "app" -> {
-                service.dismissPanel();
-                Intent app = service.getPackageManager().getLeanbackLaunchIntentForPackage(binding.target());
-                if (app == null) app = service.getPackageManager().getLaunchIntentForPackage(binding.target());
-                if (app == null) yield "unavailable";
-                app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                service.startActivity(app);
-                yield "success";
-            }
+            case "app" -> launchApp(binding);
             case "hdmi" -> {
                 service.dismissPanel();
                 yield availability(TvInputLaunch.openHdmi(service, binding.target()));
@@ -322,7 +354,10 @@ final class RemoteButtonRemapper implements AutoCloseable {
             }
             case "sleep_timer" -> {
                 power.execute(() -> {
-                    if (!current(binding)) return;
+                    if (!current(binding)) {
+                        main.post(() -> binding.record("cancelled"));
+                        return;
+                    }
                     String result = SleepTimerBridge.startPreset(service, binding.target());
                     main.post(() -> complete(binding, result));
                 });
@@ -332,9 +367,13 @@ final class RemoteButtonRemapper implements AutoCloseable {
             case "sleep", "reboot", "shutdown" -> {
                 var operation = TvPowerBridge.Operation.fromMethod(binding.action());
                 if (powerConfirmation.show(operation, () -> {
-                    if (assignmentsPaused() || !current(binding)) return;
+                    if (assignmentsPaused() || !current(binding)) {
+                        binding.record("cancelled");
+                        return;
+                    }
                     requestPower(binding, operation);
-                })) cancelPendingActions();
+                }, () -> binding.record("cancelled"))) cancelPendingActions();
+                else binding.record("busy");
                 yield null;
             }
             case "sleep_immediate", "reboot_immediate" -> {
@@ -360,8 +399,10 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private void requestRecents(Execution binding) {
         if (recentsRequest != null && current(recentsRequest)) {
             if (binding.token() != null) complete(binding, "busy");
+            else binding.record("busy");
             return;
         }
+        cancelRecents();
         recentsRequest = binding;
         try {
             RecentAppsBridge.open(service, network, main, LocalAdbSessions.Caller.MAPPED_MANUAL,
@@ -388,15 +429,48 @@ final class RemoteButtonRemapper implements AutoCloseable {
         return available ? "success" : "unavailable";
     }
 
+    private String launchApp(Execution binding) {
+        String route = "package_lookup";
+        try {
+            service.dismissPanel();
+            if (RemoteTvActions.isSettingsPackage(service, binding.target())) {
+                route = "settings_action";
+                var launch = RemoteTvActions.launchSettings(service, binding.target());
+                return appLaunchResult(binding, launch.route(), launch.result());
+            }
+            var packages = service.getPackageManager();
+            Intent app = packages.getLeanbackLaunchIntentForPackage(binding.target());
+            if (app != null) route = "package_leanback";
+            else {
+                app = packages.getLaunchIntentForPackage(binding.target());
+                if (app != null) route = "package_launcher";
+            }
+            if (app == null) return appLaunchResult(binding, route, RemoteTvActions.LaunchResult.NO_LAUNCH_INTENT);
+            app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return appLaunchResult(binding, route, RemoteTvActions.tryStartActivity(service, app));
+        } catch (RuntimeException error) {
+            binding.recordLaunch(route, error instanceof SecurityException ? "security_exception" : "runtime_exception");
+            throw error;
+        }
+    }
+
+    private String appLaunchResult(Execution binding, String route, RemoteTvActions.LaunchResult result) {
+        binding.recordLaunch(route, result.code());
+        if (result == RemoteTvActions.LaunchResult.SECURITY_EXCEPTION) {
+            fail(binding, "unavailable", R.string.remap_error_permission);
+            return null;
+        }
+        return availability(result == RemoteTvActions.LaunchResult.STARTED);
+    }
+
     private void scheduleScreenshot(Execution binding) {
         if (pendingScreenshot != null) {
             if (current(screenshotRequest)) {
                 if (binding.token() != null) complete(binding, "busy");
+                else binding.record("busy");
                 return;
             }
-            main.removeCallbacks(pendingScreenshot);
-            pendingScreenshot = null;
-            screenshotRequest = null;
+            cancelScheduledScreenshot();
         }
         var settings = RemoteScreenshotSettings.load(service);
         if (settings.delay() == 0) {
@@ -407,7 +481,10 @@ final class RemoteButtonRemapper implements AutoCloseable {
         pendingScreenshot = () -> {
             pendingScreenshot = null;
             screenshotRequest = null;
-            if (!current(binding)) return;
+            if (!current(binding)) {
+                binding.record("cancelled");
+                return;
+            }
             try {
                 captureScreenshot(binding, settings.folder());
             } catch (RejectedExecutionException busy) {
@@ -415,6 +492,15 @@ final class RemoteButtonRemapper implements AutoCloseable {
             }
         };
         main.postDelayed(pendingScreenshot, settings.delay() * 1000L);
+    }
+
+    private void cancelScheduledScreenshot() {
+        if (pendingScreenshot != null) {
+            main.removeCallbacks(pendingScreenshot);
+            screenshotRequest.record("cancelled");
+            pendingScreenshot = null;
+            screenshotRequest = null;
+        }
     }
 
     private void captureScreenshot(Execution binding, String folder) {
@@ -425,9 +511,8 @@ final class RemoteButtonRemapper implements AutoCloseable {
                 String path = RemoteAdbCommand.captureScreenshot(service, folder,
                     LocalAdbSessions.Caller.MAPPED_MANUAL, () -> current(binding));
                 main.post(() -> {
-                    if (closed) return;
                     complete(binding, path == null ? "idle" : "success");
-                    if (path != null) screenshotNotice.show(path);
+                    if (!closed && path != null) screenshotNotice.show(path);
                 });
             } catch (Exception | LinkageError unavailable) {
                 main.post(() -> complete(binding, "unavailable"));
@@ -466,7 +551,10 @@ final class RemoteButtonRemapper implements AutoCloseable {
     }
 
     private void runAdbAction(Execution binding, String command, int keyCode) {
-        if (!current(binding)) return;
+        if (!current(binding)) {
+            main.post(() -> binding.record("cancelled"));
+            return;
+        }
         try {
             boolean key = keyCode != KeyEvent.KEYCODE_UNKNOWN;
             String result = (key ? fastSession : manualSession).run(shell -> {
@@ -487,17 +575,19 @@ final class RemoteButtonRemapper implements AutoCloseable {
     }
 
     private void fail(Execution binding, String result, int message, Object... arguments) {
+        binding.record(result);
         if (!current(binding)) return;
         if (binding.token() != null) sequences.remove(binding.mapping().slot(), binding.token());
         finish(result, message, arguments);
     }
 
     private void complete(Execution binding, String result) {
+        binding.record(result);
         if (!current(binding)) return;
         if (binding.token() != null) {
             int next = binding.index() + 1;
             if ("success".equals(result) && next < binding.mapping().steps().size()) {
-                var step = new Execution(binding.mapping(), next, binding.token());
+                var step = new Execution(binding.mapping(), next, binding.token(), binding.press());
                 long delay = binding.mapping().steps().get(next).delayMillis();
                 main.postAtTime(() -> executeStep(step), binding.token(), android.os.SystemClock.uptimeMillis() + delay);
             } else {
@@ -535,7 +625,6 @@ final class RemoteButtonRemapper implements AutoCloseable {
         try {
             int code = RemoteWebhookClient.post(binding.target(), 5000);
             main.post(() -> {
-                if (!current(binding)) return;
                 if (code >= 200 && code < 300) complete(binding, "success");
                 else fail(binding, "network_error", R.string.remap_error_webhook_http, code);
             });
@@ -552,8 +641,12 @@ final class RemoteButtonRemapper implements AutoCloseable {
         cancelPendingActions();
     }
     private void cancelPendingActions() {
-        recentsRequest = null;
+        cancelRecents();
         policy.cancelActions(); holdTimers.values().forEach(main::removeCallbacks); holdTimers.clear();
+    }
+    private void cancelRecents() {
+        if (recentsRequest != null) recentsRequest.record("cancelled");
+        recentsRequest = null;
     }
     void filterPaused() {
         interrupt();
@@ -563,8 +656,8 @@ final class RemoteButtonRemapper implements AutoCloseable {
         closed = true;
         cancelSequences();
         if (errorToast != null) errorToast.cancel();
-        if (pendingScreenshot != null) main.removeCallbacks(pendingScreenshot);
-        pendingScreenshot = null;
+        cancelRecents();
+        cancelScheduledScreenshot();
         screenshotNotice.close();
         blackScreen.close();
         cancelPowerConfirmation();
@@ -576,6 +669,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
         adbCommands.shutdown();
         policy.clear(); holdTimers.values().forEach(main::removeCallbacks); holdTimers.clear(); storage.shutdownNow(); network.shutdownNow();
         if (current == this) {
+            RemoteRemapDiagnostics.serviceClosed();
             fastSession.setKeepOpen(false);
             current = null;
         }

@@ -3991,6 +3991,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remoteMappingMediaPlayPause => 'تشغيل / إيقاف مؤقت';
 
   @override
+  String get remoteMappingMediaPlay => 'تشغيل';
+
+  @override
   String get remoteMappingMediaStop => 'إيقاف';
 
   @override

@@ -646,6 +646,8 @@ class _RemoteActionPickerState extends State<RemoteActionPicker> {
     'last_channel': Icons.restore,
     'mute': Icons.volume_up_outlined,
     'media_play_pause': Icons.play_circle_outline,
+    'media_play': Icons.play_arrow,
+    'media_pause': Icons.pause,
     'media_stop': Icons.stop,
     'media_next': Icons.skip_next,
     'media_previous': Icons.skip_previous,

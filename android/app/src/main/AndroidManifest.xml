@@ -76,6 +76,9 @@
         </intent>
         <package android:name="com.android.settings" />
         <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+        <intent>
             <action android:name="android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" />
             <data android:scheme="package" />
         </intent>

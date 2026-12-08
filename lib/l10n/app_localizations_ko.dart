@@ -3901,6 +3901,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get remoteMappingMediaPlayPause => '재생 / 일시정지';
 
   @override
+  String get remoteMappingMediaPlay => '재생';
+
+  @override
   String get remoteMappingMediaStop => '정지';
 
   @override

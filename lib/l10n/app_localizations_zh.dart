@@ -3827,6 +3827,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteMappingMediaPlayPause => '播放 / 暂停';
 
   @override
+  String get remoteMappingMediaPlay => '播放';
+
+  @override
   String get remoteMappingMediaStop => '停止';
 
   @override

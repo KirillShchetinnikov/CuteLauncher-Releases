@@ -7442,6 +7442,12 @@ abstract class AppLocalizations {
   /// **'Play / pause'**
   String get remoteMappingMediaPlayPause;
 
+  /// No description provided for @remoteMappingMediaPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get remoteMappingMediaPlay;
+
   /// No description provided for @remoteMappingMediaStop.
   ///
   /// In en, this message translates to:

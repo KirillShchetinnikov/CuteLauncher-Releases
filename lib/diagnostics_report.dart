@@ -133,6 +133,9 @@ Future<Map<String, Object>> collectDiagnostics({
       environment: environment,
     ),
   );
+  if (environment?['remoteRemapper'] case final Map history) {
+    diagnostics['remoteRemapper'] = history;
+  }
   if (!extended) {
     diagnostics
       ..remove('memory')
@@ -367,5 +370,6 @@ Future<void> clearDiagnostics() async {
   await Future.wait([
     _controlNativeShell('clearNativeShellDiagnostics'),
     _controlNativeShell('clearQuickPanelWidgetDiagnostics'),
+    _controlNativeShell('clearRemoteRemapDiagnostics'),
   ]);
 }

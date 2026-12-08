@@ -2,6 +2,8 @@ typedef RemoteActionStep = ({String action, String target, num delaySeconds});
 
 const remoteMediaKeyActions = [
   'media_play_pause',
+  'media_play',
+  'media_pause',
   'media_stop',
   'media_next',
   'media_previous',

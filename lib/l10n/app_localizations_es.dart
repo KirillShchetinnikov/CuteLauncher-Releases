@@ -4063,6 +4063,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remoteMappingMediaPlayPause => 'Reproducir / pausar';
 
   @override
+  String get remoteMappingMediaPlay => 'Reproducir';
+
+  @override
   String get remoteMappingMediaStop => 'Detener';
 
   @override

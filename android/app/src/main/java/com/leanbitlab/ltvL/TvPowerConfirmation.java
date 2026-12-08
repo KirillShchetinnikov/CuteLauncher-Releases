@@ -16,6 +16,7 @@ final class TvPowerConfirmation implements AutoCloseable {
 
     private final Context service;
     private AlertDialog dialog;
+    private Runnable onCancel;
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) { close(); }
     };
@@ -24,7 +25,7 @@ final class TvPowerConfirmation implements AutoCloseable {
 
     boolean isOpen() { return dialog != null && dialog.isShowing(); }
 
-    boolean show(TvPowerBridge.Operation operation, Runnable confirm) {
+    boolean show(TvPowerBridge.Operation operation, Runnable confirm, Runnable cancelAction) {
         if (isOpen()) return false;
         close();
 
@@ -46,6 +47,7 @@ final class TvPowerConfirmation implements AutoCloseable {
             .setNegativeButton(strings.getString(android.R.string.cancel), null)
             .setPositiveButton(action, (source, button) -> {
                 if (dialog != source || !isOpen()) return;
+                onCancel = null;
                 close();
                 confirm.run();
             })
@@ -57,6 +59,7 @@ final class TvPowerConfirmation implements AutoCloseable {
 
         service.registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
         dialog = windowDialog;
+        onCancel = cancelAction;
         try {
             windowDialog.show();
             window.getDecorView().setLayoutDirection(TextUtils.getLayoutDirectionFromLocale(locale.getLocales().get(0)));
@@ -64,6 +67,7 @@ final class TvPowerConfirmation implements AutoCloseable {
             cancel.setFocusableInTouchMode(true);
             cancel.requestFocus();
         } catch (RuntimeException failure) {
+            onCancel = null;
             close();
             throw failure;
         }
@@ -74,6 +78,9 @@ final class TvPowerConfirmation implements AutoCloseable {
         if (dialog != dismissed) return;
         dialog = null;
         service.unregisterReceiver(screenOff);
+        var cancel = onCancel;
+        onCancel = null;
+        if (cancel != null) cancel.run();
     }
 
     @Override public void close() {

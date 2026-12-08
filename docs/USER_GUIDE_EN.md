@@ -1617,12 +1617,14 @@ depend on the device's inputs and system TV app.
 “Remote buttons (keycode)” includes the media mute toggle, channel controls
 and player controls. “Channel −” switches down one channel. “Last channel”
 returns to the channel you were watching before. “Play / pause” toggles
-playback. Choose “Automation → Pause” to add a delay between steps.
+playback. “Play” starts or resumes playback. “Pause” pauses playback.
+Choose “Automation → Pause” to add a delay between steps.
 
 A local ADB connection is required for Settings, Menu, Information, Page up, Page down,
 Copy, Paste, Channel +, Channel −, Last channel, Audio track and Captions.
-Play/pause, stop, track changes, rewind, fast-forward and record each have two
-options. The standard option sends the command to the Android media session.
+“Play / pause”, “Play”, “Pause”, “Stop”, track changes, rewind, fast-forward
+and record each have two options. The standard option sends the command
+to the Android media session.
 The “(ADB)” option sends a remote key press through local ADB. For TiviMate,
 choose “Play / pause (ADB)”. The response depends on the firmware and app.
 
@@ -2264,6 +2266,9 @@ results as unknown.
    actual result in your message with `cutelauncher_diagnostics_….json`.
 
 Send the diagnostics file only to the author of CuteLauncher in a private message. The file contains information about the device, the system, and how CuteLauncher is running.
+
+Both report types include up to 32 recent mapped button presses received by the
+accessibility service, along with the remapper action types and their results.
 
 The extended report also includes a list of installed apps, their versions and status, and the names, contents, and order of sections.
 

@@ -465,6 +465,10 @@ public class LauncherActivity extends FlutterActivity {
                     NativeShellDiagnostics.clear();
                     result.success(true);
                 }
+                case "clearRemoteRemapDiagnostics" -> {
+                    RemoteRemapDiagnostics.clear();
+                    result.success(true);
+                }
                 case "getTvCompatibilityDiagnostics" -> ApplicationLoader.load(sIoExecutor,
                         task -> new Handler(Looper.getMainLooper()).post(task),
                         () -> TvCompatibilityDiagnostics.collect(this, this::isAccessibilityServiceEnabled), result::success,
@@ -482,6 +486,7 @@ public class LauncherActivity extends FlutterActivity {
                     "notificationListenerAllowed", notificationBridge.checkNotificationListenerPermission(),
                     "accessibilityEnabled", isAccessibilityServiceEnabled(),
                     "writeSettingsAllowed", checkWriteSettingsPermission(),
+                    "remoteRemapper", RemoteRemapDiagnostics.snapshot(),
                     "watchNextAllowed", watchNextBridge.checkWatchNextPermission()));
                 case "filePickerAvailable" -> result.success(documentFiles.pickerAvailable(call.argument("operation")));
                 case "requestFileStorage" -> wallpaperFolder.local.request(Boolean.TRUE.equals(call.argument("write")), result);

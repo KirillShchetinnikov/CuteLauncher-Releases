@@ -29,8 +29,9 @@ import static org.robolectric.Shadows.shadowOf;
 @Config(sdk = {28, 36})
 public class RemoteKeyActionsTest {
     private static final Map<String, Integer> MEDIA_KEYS = Map.of(
-        "media_play_pause", 85, "media_stop", 86, "media_next", 87, "media_previous", 88,
-        "media_rewind", 89, "media_fast_forward", 90, "media_record", 130);
+        "media_play_pause", 85, "media_play", 126, "media_pause", 127, "media_stop", 86,
+        "media_next", 87, "media_previous", 88, "media_rewind", 89, "media_fast_forward", 90,
+        "media_record", 130);
 
     @Test public void ordinaryMediaKeysUseMediaSessionEvenWithConfirmedAdb() throws Exception {
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
@@ -216,6 +217,7 @@ public class RemoteKeyActionsTest {
     }
 
     @Test public void missingAdbStopsTheSequenceWithAnUnavailableResult() throws Exception {
+        RemoteRemapDiagnostics.clear();
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
         var audio = shadowOf(service.getSystemService(AudioManager.class));
         try (var remapper = new RemoteButtonRemapper(service, operation -> {
@@ -223,10 +225,22 @@ public class RemoteKeyActionsTest {
         })) {
             RemoteButtonRemapper.updated(configuration(Map.of("keyCode", 165, "enabled", true, "action", "info", "target", "",
                 "following", List.of(Map.of("action", "media_play_pause", "target", "", "delaySeconds", 0)))));
-            press(remapper, 165);
+            long time = SystemClock.uptimeMillis();
+            for (int action : List.of(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                var input = physicalEvent(time, action, 165, 0);
+                remapper.observeKey(input);
+                assertTrue(remapper.event(input));
+            }
             awaitCompletion();
             assertEquals("unavailable", RemoteButtonRemapper.status);
             assertTrue(audio.getDispatchedMediaKeyEvents().isEmpty());
+            var presses = (List<?>)RemoteRemapDiagnostics.snapshot().get("presses");
+            var recorded = (Map<?, ?>)presses.get(0);
+            assertEquals(List.of(
+                Map.of("action", "info", "result", "unavailable"),
+                Map.of("action", "media_play_pause", "result", "not_started")), recorded.get("steps"));
+        } finally {
+            RemoteRemapDiagnostics.clear();
         }
     }
 

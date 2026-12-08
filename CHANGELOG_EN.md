@@ -2,6 +2,18 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.2 — 2026-12-08
+
+### Remote buttons
+
+- **Open system Settings with a remote button.** Fixed saved button assignments on devices where the button failed to open system Settings.
+- **Separate Play and Pause actions.** Assign them to buttons or add them to a sequence of actions. Each command also has an ADB variant.
+- **Remapper diagnostics.** Basic and extended reports show recent mapped button presses, the selected actions, and their outcomes. App launches also show the launch method and failure reason.
+
+### Help
+
+- **Installation and permissions.** Updated the instructions for installing the launcher, choosing the Home app, and setting up accessibility and ADB.
+
 ## v1.9.1 — 2026-12-07
 
 ### Sync and network accounts

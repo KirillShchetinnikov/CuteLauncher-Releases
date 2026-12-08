@@ -468,6 +468,58 @@
       ]
     },
     {
+      "id": "formuler-z10-pro-max-20261208-remapper-354",
+      "label": "Formuler Z10 Pro MAX — обычный отчёт ремаппера",
+      "kind": "physical",
+      "exactMatch": false,
+      "identity": {
+        "manufacturer": "FORMULER",
+        "model": "Formuler Z10 Pro MAX",
+        "device": null,
+        "fingerprint": null,
+        "firmware": "QT 2606261233 release-keys",
+        "android": "10",
+        "sdk": "29",
+        "abis": null
+      },
+      "results": [
+        {
+          "feature": "remote-mapping-launch-settings",
+          "status": "failed",
+          "date": "2026-12-08",
+          "appBuild": "1.9.1+354",
+          "summary": "Обычный отчёт подтверждает получение DOWN/UP кнопки 183 и выбор короткого действия app с результатом unavailable. Владелец подтвердил, что «Настройки» не открылись. Причина отказа и точная идентичность устройства по fingerprint в этом отчёте отсутствуют.",
+          "evidenceSection": "Formuler Z10 Pro MAX: запуск настроек красной кнопкой — 8 декабря 2026"
+        }
+      ]
+    },
+    {
+      "id": "formuler-z10-pro-max-20261208-remapper-355",
+      "label": "Formuler Z10 Pro MAX — обычный отчёт ремаппера после исправления",
+      "kind": "physical",
+      "exactMatch": false,
+      "identity": {
+        "manufacturer": "FORMULER",
+        "model": "Formuler Z10 Pro MAX",
+        "device": null,
+        "fingerprint": null,
+        "firmware": "QT 2606261233 release-keys",
+        "android": "10",
+        "sdk": "29",
+        "abis": null
+      },
+      "results": [
+        {
+          "feature": "remote-mapping-launch-settings",
+          "status": "verified",
+          "date": "2026-12-08",
+          "appBuild": "1.9.1+355",
+          "summary": "Владелец подтвердил открытие «Настроек» прежним назначением красной кнопки. Обычный отчёт подтверждает DOWN/UP кнопки 183 и короткое действие app по маршруту settings_action с результатами success и started.",
+          "evidenceSection": "Formuler Z10 Pro MAX: запуск настроек красной кнопкой — 8 декабря 2026"
+        }
+      ]
+    },
+    {
       "id": "formuler-z10-pro-max-20261206-smb",
       "label": "Formuler Z10 Pro MAX — обычный отчёт о подключении SMB",
       "kind": "physical",
