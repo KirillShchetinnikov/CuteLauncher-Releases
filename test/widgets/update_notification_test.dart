@@ -192,7 +192,7 @@ void main() {
     });
   }
   testWidgets(
-    'Transient notice preserves focus; update settings retain download progress',
+    'Update notice preserves focus and reports download and verification above routes',
     (tester) async {
       SharedPreferences.setMockInitialValues({
         automaticUpdatesKey: true,
@@ -201,6 +201,7 @@ void main() {
       final downloaded = Completer<File>();
       final installed = Completer<String?>();
       late void Function(double) reportProgress;
+      late VoidCallback reportVerification;
       final service = UpdateService(
         await SharedPreferences.getInstance(),
         environment: () async => {
@@ -210,8 +211,9 @@ void main() {
           'abis': ['armeabi-v7a'],
           'directory': '.',
         },
-        download: (_, _, progress) {
+        download: (_, _, progress, onVerifying) {
           reportProgress = progress;
+          reportVerification = onVerifying;
           return downloaded.future;
         },
         installer: () => installed.future,
@@ -299,19 +301,27 @@ void main() {
         ),
       );
       await tester.pump();
+      expect(find.text('Скачивание обновления… 0%'), findsNWidgets(2));
       reportProgress(.5);
       await tester.pump(const Duration(seconds: 10));
-      expect(find.text('Обновление приложения: 50%'), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(find.text('Скачивание обновления… 50%'), findsNWidgets(2));
+      await tester.binding.handlePopRoute();
       await tester.pump();
-      expect(find.text('Обновление приложения: 50%'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(UpdatesPage), findsNothing);
+      expect(find.text('Скачивание обновления… 50%'), findsOneWidget);
+      reportProgress(1);
+      reportVerification();
+      await tester.pump();
+      expect(find.text('Скачивание обновления… 100%'), findsNothing);
+      expect(find.text('Проверка файла обновления…'), findsOneWidget);
       downloaded.complete(File('update.apk'));
       await tester.pump();
-      // The notice host removes its overlay after the completed frame.
-      await tester.pump();
-      expect(find.text('Обновление приложения: 50%'), findsNothing);
+      expect(find.text('Проверка файла обновления…'), findsOneWidget);
       installed.complete('permission');
       await tester.pumpAndSettle();
+      expect(find.text('Проверка файла обновления…'), findsNothing);
+      expect(focus.hasFocus, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       service.dispose();

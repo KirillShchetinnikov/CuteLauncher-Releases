@@ -142,31 +142,26 @@ class _UpdatesPageState extends State<UpdatesPage> {
                           ? null
                           : () async {
                               final task = service.downloadAndInstall();
-                              if (service.progress != null) {
+                              if (service.phase != null) {
                                 final close = showActionNotice(
                                   context,
-                                  l.updateDownloadInstall,
+                                  l.appUpdates,
                                   persistent: true,
                                   content: ListenableBuilder(
                                     listenable: service,
-                                    builder: (context, _) => Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${l.appUpdates}: ${((service.progress ?? 1) * 100).round()}%',
-                                        ),
-                                        const SizedBox(height: 8),
-                                        LinearProgressIndicator(
-                                          value: service.progress ?? 1,
-                                        ),
-                                      ],
-                                    ),
+                                    builder: (context, _) {
+                                      final phase = service.phase;
+                                      return phase == null
+                                          ? const SizedBox.shrink()
+                                          : _UpdateProgress(
+                                              phase: phase,
+                                              progress: service.progress,
+                                            );
+                                    },
                                   ),
                                 );
                                 void onProgress() {
-                                  if (service.progress == null) {
+                                  if (service.phase == null) {
                                     service.removeListener(onProgress);
                                     close();
                                   }
@@ -202,8 +197,17 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       text: l.updateNoRelease,
                       icon: Icons.check_circle_outline_rounded,
                     ),
-                  if (service.busy)
-                    LinearProgressIndicator(value: service.progress),
+                  if (service.phase case final phase?)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: _UpdateProgress(
+                        phase: phase,
+                        progress: service.progress,
+                      ),
+                    ),
                   if (service.failed)
                     SettingsMessage(
                       text: updateFailureMessage(l, service),
@@ -213,7 +217,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
                     SettingsMessage(
                       text: l.updatePermission,
                       kind: SettingsMessageKind.warning,
-                    ),
+                    )
+                  else if (service.installStatus == 'launched')
+                    SettingsMessage(text: l.updateReady),
                 ],
               ],
             ),
@@ -242,6 +248,32 @@ class _UpdatesPageState extends State<UpdatesPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _UpdateProgress extends StatelessWidget {
+  const _UpdateProgress({required this.phase, required this.progress});
+
+  final UpdatePhase phase;
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final message = switch (phase) {
+      UpdatePhase.checking => l.updateChecking,
+      UpdatePhase.downloading => l.updateDownloading((progress! * 100).floor()),
+      UpdatePhase.verifying => l.updateVerifying,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(value: progress),
+      ],
     );
   }
 }
@@ -360,10 +392,14 @@ String updateFailureMessage(AppLocalizations l, UpdateService service) {
       return l.updateVerificationFailed;
   }
   if (service.installStatus == 'invalid') return l.updateIncompatible;
-  if (service.installStatus == 'unavailable' || service.ready) {
+  if (service.installStatus == 'unavailable') {
     return l.updateInstallerFailed;
   }
-  return service.checked && service.release != null
-      ? l.updateDownloadFailed
-      : l.updateCheckFailed;
+  return switch (service.failedPhase) {
+    UpdatePhase.downloading => l.updateDownloadFailed,
+    UpdatePhase.verifying =>
+      service.ready ? l.updateInstallerFailed : l.updateVerificationFailed,
+    UpdatePhase.checking => l.updateCheckFailed,
+    null => service.ready ? l.updateInstallerFailed : l.updateCheckFailed,
+  };
 }

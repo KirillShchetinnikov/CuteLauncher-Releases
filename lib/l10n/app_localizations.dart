@@ -4760,6 +4760,12 @@ abstract class AppLocalizations {
   /// **'Placement'**
   String get wallpaperPlacement;
 
+  /// No description provided for @wallpaperVideoPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Video player'**
+  String get wallpaperVideoPlayer;
+
   /// No description provided for @wallpaperDisplay.
   ///
   /// In en, this message translates to:
@@ -10664,6 +10670,30 @@ abstract class AppLocalizations {
   /// **'An error occurred while checking the APK. Installation blocked. Try again; if it happens again, send the author a diagnostic report.'**
   String get updateVerificationFailed;
 
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updateChecking;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update… {percent}%'**
+  String updateDownloading(int percent);
+
+  /// No description provided for @updateVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying update file…'**
+  String get updateVerifying;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready to install'**
+  String get updateReady;
+
   /// No description provided for @feedFormat.
   ///
   /// In en, this message translates to:
@@ -11899,6 +11929,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No data in the current response'**
   String get weatherFieldMissing;
+
+  /// No description provided for @weatherCityOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'City only'**
+  String get weatherCityOnly;
 
   /// No description provided for @weatherMissingAsDash.
   ///

@@ -2461,6 +2461,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wallpaperPlacement => '배치';
 
   @override
+  String get wallpaperVideoPlayer => '동영상 플레이어';
+
+  @override
   String get wallpaperDisplay => '배경 화면 표시';
 
   @override
@@ -5660,6 +5663,20 @@ class AppLocalizationsKo extends AppLocalizations {
       'APK 확인 중 오류가 발생하여 설치가 차단되었습니다. 다시 시도하고 오류가 반복되면 개발자에게 진단 보고서를 보내 주세요.';
 
   @override
+  String get updateChecking => '업데이트 확인 중…';
+
+  @override
+  String updateDownloading(int percent) {
+    return '업데이트 다운로드 중… $percent%';
+  }
+
+  @override
+  String get updateVerifying => '업데이트 파일 확인 중…';
+
+  @override
+  String get updateReady => '업데이트를 설치할 준비가 되었습니다';
+
+  @override
   String get feedFormat => '표지 형식';
 
   @override
@@ -6304,6 +6321,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => '현재 응답에 데이터가 없음';
+
+  @override
+  String get weatherCityOnly => '도시 이름만';
 
   @override
   String get weatherMissingAsDash => '누락된 데이터를 대시로 표시';

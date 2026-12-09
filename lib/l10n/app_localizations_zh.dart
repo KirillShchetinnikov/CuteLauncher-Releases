@@ -2431,6 +2431,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wallpaperPlacement => '安置';
 
   @override
+  String get wallpaperVideoPlayer => '视频播放器';
+
+  @override
   String get wallpaperDisplay => '壁纸展示';
 
   @override
@@ -5561,6 +5564,20 @@ class AppLocalizationsZh extends AppLocalizations {
       '验证 APK 时出错，已阻止安装。请重试；如果再次出现，请向开发者发送诊断报告。';
 
   @override
+  String get updateChecking => '正在检查更新…';
+
+  @override
+  String updateDownloading(int percent) {
+    return '正在下载更新… $percent%';
+  }
+
+  @override
+  String get updateVerifying => '正在验证更新文件…';
+
+  @override
+  String get updateReady => '更新已准备好安装';
+
+  @override
   String get feedFormat => '封面格式';
 
   @override
@@ -6198,6 +6215,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => '当前响应中没有数据';
+
+  @override
+  String get weatherCityOnly => '仅显示城市';
 
   @override
   String get weatherMissingAsDash => '用破折号表示缺失数据';

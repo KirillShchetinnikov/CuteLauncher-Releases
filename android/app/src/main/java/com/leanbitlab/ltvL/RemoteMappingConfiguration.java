@@ -59,6 +59,7 @@ final class RemoteMappingConfiguration {
         "settings", "menu", "info", "page_up", "page_down", "copy", "paste", "channel_up", "channel_down", "last_channel",
         "media_play_pause", "media_play", "media_pause", "media_stop", "media_next", "media_previous", "media_rewind", "media_fast_forward",
         "media_record", "media_audio_track", "captions",
+        "prog_green", "prog_red", "prog_blue", "prog_yellow",
         "media_play_pause_adb", "media_play_adb", "media_pause_adb", "media_stop_adb",
         "media_next_adb", "media_previous_adb", "media_rewind_adb",
         "media_fast_forward_adb", "media_record_adb",

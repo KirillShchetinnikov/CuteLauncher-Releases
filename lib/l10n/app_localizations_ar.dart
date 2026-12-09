@@ -2503,6 +2503,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wallpaperPlacement => 'التنسيب';
 
   @override
+  String get wallpaperVideoPlayer => 'مشغّل الفيديو';
+
+  @override
   String get wallpaperDisplay => 'عرض ورق الحائط';
 
   @override
@@ -5806,6 +5809,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدث خطأ أثناء التحقق من APK. تم حظر التثبيت. حاول مجددًا؛ إذا تكرر الخطأ، أرسل تقرير تشخيص إلى المطور.';
 
   @override
+  String get updateChecking => 'جارٍ البحث عن تحديثات…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'جارٍ تنزيل التحديث… $percent٪';
+  }
+
+  @override
+  String get updateVerifying => 'جارٍ التحقق من ملف التحديث…';
+
+  @override
+  String get updateReady => 'التحديث جاهز للتثبيت';
+
+  @override
   String get feedFormat => 'تنسيق الأغلفة';
 
   @override
@@ -6462,6 +6479,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => 'لا توجد بيانات في الاستجابة الحالية';
+
+  @override
+  String get weatherCityOnly => 'المدينة فقط';
 
   @override
   String get weatherMissingAsDash => 'شرطات بدلًا من البيانات المفقودة';

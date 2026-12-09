@@ -8,8 +8,9 @@ enum WeatherFieldUnavailable { unsupported, missing }
 WeatherFieldUnavailable? weatherFieldUnavailable(
   WeatherTextField field,
   WeatherSource source,
-  WeatherData? weather,
-) {
+  WeatherData? weather, {
+  bool cityOnly = false,
+}) {
   if (field == WeatherTextField.feelsLike &&
       (source == WeatherSource.metNorway || source == WeatherSource.gismeteo)) {
     return WeatherFieldUnavailable.unsupported;
@@ -29,7 +30,7 @@ WeatherFieldUnavailable? weatherFieldUnavailable(
     WeatherTextField.precipProbability =>
       weather.todayPrecipProbability(DateTime.now()) != null,
     WeatherTextField.humidity => weather.currentHumidity != null,
-    WeatherTextField.city => weather.location?.trim().isNotEmpty == true,
+    WeatherTextField.city => weather.displayLocation(cityOnly: cityOnly) != null,
     WeatherTextField.conditions || WeatherTextField.conditionsIcon =>
       weather.currentConditionCode != null ||
           weather.currentCondition?.trim().isNotEmpty == true,

@@ -751,6 +751,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar> {
           showWeather: objects.containsKey('weather'), weather: weather?.weatherData,
           weatherTextFormat: settings.weatherTextFormat,
           weatherMissingAsDash: settings.informationWeather().missingAsDash,
+          weatherCityOnly: settings.informationWeather().cityOnly,
           weatherAlignment: settings.informationWeather().panelAlignment,
           weatherIconScale: settings.informationWeather().iconScale,
           showWarnings: settings.showWeatherWarnings && weather?.stale == false,

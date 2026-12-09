@@ -76,11 +76,26 @@ public class LauncherActivity extends FlutterActivity {
     }
 
     void configureRenderWindow() {
-        // Flutter paints into its own GPU surface. Only TextureView needs an
-        // accelerated Android window to composite that surface into the decor.
-        if (getRenderMode() == RenderMode.texture) {
+        // Flutter's normal SurfaceView renders independently of the Android decor.
+        if (needsAcceleratedRenderWindow()) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         }
+    }
+
+    private boolean needsAcceleratedRenderWindow() {
+        // Android 12 can leave the IME surface hidden when the host window uses software rendering.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+            return true;
+        }
+        String engine = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+                .getString("flutter.wallpaper_video_engine", "exoPlayer");
+        return getRenderMode() == RenderMode.texture || "mediaPlayer".equals(engine) || "mediaCodec".equals(engine);
+    }
+
+    private boolean hasAcceleratedRenderWindow() {
+        var decor = getWindow().getDecorView();
+        if (decor.isAttachedToWindow()) return decor.isHardwareAccelerated();
+        return (getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED) != 0;
     }
 
     @NonNull @Override public RenderMode getRenderMode() {
@@ -404,6 +419,7 @@ public class LauncherActivity extends FlutterActivity {
         legacyStorageAccess = new LegacyStorageAccess(this);
         documentFiles = new DocumentFiles(this, sIoExecutor, legacyStorageAccess);
         wallpaperFolder = new WallpaperFolder(this, sIoExecutor);
+        WallpaperVideoView.register(flutterEngine.getPlatformViewsController().getRegistry(), messenger);
         backupFolder = new BackupFolder(this, sIoExecutor, legacyStorageAccess);
         registerHomeEvents(messenger);
 
@@ -438,6 +454,9 @@ public class LauncherActivity extends FlutterActivity {
                         task -> new Handler(Looper.getMainLooper()).post(task),
                         () -> VideoPlaybackDiagnostics.collect(this), result::success,
                         error -> result.success("Media log unavailable on this firmware"));
+                case "getVideoPlaybackTrace" -> ApplicationLoader.load(sIoExecutor, this::runOnUiThread,
+                        () -> VideoPlaybackDiagnostics.trace(getApplicationContext(), ((Number) call.arguments).longValue()),
+                        result::success, error -> result.success(Map.of("available", false)));
                 case "getRenderCompatibility" -> result.success(renderCompatibilityState());
                 case "setRenderCompatibility" -> {
                     Object enabled = call.argument("enabled");
@@ -510,6 +529,25 @@ public class LauncherActivity extends FlutterActivity {
                 case "listWallpaperVideos" -> wallpaperFolder.listVideos(call.argument("uri"), result);
                 case "listWallpaperMedia" -> wallpaperFolder.listMedia(call.argument("uri"), Boolean.TRUE.equals(call.argument("recursive")), result);
                 case "readWallpaperFolderImage" -> wallpaperFolder.read(call.argument("uri"), result);
+                case "readWallpaperVideoFrame" -> ApplicationLoader.load(sIoExecutor, this::runOnUiThread,
+                        () -> WallpaperVideoFrame.load(getApplicationContext(), call.argument("uri"),
+                                call.argument("modified"), call.argument("size")), result::success,
+                        error -> result.success(null));
+                case "validateNativeWallpaperVideo" -> WallpaperVideoView.validate(getApplicationContext(),
+                        call.argument("uri"), call.argument("engine"),
+                        Boolean.TRUE.equals(call.argument("checkPlayback")), result);
+                case "wallpaperVideoWindowReady" -> result.success(hasAcceleratedRenderWindow());
+                case "applyWallpaperVideoWindow" -> {
+                    boolean restart = needsAcceleratedRenderWindow() != hasAcceleratedRenderWindow()
+                            && !isFinishing() && !isDestroyed();
+                    result.success(restart);
+                    if (restart) new Handler(Looper.getMainLooper()).post(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        // Activity.recreate can preserve the old, software-rendered window.
+                        startActivity(new Intent(this, MainActivity.class)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    });
+                }
                 case "releaseWallpaperFolder" -> wallpaperFolder.release(call.argument("uri"), result);
                 case "pickBackupFolder" -> backupFolder.pick(result);
                 case "backupFolderOperation" -> backupFolder.operate(call.argument("operation"), call.argument("uri"), call.argument("name"), call.argument("path"), result);

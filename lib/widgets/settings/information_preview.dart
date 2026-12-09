@@ -98,7 +98,15 @@ class InformationPreview extends StatelessWidget {
         if (!options.format.explicitLayout) ...[icon, const SizedBox(width: 4)],
         WeatherDisplayText(
           [
-            options.format.format(weather, l, fahrenheit: options.fahrenheit, missingAsDash: options.missingAsDash, warningsAvailable: weatherService?.stale != true, now: now, markWindDirection: options.iconScale != 1),
+            options.format.format(
+              weather, l,
+              fahrenheit: options.fahrenheit,
+              missingAsDash: options.missingAsDash,
+              cityOnly: options.cityOnly,
+              warningsAvailable: weatherService?.stale != true,
+              now: now,
+              markWindDirection: options.iconScale != 1,
+            ),
             ?warning,
           ].join(' · '),
           style: weatherStyle,

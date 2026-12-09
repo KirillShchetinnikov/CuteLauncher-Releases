@@ -289,6 +289,7 @@ Future<File> downloadAppRelease(
   AppRelease release,
   Directory directory,
   void Function(double) progress,
+  VoidCallback onVerifying,
 ) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   final temporary = File('${directory.path}/update.tmp');
@@ -339,6 +340,8 @@ Future<File> downloadAppRelease(
         }
         await sink!.close();
         sink = null;
+        if (cancelled) throw const FormatException('Download cancelled');
+        onVerifying();
         if (received != release.size) {
           throw FormatException(
             'Incomplete APK: received $received of ${release.size} bytes',
@@ -370,7 +373,10 @@ typedef UpdateDownload = Future<File> Function(
   AppRelease,
   Directory,
   void Function(double),
+  VoidCallback,
 );
+
+enum UpdatePhase { checking, downloading, verifying }
 
 class UpdateService extends ChangeNotifier
     with ServiceLifecycle, WidgetsBindingObserver {
@@ -390,6 +396,9 @@ class UpdateService extends ChangeNotifier
       _foreground = true;
   String? installStatus;
   double? progress;
+  UpdatePhase? _phase;
+  UpdatePhase? get phase => busy ? _phase : null;
+  UpdatePhase? get failedPhase => failed ? _phase : null;
   AppRelease? release;
   Timer? _timer;
   int _generation = 0;
@@ -524,6 +533,10 @@ class UpdateService extends ChangeNotifier
     release = null;
     ready = false;
     checked = false;
+    failed = false;
+    installStatus = null;
+    progress = null;
+    _phase = null;
     unawaited(preferences.remove(_releaseCacheKey));
     unawaited(preferences.remove(_pendingNotificationKey));
     notifyListeners();
@@ -584,6 +597,7 @@ class UpdateService extends ChangeNotifier
     bool current() => !isDisposed && generation == _generation;
     _checkAfterReload = false;
     busy = true;
+    _phase = UpdatePhase.checking;
     failed = false;
     installStatus = null;
     notifyListeners();
@@ -639,28 +653,35 @@ class UpdateService extends ChangeNotifier
     final selected = release!;
     bool current() => !isDisposed && generation == _generation;
     busy = true;
+    _phase = ready ? UpdatePhase.verifying : UpdatePhase.downloading;
+    progress = ready ? null : 0;
     failed = false;
     installStatus = null;
     notifyListeners();
     try {
       if (!current()) return;
       if (!ready) {
-        progress = 0;
-        notifyListeners();
         await download(
           selected,
           Directory(_environment!['directory'] as String),
           (value) {
-            if (current()) {
-              if (progress == null || value - progress! >= 0.01 || value == 1) {
-                progress = value;
-                notifyListeners();
-              }
+            if (current() &&
+                progress != null &&
+                (value - progress! >= 0.01 || value == 1)) {
+              progress = value;
+              notifyListeners();
             }
+          },
+          () {
+            if (!current()) return;
+            _phase = UpdatePhase.verifying;
+            progress = null;
+            notifyListeners();
           },
         );
         if (!current()) return;
         ready = true;
+        _phase = UpdatePhase.verifying;
         progress = null;
         notifyListeners();
       }

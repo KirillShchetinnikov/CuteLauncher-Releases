@@ -920,6 +920,7 @@ class FLauncherState extends State<FLauncher> {
               videoImport: wallpaperService.videoImport,
               queueFailed: folder.failed,
               enabled: visible,
+              engine: settings.wallpaperVideoEngine,
               mode: settings.wallpaperFit, memorySaver: settings.memorySaverEnabled,
               onCompleted: clip == null || clip.isImage || folder.changeVideoByInterval
                   ? null
@@ -930,8 +931,10 @@ class FLauncherState extends State<FLauncher> {
             )
           : localVideo != null
           ? (background) => VideoWallpaperBackground(file: localVideo, background: background,
+               online: source == 'online',
               videoImport: wallpaperService.videoImport,
               enabled: visible,
+               engine: settings.wallpaperVideoEngine,
               mode: settings.wallpaperFit, memorySaver: settings.memorySaverEnabled)
           : null,
     );

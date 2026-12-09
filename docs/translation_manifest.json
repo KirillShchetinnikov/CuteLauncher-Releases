@@ -22,8 +22,8 @@
     {
       "ru": "docs/USER_GUIDE_RU.md",
       "en": "docs/USER_GUIDE_EN.md",
-      "ruSha256": "3a09f890a374d3abaeb6ae00485a800dc6b16e3117516a7721a6972732eeeddc",
-      "enSha256": "5577edca25ddf48c0b52fc18d88e431eab9652c4ce5751e0463cef13d08e52cb"
+      "ruSha256": "a8ce7058adba3f5a3557f2e63fbbd7de0e02f2014275e2b6491f51f338a0dd25",
+      "enSha256": "8f6ab72d3fb3d662d98306adcf7b10503e631b78d69a3a6ab2690042961c4e32"
     },
     {
       "ru": "docs/FAQ_RU.md",
@@ -34,8 +34,8 @@
     {
       "ru": "CHANGELOG_RU.md",
       "en": "CHANGELOG_EN.md",
-      "ruSha256": "815c31a9f7a7fc03fe614a924d2abf1829f1340c3d1d8216accddef18bcd5014",
-      "enSha256": "928c1c71f6908610ed1c843277a8c86c448962a62c646a37be9640c910b81859"
+      "ruSha256": "a695dcb36650e74ac6b69fb3020134bc3132ff96bb0116d040353e4258054a79",
+      "enSha256": "8eb8058190301faa51dda02b47815322da6a2287167c765aa0e80281c2afff7f"
     }
   ]
 }

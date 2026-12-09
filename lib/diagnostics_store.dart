@@ -483,6 +483,7 @@ class DiagnosticsStore {
   final List<Map<String, Object>> _events = [];
   final List<Map<String, Object>> _failures = [];
   final List<Map<String, Object>> _audioRouting = [];
+  final List<Map<String, Object?>> _backgroundVideo = [];
   final widgetDiagnostics = WidgetDiagnostics();
   final Map<String, int> _counts = {};
   Map<dynamic, dynamic> Function()? settingsProvider;
@@ -850,6 +851,7 @@ class DiagnosticsStore {
     _events.clear();
     _failures.clear();
     _audioRouting.clear();
+    _backgroundVideo.clear();
     _counts.clear();
     _settings.clear();
     _lastSettingsId = null;
@@ -865,6 +867,12 @@ class DiagnosticsStore {
     _basicEvents.clear();
     widgetDiagnostics.clear();
     _clock.reset();
+  }
+
+  void recordBackgroundVideo(int generation, Map<String, Object?> event) {
+    if (!isRecording || generation != _generation) return;
+    if (_backgroundVideo.length == 96) _backgroundVideo.removeAt(0);
+    _backgroundVideo.add({'elapsedMs': _clock.elapsedMilliseconds, ...event});
   }
 
   Map<String, Object> snapshot({
@@ -904,6 +912,8 @@ class DiagnosticsStore {
       'homeTileImages': homeTiles.snapshot(),
       if (_audioRouting.isNotEmpty)
         'audioRouting': jsonDecode(jsonEncode(_audioRouting)),
+      if (_backgroundVideo.isNotEmpty)
+        'backgroundVideoPlayback': List.of(_backgroundVideo),
       'nativeShell': shellSnapshot(nativeShell),
       if (_recording.value != DiagnosticRecordingState.idle)
         'recording': {

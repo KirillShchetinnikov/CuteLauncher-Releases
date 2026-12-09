@@ -23,6 +23,7 @@ class CombinedInformation extends StatelessWidget {
   final DateTime? fixedTime;
   final bool weatherStale;
   final bool weatherMissingAsDash;
+  final bool weatherCityOnly;
   final String weatherAlignment;
   final double weatherIconScale;
   const CombinedInformation({
@@ -43,6 +44,7 @@ class CombinedInformation extends StatelessWidget {
     this.fixedTime,
     this.weatherStale = false,
     this.weatherMissingAsDash = false,
+    this.weatherCityOnly = false,
     this.weatherAlignment = 'left',
     this.weatherIconScale = 1,
   });
@@ -121,7 +123,15 @@ class CombinedInformation extends StatelessWidget {
                         if (!weatherTextFormat.explicitLayout) ...[icon, const SizedBox(width: 4)],
                         WeatherDisplayText(
                           [
-                            weatherTextFormat.format(current, l, fahrenheit: useFahrenheit, missingAsDash: weatherMissingAsDash, warningsAvailable: !weatherStale, now: fixedTime, markWindDirection: weatherIconScale != 1),
+                            weatherTextFormat.format(
+                              current, l,
+                              fahrenheit: useFahrenheit,
+                              missingAsDash: weatherMissingAsDash,
+                              cityOnly: weatherCityOnly,
+                              warningsAvailable: !weatherStale,
+                              now: fixedTime,
+                              markWindDirection: weatherIconScale != 1,
+                            ),
                             ?warning,
                           ].join(' · '),
                           style: weatherStyle,

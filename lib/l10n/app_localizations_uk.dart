@@ -2530,6 +2530,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get wallpaperPlacement => 'Розміщення';
 
   @override
+  String get wallpaperVideoPlayer => 'Відеоплеєр';
+
+  @override
   String get wallpaperDisplay => 'Відображення шпалер';
 
   @override
@@ -5853,6 +5856,20 @@ class AppLocalizationsUk extends AppLocalizations {
       'Під час перевірки APK сталася помилка. Встановлення заблоковано. Спробуйте ще раз; якщо помилка повториться, надішліть автору звіт діагностики.';
 
   @override
+  String get updateChecking => 'Перевірка оновлень…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Завантаження оновлення… $percent%';
+  }
+
+  @override
+  String get updateVerifying => 'Перевірка файлу оновлення…';
+
+  @override
+  String get updateReady => 'Оновлення готове до встановлення';
+
+  @override
   String get feedFormat => 'Формат обкладинок';
 
   @override
@@ -6517,6 +6534,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => 'У поточній відповіді немає даних';
+
+  @override
+  String get weatherCityOnly => 'Лише місто';
 
   @override
   String get weatherMissingAsDash => 'Риски замість відсутніх даних';

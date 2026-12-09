@@ -91,7 +91,9 @@ public class RemoteKeyActionsTest {
         var keys = new HashMap<>(Map.ofEntries(Map.entry("settings", 176), Map.entry("menu", 82), Map.entry("info", 165),
             Map.entry("page_up", 92), Map.entry("page_down", 93), Map.entry("copy", 278), Map.entry("paste", 279),
             Map.entry("channel_up", 166), Map.entry("channel_down", 167), Map.entry("last_channel", 229),
-            Map.entry("media_audio_track", 222), Map.entry("captions", 175)));
+            Map.entry("media_audio_track", 222), Map.entry("captions", 175),
+            Map.entry("prog_green", 184), Map.entry("prog_red", 183),
+            Map.entry("prog_blue", 186), Map.entry("prog_yellow", 185)));
         MEDIA_KEYS.forEach((action, code) -> keys.put(action + "_adb", code));
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
         var audio = shadowOf(service.getSystemService(AudioManager.class));

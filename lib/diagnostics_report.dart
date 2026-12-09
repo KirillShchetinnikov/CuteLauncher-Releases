@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'adaptive_landscape.dart';
+import 'background_video_diagnostics.dart';
 import 'landscape_schedule.dart';
 import 'location_coordinates.dart';
 import 'document_files.dart';
@@ -98,7 +99,10 @@ Future<Map<String, Object>> collectDiagnostics({
   WeatherService? weather,
 }) async {
   final store = DiagnosticsStore.instance;
-  if (extended) store.finishRecording();
+  if (extended) {
+    await BackgroundVideoDiagnostics.flush();
+    store.finishRecording();
+  }
   final capturedAt = DateTime.now();
   final diagnostics = store.snapshot(extended: extended)
     ..['reportMode'] = extended ? 'extended' : 'basic';

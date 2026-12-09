@@ -82,7 +82,11 @@ class WallpaperService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
     binding.addObserver(this);
     _validateVideo =
         validateVideo ??
-        (file) => validateBackgroundVideo(file, videoImport: videoImport);
+        (file) => validateBackgroundVideo(
+          file,
+          videoImport: videoImport,
+          engine: _settingsService.wallpaperVideoEngine,
+        );
     _settingsService.addListener(_onSettingsChanged);
     _initialization = _init();
   }

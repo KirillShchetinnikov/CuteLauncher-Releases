@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../document_files.dart';
 import '../aerial_wallpaper.dart';
 import '../local_background_media.dart';
+import '../native_wallpaper_video.dart';
 import '../image_limits.dart';
 import '../online_wallpaper_failure.dart';
 import '../diagnostics_store.dart';
@@ -203,7 +204,14 @@ class OnlineWallpaperService extends ChangeNotifier with ServiceLifecycle, Widge
     this.videoImport,
     Future<void> Function(File)? validateVideo,
   }) : _validateVideo = validateVideo ??
-          ((file) => validateBackgroundVideo(file, videoImport: videoImport, checkPlayback: true)),
+          ((file) => validateBackgroundVideo(
+            file,
+            videoImport: videoImport,
+            checkPlayback: true,
+            engine: WallpaperVideoEngine.fromPreference(
+              preferences.getString(WallpaperVideoEngine.preferenceKey),
+            ),
+          )),
        download = download ?? downloadWallpaper,
        directory = directory ?? getApplicationSupportDirectory,
        bingLookup = bingLookup ?? fetchBingWallpaper,

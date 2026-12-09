@@ -2523,6 +2523,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wallpaperPlacement => 'Yerleştirme';
 
   @override
+  String get wallpaperVideoPlayer => 'Video oynatıcı';
+
+  @override
   String get wallpaperDisplay => 'Duvar kağıdı ekranı';
 
   @override
@@ -5823,6 +5826,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'APK doğrulanırken hata oluştu. Yükleme engellendi. Tekrar deneyin; hata tekrarlanırsa geliştiriciye tanılama raporu gönderin.';
 
   @override
+  String get updateChecking => 'Güncellemeler denetleniyor…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Güncelleme indiriliyor… %$percent';
+  }
+
+  @override
+  String get updateVerifying => 'Güncelleme dosyası doğrulanıyor…';
+
+  @override
+  String get updateReady => 'Güncelleme yüklemeye hazır';
+
+  @override
   String get feedFormat => 'Kapak biçimi';
 
   @override
@@ -6484,6 +6501,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => 'Geçerli yanıtta veri yok';
+
+  @override
+  String get weatherCityOnly => 'Yalnızca şehir';
 
   @override
   String get weatherMissingAsDash => 'Eksik veriler için çizgi göster';

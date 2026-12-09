@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/adaptive_landscape.dart';
+import 'package:flauncher/native_wallpaper_video.dart';
 import 'package:flauncher/widgets/settings/settings_value_stepper.dart';
 import 'package:flauncher/settings_import.dart';
 import 'package:flauncher/widgets/wallpaper_background.dart';
@@ -16,6 +17,34 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('video player defaults to ExoPlayer and saves a named choice', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settings = SettingsService(preferences);
+    addTearDown(settings.dispose);
+    await settings.setBackgroundSource('mediaFolder');
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+      value: settings,
+      child: const MaterialApp(
+        locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: WallpaperDisplayPage()),
+      ),
+    ));
+
+    expect(settings.wallpaperVideoEngine, WallpaperVideoEngine.exoPlayer);
+    await tester.tap(find.text('Видеоплеер'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MediaCodec'));
+    await tester.pumpAndSettle();
+    expect(settings.wallpaperVideoEngine, WallpaperVideoEngine.mediaCodec);
+    expect(preferences.getString(WallpaperVideoEngine.preferenceKey), 'mediaCodec');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('wallpaper weather switch follows the photo source and survives video and economy', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = SettingsService(await SharedPreferences.getInstance());

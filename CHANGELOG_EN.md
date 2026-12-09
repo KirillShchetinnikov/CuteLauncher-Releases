@@ -2,6 +2,27 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.3 — 2026-12-09
+
+### Video wallpapers
+
+- **Video player selection.** Choose ExoPlayer, MediaPlayer, or MediaCodec in the wallpaper display settings. If a video fails to play, try another player.
+- **A video frame in place of a blank background.** While a video starts or if playback fails, the launcher displays a still frame when it can retrieve one.
+- **Video wallpaper diagnostics.** The extended report shows the video wallpaper startup and playback stages and any player errors.
+
+### Weather
+
+- **City only.** A new weather format switch shortens the location name to the city in the weather label and forecast menu.
+
+### Remote buttons
+
+- **Color buttons in the remapper.** Send green, red, blue, and yellow button presses via ADB. Assign these actions to buttons or add them to action sequences.
+
+### Updates and text entry
+
+- **Update progress.** The launcher shows the APK download percentage, then the verification status and the handoff to the system installer.
+- **On-screen keyboard on Android 12 and 12L.** Fixed the system keyboard display in launcher text fields, including city search and SMB settings.
+
 ## v1.9.2 — 2026-12-08
 
 ### Remote buttons

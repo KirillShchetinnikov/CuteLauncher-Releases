@@ -45,6 +45,22 @@ void main() {
     expect(format.format(const WeatherData(), l, fahrenheit: false), '—');
   });
 
+  test('city-only format shortens the location and handles missing city data', () {
+    final format = parseWeatherTemplate('{CITY}').format!;
+    for (final (label, city) in [
+      ('Нижний Новгород, Нижегородская область, Россия', 'Нижний Новгород'),
+      ('Москва, Тверской район', 'Москва'),
+      ('Санкт-Петербург', 'Санкт-Петербург'),
+      ('55.75, 37.62', '—'),
+      ('', '—'),
+    ]) {
+      final weather = WeatherData(location: label);
+      expect(format.format(weather, l, fahrenheit: false),
+        label.isEmpty ? '—' : label);
+      expect(format.format(weather, l, fahrenheit: false, cityOnly: true), city);
+    }
+  });
+
   test('options survive serialization, unit edits and backup validation', () {
     final format = parseWeatherTemplate('{TEMP}{BR}{MIN}').format!;
     final options = WeatherDisplayOptions(
@@ -52,12 +68,14 @@ void main() {
       fahrenheit: false,
       warnings: false,
       missingAsDash: true,
+      cityOnly: true,
       panelAlignment: 'right',
       iconScale: 1.7,
     );
     final updated = options.copyWith(fahrenheit: true);
     final decoded = WeatherDisplayOptions.decode(updated.encode())!;
     expect(decoded.missingAsDash, isTrue);
+    expect(decoded.cityOnly, isTrue);
     expect(decoded.panelAlignment, 'right');
     expect(decoded.iconScale, 1.7);
     expect(decoded.fahrenheit, isTrue);
@@ -67,6 +85,7 @@ void main() {
     );
     final legacy = jsonDecode(options.encode()) as Map;
     legacy.remove('missingAsDash');
+    legacy.remove('cityOnly');
     legacy.remove('panelAlignment');
     legacy.remove('iconScale');
     expect(
@@ -74,6 +93,7 @@ void main() {
       'left',
     );
     expect(WeatherDisplayOptions.decode(jsonEncode(legacy))!.iconScale, 1);
+    expect(WeatherDisplayOptions.decode(jsonEncode(legacy))!.cityOnly, isFalse);
     for (final invalid in [0.9, 1.15, 2.1, '1.5']) {
       final restored = WeatherDisplayOptions.decode(
         jsonEncode({...legacy, 'iconScale': invalid}),

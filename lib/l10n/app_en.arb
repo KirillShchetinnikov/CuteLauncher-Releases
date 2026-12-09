@@ -887,7 +887,7 @@
 ,
 "resetAppearanceHint": "Reset background, accent, tiles, labels, highlighting and animation?"
 ,
-"wallpaperDimming":"Dimming strength","wallpaperPlacement":"Placement","wallpaperDisplay":"Wallpaper display","wallpaperContain":"Show whole image","wallpaperBlurred":"Over blurred copy","wallpaperCover":"Fill screen","wallpaperBrightness":"Wallpaper brightness","wallpaperSaturation":"Saturation"
+"wallpaperDimming":"Dimming strength","wallpaperPlacement":"Placement","wallpaperVideoPlayer":"Video player","wallpaperDisplay":"Wallpaper display","wallpaperContain":"Show whole image","wallpaperBlurred":"Over blurred copy","wallpaperCover":"Fill screen","wallpaperBrightness":"Wallpaper brightness","wallpaperSaturation":"Saturation"
 ,
 "categoryPadding":"Category padding","categoryLight":"Light","categoryBlue":"Blue","categoryPurple":"Purple","categoryAllRows":"All","categoryTeal":"Teal","categoryMaxRows":"Visible grid rows","categoryDark":"Dark","categoryAppearance":"Category appearance","categoryBackground":"Category background","categoryTransparent":"Transparent"
 ,
@@ -1947,6 +1947,13 @@
   "updateWhatsNew": "What’s new",
   "updateNotesUnavailable": "Update notes are unavailable.",
   "updateVerificationFailed": "An error occurred while checking the APK. Installation blocked. Try again; if it happens again, send the author a diagnostic report.",
+  "updateChecking": "Checking for updates…",
+  "updateDownloading": "Downloading update… {percent}%",
+  "@updateDownloading": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
+  "updateVerifying": "Verifying update file…",
+  "updateReady": "Update ready to install",
   "feedFormat": "Artwork format",
   "feedFormatAuto": "Auto",
   "feedFormatLandscape": "Landscape",
@@ -2163,6 +2170,7 @@
   "appPermissionsHelp": "Recovery is on by default for services you authorize here. It restores permissions and service activation, including after disabling them in Android settings. Turning recovery off keeps current access. Disabling the service also stops recovery; autostart and background permissions remain. Reconnecting only restarts this service, without fixing app bugs. ADB is required and Android may delay checks. Autostart does not open the app screen. Statuses reflect the latest check; unsupported operations are not granted.",
     "weatherFieldUnsupported": "Not supported by this source",
     "weatherFieldMissing": "No data in the current response",
+    "weatherCityOnly": "City only",
     "weatherMissingAsDash": "Dashes for missing data",
     "weatherPanelAlignment": "Top panel weather line alignment",
   "syncProtection": "Tokens and protection",

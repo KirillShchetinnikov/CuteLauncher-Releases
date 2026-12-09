@@ -140,6 +140,7 @@ class WeatherTextFormat {
     required bool fahrenheit,
     bool warningsAvailable = true,
     bool missingAsDash = false,
+    bool cityOnly = false,
     bool markWindDirection = false,
     DateTime? now,
   }) {
@@ -185,7 +186,7 @@ class WeatherTextFormat {
         WeatherTextField.precipProbability =>
           percent(weather.todayPrecipProbability(now ?? DateTime.now())),
         WeatherTextField.humidity => percent(weather.currentHumidity),
-        WeatherTextField.city => weather.location,
+        WeatherTextField.city => weather.displayLocation(cityOnly: cityOnly),
         WeatherTextField.low => temperature(weather.todayMinTemp),
         WeatherTextField.high => temperature(weather.todayMaxTemp),
         WeatherTextField.text => block.before,

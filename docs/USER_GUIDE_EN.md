@@ -555,6 +555,15 @@ meet the format and size limits and play in a separate player yet fail as a
 wallpaper. Playback of every clip as a video wallpaper is not guaranteed.
 For better compatibility, MP4 with H.264 is preferred.
 
+While a video starts or if playback fails, the launcher shows a still frame
+from the clip when one is available.
+
+Go to **Home screen → Background → Wallpaper display → Video player** to
+choose **ExoPlayer** (the default), **MediaPlayer**, or **MediaCodec**. The last
+two use Android `TextureView` for video output so you can test playback on your
+TV. The choice is saved on this device. The launcher reopens Home if the
+change requires a different rendering mode.
+
 If video initialization or playback fails, the launcher automatically tries a compatible output mode when available on the TV. It retries once; if that also fails, an error message appears. This does not add support for a missing codec.
 
 For a folder containing photos and videos, choose **Photos or videos from a folder → Source settings**. Photos advance after the selected interval. By default, videos advance at the end of playback. Turn on **Video rotation** to loop each video until the shared **Change interval** expires. The queue repeats silently. File changes and video playback pause outside Home. Subfolders, sorting by name or modification date, random order, and Next file are available. Unsupported or damaged files are skipped. Photos are limited to 8 MiB and 48 megapixels; MP4/M4V, WebM and MKV to 256 MiB and 3840×2160. Previously active slideshow and video-folder sources automatically become mixed queues while keeping the folder, sorting and photo settings. Select the folder again after moving settings to another device.
@@ -1159,6 +1168,9 @@ the icon palette to inherit the weather text color.
 
 In **Object formats → Weather text format**, edit the shared template in one
 field. The preview uses the line limit of the weather’s current placement.
+The **City only** switch is next to the editor in the **Weather** group.
+It shortens the location in the `{CITY}` field and the forecast menu. By default,
+the full label from the weather source appears, including the district or region when available.
 Type your own text with the keyboard
 or use the compact buttons below to insert tokens at the cursor. Buttons show
 short names without braces in a single row; they insert tokens with curly braces.
@@ -1621,7 +1633,8 @@ playback. “Play” starts or resumes playback. “Pause” pauses playback.
 Choose “Automation → Pause” to add a delay between steps.
 
 A local ADB connection is required for Settings, Menu, Information, Page up, Page down,
-Copy, Paste, Channel +, Channel −, Last channel, Audio track and Captions.
+Copy, Paste, Channel +, Channel −, Last channel, Audio track, Captions and the
+four color buttons Green, Red, Blue and Yellow.
 “Play / pause”, “Play”, “Pause”, “Stop”, track changes, rewind, fast-forward
 and record each have two options. The standard option sends the command
 to the Android media session.
@@ -2083,6 +2096,11 @@ When an update is available, open **What’s new** to read the changes in the
 offered release. Loading the notes requires internet access. The notes are in
 Russian when the launcher language is Russian and in English for every other
 language. Use Up and Down to scroll, and Back or Close to dismiss the dialog.
+
+After selecting **Download and install**, the launcher shows the download
+percentage, followed by the file verification status. Confirm installation in
+the Android installer. If Android asks for permission, grant it, return to the
+updates page, and select **Install downloaded update**.
 
 If validation fails, the launcher reports the reason: an APK for another app,
 the same or an older build, a different signature, unavailable certificates,

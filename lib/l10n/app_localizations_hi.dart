@@ -2509,6 +2509,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get wallpaperPlacement => 'प्लेसमेंट';
 
   @override
+  String get wallpaperVideoPlayer => 'वीडियो प्लेयर';
+
+  @override
   String get wallpaperDisplay => 'वॉलपेपर प्रदर्शन';
 
   @override
@@ -5819,6 +5822,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'APK की जाँच में त्रुटि हुई। इंस्टॉलेशन रोक दिया गया है। फिर कोशिश करें; त्रुटि दोहराने पर डेवलपर को निदान रिपोर्ट भेजें।';
 
   @override
+  String get updateChecking => 'अपडेट की जाँच हो रही है…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'अपडेट डाउनलोड हो रहा है… $percent%';
+  }
+
+  @override
+  String get updateVerifying => 'अपडेट फ़ाइल की जाँच हो रही है…';
+
+  @override
+  String get updateReady => 'अपडेट इंस्टॉल करने के लिए तैयार है';
+
+  @override
   String get feedFormat => 'कवर का प्रारूप';
 
   @override
@@ -6478,6 +6495,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => 'वर्तमान उत्तर में डेटा नहीं है';
+
+  @override
+  String get weatherCityOnly => 'केवल शहर';
 
   @override
   String get weatherMissingAsDash => 'अनुपलब्ध डेटा की जगह डैश';

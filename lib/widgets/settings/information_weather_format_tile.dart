@@ -49,6 +49,7 @@ class InformationWeatherFormatTile extends StatelessWidget {
                   ? null
                   : weatherDataSource(weatherService.configuration.source, weatherService.weatherData),
               missingAsDash: options.missingAsDash,
+              cityOnly: options.cityOnly,
               panelAlignment: options.panelAlignment,
               iconScale: options.iconScale,
               fahrenheit: options.fahrenheit,
@@ -69,8 +70,12 @@ class InformationWeatherFormatTile extends StatelessWidget {
         );
         if (result == null || !context.mounted) return;
         try {
+          final current = settings.informationWeather();
           await settings.setInformationWeather(
-            result.copyWith(iconScale: settings.informationWeather().iconScale),
+            result.copyWith(
+              iconScale: current.iconScale,
+              cityOnly: current.cityOnly,
+            ),
           );
         } catch (_) {
           if (context.mounted) {
@@ -103,6 +108,14 @@ class WeatherFormatOptionsTiles extends StatelessWidget {
       }
     }
     return Column(children: [
+      RoundedSwitchListTile(
+        key: const Key('weather_city_only'),
+        title: Text(l.weatherCityOnly),
+        value: options.cityOnly,
+        onChanged: (value) => save(
+          settings.informationWeather().copyWith(cityOnly: value),
+        ),
+      ),
       SettingsSliderTile(
         key: const Key('weather_icon_scale'),
         title: l.weatherIconSize,

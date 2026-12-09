@@ -2460,6 +2460,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wallpaperPlacement => '配置';
 
   @override
+  String get wallpaperVideoPlayer => '動画プレーヤー';
+
+  @override
   String get wallpaperDisplay => '壁紙表示';
 
   @override
@@ -5656,6 +5659,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'APK の確認中にエラーが発生したため、インストールをブロックしました。再試行し、繰り返す場合は診断レポートを開発者に送信してください。';
 
   @override
+  String get updateChecking => 'アップデートを確認中…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'アップデートをダウンロード中… $percent%';
+  }
+
+  @override
+  String get updateVerifying => 'アップデートファイルを検証中…';
+
+  @override
+  String get updateReady => 'アップデートをインストールできます';
+
+  @override
   String get feedFormat => 'カバーの形式';
 
   @override
@@ -6302,6 +6319,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => '現在の応答にデータがありません';
+
+  @override
+  String get weatherCityOnly => '都市名のみ';
 
   @override
   String get weatherMissingAsDash => '欠損データをダッシュで表示';

@@ -156,6 +156,21 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('forecast location reflects the shared city-only setting', (tester) async {
+    const fullLocation = 'Нижний Новгород, Нижегородская область';
+    when(weather.weatherData).thenReturn(const WeatherData(location: fullLocation));
+    await mount(tester, both: true);
+    expect(find.text(fullLocation), findsOneWidget);
+
+    await settings.setInformationWeather(
+      settings.informationWeather().copyWith(cityOnly: true),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Нижний Новгород'), findsOneWidget);
+    expect(find.text(fullLocation), findsNothing);
+    verifyNever(weather.refresh());
+  });
+
   testWidgets('custom server displays response coordinates, timezone and provider', (tester) async {
     when(weather.configuration).thenReturn(const WeatherConfiguration(
       source: WeatherSource.customOpenMeteo,

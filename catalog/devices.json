@@ -573,13 +573,13 @@
     },
     {
       "id": "tcl-c6k-g08-android12-as35",
-      "label": "TCL C6K по сообщению пользователя — Smart TV Pro, Android 12 AS35",
+      "label": "TCL Smart TV Pro G08 — Android 12 AS35",
       "kind": "physical",
-      "exactMatch": false,
+      "exactMatch": true,
       "identity": {
         "manufacturer": "TCL",
         "model": "Smart TV Pro",
-        "device": null,
+        "device": "G08",
         "fingerprint": "TCL/G08_4K_GB/G08:12/STT2.221228.001/AS35:user/release-keys",
         "firmware": "STT2.221228.001 release-keys",
         "android": "12",
@@ -618,6 +618,14 @@
           "appBuild": "1.6.2, build на снимке отсутствует",
           "summary": "Пользователь сообщил об ошибке запроса доступа для слайд-шоу. На снимке диагностики видны версия и fingerprint; на снимке разрешений «Файлового менеджера +» выбран обрезанный пункт «Разрешить управление все…». Это свидетельствует о наличии настройки полного доступа у менеджера, но доступность этой страницы для CuteLauncher и успешное чтение его папки не проверены. Маркетинговая модель C6K дана пользователем; отдельные manufacturer/device и build не выгружены. Список пакетов отсутствует.",
           "evidenceSection": "TCL C6K: файловый доступ на Android 12 AS35 — 3 ноября 2026"
+        },
+        {
+          "feature": "tv-keyboard-visibility",
+          "status": "limitation",
+          "date": "2026-12-09",
+          "appBuild": "1.8.7+301, 1.9.2+356",
+          "summary": "На фото владельца в диалоге выбора города клавиатура видна на 1.8.7+301 и отсутствует на 1.9.2+356 при введённом тексте. В обоих расширенных отчётах tvImeEditor.focus завершился успешно. Активная IME, состояние её окна и причина различия не установлены.",
+          "evidenceSection": "Экранная клавиатура на TCL G08 AS35 — 9 декабря 2026"
         }
       ]
     },

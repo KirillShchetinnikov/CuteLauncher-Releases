@@ -146,6 +146,14 @@ void main() {
     await tester.tap(find.widgetWithText(LauncherDialogButton, cancel));
     await tester.pumpAndSettle();
     expect(find.byType(InformationDataSettingsPage), findsOneWidget);
+    final cityOnly = find.text(l.weatherCityOnly);
+    await tester.scrollUntilVisible(cityOnly, 120,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPanel), matching: find.byType(Scrollable),
+      ).last);
+    await tester.pumpAndSettle();
+    expect(cityOnly.hitTestable(), findsOneWidget);
+    await capture('03a-weather-location');
     await back();
     expect(find.byType(InformationSettingsPage), findsOneWidget);
     expect(Focus.of(tester.element(find.text(l.informationComposition))).hasFocus, isTrue);

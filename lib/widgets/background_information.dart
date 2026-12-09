@@ -199,6 +199,9 @@ class _BackgroundWeather extends StatelessWidget {
       (s) => s.showWeatherWarnings,
     );
     final missingAsDash = context.select<SettingsService, bool>((s) => s.informationWeather().missingAsDash);
+    final cityOnly = context.select<SettingsService, bool>(
+      (settings) => settings.informationWeather().cityOnly,
+    );
     final iconScale = context.select<SettingsService, double>(
       (settings) => settings.informationWeather().iconScale,
     );
@@ -228,7 +231,14 @@ class _BackgroundWeather extends StatelessWidget {
           if (!format.explicitLayout) ...[icon, const SizedBox(width: 8)],
           WeatherDisplayText(
             [
-              format.format(weather, l, fahrenheit: fahrenheit, missingAsDash: missingAsDash, warningsAvailable: !stale, markWindDirection: iconScale != 1),
+              format.format(
+                weather, l,
+                fahrenheit: fahrenheit,
+                missingAsDash: missingAsDash,
+                cityOnly: cityOnly,
+                warningsAvailable: !stale,
+                markWindDirection: iconScale != 1,
+              ),
               ?warning,
             ].join(' • '),
             style: textStyle,

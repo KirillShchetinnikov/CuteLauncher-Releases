@@ -198,26 +198,30 @@ void main() {
         'https://github.com/$updateRepository/releases/download/v1.1.0/app.apk');
     HttpOverrides.global = _Overrides(_Response([1, 2, 3]));
     await expectLater(
-        downloadAppRelease(AppRelease('1.1.0', uri, 3, 'wrong'), root, (_) {}),
+        downloadAppRelease(
+            AppRelease('1.1.0', uri, 3, 'wrong'), root, (_) {}, () {}),
         throwsFormatException);
     expect(await target.readAsBytes(), [9]);
     expect(await File('${root.path}/update.tmp').exists(), isFalse);
-    final progress = <double>[];
+    final stages = <Object>[];
     final file = await downloadAppRelease(
         AppRelease('1.1.0', uri, 3, sha256.convert([1, 2, 3]).toString()),
         root,
-        progress.add);
+        stages.add,
+        () => stages.add(UpdatePhase.verifying));
     expect(await file.readAsBytes(), [1, 2, 3]);
-    expect(progress.last, 1);
+    expect(stages, [1.0, UpdatePhase.verifying]);
     HttpOverrides.global = _Overrides(_Response([1, 2, 3, 4]));
     await expectLater(
-        downloadAppRelease(AppRelease('1.2.0', uri, 3, null), root, (_) {}),
+        downloadAppRelease(
+            AppRelease('1.2.0', uri, 3, null), root, (_) {}, () {}),
         throwsFormatException);
     expect(await target.readAsBytes(), [1, 2, 3]);
     HttpOverrides.global = _Overrides(
         _Response([], status: 302, location: 'http://github.com/app.apk'));
     await expectLater(
-        downloadAppRelease(AppRelease('1.2.0', uri, 3, null), root, (_) {}),
+        downloadAppRelease(
+            AppRelease('1.2.0', uri, 3, null), root, (_) {}, () {}),
         throwsFormatException);
     expect(await target.readAsBytes(), [1, 2, 3]);
   });

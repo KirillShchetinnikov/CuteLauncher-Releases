@@ -257,6 +257,24 @@ class WeatherData {
     );
   }
 
+  String? displayLocation({required bool cityOnly}) {
+    final label = location?.trim();
+    if (label == null || label.isEmpty) return null;
+    if (!cityOnly) return label;
+
+    final separator = label.indexOf(',');
+    if (separator <= 0) return label;
+    final city = label.substring(0, separator).trimRight();
+    // Breezy can send a coordinate pair in place of a city and district.
+    final latitude = double.tryParse(city);
+    final longitude = double.tryParse(label.substring(separator + 1));
+    if (_coordinate(latitude, 90) != null &&
+        _coordinate(longitude, 180) != null) {
+      return null;
+    }
+    return city;
+  }
+
   int? todayPrecipProbability(DateTime now) {
     final today = weatherCalendarDay(now, utcOffsetSeconds);
     for (final item in forecasts) {

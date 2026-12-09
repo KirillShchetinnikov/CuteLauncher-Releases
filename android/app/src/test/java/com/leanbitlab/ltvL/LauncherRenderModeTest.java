@@ -41,7 +41,7 @@ public class LauncherRenderModeTest {
         assertEquals(RenderMode.surface, launcher("SEI Robotics", "KP1", "other").getRenderMode());
     }
 
-    @Test public void onlyTextureRenderingRequestsAnAcceleratedWindow() throws Exception {
+    @Test public void surfaceAndTextureUseDifferentWindowFlagsOnOtherAndroidVersions() throws Exception {
         var surface = launcher("TCL", "TCL TV", "amlogic");
         for (Class<?> host : new Class<?>[] {MainActivity.class, LauncherActivity.class}) {
             var info = surface.getPackageManager().getActivityInfo(new ComponentName(surface, host), 0);
@@ -57,11 +57,30 @@ public class LauncherRenderModeTest {
         assertEquals(accelerated, texture.getWindow().getAttributes().flags & accelerated);
     }
 
+    @Test @Config(sdk = {31, 32})
+    public void android12AcceleratesTheWindowForImeWhileKeepingSurfaceRendering() {
+        var activity = launcher("TCL", "Smart TV Pro", "realtek");
+        activity.configureRenderWindow();
+        int accelerated = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+        assertEquals(accelerated, activity.getWindow().getAttributes().flags & accelerated);
+        assertEquals(RenderMode.surface, activity.getRenderMode());
+    }
+
     @Test public void explicitTransparentLaunchStillUsesFlutterDefault() {
         var activity = launcher("TCL", "TCL TV", "amlogic");
         activity.setIntent(new Intent().putExtra("background_mode", "transparent"));
         assertEquals(RenderMode.texture, activity.getRenderMode());
         assertEquals(TransparencyMode.transparent, activity.getTransparencyMode());
+    }
+
+    @Test public void nativeWallpaperAcceleratesOnlyTheAndroidWindow() {
+        var activity = launcher("TCL", "Smart TV Pro", "realtek");
+        activity.getSharedPreferences("FlutterSharedPreferences", 0).edit()
+                .putString("flutter.wallpaper_video_engine", "mediaCodec").commit();
+        activity.configureRenderWindow();
+        int accelerated = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+        assertEquals(accelerated, activity.getWindow().getAttributes().flags & accelerated);
+        assertEquals(RenderMode.surface, activity.getRenderMode());
     }
 
     @Test public void manualChoicePersistsButDoesNotChangeAnExistingSurface() throws Exception {

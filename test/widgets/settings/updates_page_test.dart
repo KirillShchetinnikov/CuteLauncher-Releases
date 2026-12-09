@@ -173,6 +173,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     final lookup = Completer<Map<String, dynamic>?>();
+    final installer = Completer<String>();
     var requests = 0, installs = 0;
     final service = UpdateService(preferences,
         environment: () async => {
@@ -186,13 +187,15 @@ void main() {
           requests++;
           return lookup.future;
         },
-        download: (_, _, progress) async {
+        download: (_, _, progress, onVerifying) async {
           progress(1);
+          onVerifying();
           return File('unused');
         },
         installer: () async {
           installs++;
-          return 'permission';
+          if (installs == 1) return 'permission';
+          return installer.future;
         });
     addTearDown(service.dispose);
     await tester.pumpWidget(ChangeNotifierProvider.value(
@@ -234,6 +237,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(requests, 1);
+    expect(find.text('Проверка обновлений…'), findsOneWidget);
     expect(Focus.of(tester.element(check)).hasPrimaryFocus, isTrue);
     lookup.complete({
       'tag_name': 'v1.1.0+3',
@@ -273,8 +277,13 @@ void main() {
     expect(find.text(l.updatePermission), findsOneWidget);
     await tester.ensureVisible(find.text(l.updateInstall));
     await tester.tap(find.text(l.updateInstall));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(installs, 2);
+    expect(find.text(l.updateVerifying), findsWidgets);
+    expect(find.text(l.updateDownloading(0)), findsNothing);
+    installer.complete('launched');
+    await tester.pumpAndSettle();
+    expect(find.text(l.updateReady), findsOneWidget);
     await tester.ensureVisible(find.text('Показывать уведомления об обновлении'));
     await tester.tap(find.text('Показывать уведомления об обновлении'));
     await tester.pumpAndSettle();

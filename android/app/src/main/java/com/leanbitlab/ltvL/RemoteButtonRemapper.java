@@ -28,7 +28,11 @@ final class RemoteButtonRemapper implements AutoCloseable {
         Map.entry("channel_down", KeyEvent.KEYCODE_CHANNEL_DOWN),
         Map.entry("last_channel", KeyEvent.KEYCODE_LAST_CHANNEL),
         Map.entry("media_audio_track", KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK),
-        Map.entry("captions", KeyEvent.KEYCODE_CAPTIONS));
+        Map.entry("captions", KeyEvent.KEYCODE_CAPTIONS),
+        Map.entry("prog_green", KeyEvent.KEYCODE_PROG_GREEN),
+        Map.entry("prog_red", KeyEvent.KEYCODE_PROG_RED),
+        Map.entry("prog_blue", KeyEvent.KEYCODE_PROG_BLUE),
+        Map.entry("prog_yellow", KeyEvent.KEYCODE_PROG_YELLOW));
     private static final Map<String, Integer> MEDIA_KEY_CODES = Map.of(
         "media_play_pause", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
         "media_play", KeyEvent.KEYCODE_MEDIA_PLAY,

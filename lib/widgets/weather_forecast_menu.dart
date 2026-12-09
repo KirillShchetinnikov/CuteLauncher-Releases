@@ -180,8 +180,16 @@ class WeatherForecastContent extends StatelessWidget {
     final appearance =
         context.watch<AppearanceService?>()?.appearance ??
         const TileAppearance();
-    final fahrenheit = context.watch<SettingsService>().useFahrenheit;
+    final settings = context.watch<SettingsService>();
+    final fahrenheit = settings.useFahrenheit;
+    final cityOnly = settings.informationWeather().cityOnly;
     final weather = service.weatherData;
+    final location = weather?.displayLocation(cityOnly: cityOnly) ??
+        (!cityOnly &&
+            service.configuration.source == WeatherSource.customOpenMeteo &&
+            weather?.latitude != null && weather?.longitude != null
+          ? '${weather!.latitude!.toStringAsFixed(3)}, ${weather.longitude!.toStringAsFixed(3)}'
+          : l.weatherForecastTitle);
     final feelsLike = weather?.feelsLikeTemp;
     final wind = formatWeatherWind(weather, l, showDirection: true);
     final count = appearance.forecastDays;
@@ -222,12 +230,7 @@ class WeatherForecastContent extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                weather?.location?.isNotEmpty == true
-                    ? weather!.location!
-                    : service.configuration.source == WeatherSource.customOpenMeteo &&
-                        weather?.latitude != null && weather?.longitude != null
-                    ? '${weather!.latitude!.toStringAsFixed(3)}, ${weather.longitude!.toStringAsFixed(3)}'
-                    : l.weatherForecastTitle,
+                location,
                 style: theme.textTheme.titleMedium,
               ),
             ),

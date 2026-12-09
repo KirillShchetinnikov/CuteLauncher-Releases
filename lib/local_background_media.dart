@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import 'background_video_diagnostics.dart';
 import 'background_video_recovery.dart';
+import 'native_wallpaper_video.dart';
 
 const maximumBackgroundVideoBytes = 256 * 1024 * 1024;
 
@@ -39,9 +41,19 @@ class WallpaperVideoImport extends ChangeNotifier {
     return released;
   }
 
+  Future<bool> waitForReleases() async {
+    while (_releases.isNotEmpty) {
+      if ((await Future.wait(_releases.toList())).contains(false)) return false;
+    }
+    return !_releaseFailed;
+  }
+
   Future<void> begin() async {
     while (_validation != null) {
       await _validation!.future;
+    }
+    if (_disposed) {
+      throw const BackgroundMediaException(BackgroundMediaFailure.videoCodec);
     }
     _validation = Completer<void>();
     final releases = {
@@ -62,6 +74,7 @@ class WallpaperVideoImport extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    end();
     super.dispose();
   }
 }
@@ -103,9 +116,44 @@ Future<void> validateBackgroundVideo(
   File file, {
   WallpaperVideoImport? videoImport,
   bool checkPlayback = false,
+  WallpaperVideoEngine engine = WallpaperVideoEngine.exoPlayer,
 }) async {
   if (await file.length() > maximumBackgroundVideoBytes) {
     throw const BackgroundMediaException(BackgroundMediaFailure.videoSize);
+  }
+  BackgroundVideoDiagnostics diagnosticsForAttempt() => BackgroundVideoDiagnostics(
+    'backgroundVideoValidate',
+    source: checkPlayback ? 'aerialImport' : 'localImport',
+    requestedEngine: engine.name,
+    actualEngine: engine.name,
+    inputScheme: 'file',
+    surface: engine == WallpaperVideoEngine.exoPlayer ? null : 'validationSurfaceTexture',
+  );
+  if (engine != WallpaperVideoEngine.exoPlayer) {
+    final diagnostics = diagnosticsForAttempt();
+    await diagnostics.inspect(file);
+    var value = const VideoPlayerValue.uninitialized();
+    diagnostics.trace('open', value);
+    try {
+      final metadata = await const MethodChannel('me.efesser.flauncher/method')
+          .invokeMapMethod<String, int>('validateNativeWallpaperVideo', {
+            'uri': file.absolute.uri.toString(),
+            'engine': engine.name,
+            'checkPlayback': checkPlayback,
+          });
+      value = nativeWallpaperVideoMetadata(metadata ?? const {});
+      validateBackgroundVideoMetadata(value);
+      diagnostics.trace('validated', value);
+    } on BackgroundMediaException catch (error, stack) {
+      diagnostics.failure('videoMetadata', error, stack, value,
+          reason: error.reason == BackgroundMediaFailure.videoResolution
+              ? 'video_resolution' : 'video_metadata');
+      rethrow;
+    } on PlatformException catch (error, stack) {
+      diagnostics.failure('videoInitialize', error, stack, value);
+      throw const BackgroundMediaException(BackgroundMediaFailure.videoCodec);
+    }
+    return;
   }
   for (var attempt = 0; attempt < 2; attempt++) {
     final controller = VideoPlayerController.file(
@@ -115,8 +163,9 @@ Future<void> validateBackgroundVideo(
         preventsDisplaySleepDuringVideoPlayback: false,
       ),
     );
-    final diagnostics = BackgroundVideoDiagnostics('backgroundVideoValidate');
+    final diagnostics = diagnosticsForAttempt();
     await diagnostics.inspect(file);
+    diagnostics.trace('open', controller.value);
     var stage = 'videoInitialize';
     var retry = false;
     try {
@@ -150,6 +199,7 @@ Future<void> validateBackgroundVideo(
       if (attempt == 1) {
         recordBackgroundVideoRecovery(diagnostics.attempt, 'succeeded');
       }
+      diagnostics.trace('validated', controller.value);
       return;
     } on BackgroundMediaException catch (error, stack) {
       diagnostics.failure(

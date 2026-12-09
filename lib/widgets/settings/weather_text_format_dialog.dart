@@ -72,6 +72,7 @@ class WeatherTextFormatDialog extends StatefulWidget {
     this.weather,
     this.source,
     this.missingAsDash = false,
+    this.cityOnly = false,
     this.panelAlignment = 'left',
     this.iconScale = 1,
     this.warnings = false,
@@ -85,6 +86,7 @@ class WeatherTextFormatDialog extends StatefulWidget {
   final WeatherData? weather;
   final WeatherSource? source;
   final bool missingAsDash;
+  final bool cityOnly;
   final String panelAlignment;
   final double iconScale;
   final bool warnings, singleLine, background;
@@ -413,7 +415,9 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
     bool hasBreak,
   ) {
     String? unavailable(WeatherTextField field) => widget.source == null ? null :
-      switch (weatherFieldUnavailable(field, widget.source!, widget.weather)) {
+      switch (weatherFieldUnavailable(
+        field, widget.source!, widget.weather, cityOnly: widget.cityOnly,
+      )) {
         WeatherFieldUnavailable.unsupported => l.weatherFieldUnsupported,
         WeatherFieldUnavailable.missing => l.weatherFieldMissing,
         null => null,
@@ -541,6 +545,7 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
       fahrenheit: widget.fahrenheit,
       warnings: false,
       missingAsDash: widget.missingAsDash,
+      cityOnly: widget.cityOnly,
       panelAlignment: widget.panelAlignment,
       iconScale: widget.iconScale,
     );
@@ -601,6 +606,7 @@ class _WeatherTextFormatDialogState extends State<WeatherTextFormatDialog> {
                                           l,
                                           fahrenheit: widget.fahrenheit,
                                           missingAsDash: widget.missingAsDash,
+                                          cityOnly: widget.cityOnly,
                                           markWindDirection: widget.iconScale != 1,
                                         ) ??
                                         '—',

@@ -7,6 +7,7 @@ import '../overlay_position.dart';
 import '../remote_battery_preferences.dart';
 import '../volume_widget_content.dart';
 import '../launcher_defaults.dart';
+import '../native_wallpaper_video.dart';
 import '../tv_inputs_configuration.dart';
 import 'online_wallpaper_service.dart';
 import '../adaptive_landscape.dart';
@@ -252,6 +253,14 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
     notifyListeners();
   }
   String get wallpaperFit => _sharedPreferences.getString('wallpaper_fit') ?? 'cover';
+  WallpaperVideoEngine get wallpaperVideoEngine => WallpaperVideoEngine.fromPreference(
+    _sharedPreferences.getString(WallpaperVideoEngine.preferenceKey),
+  );
+
+  Future<void> setWallpaperVideoEngine(WallpaperVideoEngine engine) async {
+    await _sharedPreferences.setString(WallpaperVideoEngine.preferenceKey, engine.name);
+    notifyListeners();
+  }
   String? get appIconPack => _sharedPreferences.getString('app_icon_pack');
 
   Future<void> setAppIconPack(String package) async {

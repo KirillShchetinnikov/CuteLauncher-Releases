@@ -83,6 +83,12 @@ void main() {
 
   testWidgets('weather display controls save independently outside the editor', (tester) async {
     await pump(tester, const WeatherFormatOptionsTiles());
+    expect(settings.informationWeather().cityOnly, isFalse);
+    Focus.of(tester.element(find.text('Только город'))).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(settings.informationWeather().cityOnly, isTrue);
     await tester.tap(find.byKey(const Key('weather_missing_as_dash')));
     await tester.pumpAndSettle();
     expect(settings.informationWeather().missingAsDash, isTrue);
@@ -109,6 +115,7 @@ void main() {
     final restored = SettingsService(await SharedPreferences.getInstance());
     addTearDown(restored.dispose);
     expect(restored.informationWeather().panelAlignment, 'right');
+    expect(restored.informationWeather().cityOnly, isTrue);
     expect(restored.informationWeather().missingAsDash, isTrue);
     expect(restored.informationWeather().iconScale, 1.9);
     expect(tester.takeException(), isNull);

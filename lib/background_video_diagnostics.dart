@@ -16,7 +16,79 @@ class BackgroundVideoDiagnostics {
   final Stopwatch _elapsed = Stopwatch()..start();
   int? fileBytes;
   final Future<String?> Function()? nativeLog;
-  BackgroundVideoDiagnostics(this.operation, {this.nativeLog});
+  final String? source, requestedEngine, actualEngine, inputScheme;
+  final String? surface;
+  final _openedAtMs = DateTime.now().millisecondsSinceEpoch;
+  int? _platformTraceGeneration;
+
+  BackgroundVideoDiagnostics(this.operation, {
+    this.nativeLog, this.source, this.requestedEngine, this.actualEngine,
+    this.inputScheme, this.surface,
+  });
+
+  void trace(String phase, VideoPlayerValue value, {
+    int? generation,
+    Map<String, Object?> details = const {},
+  }) {
+    if (source == null) return;
+    final store = DiagnosticsStore.instance;
+    store.recordBackgroundVideo(generation ?? store.generation, {
+      'attempt': attempt,
+      'phase': phase,
+      'attemptElapsedMs': _elapsed.elapsedMilliseconds,
+      'source': source,
+      'requestedEngine': requestedEngine,
+      'actualEngine': actualEngine,
+      'surface': surface ?? (actualEngine == 'exoPlayer' ? 'flutterSurfaceProducer' : 'textureView'),
+      'inputScheme': inputScheme,
+      if (fileBytes != null) 'fileBytes': fileBytes,
+      'width': value.size.width.isFinite ? value.size.width.toInt() : 0,
+      'height': value.size.height.isFinite ? value.size.height.toInt() : 0,
+      'positionMs': value.position.inMilliseconds,
+      'durationMs': value.duration.inMilliseconds,
+      'playing': value.isPlaying,
+      'buffering': value.isBuffering,
+      'looping': value.isLooping,
+      ...details,
+    });
+  }
+
+  Future<void> tracePlatform(VideoPlayerValue value, int generation) async {
+    if (!Platform.isAndroid || _platformTraceGeneration == generation ||
+        _pending.length >= 4) {
+      return;
+    }
+    _platformTraceGeneration = generation;
+    final pending = _readPlatformTrace(value, generation);
+    _pending.add(pending);
+    try {
+      await pending;
+    } finally {
+      _pending.remove(pending);
+    }
+  }
+
+  Future<void> _readPlatformTrace(VideoPlayerValue value, int generation) async {
+    Map<String, dynamic>? observed;
+    try {
+      observed = await const MethodChannel('me.efesser.flauncher/method')
+          .invokeMapMethod<String, dynamic>('getVideoPlaybackTrace', _openedAtMs)
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {
+      // Some firmware does not expose process media logs.
+    }
+    trace('platform', value, generation: generation, details: {
+      'logStatus': observed?['available'] == true ? 'available' : 'unavailable',
+      if (observed?['forceSurfaceTexture'] case final bool forced)
+        'forceSurfaceTexture': forced,
+      'observedDecoders': _boundedLabels(observed?['observedDecoders']),
+      'observedConsumers': _boundedLabels(observed?['observedConsumers']),
+    });
+  }
+
+  static List<String> _boundedLabels(Object? labels) => labels is List
+      ? labels.whereType<String>().where(isVideoDiagnosticLabel).take(8).toList()
+      : const [];
 
   static Future<void> flush() async {
     try {
@@ -41,6 +113,11 @@ class BackgroundVideoDiagnostics {
     bool? visible,
     bool? resumed,
   }) {
+    trace('error', value, details: {
+      'stage': stage,
+      'reason': reason ?? (error is TimeoutException ? 'video_timeout' : 'video_player'),
+      'exception': DiagnosticsStore.exceptionKind(error),
+    });
     final details = <String, Object?>{
       'stage': stage,
       'reason':
@@ -110,4 +187,32 @@ class BackgroundVideoDiagnostics {
       },
     );
   }
+}
+
+final _videoDiagnosticLabel = RegExp(r'^[A-Za-z0-9._-]{1,120}$');
+
+bool isVideoDiagnosticLabel(String label) => _videoDiagnosticLabel.hasMatch(label);
+
+/// Summarise a tiny RGBA sample, with no pixels or images in the report.
+Map<String, int> summarizeVideoFrame(Uint8List rgba) {
+  var opaque = 0, green = 0, redSum = 0, greenSum = 0, blueSum = 0;
+  for (var i = 0; i + 3 < rgba.length; i += 4) {
+    if (rgba[i + 3] < 250) continue;
+    final r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+    opaque++;
+    redSum += r;
+    greenSum += g;
+    blueSum += b;
+    if (g >= 80 && g - r >= 24 && g - b >= 24) green++;
+  }
+  return {
+    'pixels': rgba.length ~/ 4,
+    'opaquePixels': opaque,
+    if (opaque > 0) ...{
+      'greenPercent': (green * 100 / opaque).round(),
+      'meanR': redSum ~/ opaque,
+      'meanG': greenSum ~/ opaque,
+      'meanB': blueSum ~/ opaque,
+    },
+  };
 }

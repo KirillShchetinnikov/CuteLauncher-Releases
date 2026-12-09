@@ -2543,6 +2543,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wallpaperPlacement => 'Colocação';
 
   @override
+  String get wallpaperVideoPlayer => 'Reprodutor de vídeo';
+
+  @override
   String get wallpaperDisplay => 'Exibição de papel de parede';
 
   @override
@@ -5900,6 +5903,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ocorreu um erro ao verificar o APK. Instalação bloqueada. Tente novamente; se o erro se repetir, envie um relatório de diagnóstico ao autor.';
 
   @override
+  String get updateChecking => 'Procurando atualizações…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Baixando a atualização… $percent%';
+  }
+
+  @override
+  String get updateVerifying => 'Verificando o arquivo de atualização…';
+
+  @override
+  String get updateReady => 'Atualização pronta para instalar';
+
+  @override
   String get feedFormat => 'Formato das capas';
 
   @override
@@ -6566,6 +6583,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => 'Sem dados na resposta atual';
+
+  @override
+  String get weatherCityOnly => 'Apenas a cidade';
 
   @override
   String get weatherMissingAsDash => 'Traços para dados ausentes';

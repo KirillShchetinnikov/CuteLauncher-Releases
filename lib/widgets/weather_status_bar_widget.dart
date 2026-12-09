@@ -28,18 +28,28 @@ class WeatherStatusBarWidget extends StatefulWidget {
 class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
   @override
   Widget build(BuildContext context) {
-    return Selector<SettingsService, (bool, bool, bool, WeatherTextFormat, bool, String, double)>(
+    return Selector<SettingsService, (bool, bool, bool, WeatherTextFormat, bool, bool, String, double)>(
       selector: (_, settings) => (
         settings.showWeatherInStatusBar,
         settings.showWeatherWarnings,
         settings.useFahrenheit,
         settings.weatherTextFormat,
         settings.informationWeather().missingAsDash,
+        settings.informationWeather().cityOnly,
         settings.informationWeather().panelAlignment,
         settings.informationWeather().iconScale,
       ),
       builder: (context, settingsTuple, _) {
-        final (showWeather, showWarnings, useFahrenheit, format, missingAsDash, alignment, iconScale) = settingsTuple;
+        final (
+          showWeather,
+          showWarnings,
+          useFahrenheit,
+          format,
+          missingAsDash,
+          cityOnly,
+          alignment,
+          iconScale,
+        ) = settingsTuple;
         if (!(widget.showWeather ?? showWeather)) return const SizedBox.shrink();
 
         return Consumer<WeatherService>(
@@ -65,7 +75,14 @@ class _WeatherStatusBarWidgetState extends State<WeatherStatusBarWidget> {
                 ? (l10n == null ? weather.warningText : localizedWeatherWarning(weather, l10n, DateTime.now()))
                 : null;
             final displayText = [
-              format.format(weather, l10n, fahrenheit: useFahrenheit, missingAsDash: missingAsDash, warningsAvailable: !stale, markWindDirection: iconScale != 1),
+              format.format(
+                weather, l10n,
+                fahrenheit: useFahrenheit,
+                missingAsDash: missingAsDash,
+                cityOnly: cityOnly,
+                warningsAvailable: !stale,
+                markWindDirection: iconScale != 1,
+              ),
               ?warning,
             ].join(' • ');
 

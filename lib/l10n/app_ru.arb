@@ -761,7 +761,7 @@
 ,
 "resetAppearanceHint": "Сбросить фон, акцентный цвет, плитки, подписи, выделение и анимацию?"
 ,
-"wallpaperDimming":"Сила затемнения","wallpaperPlacement":"Размещение","wallpaperDisplay":"Отображение обоев","wallpaperContain":"Показать целиком","wallpaperBlurred":"Поверх размытой копии","wallpaperCover":"Заполнить экран","wallpaperBrightness":"Яркость обоев","wallpaperSaturation":"Насыщенность"
+"wallpaperDimming":"Сила затемнения","wallpaperPlacement":"Размещение","wallpaperVideoPlayer":"Видеоплеер","wallpaperDisplay":"Отображение обоев","wallpaperContain":"Показать целиком","wallpaperBlurred":"Поверх размытой копии","wallpaperCover":"Заполнить экран","wallpaperBrightness":"Яркость обоев","wallpaperSaturation":"Насыщенность"
 ,
 "categoryPadding":"Поля раздела","categoryLight":"Светлая","categoryBlue":"Синяя","categoryPurple":"Фиолетовая","categoryAllRows":"Все","categoryTeal":"Бирюзовая","categoryMaxRows":"Видимые ряды сетки","categoryDark":"Тёмная","categoryAppearance":"Оформление раздела","categoryBackground":"Подложка раздела","categoryTransparent":"Прозрачная"
 ,
@@ -1757,6 +1757,10 @@
   "updateWhatsNew": "Что нового",
   "updateNotesUnavailable": "Описание обновления недоступно.",
   "updateVerificationFailed": "При проверке APK произошла ошибка. Установка заблокирована. Повторите попытку; если ошибка повторится, отправьте автору отчёт диагностики.",
+  "updateChecking": "Проверка обновлений…",
+  "updateDownloading": "Скачивание обновления… {percent}%",
+  "updateVerifying": "Проверка файла обновления…",
+  "updateReady": "Обновление готово к установке",
   "feedFormat": "Формат обложек",
   "feedFormatAuto": "Авто",
   "feedFormatLandscape": "Горизонтальный",
@@ -1964,6 +1968,7 @@
   "appPermissionsHelp": "Восстановление включено по умолчанию для служб, которым вы выдаёте доступ здесь. Оно возвращает разрешения и включение службы, в том числе после отключения в настройках Android. Снятие переключателя сохраняет текущие доступы. Выключение службы также прекращает восстановление; разрешения автозапуска и фоновой работы остаются. Переподключение перезапускает только эту службу и не исправляет ошибки приложения. Нужен ADB; Android может откладывать проверки. Автозапуск не открывает экран приложения. Статусы отражают последнюю проверку; неподдерживаемые операции не выдаются.",
     "weatherFieldUnsupported": "Источник не поддерживает параметр",
     "weatherFieldMissing": "В текущем ответе нет данных",
+    "weatherCityOnly": "Только город",
     "weatherMissingAsDash": "Прочерки вместо отсутствующих данных",
     "weatherPanelAlignment": "Выравнивание строк погоды верхней панели",
   "syncProtection": "Токены и защита",

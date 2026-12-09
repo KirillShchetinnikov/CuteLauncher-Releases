@@ -160,7 +160,7 @@ const weatherIconScales = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0
 /// Shared weather format, units and icon scale, plus the legacy warning flag.
 class WeatherDisplayOptions {
   final WeatherTextFormat format;
-  final bool fahrenheit, warnings, missingAsDash;
+  final bool fahrenheit, warnings, missingAsDash, cityOnly;
   final String panelAlignment;
   final double iconScale;
   const WeatherDisplayOptions({
@@ -168,6 +168,7 @@ class WeatherDisplayOptions {
     required this.fahrenheit,
     required this.warnings,
     this.missingAsDash = false,
+    this.cityOnly = false,
     this.panelAlignment = 'left',
     this.iconScale = 1,
   });
@@ -176,6 +177,7 @@ class WeatherDisplayOptions {
     bool? fahrenheit,
     bool? warnings,
     bool? missingAsDash,
+    bool? cityOnly,
     String? panelAlignment,
     double? iconScale,
   }) => WeatherDisplayOptions(
@@ -183,6 +185,7 @@ class WeatherDisplayOptions {
     fahrenheit: fahrenheit ?? this.fahrenheit,
     warnings: warnings ?? this.warnings,
     missingAsDash: missingAsDash ?? this.missingAsDash,
+    cityOnly: cityOnly ?? this.cityOnly,
     panelAlignment: panelAlignment ?? this.panelAlignment,
     iconScale: iconScale ?? this.iconScale,
   );
@@ -191,6 +194,7 @@ class WeatherDisplayOptions {
     'fahrenheit': fahrenheit,
     'warnings': warnings,
     'missingAsDash': missingAsDash,
+    'cityOnly': cityOnly,
     'panelAlignment': panelAlignment,
     'iconScale': iconScale,
   });
@@ -213,6 +217,7 @@ class WeatherDisplayOptions {
         fahrenheit: value['fahrenheit'] as bool,
         warnings: value['warnings'] as bool,
         missingAsDash: value['missingAsDash'] == true,
+        cityOnly: value['cityOnly'] == true,
         panelAlignment: value['panelAlignment'] as String? ?? 'left',
         iconScale: iconScale is num && weatherIconScales.contains(iconScale)
             ? iconScale.toDouble()

@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,9 @@ import 'package:flauncher/providers/video_folder_service.dart';
 import 'package:flauncher/widgets/video_wallpaper_background.dart';
 
 import '../fake_background_video.dart';
+
+const _posterPng =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQbb0NAAJYAYaQwaSQAAAAAElFTkSuQmCC';
 
 // Platform event subscriptions may finish cancellation on the real async zone.
 Future<void> settleVideo(WidgetTester tester) async {
@@ -28,12 +32,17 @@ void main() {
   late VideoPlayerPlatform previous;
   const channel = MethodChannel('me.efesser.flauncher/method');
   setUp(() {
-    DiagnosticsStore.instance..clear()..startRecording();
+    DiagnosticsStore.instance
+      ..clear()
+      ..startRecording();
     previous = VideoPlayerPlatform.instance;
     fake = FakeBackgroundVideo();
     VideoPlayerPlatform.instance = fake;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (_) async => false);
+        .setMockMethodCallHandler(
+          channel,
+          (call) async => call.method == 'readWallpaperVideoFrame' ? null : false,
+        );
   });
   tearDown(() {
     DiagnosticsStore.instance.clear();
@@ -59,6 +68,120 @@ void main() {
       videoImport: videoImport,
     ),
   );
+
+  testWidgets('keeps the poster until a video frame and restores it on error', (
+    tester,
+  ) async {
+    final response = Completer<Uint8List>();
+    final color = ValueNotifier<Color>(Colors.transparent);
+    addTearDown(color.dispose);
+    fake.viewBuilder = (_) => ValueListenableBuilder<Color>(
+      valueListenable: color,
+      builder: (_, value, _) => ColoredBox(color: value),
+    );
+    var requests = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method != 'readWallpaperVideoFrame') return false;
+          requests++;
+          return response.future;
+        });
+    await tester.pumpWidget(background(true));
+    expect(fake.streams, isEmpty);
+
+    response.complete(base64Decode(_posterPng));
+    await settleVideo(tester);
+    expect(fake.calls, contains('play'));
+    final poster = tester.widget<RawImage>(find.byType(RawImage)).image;
+    expect(poster, isNotNull);
+    await tester.pump(const Duration(milliseconds: 40));
+    await settleVideo(tester);
+    expect(find.byType(RawImage), findsOneWidget);
+
+    color.value = Colors.black;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    await settleVideo(tester);
+    expect(find.byType(RawImage), findsNothing);
+
+    fake.streams[0]!.addError(
+      PlatformException(code: 'VideoError', message: 'Decoder failed'),
+    );
+    await settleVideo(tester);
+    expect(tester.widget<RawImage>(find.byType(RawImage)).image, same(poster));
+    expect(requests, 1);
+    await tester.pumpWidget(const SizedBox());
+    await settleVideo(tester);
+  });
+
+  testWidgets('a failed folder keeps the last clip poster until reset', (
+    tester,
+  ) async {
+    final clip = VideoFolderClip.fromMap({
+      'uri': 'content://documents/last-video',
+      'name': 'last-video.mp4',
+      'modified': 1,
+      'size': 512,
+    });
+    var failed = false;
+    Widget folder(VideoFolderClip? current, {bool exhausted = false}) =>
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: VideoWallpaperBackground.folder(
+            clip: current,
+            queueFailed: exhausted,
+            enabled: true,
+            mode: 'cover',
+            memorySaver: true,
+            background: const SizedBox(),
+            onCompleted: null,
+            onFailure: (released) => failed = released,
+          ),
+        );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method != 'readWallpaperVideoFrame') return false;
+          expect(call.arguments['uri'], clip.uri.toString());
+          return base64Decode(_posterPng);
+        });
+    fake.reject = true;
+    await tester.pumpWidget(folder(clip));
+    await settleVideo(tester);
+    expect(failed, isTrue);
+    final poster = tester.widget<RawImage>(find.byType(RawImage)).image;
+
+    await tester.pumpWidget(folder(null, exhausted: true));
+    await settleVideo(tester);
+    expect(tester.widget<RawImage>(find.byType(RawImage)).image, same(poster));
+    await tester.pumpWidget(folder(null));
+    await settleVideo(tester);
+    expect(find.byType(RawImage), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await settleVideo(tester);
+  });
+
+  testWidgets('a rendered green frame is recorded without a player error', (
+    tester,
+  ) async {
+    fake.viewBuilder = (_) => const ColoredBox(color: Color(0xFF00FF00));
+    await tester.pumpWidget(background(true));
+    await settleVideo(tester);
+    await tester.pump(const Duration(seconds: 1));
+    await settleVideo(tester);
+
+    final events = DiagnosticsStore.instance.snapshot(extended: true)[
+        'backgroundVideoPlayback']! as List;
+    expect(events, contains(isA<Map>().having((e) => e['requestedEngine'],
+        'requested player', 'exoPlayer').having((e) => e['actualEngine'],
+        'actual player', 'exoPlayer')));
+    expect(events, contains(isA<Map>().having((e) => e['phase'],
+        'phase', 'sample').having((e) => (e['frame'] as Map)['greenPercent'],
+        'green pixels', 100)));
+    expect(DiagnosticsStore.instance.snapshot(), isNot(contains('backgroundVideoPlayback')));
+    await tester.pumpWidget(const SizedBox());
+    await settleVideo(tester);
+  });
 
   testWidgets('validation waits for release and the old wallpaper can resume', (
     tester,
@@ -347,6 +470,7 @@ void main() {
         var requests = 0;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (call) async {
+              if (call.method == 'readWallpaperVideoFrame') return null;
               expect(call.method, 'enableBackgroundVideoCompatibility');
               expect(fake.calls.where((c) => c == 'dispose'), hasLength(1));
               requests++;
@@ -384,7 +508,8 @@ void main() {
       fake.reject = true;
       var requests = 0;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (_) async {
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'readWallpaperVideoFrame') return null;
             requests++;
             return true;
           });
@@ -408,7 +533,10 @@ void main() {
     fake.reject = true;
     final response = Completer<bool>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (_) => response.future);
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'readWallpaperVideoFrame') return null;
+          return response.future;
+        });
     await tester.pumpWidget(background(true));
     await settleVideo(tester);
     await tester.pumpWidget(const SizedBox());
@@ -426,7 +554,8 @@ void main() {
     final response = Completer<bool>();
     var requested = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (_) {
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'readWallpaperVideoFrame') return null;
           requested = true;
           return response.future;
         });

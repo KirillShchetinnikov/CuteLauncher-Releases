@@ -2512,6 +2512,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wallpaperPlacement => 'Placement';
 
   @override
+  String get wallpaperVideoPlayer => 'Video player';
+
+  @override
   String get wallpaperDisplay => 'Wallpaper display';
 
   @override
@@ -5828,6 +5831,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'An error occurred while checking the APK. Installation blocked. Try again; if it happens again, send the author a diagnostic report.';
 
   @override
+  String get updateChecking => 'Checking for updates…';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Downloading update… $percent%';
+  }
+
+  @override
+  String get updateVerifying => 'Verifying update file…';
+
+  @override
+  String get updateReady => 'Update ready to install';
+
+  @override
   String get feedFormat => 'Artwork format';
 
   @override
@@ -6485,6 +6502,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherFieldMissing => 'No data in the current response';
+
+  @override
+  String get weatherCityOnly => 'City only';
 
   @override
   String get weatherMissingAsDash => 'Dashes for missing data';

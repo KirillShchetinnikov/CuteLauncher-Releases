@@ -78,7 +78,7 @@ void main() {
           'directory': 'unused',
         },
         lookup: () async => release(),
-        download: (_, _, progress) async {
+        download: (_, _, _, _) async {
           downloads++;
           return File('unused');
         },
@@ -279,7 +279,7 @@ void main() {
           prefs,
           environment: () async => environment(),
           lookup: () async => release(),
-          download: (_, _, _) => pending.future,
+          download: (_, _, _, _) => pending.future,
           installer: () async {
             installations++;
             return 'launched';
@@ -659,9 +659,10 @@ void main() {
         requests++;
         return pending.future;
       },
-      download: (release, root, progress) async {
+      download: (release, root, progress, onVerifying) async {
         downloads++;
         progress(1);
+        onVerifying();
         return File('unused');
       },
       installer: () async => ++installations == 1 ? 'permission' : 'launched',
@@ -704,7 +705,7 @@ void main() {
           'directory': 'unused',
         },
         lookup: () async => release(),
-        download: (_, _, _) => pending.future,
+        download: (_, _, _, _) => pending.future,
         installer: () async {
           installations++;
           return 'launched';

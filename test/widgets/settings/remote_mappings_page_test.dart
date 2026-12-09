@@ -554,6 +554,10 @@ void main() {
     },
     'media_audio_track': ('Аудиодорожка', true),
     'captions': ('Субтитры', true),
+    'prog_green': ('Зелёный', true),
+    'prog_red': ('Красный', true),
+    'prog_blue': ('Синий', true),
+    'prog_yellow': ('Жёлтый', true),
   };
   const newSystemActions = <String, (String, bool)>{
     'sound_settings': ('Настройки звука', false),

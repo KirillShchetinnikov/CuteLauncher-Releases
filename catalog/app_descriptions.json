@@ -32,7 +32,8 @@
     "internal/diagnostics/inventories/formuler-z10-pro-max-20261206-smb-authorization.json",
     "internal/diagnostics/inventories/formuler-z10-pro-max-20261207-smb-anonymous.json",
     "internal/diagnostics/inventories/formuler-z10-pro-max-20261208-remapper.json",
-    "internal/diagnostics/inventories/formuler-z10-pro-max-20261208-remapper-retest.json"
+    "internal/diagnostics/inventories/formuler-z10-pro-max-20261208-remapper-retest.json",
+    "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json"
   ],
   "packages": {
     "android": {
@@ -76,7 +77,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "android.auto_generated_rro__": {
@@ -113,7 +115,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "android.auto_generated_rro_vendor__": {
@@ -133,7 +136,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "android.autoinstalls.config.BRAND_NAME": {
@@ -174,7 +178,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "android.autoinstalls.config.google.sabrina": {
@@ -354,7 +359,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "user"
     },
@@ -879,6 +885,15 @@
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
         "formuler-z10-pro-max-20261208-remapper-retest"
+      ]
+    },
+    "com.github.damontecres.wholphin": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.github.dimzon.owntv": {
@@ -1527,6 +1542,18 @@
       ],
       "category": "user"
     },
+    "com.iplayer.android.webview": {
+      "ru": "Приложение не опознано.",
+      "en": "Application not identified.",
+      "riskRu": "Риск отключения неизвестен. Безопасное отключение не подтверждено.",
+      "riskEn": "Disabling risk is unknown. Disabling has not been validated.",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
+      ]
+    },
     "com.iptv.stalker.app": {
       "confidence": "unknown",
       "safeToDisable": false,
@@ -1842,7 +1869,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "user"
     },
@@ -1863,7 +1891,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -1935,7 +1964,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.bluetooth": {
@@ -1976,7 +2006,32 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
+      ]
+    },
+    "com.android.bluetooth.auto_generated_rro_product__": {
+      "ru": "Приложение не опознано.",
+      "en": "Application not identified.",
+      "riskRu": "Риск отключения неизвестен. Безопасное отключение не подтверждено.",
+      "riskEn": "Disabling risk is unknown. Disabling has not been validated.",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
+      ]
+    },
+    "com.android.bluetooth.auto_generated_rro_vendor__": {
+      "ru": "Приложение не опознано.",
+      "en": "Application not identified.",
+      "riskRu": "Риск отключения неизвестен. Безопасное отключение не подтверждено.",
+      "riskEn": "Disabling risk is unknown. Disabling has not been validated.",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.bluetoothmidiservice": {
@@ -2073,7 +2128,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.certinstaller": {
@@ -2117,7 +2173,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.companiondevicemanager": {
@@ -2161,7 +2218,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.connectivity.resources": {
@@ -2185,7 +2243,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.cts.ctsshim": {
@@ -2229,7 +2288,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.cts.priv.ctsshim": {
@@ -2270,7 +2330,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.deskclock": {
@@ -2371,7 +2432,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.dynsystem": {
@@ -2410,7 +2472,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.externalstorage": {
@@ -2454,7 +2517,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.federatedcompute.services": {
@@ -2572,7 +2636,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.htmlviewer": {
@@ -2616,7 +2681,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.inputdevices": {
@@ -2660,7 +2726,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.inputmethod.latin": {
@@ -2745,7 +2812,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.launcher3": {
@@ -2806,7 +2874,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.location.fused": {
@@ -2850,7 +2919,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.managedprovisioning": {
@@ -2878,7 +2948,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.modulemetadata": {
@@ -3019,7 +3090,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.networkstack.permissionconfig": {
@@ -3048,7 +3120,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.networkstack.tethering": {
@@ -3196,7 +3269,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.permissioncontroller": {
@@ -3247,7 +3321,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.calendar": {
@@ -3290,7 +3365,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.contacts": {
@@ -3333,7 +3409,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.contacts.auto_generated_rro_product__": {
@@ -3392,7 +3469,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.downloads.ui": {
@@ -3459,7 +3537,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.media.module": {
@@ -3489,7 +3568,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.settings": {
@@ -3533,7 +3613,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.settings.auto_generated_rro_product__": {
@@ -3553,7 +3634,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.settings.auto_generated_rro_vendor__": {
@@ -3570,7 +3652,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.tv": {
@@ -3614,7 +3697,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.providers.userdictionary": {
@@ -3654,7 +3738,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.proxyhandler": {
@@ -3698,7 +3783,20 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
+      ]
+    },
+    "com.android.remoteprovisioner": {
+      "ru": "Приложение не опознано.",
+      "en": "Application not identified.",
+      "riskRu": "Риск отключения неизвестен. Безопасное отключение не подтверждено.",
+      "riskEn": "Disabling risk is unknown. Disabling has not been validated.",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.rkpdapp": {
@@ -3780,7 +3878,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.settings": {
@@ -3843,7 +3942,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.sharedstoragebackup": {
@@ -3884,7 +3984,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.shell": {
@@ -3928,7 +4029,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.soundpicker": {
@@ -3952,7 +4054,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.statementservice": {
@@ -3993,7 +4096,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.systemui": {
@@ -4037,7 +4141,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.systemui.auto_generated_rro_vendor__": {
@@ -4053,7 +4158,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tethering.overlay": {
@@ -4076,7 +4182,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tethering.overlay.gsi": {
@@ -4099,7 +4206,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.feedbackconsent": {
@@ -4147,7 +4255,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.globalkeyhandler.overlay": {
@@ -4262,7 +4371,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "vontar-x5-android14-20261128"
+        "vontar-x5-android14-20261128",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.overlay.wifi.resources": {
@@ -4343,7 +4453,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.settings.gms.resoverlay": {
@@ -4370,7 +4481,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.settings.google.resoverlay": {
@@ -4395,7 +4507,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.settings.mediatek.resoverlay.subatomic": {
@@ -4433,7 +4546,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.uwb.resources": {
@@ -4495,7 +4609,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.virtualmachine.res": {
@@ -4561,7 +4676,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.wallpaper.livepicker": {
@@ -4627,7 +4743,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.wallpapercropper": {
@@ -4708,7 +4825,8 @@
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
         "vontar-x5-android14-20261128",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.zdtd.service": {
@@ -4842,7 +4960,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.dolby.android.audio.service": {
@@ -4863,7 +4982,8 @@
         "google-tv-streamer-uttk-20261115-landscape",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.droid27.transparentclockweather": {
@@ -5102,7 +5222,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.apps.tv.dreamx": {
@@ -5127,7 +5248,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.apps.tv.launcherx": {
@@ -5153,7 +5275,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.appsearch.apk": {
@@ -5307,7 +5430,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.ext.shared": {
@@ -5351,7 +5475,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.feedback": {
@@ -5387,7 +5512,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.gms": {
@@ -5430,7 +5556,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.gsf": {
@@ -5473,7 +5600,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.inputmethod.latin": {
@@ -5512,7 +5640,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.katniss": {
@@ -5555,7 +5684,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.landscape": {
@@ -5642,7 +5772,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.modulemetadata": {
@@ -5671,7 +5802,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.networkstack.tethering.google": {
@@ -5712,7 +5844,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.googlewebview": {
@@ -5738,7 +5871,8 @@
         "google-tv-streamer-uttk-20261115-landscape-263",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.gtvsconfig": {
@@ -5772,7 +5906,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.gtvssettingsprovider": {
@@ -5796,7 +5931,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.modules.ext.services": {
@@ -5824,7 +5960,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.modules.modulemetadata.forframework": {
@@ -5850,7 +5987,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.modules.permissioncontroller": {
@@ -5878,7 +6016,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.overlay.modules.permissioncontroller.forframework": {
@@ -5906,7 +6045,8 @@
         "tcl-g10-as16-20261116-home-tile-images",
         "slimbox-tanix-w2-android11-20261122-adb",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.packageinstaller": {
@@ -5942,7 +6082,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.partnersetup": {
@@ -5981,7 +6122,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.permissioncontroller": {
@@ -6017,7 +6159,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.play.games": {
@@ -6038,7 +6181,8 @@
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -6129,7 +6273,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.syncadapters.contacts": {
@@ -6209,7 +6354,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.tungsten.setupwraith": {
@@ -6245,7 +6391,8 @@
         "tox1-android9-20261130-ur02",
         "slimbox-x3-android9-20261202-ur02-input",
         "slimbox-x3-android9-20261202-ur02-release",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.tv.axel": {
@@ -6366,7 +6513,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.tv.settings.energymodes.resoverlay": {
@@ -6467,7 +6615,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -6510,7 +6659,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.google.android.youtube.tv": {
@@ -6544,7 +6694,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -6564,7 +6715,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -6632,6 +6784,15 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast"
       ],
       "category": "user"
+    },
+    "com.jettsoftware.immichin": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
+      ]
     },
     "com.jimdo.xakerd.season2hit": {
       "ru": "Приложение не опознано.",
@@ -6732,7 +6893,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.mediatek.airplaydaemon": {
@@ -6748,7 +6910,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.mediatek.android.tv.mdns.offload": {
@@ -6796,7 +6959,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.mediatek.network": {
@@ -6812,7 +6976,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.mediatek.speakerservice": {
@@ -6828,7 +6993,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.mediatek.support.webview": {
@@ -6844,7 +7010,20 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
+      ]
+    },
+    "com.mediatek.system.pqrepository.overlay.config": {
+      "ru": "Приложение не опознано.",
+      "en": "Application not identified.",
+      "riskRu": "Риск отключения неизвестен. Безопасное отключение не подтверждено.",
+      "riskEn": "Disabling risk is unknown. Disabling has not been validated.",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.miracastsink": {
@@ -7006,7 +7185,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -7032,7 +7212,8 @@
         "google-tv-streamer-uttk-20261115-quick-settings-toast",
         "google-tv-streamer-uttk-20261115-landscape-263",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.opengapps.atvoverlay": {
@@ -7615,7 +7796,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.airplay2": {
@@ -7636,7 +7818,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.android.webview": {
@@ -7654,7 +7837,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.autopair": {
@@ -7677,7 +7861,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.channelplus": {
@@ -7699,7 +7884,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.dashboard": {
@@ -7718,7 +7904,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.esticker": {
@@ -7740,7 +7927,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.eva": {
@@ -7756,7 +7944,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.exhibit": {
@@ -7777,7 +7966,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.factory.view": {
@@ -7800,7 +7990,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.gamebar": {
@@ -7822,7 +8013,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.globalkeyoverlay": {
@@ -7843,7 +8035,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.guard": {
@@ -7866,7 +8059,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.hearaid": {
@@ -7888,7 +8082,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.hotelmenu": {
@@ -7909,7 +8104,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.initsetup": {
@@ -7932,7 +8128,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.inputmethod.international": {
@@ -7955,7 +8152,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.interactive": {
@@ -7976,7 +8174,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.logkit": {
@@ -7998,7 +8197,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.magiconnectfree": {
@@ -8017,7 +8217,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.messagebox": {
@@ -8039,7 +8240,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.miracast": {
@@ -8059,7 +8261,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.ocean.instructions": {
@@ -8081,7 +8284,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.overlay.frameworkres": {
@@ -8099,6 +8303,18 @@
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
         "tcl-g08-au04-20261206-smb"
+      ]
+    },
+    "com.tcl.overlay.systemui": {
+      "ru": "Приложение не опознано.",
+      "en": "Application not identified.",
+      "riskRu": "Риск отключения неизвестен. Безопасное отключение не подтверждено.",
+      "riskEn": "Disabling risk is unknown. Disabling has not been validated.",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.partnercustomizer": {
@@ -8120,7 +8336,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.providers.config": {
@@ -8143,7 +8360,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.repairguide": {
@@ -8164,7 +8382,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.smartalexa": {
@@ -8183,7 +8402,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.smartlink.core": {
@@ -8222,7 +8442,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.systemserver": {
@@ -8243,7 +8464,8 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.systemui.plugin": {
@@ -8282,7 +8504,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.ttvs": {
@@ -8304,7 +8527,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.tv": {
@@ -8327,7 +8551,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.tv.overlay": {
@@ -8366,7 +8591,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.tvinput": {
@@ -8389,7 +8615,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.ui_mediaCenter": {
@@ -8412,7 +8639,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.useragreement": {
@@ -8434,7 +8662,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.usercenter": {
@@ -8456,7 +8685,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.waterfall.overseas": {
@@ -8478,7 +8708,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tcl.webview": {
@@ -8551,7 +8782,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.tvvoicesearch.app": {
@@ -9059,7 +9291,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "user"
     },
@@ -9337,9 +9570,19 @@
         "tcl-g10-as16-20261112-feed-timeout",
         "tcl-g10-as16-20261115-home-tile-images",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
+    },
+    "nl.giejay.android.tv.immich": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
+      ]
     },
     "org.amnezia.awg": {
       "confidence": "identified",
@@ -9432,7 +9675,8 @@
       "observedOn": [
         "tcl-g08",
         "tcl-g08-au04-20261107-weather-import",
-        "tcl-g08-au04-20261107-weather-read-error"
+        "tcl-g08-au04-20261107-weather-read-error",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -9465,7 +9709,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "org.myklos.adbhelper": {
@@ -9588,7 +9833,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "user"
     },
@@ -9764,7 +10010,8 @@
         "formuler-z10-pro-max-20261206-smb-authorization",
         "formuler-z10-pro-max-20261207-smb-anonymous",
         "formuler-z10-pro-max-20261208-remapper",
-        "formuler-z10-pro-max-20261208-remapper-retest"
+        "formuler-z10-pro-max-20261208-remapper-retest",
+        "tcl-g08-as35-20261209-ime"
       ],
       "category": "preinstalled"
     },
@@ -10331,7 +10578,8 @@
         "tcl-g08-au04-20261104",
         "tcl-g08-au04-20261107-weather-import",
         "tcl-g08-au04-20261107-weather-read-error",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "tv.okko.androidtv": {
@@ -10478,7 +10726,8 @@
       "observedOn": [
         "tcl-g08-au04-20261104",
         "tcl-beyondtv4-ar11-20261125",
-        "tcl-g08-au04-20261206-smb"
+        "tcl-g08-au04-20261206-smb",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.wolf.lm": {
@@ -10580,7 +10829,8 @@
         "tcl-g10-as16-20261115-home-tile-images",
         "xiaomi-mibox4-oneday-20261116-aerialviews",
         "tcl-g10-as16-20261116-home-tile-images",
-        "tcl-beyondtv4-ar11-20261125"
+        "tcl-beyondtv4-ar11-20261125",
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.tv.overlay.networkstack.inprocess": {
@@ -11128,6 +11378,15 @@
       "source": "internal/diagnostics/inventories/vontar-x5-android14-20261128.json (user diagnostic metadata; presence only)",
       "observedOn": [
         "vontar-x5-android14-20261128"
+      ]
+    },
+    "com.analiti.fastest.android": {
+      "category": "user",
+      "confidence": "unknown",
+      "safeToDisable": false,
+      "source": "internal/diagnostics/inventories/tcl-g08-as35-20261209-ime.json (user diagnostic metadata; presence only)",
+      "observedOn": [
+        "tcl-g08-as35-20261209-ime"
       ]
     },
     "com.android.autousbinstaller": {
