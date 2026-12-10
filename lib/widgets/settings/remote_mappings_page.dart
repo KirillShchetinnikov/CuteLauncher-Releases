@@ -104,6 +104,8 @@ String _actionLabel(AppLocalizations l, String value) => switch (value) {
   'black_overlay' => l.remoteMappingBlackOverlay,
   'screenshot' => l.remoteMappingScreenshot,
   'toggle_night_mode' => l.remoteMappingToggleNightMode,
+  'diagnostics_toggle' => l.remoteMappingToggleDiagnostics,
+  'launcher_update' => l.remoteMappingUpdateLauncher,
   'tcl_screen_off' => l.remoteMappingTclScreenOff,
   'hdmi' => l.autoLaunchHdmi,
   'live_tv' => l.remoteMappingLiveTv,
@@ -759,6 +761,8 @@ class _MappingEditorState extends State<_MappingEditor>
           (label: l.launcherFunctions, icon: Icons.home_outlined, compact: false, choices: [
             choice('all_apps'), choice('recents'), choice('panel'),
             choice('screenshot', requiresAdb: true), choice('toggle_night_mode'),
+            choice('diagnostics_toggle'),
+            choice('launcher_update'),
           ]),
           (
             label: l.remoteMappingAutomationGroup,

@@ -18,7 +18,7 @@ import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.EventChannel;
 import io.flutter.plugin.common.MethodChannel;
 
-/** Explicit, bounded diagnostics. Only the latest completed session is saved as text. */
+/** Explicit, bounded diagnostics. Saves the latest completed session in a ZIP. */
 final class RemoteButtonsBridge implements AutoCloseable {
     private static final RemoteButtonCapture capture = new RemoteButtonCapture();
     static boolean capturing() { return capture.active(SystemClock.elapsedRealtime()); }
@@ -81,7 +81,7 @@ final class RemoteButtonsBridge implements AutoCloseable {
             "active", capture.active(now), "remainingMs", capture.remaining(now),
             "events", capture.snapshot(), "dropped", capture.dropped(),
             "reportPath", context.getExternalFilesDir(null) == null ? "" :
-                new File(context.getExternalFilesDir(null), "remote-buttons-last.txt").getAbsolutePath());
+                new File(context.getExternalFilesDir(null), RemoteButtonReport.FILE_NAME).getAbsolutePath());
     }
 
     private void publish() { if (sink != null) sink.success(snapshot()); }

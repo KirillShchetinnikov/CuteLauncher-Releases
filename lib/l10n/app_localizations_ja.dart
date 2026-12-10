@@ -5567,6 +5567,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get remoteMappingToggleNightMode => '夜間モードを切り替える';
 
   @override
+  String get remoteMappingToggleDiagnostics => '詳細診断（開始・停止）';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'ランチャーを更新';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return '更新 $version が利用できます。もう一度押すとインストールします。';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'スクリーンショットを撮る';
 
   @override

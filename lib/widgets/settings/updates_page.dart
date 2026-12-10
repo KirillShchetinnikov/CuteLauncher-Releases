@@ -141,42 +141,11 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       onPressed: service.busy
                           ? null
                           : () async {
-                              final task = service.downloadAndInstall();
-                              if (service.phase != null) {
-                                final close = showActionNotice(
-                                  context,
-                                  l.appUpdates,
-                                  persistent: true,
-                                  content: ListenableBuilder(
-                                    listenable: service,
-                                    builder: (context, _) {
-                                      final phase = service.phase;
-                                      return phase == null
-                                          ? const SizedBox.shrink()
-                                          : _UpdateProgress(
-                                              phase: phase,
-                                              progress: service.progress,
-                                            );
-                                    },
-                                  ),
-                                );
-                                void onProgress() {
-                                  if (service.phase == null) {
-                                    service.removeListener(onProgress);
-                                    close();
-                                  }
-                                }
-
-                                service.addListener(onProgress);
-                                try {
-                                  await task;
-                                } finally {
-                                  service.removeListener(onProgress);
-                                  close();
-                                }
-                              } else {
-                                await task;
-                              }
+                              await showUpdateProgress(
+                                context,
+                                service,
+                                service.downloadAndInstall(),
+                              );
                               if (context.mounted &&
                                   (service.failed ||
                                       service.installStatus == 'permission')) {
@@ -249,6 +218,33 @@ class _UpdatesPageState extends State<UpdatesPage> {
         ),
       ),
     );
+  }
+}
+
+Future<void> showUpdateProgress(
+  BuildContext context,
+  UpdateService service,
+  Future<void> task,
+) async {
+  if (service.phase == null) return task;
+  final close = showActionNotice(
+    context,
+    AppLocalizations.of(context)!.appUpdates,
+    persistent: true,
+    content: ListenableBuilder(
+      listenable: service,
+      builder: (context, _) {
+        final phase = service.phase;
+        return phase == null
+            ? const SizedBox.shrink()
+            : _UpdateProgress(phase: phase, progress: service.progress);
+      },
+    ),
+  );
+  try {
+    await task;
+  } finally {
+    close();
   }
 }
 

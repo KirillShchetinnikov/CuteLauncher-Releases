@@ -239,6 +239,7 @@ class DiagnosticsStore {
     'requestExact',
     'save',
     'saveDiagnosticsDocument',
+    'saveDiagnosticsDownloads',
     'set',
     'setNotificationPopupPresentation',
     'show',

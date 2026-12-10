@@ -157,6 +157,70 @@ public class LauncherActivity extends FlutterActivity {
         return null;
     }
     private EventChannel.EventSink homeSink;
+    private MethodChannel launcherActions;
+    private boolean resumed;
+    private static PendingLauncherAction pendingLauncherAction;
+    private record PendingLauncherAction(String action, java.util.function.BooleanSupplier valid,
+                                         java.util.function.Consumer<String> complete) {}
+
+    static void runRemoteAction(Context context, String action, java.util.function.BooleanSupplier valid,
+                                java.util.function.Consumer<String> complete) {
+        LauncherActivity host = panelHost.get();
+        if (host != null && (host.isFinishing() || host.isDestroyed())) host = null;
+        boolean foreground = action.equals("launcher_update")
+            || action.equals("diagnostics_toggle") && android.os.Build.VERSION.SDK_INT < 29
+                && context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (host != null && host.homeSink != null
+                && (!foreground || host.resumed && host.hasWindowFocus())) {
+            host.deliverRemoteAction(action, complete);
+            return;
+        }
+        if (pendingLauncherAction != null) {
+            complete.accept("busy");
+            return;
+        }
+        var pending = new PendingLauncherAction(action, valid, complete);
+        pendingLauncherAction = pending;
+        try {
+            Intent intent = new Intent(context, host == null ? MainActivity.class : LauncherActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            context.startActivity(intent);
+        } catch (RuntimeException error) {
+            pendingLauncherAction = null;
+            complete.accept("unavailable");
+            return;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (pendingLauncherAction != pending) return;
+            pendingLauncherAction = null;
+            complete.accept("unavailable");
+        }, 15_000);
+    }
+
+    private void deliverPendingRemoteAction() {
+        if (!resumed || !hasWindowFocus() || homeSink == null || pendingLauncherAction == null) return;
+        var pending = pendingLauncherAction;
+        pendingLauncherAction = null;
+        if (pending.valid().getAsBoolean()) deliverRemoteAction(pending.action(), pending.complete());
+    }
+
+    private void deliverRemoteAction(String action, java.util.function.Consumer<String> complete) {
+        launcherActions.invokeMethod(action, null, new MethodChannel.Result() {
+            public void success(Object response) {
+                if (!(response instanceof Map<?, ?> result) || !(result.get("status") instanceof String status)) {
+                    complete.accept("unavailable");
+                    return;
+                }
+                if (result.get("notice") instanceof String notice)
+                    android.widget.Toast.makeText(getApplicationContext(), notice, android.widget.Toast.LENGTH_LONG).show();
+                complete.accept(status);
+            }
+            public void error(String code, String message, Object details) { complete.accept("unavailable"); }
+            public void notImplemented() { complete.accept("unavailable"); }
+        });
+    }
+
     private final java.util.Set<Integer> awaitingResults = new java.util.HashSet<>();
     private final HiddenHomeRelease hiddenHome = new HiddenHomeRelease(
             () -> !isFinishing() && !isDestroyed() && !isChangingConfigurations()
@@ -185,6 +249,7 @@ public class LauncherActivity extends FlutterActivity {
                 Object event = accessSettings != null ? accessSettings : pendingHomeEvent;
                 pendingHomeEvent = null;
                 if (event != null) events.success(event);
+                deliverPendingRemoteAction();
             }
             public void onCancel(Object arguments) { homeSink = null; }
         });
@@ -336,6 +401,11 @@ public class LauncherActivity extends FlutterActivity {
         permissionRecoveryHandler.removeCallbacks(permissionRecovery);
         permissionRecoveryHandler.postDelayed(permissionRecovery, 3000);
     }
+    @Override public void onPostResume() {
+        super.onPostResume();
+        resumed = true;
+        deliverPendingRemoteAction();
+    }
     private final android.os.Handler permissionRecoveryHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable permissionRecovery = () -> {
         Context app = getApplicationContext();
@@ -344,6 +414,7 @@ public class LauncherActivity extends FlutterActivity {
     private final NewYearSounds newYearSounds = new NewYearSounds();
 
     @Override protected void onPause() {
+        resumed = false;
         newYearSounds.close();
         unregisterReceiver(clockChanges);
         if (appsEvents != null) appsEvents.foreground(false);
@@ -353,7 +424,11 @@ public class LauncherActivity extends FlutterActivity {
         RemoteButtonRemapper.editing = false; RemoteButtonLearning.cancel(); LauncherNotificationListenerService.launcherPaused(); if(autoLaunch!=null) autoLaunch.pause(); super.onPause();
     }
     @Override public void onUserInteraction() { if(autoLaunch!=null) autoLaunch.cancel(); super.onUserInteraction(); }
-    @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused); if(autoLaunch!=null) autoLaunch.focus(focused); }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (autoLaunch != null) autoLaunch.focus(focused);
+        if (focused) deliverPendingRemoteAction();
+    }
 
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
@@ -376,6 +451,7 @@ public class LauncherActivity extends FlutterActivity {
         weatherLocationBridge = new WeatherLocationBridge(this, flutterEngine.getDartExecutor().getBinaryMessenger());
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
+        launcherActions = new MethodChannel(messenger, "cutelauncher/remote_mappings");
         new MethodChannel(messenger, "cutelauncher/remote_panel").setMethodCallHandler((call, result) -> {
             if (call.method.equals("show")) result.success(LauncherAccessibilityService.showPanel());
             else result.notImplemented();
@@ -507,7 +583,7 @@ public class LauncherActivity extends FlutterActivity {
                     "writeSettingsAllowed", checkWriteSettingsPermission(),
                     "remoteRemapper", RemoteRemapDiagnostics.snapshot(),
                     "watchNextAllowed", watchNextBridge.checkWatchNextPermission()));
-                case "filePickerAvailable" -> result.success(documentFiles.pickerAvailable(call.argument("operation")));
+                case "filePickerAvailable" -> result.success(documentFiles.pickerAvailable(call.argument("operation"), call.argument("name")));
                 case "requestFileStorage" -> wallpaperFolder.local.request(Boolean.TRUE.equals(call.argument("write")), result);
                 case "browseLocalFiles" -> wallpaperFolder.local.browse(call.argument("path"), call.argument("kind"),
                     Boolean.TRUE.equals(call.argument("showHidden")), Boolean.TRUE.equals(call.argument("initial")),
@@ -561,6 +637,7 @@ public class LauncherActivity extends FlutterActivity {
                 case "pickCleanerDocument" -> documentFiles.open("*/*", 256L * 1024, result);
                 case "saveBackupDocument" -> documentFiles.save(call.argument("path"), call.argument("name"), result);
                 case "saveDiagnosticsDocument" -> documentFiles.saveReport(call.argument("path"), call.argument("name"), result);
+                case "saveDiagnosticsDownloads" -> documentFiles.saveDiagnosticsDownloads(call.argument("path"), call.argument("name"), result);
                 case "saveBackupDownloads" -> documentFiles.saveDownloads(call.argument("path"), false, null, result);
                 case "saveWallpaperDownloads" -> documentFiles.saveDownloads(call.argument("path"), true, call.argument("videoExtension"), result);
                 case "getProcessMemoryUsage" -> ApplicationLoader.load(sIoExecutor,

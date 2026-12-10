@@ -48,6 +48,8 @@ import 'widgets/settings/applications_panel_page.dart';
 import 'dart:async';
 import 'home_widget_lifecycle.dart';
 import 'diagnostics_store.dart';
+import 'diagnostics_report.dart';
+import 'widgets/remote_launcher_actions.dart';
 import 'bridge_result.dart';
 import 'theme/launcher_colors.dart';
 
@@ -71,6 +73,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
   StreamSubscription<dynamic>? _homeSubscription;
   VoidCallback? _closePanelNotice;
   int _settingsRequest = 0;
+  static const _launcherActions = MethodChannel('cutelauncher/remote_mappings');
 
   void _focusFirstSectionCard(bool moveUp) =>
       _launcherKey.currentState?.focusFirstSectionCard(moveUp: moveUp);
@@ -80,6 +83,11 @@ class _FLauncherAppState extends State<FLauncherApp> {
     super.initState();
     if (widget.remotePanel) return;
     HomeWidgetLifecycle.attachHome(this);
+    _launcherActions.setMethodCallHandler((call) => handleRemoteLauncherAction(
+      call.method,
+      providerContext: context,
+      noticeContext: () => _navigatorKey.currentState?.overlay?.context,
+    ));
     _homeSubscription = const EventChannel('me.efesser.flauncher/event_home')
         .receiveBroadcastStream().listen((event) async {
       if (!mounted) return;
@@ -88,6 +96,8 @@ class _FLauncherAppState extends State<FLauncherApp> {
         final navigator = _navigatorKey.currentState;
         if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused ||
             navigator?.canPop() == true ||
+            diagnosticsReportBusy ||
+            diagnosticsStartPending ||
             DiagnosticsStore.instance.recording.value != DiagnosticRecordingState.idle ||
             !context.read<SettingsService>().memorySaverEnabled) {
           return;
@@ -188,6 +198,7 @@ class _FLauncherAppState extends State<FLauncherApp> {
 
   @override
   void dispose() {
+    if (!widget.remotePanel) _launcherActions.setMethodCallHandler(null);
     _homeSubscription?.cancel();
     HomeWidgetLifecycle.detachHome(this);
     super.dispose();

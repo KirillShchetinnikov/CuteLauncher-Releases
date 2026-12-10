@@ -5732,6 +5732,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get remoteMappingToggleNightMode => 'Gece modunu aç veya kapat';
 
   @override
+  String get remoteMappingToggleDiagnostics =>
+      'Ayrıntılı tanılama (başlat/durdur)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'Başlatıcıyı güncelle';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return '$version güncellemesi mevcut. Yüklemek için tekrar basın.';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'Ekran görüntüsü al';
 
   @override

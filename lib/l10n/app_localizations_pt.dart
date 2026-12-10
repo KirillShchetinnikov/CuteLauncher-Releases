@@ -5807,6 +5807,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get remoteMappingToggleNightMode => 'Alternar o modo noturno';
 
   @override
+  String get remoteMappingToggleDiagnostics =>
+      'Diagnóstico avançado (iniciar/parar)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'Atualizar o launcher';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return 'A atualização $version está disponível. Prima novamente para instalar.';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'Fazer captura de tela';
 
   @override

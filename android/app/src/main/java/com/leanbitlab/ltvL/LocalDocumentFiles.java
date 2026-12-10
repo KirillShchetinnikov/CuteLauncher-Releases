@@ -43,7 +43,8 @@ final class LocalDocumentFiles {
             case "pickReplacementApk" -> "apk";
             case "pickWallpaperDocument" -> "media";
             case "pickWebhookDocument", "pickWeatherTokenDocument", "pickWeatherServerDocument",
-                DocumentFiles.PICK_SMB_ADDRESS, "pickCleanerDocument", "pickCleanerListDocument" -> "text";
+                DocumentFiles.PICK_SMB_ADDRESS, "pickCleanerDocument" -> "text";
+            case "pickCleanerListDocument" -> "cleanerList";
             case "pickBackupDocument", "pickDriveClientDocument" -> "document";
             case "pickAdbCommandDocument" -> "script";
             default -> throw new IllegalArgumentException("Unknown import operation");
@@ -80,18 +81,19 @@ final class LocalDocumentFiles {
                 long maximum = limit(operation);
                 Object reply;
                 if (save) {
-                    if (name == null || !name.matches("[a-zA-Z0-9_.-]{1,180}\\.json"))
+                    boolean diagnostics = "saveDiagnosticsDocument".equals(operation);
+                    if (diagnostics ? !ReportExportPolicy.validName(name)
+                            : name == null || !name.matches("[a-zA-Z0-9_.-]{1,180}\\.json"))
                         throw new IllegalArgumentException("Invalid export name");
-                    if ("saveDiagnosticsDocument".equals(operation) && !ReportExportPolicy.validName(name))
-                        throw new IllegalArgumentException("Invalid report name");
                     File folder = LocalWallpaperFiles.directory(selected);
                     File input = privateFile(source);
                     if (!input.isFile()) throw new IOException("Source unavailable");
                     temporary = File.createTempFile(".cute-export-", ".partial", folder);
                     copy(input, temporary, maximum);
                     // Reserve a fresh name: exporting never overwrites a user's document.
+                    int extension = name.lastIndexOf('.');
                     for (int index = 0; index < 1000; index++) {
-                        String candidate = index == 0 ? name : name.substring(0, name.length() - 5) + "-" + index + ".json";
+                        String candidate = index == 0 ? name : name.substring(0, extension) + "-" + index + name.substring(extension);
                         File target = LocalWallpaperFiles.sharedFile(new File(folder, candidate).getPath());
                         if (!folder.equals(target.getParentFile())) throw new SecurityException("Direct child required");
                         try { Files.createFile(target.toPath()); reserved = target; break; }
@@ -114,8 +116,12 @@ final class LocalDocumentFiles {
                         temporary = File.createTempFile("selected-document-",
                             "pickReplacementApk".equals(operation) ? ".apk" : ".bin", activity.getCacheDir());
                         copy(input, temporary, maximum);
-                        reply = "pickCleanerListDocument".equals(operation)
-                            ? Map.of("path", temporary.getPath(), "name", input.getName()) : temporary.getPath();
+                        if ("pickCleanerListDocument".equals(operation)) {
+                            DocumentFiles.unpackCleanerList(temporary, maximum);
+                            reply = Map.of("path", temporary.getPath(), "name", input.getName());
+                        } else {
+                            reply = temporary.getPath();
+                        }
                         temporary = null; // Ownership passes to the Dart caller.
                     }
                 }

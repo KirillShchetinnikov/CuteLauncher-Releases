@@ -10508,6 +10508,24 @@ abstract class AppLocalizations {
   /// **'Toggle night mode'**
   String get remoteMappingToggleNightMode;
 
+  /// No description provided for @remoteMappingToggleDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended diagnostics (start/stop)'**
+  String get remoteMappingToggleDiagnostics;
+
+  /// No description provided for @remoteMappingUpdateLauncher.
+  ///
+  /// In en, this message translates to:
+  /// **'Update launcher'**
+  String get remoteMappingUpdateLauncher;
+
+  /// No description provided for @remoteMappingUpdateFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {version} is available. Press again to install.'**
+  String remoteMappingUpdateFound(String version);
+
   /// No description provided for @remoteMappingScreenshot.
   ///
   /// In en, this message translates to:

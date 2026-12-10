@@ -1,7 +1,7 @@
 name: flauncher
 description: CuteLauncher, a personal Android TV launcher based on LTvLauncher.
 
-version: 1.9.3+362
+version: 1.9.4+363
 
 environment:
   sdk: ">=3.13.7 <4.0.0"
@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
 
   image_picker: ^1.2.4
+  archive: 4.3.0
   intl: any
   crypto: 3.0.8
   xml: 7.1.0 # Bounded WebDAV multistatus parsing; already resolved by tooling.

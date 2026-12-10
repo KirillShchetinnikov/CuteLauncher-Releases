@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:archive/archive.dart';
 
 import 'package:flauncher/tv_cleaner.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,7 +157,18 @@ void main() {
             expect(call.method, 'saveDiagnosticsDocument');
             expect(call.arguments['name'], startsWith('cutelauncher_${kind}_'));
             exportPath = call.arguments['path'] as String;
-            expect(jsonDecode(await File(exportPath!).readAsString()), {
+            final file = File(exportPath!);
+            final compressed = kind != 'state';
+            expect(call.arguments['name'], endsWith(compressed ? '.zip' : '.json'));
+            final String content;
+            if (compressed) {
+              final archive = ZipDecoder().decodeBytes(await file.readAsBytes());
+              expect(archive.files.single.name, 'report.json');
+              content = utf8.decode(archive.files.single.content);
+            } else {
+              content = await file.readAsString();
+            }
+            expect(jsonDecode(content), {
               'fixture': true,
             });
             if (outcome == 'failed') {

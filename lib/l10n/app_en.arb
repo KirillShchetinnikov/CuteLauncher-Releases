@@ -1920,6 +1920,12 @@
   "remoteMappingIgnore": "Ignore button",
   "remoteMappingBlackScreen": "Toggle Black Screen",
   "remoteMappingToggleNightMode": "Toggle night mode",
+  "remoteMappingToggleDiagnostics": "Extended diagnostics (start/stop)",
+  "remoteMappingUpdateLauncher": "Update launcher",
+  "remoteMappingUpdateFound": "Update {version} is available. Press again to install.",
+  "@remoteMappingUpdateFound": {
+    "placeholders": {"version": {"type": "String"}}
+  },
   "remoteMappingScreenshot": "Take screenshot",
   "remoteMappingBlackOverlay": "Black screen",
   "remoteMappingBlackOverlayHelp": "Press once to hide the picture. Press again or press Back to show it. The device stays on.",

@@ -5817,6 +5817,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Activer ou désactiver le mode nuit';
 
   @override
+  String get remoteMappingToggleDiagnostics =>
+      'Diagnostic étendu (démarrer/arrêter)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'Mettre à jour le lanceur';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return 'La mise à jour $version est disponible. Appuyez de nouveau pour l’installer.';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'Faire une capture d’écran';
 
   @override

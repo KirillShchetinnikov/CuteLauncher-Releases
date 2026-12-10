@@ -95,7 +95,8 @@ final class LegacyBackupFiles {
     }
 
     synchronized void export(String name, File source, long limit) throws IOException {
-        if (name == null || !name.matches("cutelauncher_(backup_[0-9]+_[a-f0-9-]+\\.json|wallpaper_[0-9]+_[a-f0-9-]+\\.[a-z0-9]+)"))
+        if (!ReportExportPolicy.isArchive(name) && (name == null || !name.matches(
+                "cutelauncher_(backup_[0-9]+_[a-f0-9-]+\\.json|wallpaper_[0-9]+_[a-f0-9-]+\\.[a-z0-9]+)")))
             throw new IOException("Invalid export name");
         publish(name, source, limit);
     }

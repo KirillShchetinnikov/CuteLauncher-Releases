@@ -5763,6 +5763,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get remoteMappingToggleNightMode => 'Перемкнути нічний режим';
 
   @override
+  String get remoteMappingToggleDiagnostics =>
+      'Розширена діагностика (старт/стоп)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'Оновити лаунчер';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return 'Доступне оновлення $version. Натисніть ще раз, щоб установити.';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'Зробити знімок екрана';
 
   @override

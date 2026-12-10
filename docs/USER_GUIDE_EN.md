@@ -43,6 +43,8 @@ Use the directional pad to move focus and OK to activate the selected item.
 Hold an app tile to open its actions. Back returns from a nested screen;
 its home-screen behavior is configurable. Home returns to the launcher when
 the default home app or Home interception is configured correctly.
+With **Do nothing** selected, Back leaves the home screen open regardless of
+which launcher Android uses as its default home app.
 Under **Home screen → Home screen behavior → Back button action**, choose
 **First card in current section** to return focus and scrolling to the first
 card in the section you are in. This works for app sections in row and grid
@@ -2081,6 +2083,11 @@ package and certificate compatibility and need Android installation permission.
 Normal updates preserve user settings. Store-distributed versions have their
 own update-channel restrictions.
 
+The remapper action **Launcher functions → Update launcher** checks for an
+update. If it finds one, press the button again to start installation.
+When a compatible update is already known, the press starts the download
+and hands the APK to the Android installer for confirmation.
+
 To receive test builds, turn on **Update to prereleases** and select **Check
 now**. When updating manually, install a newer APK of the same app with the same
 signature over the existing installation without uninstalling it first.
@@ -2217,6 +2224,12 @@ continues after you leave Settings while the launcher process is running.
 It stops after 10 minutes or when it reaches the event limit. You can export
 the captured history by selecting **Create extended report**.
 
+In the remapper, select **Launcher functions → Extended diagnostics (start/stop)**.
+The first press starts recording. Press again to stop and save a ZIP in Downloads.
+If a completed recording has yet to be saved, the next press saves it before
+starting a new one. If saving fails, the recording remains available.
+Manual diagnostic exports also save a ZIP containing `report.json`.
+
 On Android 11–12, a file access request can open the CuteLauncher app details
 if the special access screen is unavailable. Check Permissions → Files and media there.
 
@@ -2281,7 +2294,7 @@ results as unknown.
 3. Wait until the report is ready. Select **Export report → Save to disk**, choose a folder,
    and finish saving.
 4. Include the controls you used, the steps, the expected result, and the
-   actual result in your message with `cutelauncher_diagnostics_….json`.
+   actual result in your message with `cutelauncher_diagnostics_….zip`.
 
 Send the diagnostics file only to the author of CuteLauncher in a private message. The file contains information about the device, the system, and how CuteLauncher is running.
 
@@ -2296,8 +2309,9 @@ Diagnostics collects model/firmware details and available APIs/permissions.
 The app disabling manager collects installed-package information and states. Collection
 and export are user-initiated; reports are never sent automatically.
 
-The latest button report is stored as `remote-buttons-last.txt` in the app's own
-external folder. The app disabling manager's original-state and recovery journal is
+The latest button report is stored as `remote-buttons-last.zip` in the app's own
+external folder. The app disabling manager exports its disabled-app report as a ZIP
+that you can select when importing a list. Its original-state and recovery journal is
 stored internally, separately per firmware. Do not clear launcher data while you
 still need that recovery journal.
 

@@ -403,6 +403,8 @@ class UpdateService extends ChangeNotifier
   Timer? _timer;
   int _generation = 0;
   bool _checkAfterReload = false;
+  Completer<void>? _activeCheck;
+  Future<void>? get activeCheck => _activeCheck?.future;
   bool get fromPlay => _environment?['play'] == true;
   String? get availableVersion => fromPlay ? null : release?.version;
   bool get automatic => preferences.getBool(automaticUpdatesKey) ?? false;
@@ -411,6 +413,7 @@ class UpdateService extends ChangeNotifier
       preferences.getBool(updateNotificationsKey) ?? true;
   bool get hasUpdateNotification =>
       automatic && notificationsEnabled && !fromPlay && release != null;
+  late final Future<void> startup;
 
   /// Consumes a deferred notice only while the launcher can display it.
   String? takeUpdateNotification() {
@@ -461,7 +464,7 @@ class UpdateService extends ChangeNotifier
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
-    _initialize();
+    startup = _initialize();
   }
   Future<void> _initialize() async {
     try {
@@ -596,6 +599,7 @@ class UpdateService extends ChangeNotifier
     final generation = _generation;
     bool current() => !isDisposed && generation == _generation;
     _checkAfterReload = false;
+    final activeCheck = _activeCheck = Completer<void>();
     busy = true;
     _phase = UpdatePhase.checking;
     failed = false;
@@ -629,6 +633,8 @@ class UpdateService extends ChangeNotifier
       DiagnosticsStore.instance.recordException('updateCheck', error, stack);
       if (current()) failed = true;
     } finally {
+      _activeCheck = null;
+      activeCheck.complete();
       _finishOperation();
     }
   }

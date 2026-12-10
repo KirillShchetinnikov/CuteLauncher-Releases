@@ -2,6 +2,18 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.4 — 2026-12-10
+
+### Remote buttons
+
+- **Start and stop extended diagnostics with one button.** Assign “Extended diagnostics (start/stop)” to a short or long press in the remapper. The first press starts recording. Press again to stop recording and save a ZIP to Downloads.
+- **Update the launcher from the remote.** The “Update launcher” action checks for updates. If an update is found, press again to download the APK and open the system installer. If the launcher already knows an update is available, one press is enough.
+- **“Do nothing” Back action.** The home screen stays open even when CuteLauncher is not set as the default home app.
+
+### Diagnostics
+
+- **ZIP reports.** Launcher diagnostics, remote button tests, and app disabling reports are saved as ZIP archives. You can select an app disabling report ZIP when importing a list of disabled apps.
+
 ## v1.9.3 — 2026-12-09
 
 ### Video wallpapers

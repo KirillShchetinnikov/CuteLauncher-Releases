@@ -92,14 +92,14 @@ public class LocalDocumentFilesTest {
                 candidates.add(real);
             }
             Shadows.shadowOf(activity.getPackageManager()).addResolveInfoForIntent(
-                new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE), candidates);
-            File source = new File(activity.getFilesDir(), "source.json");
+                new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE), candidates);
+            File source = new File(activity.getFilesDir(), "source.zip");
             Files.write(source.toPath(), new byte[]{123, 125});
             var executor = Executors.newSingleThreadExecutor();
             try {
                 var documents = new DocumentFiles(activity, executor);
                 var reply = new Reply();
-                documents.saveReport(source.getPath(), "cutelauncher_diagnostics_123.json", reply);
+                documents.saveReport(source.getPath(), "cutelauncher_diagnostics_123.zip", reply);
                 assertNull(reply.error);
                 var started = Shadows.shadowOf(activity).getNextStartedActivityForResult();
                 assertNotNull(started);
@@ -186,23 +186,59 @@ public class LocalDocumentFilesTest {
             var activity = controller.get();
             grant(activity);
             File root = folder();
-            Files.write(new File(root, "cutelauncher_diagnostics_123.json").toPath(), "old".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            File source = new File(activity.getFilesDir(), "cutelauncher_diagnostics_123.json");
+            Files.write(new File(root, "cutelauncher_diagnostics_123.zip").toPath(), "old".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            File source = new File(activity.getFilesDir(), "cutelauncher_diagnostics_123.zip");
             Files.write(source.toPath(), "new".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             var executor = Executors.newSingleThreadExecutor();
             try {
                 var local = new LocalDocumentFiles(activity, executor, new LocalWallpaperFiles(activity, executor));
                 var saved = new Reply();
-                local.operate("saveDiagnosticsDocument", root.getPath(), source.getPath(), "cutelauncher_diagnostics_123.json", saved);
+                local.operate("saveDiagnosticsDocument", root.getPath(), source.getPath(), "cutelauncher_diagnostics_123.zip", saved);
                 var rejected = new Reply();
                 local.operate("saveBackupDocument", root.getPath(), source.getPath(), "../escape.json", rejected);
                 finish(executor);
                 assertEquals("saved", ((Map<?, ?>) saved.value).get("result"));
-                assertEquals(new File(root, "cutelauncher_diagnostics_123-1.json").getPath(), ((Map<?, ?>) saved.value).get("path"));
-                assertEquals("old", new String(Files.readAllBytes(new File(root, "cutelauncher_diagnostics_123.json").toPath()), java.nio.charset.StandardCharsets.UTF_8));
-                assertEquals("new", new String(Files.readAllBytes(new File(root, "cutelauncher_diagnostics_123-1.json").toPath()), java.nio.charset.StandardCharsets.UTF_8));
+                assertEquals(new File(root, "cutelauncher_diagnostics_123-1.zip").getPath(), ((Map<?, ?>) saved.value).get("path"));
+                assertEquals("old", new String(Files.readAllBytes(new File(root, "cutelauncher_diagnostics_123.zip").toPath()), java.nio.charset.StandardCharsets.UTF_8));
+                assertEquals("new", new String(Files.readAllBytes(new File(root, "cutelauncher_diagnostics_123-1.zip").toPath()), java.nio.charset.StandardCharsets.UTF_8));
                 assertEquals("document_failed", rejected.error);
                 assertEquals(2, root.listFiles().length);
+            } finally { executor.shutdownNow(); }
+        }
+    }
+
+    @Test public void cleanerZipImportsTheReportAndBoundsDecompressedData() throws Exception {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var activity = controller.get();
+            grant(activity);
+            var executor = Executors.newSingleThreadExecutor();
+            try {
+                var local = new LocalDocumentFiles(activity, executor, new LocalWallpaperFiles(activity, executor));
+                File root = folder();
+                File report = new File(root, "disabled.zip");
+                File tooLarge = new File(root, "large.zip");
+                var body = "{\"schemaVersion\":1,\"reportType\":\"tvDisableList\",\"packages\":[\"com.example.app\"]}";
+                try (var zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(report.toPath()))) {
+                    zip.putNextEntry(new java.util.zip.ZipEntry("report.json"));
+                    zip.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                try (var zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(tooLarge.toPath()))) {
+                    zip.putNextEntry(new java.util.zip.ZipEntry("report.json"));
+                    zip.write(new byte[256 * 1024 + 1]);
+                }
+                var selected = new Reply();
+                var rejected = new Reply();
+                local.operate("pickCleanerListDocument", report.getPath(), null, null, selected);
+                local.operate("pickCleanerListDocument", tooLarge.getPath(), null, null, rejected);
+                finish(executor);
+                assertNull(selected.error);
+                var data = (Map<?, ?>) selected.value;
+                File staged = new File((String) data.get("path"));
+                assertEquals(report.getName(), data.get("name"));
+                assertEquals(body, new String(Files.readAllBytes(staged.toPath()), java.nio.charset.StandardCharsets.UTF_8));
+                assertTrue(report.exists());
+                assertTrue(staged.delete());
+                assertEquals("document_too_large", rejected.error);
             } finally { executor.shutdownNow(); }
         }
     }

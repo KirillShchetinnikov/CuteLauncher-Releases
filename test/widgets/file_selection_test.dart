@@ -49,6 +49,7 @@ void main() {
               final name = switch (args['kind']) {
                 'document' => 'sample.json',
                 'text' => 'sample.txt',
+                'cleanerList' => 'sample.zip',
                 'script' => 'sample.sh',
                 _ => 'sample.png',
               };
@@ -263,13 +264,15 @@ void main() {
           'pickImageDocument' => 'image',
           'pickWallpaperDocument' => 'media',
           'pickBackupDocument' || 'pickDriveClientDocument' => 'document',
-          'pickWebhookDocument' || 'pickWeatherTokenDocument' || 'pickWeatherServerDocument' || 'pickCleanerListDocument' => 'text',
+          'pickWebhookDocument' || 'pickWeatherTokenDocument' || 'pickWeatherServerDocument' => 'text',
+          'pickCleanerListDocument' => 'cleanerList',
           'pickAdbCommandDocument' => 'script',
           _ => 'folder',
         };
         final name = switch (kind) {
           'document' => 'sample.json',
           'text' => 'sample.txt',
+          'cleanerList' => 'sample.zip',
           'script' => 'sample.sh',
           _ => 'sample.png',
         };

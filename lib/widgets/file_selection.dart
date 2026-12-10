@@ -81,6 +81,8 @@ class FileSelection {
           preference != FileManagerPreference.builtIn &&
           await _channel.invokeMethod<bool>('filePickerAvailable', {
                 'operation': operation,
+                if (operation == 'saveDiagnosticsDocument')
+                  'name': arguments['name'],
               }) ==
               true;
       if (!context.mounted) return null;
@@ -134,12 +136,12 @@ class FileSelection {
               'pickWallpaperDocument' => FileBrowserKind.media,
               'pickAdbCommandDocument' => FileBrowserKind.script,
               'pickReplacementApk' => FileBrowserKind.apk,
+              'pickCleanerListDocument' => FileBrowserKind.cleanerList,
               'pickWeatherTokenDocument' ||
               'pickWeatherServerDocument' ||
               'pickSmbAddressDocument' ||
               'pickWebhookDocument' ||
-              'pickCleanerDocument' ||
-              'pickCleanerListDocument' => FileBrowserKind.text,
+              'pickCleanerDocument' => FileBrowserKind.text,
               _ => FileBrowserKind.document,
             };
       final granted = await requestStorage(context, write: save || operation == 'pickBackupFolder');
@@ -188,7 +190,7 @@ class FileSelection {
           'pickReplacementApk' => 'APK',
           'pickWebhookDocument' ||
           'pickCleanerDocument' ||
-          'pickCleanerListDocument' => 'TXT · JSON',
+          'pickCleanerListDocument' => 'TXT · JSON · ZIP',
           'pickImageDocument' => 'JPG · JPEG · PNG · WEBP · GIF · BMP',
           'pickWallpaperDocument' => 'JPG · JPEG · PNG · WEBP · GIF · BMP · MP4 · M4V · MKV · WEBM · MOV · AVI · 3GP',
           _ => null,

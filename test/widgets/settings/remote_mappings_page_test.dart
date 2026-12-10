@@ -367,6 +367,8 @@ void main() {
     'all_apps': 'Все приложения',
     'screenshot': 'Сделать скриншот',
     'toggle_night_mode': 'Переключить ночной режим',
+    'diagnostics_toggle': 'Расширенная диагностика (старт/стоп)',
+    'launcher_update': 'Обновить лаунчер',
     'tcl_screen_off': 'Отключить экран TCL',
   }.entries) {
     for (final trigger in ['press', 'hold']) {
@@ -392,7 +394,8 @@ void main() {
           find.text(
             powerActions.containsKey(action.key)
                 ? 'Питание и таймер'
-                : {'all_apps', 'screenshot', 'toggle_night_mode'}.contains(action.key)
+                : {'all_apps', 'screenshot', 'toggle_night_mode',
+                    'diagnostics_toggle', 'launcher_update'}.contains(action.key)
                 ? 'Функции лаунчера'
                 : 'Телевизор',
           ),

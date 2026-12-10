@@ -86,11 +86,10 @@ class LauncherState extends ChangeNotifier with ServiceLifecycle
     }
     AppsService appsService = context.read<AppsService>();
     LauncherState launcherState = context.read<LauncherState>();
-    SettingsService settingsService = context.read<SettingsService>();
+    final action = context.read<SettingsService>().backButtonAction;
 
     if (kDebugMode || launcherState.isDefaultLauncher) {
       launcherState.refresh(appsService);
-      String action = settingsService.backButtonAction;
 
       switch (action) {
         case BACK_BUTTON_ACTION_CLOCK:
@@ -106,8 +105,7 @@ class LauncherState extends ChangeNotifier with ServiceLifecycle
           }
           break;
       }
-    }
-    else {
+    } else if (action != BACK_BUTTON_ACTION_NOTHING) {
       SystemNavigator.pop();
     }
   }

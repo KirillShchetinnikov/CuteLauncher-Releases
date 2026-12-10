@@ -5756,6 +5756,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get remoteMappingToggleNightMode => 'Переключить ночной режим';
 
   @override
+  String get remoteMappingToggleDiagnostics =>
+      'Расширенная диагностика (старт/стоп)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'Обновить лаунчер';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return 'Доступно обновление $version. Нажмите ещё раз для установки.';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'Сделать скриншот';
 
   @override

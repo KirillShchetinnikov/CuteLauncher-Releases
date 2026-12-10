@@ -314,6 +314,12 @@ final class RemoteButtonRemapper implements AutoCloseable {
                 NightOverlayService.toggleMode(service);
                 yield "success";
             }
+            case "diagnostics_toggle", "launcher_update" -> {
+                if (binding.action().equals("launcher_update")) service.dismissPanel();
+                LauncherActivity.runRemoteAction(service, binding.action(), () -> current(binding) && !assignmentsPaused(),
+                    result -> complete(binding, result));
+                yield null;
+            }
             case "black_overlay" -> {
                 service.hideVolumeOverlay();
                 blackScreen.toggle();

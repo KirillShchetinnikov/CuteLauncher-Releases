@@ -56,6 +56,10 @@ public final class LegacyBackupFilesTest {
             check(Files.readString(directory.toPath().resolve(export)).equals("{}"));
             fails(() -> storage.export(export, source));
             fails(() -> storage.export("../export.json", source));
+            String report = "cutelauncher_diagnostics_123.zip";
+            storage.export(report, source);
+            check(Files.readString(directory.toPath().resolve(report)).equals("{}"));
+            fails(() -> storage.export(report, source));
             check(((List<?>)storage.operate("list", null, null)).isEmpty());
             System.out.println("Legacy Downloads: " + checks + " checks passed");
         } finally {

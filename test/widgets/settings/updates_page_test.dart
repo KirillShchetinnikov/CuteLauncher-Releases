@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/update_service.dart';
+import 'package:flauncher/widgets/action_notice.dart';
 import 'package:flauncher/widgets/launcher_dialog.dart';
+import 'package:flauncher/widgets/remote_launcher_actions.dart';
 import 'package:flauncher/widgets/settings/settings_section.dart';
 import 'package:flauncher/widgets/settings/updates_page.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +17,89 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  for (final alreadyFound in [false, true]) {
+    testWidgets('remote update installs only a known release ($alreadyFound)', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final lookup = Completer<Map<String, dynamic>?>();
+      var checks = 0, installs = 0;
+      final service = UpdateService(
+        await SharedPreferences.getInstance(),
+        environment: () async => {
+          'play': false,
+          'version': '1.0.0',
+          'versionCode': 2,
+          'abis': ['armeabi-v7a'],
+          'directory': 'unused',
+        },
+        lookup: () {
+          checks++;
+          return lookup.future;
+        },
+        download: (_, _, progress, verifying) async {
+          progress(1);
+          verifying();
+          return File('unused');
+        },
+        installer: () async {
+          installs++;
+          return 'launched';
+        },
+      );
+      addTearDown(service.dispose);
+      await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: service,
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (_, child) => ActionNoticeHost(child: child!),
+          home: const Scaffold(body: Text('Home')),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final context = tester.element(find.text('Home'));
+      Future<Map<String, String>> press() => handleRemoteLauncherAction(
+        'launcher_update',
+        providerContext: context,
+        noticeContext: () => context,
+      );
+      if (alreadyFound) {
+        service.release = AppRelease('v1.1.0', Uri(), 3, null);
+      }
+      final first = press();
+      await tester.pump();
+      await tester.pump();
+      if (!alreadyFound) {
+        expect(checks, 1);
+        expect(installs, 0);
+        expect(find.text('Проверка обновлений…'), findsOneWidget);
+        lookup.complete({
+          'tag_name': 'v1.1.0+3',
+          'assets': [{
+            'name': 'CuteLauncher-universal-release.apk',
+            'size': 3,
+            'browser_download_url':
+                'https://github.com/$updateRepository/releases/download/v1.1.0/app.apk',
+          }],
+        });
+        await tester.pumpAndSettle();
+        expect((await first)['status'], 'success');
+        expect(installs, 0);
+        expect(find.textContaining('Нажмите ещё раз'), findsOneWidget);
+        final second = press();
+        await tester.pumpAndSettle();
+        expect((await second)['status'], 'success');
+      } else {
+        expect((await first)['status'], 'success');
+      }
+      expect(installs, 1);
+      expect(checks, alreadyFound ? 0 : 1);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+  }
+
   for (final locale in [const Locale('ru', 'RU'), const Locale('de')]) {
     testWidgets('release notes open and scroll by remote in $locale', (
       tester,

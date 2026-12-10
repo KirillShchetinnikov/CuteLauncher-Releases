@@ -33,6 +33,16 @@ public class RemoteKeyActionsTest {
         "media_next", 87, "media_previous", 88, "media_rewind", 89, "media_fast_forward", 90,
         "media_record", 130);
 
+    @Test public void existingDiagnosticMappingsBecomeOneAction() throws Exception {
+        var parsed = configuration(Map.of(
+            "keyCode", 165, "enabled", true, "action", "diagnostics_start", "target", "",
+            "following", List.of(Map.of("action", "diagnostics_save", "target", "", "delaySeconds", 3))));
+        var steps = parsed.binding(165).steps();
+        assertEquals(List.of("diagnostics_toggle", "diagnostics_toggle"),
+            steps.stream().map(RemoteMappingConfiguration.Step::action).collect(java.util.stream.Collectors.toList()));
+        assertEquals(3000, steps.get(1).delayMillis());
+    }
+
     @Test public void ordinaryMediaKeysUseMediaSessionEvenWithConfirmedAdb() throws Exception {
         var service = Robolectric.buildService(LauncherAccessibilityService.class).get();
         confirmAdb(service);

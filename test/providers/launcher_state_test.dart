@@ -110,22 +110,40 @@ void main() {
       expect(launcherState.launcherVisible, isTrue);
     });
 
-    testWidgets('handleBackNavigation does nothing when action is BACK_BUTTON_ACTION_NOTHING', (WidgetTester tester) async {
-      when(mockSettingsService.backButtonAction).thenReturn(BACK_BUTTON_ACTION_NOTHING);
-      when(mockAppsService.isDefaultLauncher()).thenAnswer((_) async => true);
+    for (final isDefaultLauncher in [true, false]) {
+      testWidgets(
+        'Back does nothing with default HOME = $isDefaultLauncher',
+        (tester) async {
+          when(mockSettingsService.backButtonAction)
+              .thenReturn(BACK_BUTTON_ACTION_NOTHING);
+          when(mockAppsService.isDefaultLauncher())
+              .thenAnswer((_) async => isDefaultLauncher);
+          await launcherState.refresh(mockAppsService);
 
-      // Force refresh
-      await launcherState.refresh(mockAppsService);
+          final exitCalls = <MethodCall>[];
+          final messenger =
+              TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async {
+              if (call.method == 'SystemNavigator.pop') exitCalls.add(call);
+              return null;
+            },
+          );
+          addTearDown(
+            () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+          );
 
-      expect(launcherState.launcherVisible, isTrue);
+          await tester.pumpWidget(createTestWidget());
+          await tester.tap(find.text('Tap Me'));
+          await tester.pumpAndSettle();
 
-      await tester.pumpWidget(createTestWidget());
-      await tester.tap(find.text('Tap Me'));
-      await tester.pumpAndSettle();
-
-      expect(launcherState.launcherVisible, isTrue);
-      verifyNever(mockAppsService.startAmbientMode());
-    });
+          expect(exitCalls, isEmpty);
+          expect(launcherState.launcherVisible, isTrue);
+          expect(startCalls, 0);
+        },
+      );
+    }
   });
 
   group('LauncherState toggleLauncherVisibility', () {

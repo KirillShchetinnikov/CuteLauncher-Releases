@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -30,6 +32,19 @@ import 'weather_sources.dart';
 const _channel = MethodChannel('me.efesser.flauncher/method');
 const _metadataTimeout = Duration(seconds: 5);
 Future<void>? _pendingStart;
+bool _diagnosticsReportBusy = false;
+bool get diagnosticsReportBusy => _diagnosticsReportBusy;
+bool get diagnosticsStartPending => _pendingStart != null;
+
+Future<T?> runDiagnosticsReport<T>(Future<T> Function() task) async {
+  if (diagnosticsReportBusy) return null;
+  _diagnosticsReportBusy = true;
+  try {
+    return await task();
+  } finally {
+    _diagnosticsReportBusy = false;
+  }
+}
 
 Future<void> startDiagnosticsRecording() => _pendingStart ??= _startRecording()
     .whenComplete(() => _pendingStart = null);
@@ -70,23 +85,48 @@ Future<void> _controlNativeShell(String method) async {
 }
 
 Future<String?> saveDiagnosticsReport(
-  Map<String, Object> report, {
+  Map<String, Object?> report, {
+  String kind = 'diagnostics',
   DocumentExporter? exporter,
 }) async {
   final directory = await (await getTemporaryDirectory()).createTemp(
     'diagnostics-',
   );
   try {
-    final file = File('${directory.path}/report.json');
-    await file.writeAsString(DiagnosticsStore.instance.encode(report));
-    return await (exporter ?? DocumentFiles.saveDiagnostics)(
-      file,
-      name:
-          'cutelauncher_diagnostics_${DateTime.now().millisecondsSinceEpoch}.json',
-    );
+    final name =
+        'cutelauncher_${kind}_${DateTime.now().millisecondsSinceEpoch}.zip';
+    final file = File('${directory.path}/$name');
+    await file.writeAsBytes(await compute(_encodeDiagnosticsZip, report));
+    return await (exporter ?? DocumentFiles.saveDiagnostics)(file, name: name);
   } finally {
     await directory.delete(recursive: true);
   }
+}
+
+List<int> _encodeDiagnosticsZip(Map<String, Object?> report) =>
+    ZipEncoder().encode(
+      Archive()..addFile(
+        ArchiveFile.bytes(
+          'report.json',
+          utf8.encode(const JsonEncoder.withIndent('  ').convert(report)),
+        ),
+      ),
+    );
+
+Future<String?> finishAndSaveDiagnostics(
+  Future<Map<String, Object>> Function() collect, {
+  DocumentExporter exporter = DocumentFiles.saveDiagnosticsDownloads,
+}) async {
+  final store = DiagnosticsStore.instance;
+  if (store.recording.value == DiagnosticRecordingState.idle) return null;
+  return runDiagnosticsReport(() async {
+    final generation = store.generation;
+    final report = await collect();
+    final path = await saveDiagnosticsReport(report, exporter: exporter);
+    if (path == null) throw StateError('Diagnostics archive was not saved');
+    if (store.generation == generation) await discardDiagnosticsRecording();
+    return path;
+  });
 }
 
 Future<Map<String, Object>> collectDiagnostics({

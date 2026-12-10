@@ -5571,6 +5571,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get remoteMappingToggleNightMode => '야간 모드 전환';
 
   @override
+  String get remoteMappingToggleDiagnostics => '확장 진단 (시작/중지)';
+
+  @override
+  String get remoteMappingUpdateLauncher => '런처 업데이트';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return '업데이트 $version을 사용할 수 있습니다. 다시 눌러 설치하세요.';
+  }
+
+  @override
   String get remoteMappingScreenshot => '스크린샷 찍기';
 
   @override

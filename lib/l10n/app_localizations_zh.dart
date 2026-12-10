@@ -5476,6 +5476,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteMappingToggleNightMode => '切换夜间模式';
 
   @override
+  String get remoteMappingToggleDiagnostics => '扩展诊断（开始/停止）';
+
+  @override
+  String get remoteMappingUpdateLauncher => '更新启动器';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return '更新 $version 可用。再次按下即可安装。';
+  }
+
+  @override
   String get remoteMappingScreenshot => '截取屏幕';
 
   @override

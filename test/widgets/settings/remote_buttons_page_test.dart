@@ -201,7 +201,7 @@ void main() {
     testWidgets('button controls and report path stay visible: $language', (
       tester,
     ) async {
-      const path = '/storage/emulated/0/remote-buttons-last.txt';
+      const path = '/storage/emulated/0/remote-buttons-last.zip';
       info['reportPath'] = path;
       await open(tester, language: language);
       final l = AppLocalizations.of(

@@ -17,11 +17,14 @@ import android.os.Looper;
 import android.webkit.MimeTypeMap;
 import java.io.File;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
 import java.util.concurrent.ExecutorService;
+import java.util.zip.ZipFile;
 import io.flutter.plugin.common.MethodChannel;
 
 /** One document operation at a time; content URIs never become filesystem paths. */
@@ -58,10 +61,14 @@ final class DocumentFiles {
     }
 
     boolean pickerAvailable(String operation) {
+        return pickerAvailable(operation, null);
+    }
+
+    boolean pickerAvailable(String operation, String name) {
         Intent intent = switch (operation) {
             case "pickWallpaperFolder", "pickBackupFolder" -> new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             case "saveBackupDocument", "saveDiagnosticsDocument" -> new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                .setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);
+                .setType(ReportExportPolicy.mime(name)).addCategory(Intent.CATEGORY_OPENABLE);
             case "pickImageDocument" -> readIntent("image/*");
             case "pickReplacementApk" -> readIntent(AppReplacement.MIME);
             case "pickWallpaperDocument" -> wallpaperIntent();
@@ -113,11 +120,20 @@ final class DocumentFiles {
     }
 
     void saveDownloads(String source, boolean wallpaper, String videoExtension, MethodChannel.Result result) {
-        storageAccess.run(true, result, () -> saveDownloadsGranted(source, wallpaper, videoExtension, result));
+        storageAccess.run(true, result, () -> saveDownloadsGranted(source, wallpaper, videoExtension, null, result));
+    }
+
+    void saveDiagnosticsDownloads(String source, String name, MethodChannel.Result result) {
+        if (!ReportExportPolicy.isArchive(name)) {
+            result.error("document_failed", "Invalid diagnostic archive name", null);
+            return;
+        }
+        storageAccess.run(true, result, () -> saveDownloadsGranted(source, false, null, name, result));
     }
 
     @SuppressWarnings("deprecation") // Public Downloads on Android 9, gated by storage permission.
-    private void saveDownloadsGranted(String source, boolean wallpaper, String videoExtension, MethodChannel.Result result) {
+    private void saveDownloadsGranted(String source, boolean wallpaper, String videoExtension,
+                                       String reportName, MethodChannel.Result result) {
         executor.execute(() -> {
             Uri uri = null;
             try {
@@ -129,9 +145,10 @@ final class DocumentFiles {
                     : file.getName().equals("online-wallpaper.export");
                 long maximumBytes = (video ? 256L : wallpaper ? 8L : 64L) * 1024 * 1024;
                 if (!file.getPath().startsWith(root) || !file.isFile() || file.length() > maximumBytes
-                    || wallpaper && (!validWallpaper || file.length() == 0))
+                    || wallpaper && (!validWallpaper || file.length() == 0)
+                    || reportName != null && (!reportName.equals(file.getName()) || file.length() == 0))
                     throw new IllegalArgumentException("Invalid export file");
-                String mime = "application/json";
+                String mime = ReportExportPolicy.mime(reportName);
                 String extension = "json";
                 if (video) {
                     extension = videoExtension;
@@ -144,7 +161,8 @@ final class DocumentFiles {
                     extension = "image/jpeg".equals(mime) ? "jpg" : MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
                     if (extension == null) extension = "img";
                 }
-                String name = (wallpaper ? "cutelauncher_wallpaper_" : "cutelauncher_backup_")
+                String name = reportName != null ? reportName
+                    : (wallpaper ? "cutelauncher_wallpaper_" : "cutelauncher_backup_")
                     + System.currentTimeMillis() + "_" + java.util.UUID.randomUUID() + "." + extension;
                 if (Build.VERSION.SDK_INT < 29) {
                     new LegacyBackupFiles(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)).export(name, file, maximumBytes);
@@ -210,7 +228,7 @@ final class DocumentFiles {
             if (!file.getPath().startsWith(root) || !file.isFile() || file.length() > 64L * 1024 * 1024
                 || !ReportExportPolicy.validName(name))
                 throw new IllegalArgumentException("Invalid report file");
-            Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+            Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(ReportExportPolicy.mime(name))
                 .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name);
             begin(picker, file.getPath(), 64L * 1024 * 1024, new MethodChannel.Result() {
                 public void success(Object value) { result.success(Boolean.TRUE.equals(value) ? "saved" : null); }
@@ -281,6 +299,7 @@ final class DocumentFiles {
                     final String path = temporary.getPath();
                     String displayName = "";
                     if (named) {
+                        unpackCleanerList(temporary, maximumBytes);
                         try (var cursor = activity.getContentResolver().query(uri,
                                 new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
                             if (cursor != null && cursor.moveToFirst()) displayName = cursor.getString(0);
@@ -307,6 +326,22 @@ final class DocumentFiles {
             byte[] bytes = output.toByteArray();
             return PICK_SMB_ADDRESS.equals(operation) ? SmbBackupPolicy.addressFromDocument(bytes) : bytes;
         }
+    }
+
+    static void unpackCleanerList(File staged, long maximumBytes) throws Exception {
+        try (var input = new DataInputStream(new FileInputStream(staged))) {
+            if (staged.length() < 4 || input.readInt() != 0x504b0304) return;
+        }
+        var contents = new ByteArrayOutputStream();
+        try (var zip = new ZipFile(staged)) {
+            var entry = zip.getEntry("report.json");
+            if (zip.size() != 1 || entry == null || entry.isDirectory())
+                throw new IllegalArgumentException("Expected a single JSON report");
+            try (var input = zip.getInputStream(entry)) {
+                copy(input, contents, maximumBytes);
+            }
+        }
+        Files.write(staged.toPath(), contents.toByteArray());
     }
 
     private static void copy(InputStream input, OutputStream output, long maximumBytes) throws Exception {

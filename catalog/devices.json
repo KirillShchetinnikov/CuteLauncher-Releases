@@ -1004,6 +1004,32 @@
           "evidenceSection": "Changhong AI PONT: интервалы между подложками разделов — 3 декабря 2026"
         }
       ]
+    },
+    {
+      "id": "xiaomi-mitv-afmu0-20261208-build348",
+      "label": "Xiaomi MiTV-AFMU0 — Android 14, V816.0.7.0.UZFAABX",
+      "kind": "physical",
+      "exactMatch": false,
+      "identity": {
+        "manufacturer": "Xiaomi",
+        "model": "MiTV-AFMU0",
+        "device": null,
+        "fingerprint": null,
+        "firmware": "UKG3.250826.001.V816.0.7.0.UZFAABX",
+        "android": "14",
+        "sdk": "34",
+        "abis": null
+      },
+      "results": [
+        {
+          "feature": "home-back-without-default-home",
+          "status": "unverified",
+          "date": "2026-12-08",
+          "appBuild": "1.9.0+348",
+          "summary": "Обработчик сборки вызывает SystemNavigator.pop(), когда CuteLauncher не определился как HOME, даже при действии Back «Ничего не делать». Переходы между приложениями и мигание описаны владельцем, системного стека задач и событий Back в отчёте нет.",
+          "evidenceSection": "Xiaomi MiTV-AFMU0: кнопка «Назад» на домашнем экране — 8 декабря 2026"
+        }
+      ]
     }
   ]
 }

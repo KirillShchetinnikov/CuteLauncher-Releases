@@ -11,8 +11,13 @@ import java.util.Set;
 final class RemoteMappingConfiguration {
     record Step(String action, String target, long delayMillis) {
         static Step parse(Map<?, ?> row, long delayMillis) {
-            if (!(row.get("action") instanceof String action) || !ACTIONS.contains(action)
+            if (!(row.get("action") instanceof String storedAction)
                     || !(row.get("target") instanceof String target)) throw new IllegalArgumentException();
+            String action = switch (storedAction) {
+                case "diagnostics_start", "diagnostics_save" -> "diagnostics_toggle";
+                default -> storedAction;
+            };
+            if (!ACTIONS.contains(action)) throw new IllegalArgumentException();
             boolean validTarget = switch (action) {
                 case "pause" -> pauseMillis(target) > 0;
                 case "app" -> target.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+");
@@ -66,7 +71,7 @@ final class RemoteMappingConfiguration {
         "sleep", "sleep_immediate", "reboot", "reboot_immediate", "shutdown", "black_overlay", "tcl_screen_off", "hdmi", "live_tv",
         "display_settings", "wifi_settings", "bluetooth_settings", "sound_settings", "manage_apps_settings",
         "storage_settings", "accessibility_settings", "captioning_settings", "mute", "toggle_night_mode", "tcl_epg",
-        "adb_shell", "screenshot", "sleep_timer");
+        "adb_shell", "screenshot", "sleep_timer", "diagnostics_toggle", "launcher_update");
     static long pauseMillis(String target) {
         switch (target) {
             case "0.1": return 100;

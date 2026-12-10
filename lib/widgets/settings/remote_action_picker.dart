@@ -684,6 +684,8 @@ class _RemoteActionPickerState extends State<RemoteActionPicker> {
     'all_apps': Icons.apps,
     'screenshot': Icons.screenshot_monitor,
     'toggle_night_mode': Icons.nightlight_outlined,
+    'diagnostics_toggle': Icons.fiber_manual_record_outlined,
+    'launcher_update': Icons.system_update_alt,
     'pause': Icons.pause_circle_outline,
     'adb_shell': Icons.terminal,
     'webhook': Icons.webhook_outlined,

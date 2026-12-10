@@ -24,6 +24,19 @@ import 'settings_information.dart';
 import 'settings_page_layout.dart';
 import 'settings_route.dart';
 
+Future<Map<String, Object>> collectLauncherDiagnostics(
+  BuildContext context, {
+  required bool extended,
+}) => collectDiagnostics(
+  extended: extended,
+  apps: context.read<AppsService?>(),
+  settings: context.read<SettingsService?>(),
+  appearance: context.read<AppearanceService?>()?.appearance,
+  remotePanel: context.read<RemotePanelService?>(),
+  nightMode: context.read<NightModeService?>(),
+  weather: context.read<WeatherService?>(),
+);
+
 /// A single report retained while diagnostics and its results are open.
 class DiagnosticsPage extends StatefulWidget {
   static const routeName = 'diagnostics_panel';
@@ -46,15 +59,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     report: _report,
     collect:
         widget.collect ??
-        (extended) => collectDiagnostics(
-          extended: extended,
-          apps: context.read<AppsService?>(),
-          settings: context.read<SettingsService?>(),
-          appearance: context.read<AppearanceService?>()?.appearance,
-          remotePanel: context.read<RemotePanelService?>(),
-          nightMode: context.read<NightModeService?>(),
-          weather: context.read<WeatherService?>(),
-        ),
+        (extended) => collectLauncherDiagnostics(context, extended: extended),
   );
 }
 
@@ -99,17 +104,23 @@ class _DiagnosticsReportPanelState extends State<DiagnosticsReportPanel> {
   }
 
   Future<void> _create({bool extended = false}) async {
-    if (_busy) return;
+    if (_busy || extended && diagnosticsReportBusy) return;
     setState(() {
       _busy = true;
       _creating = true;
       _creatingExtended = extended;
     });
     try {
-      final report = await widget.collect(extended);
-      if (mounted) {
-        widget.report.value = report;
-        if (extended) await discardDiagnosticsRecording();
+      if (extended) {
+        await runDiagnosticsReport(() async {
+          final report = await widget.collect(true);
+          if (!mounted) return;
+          widget.report.value = report;
+          await discardDiagnosticsRecording();
+        });
+      } else {
+        final report = await widget.collect(false);
+        if (mounted) widget.report.value = report;
       }
     } catch (_) {
       if (mounted) {
@@ -153,7 +164,7 @@ class _DiagnosticsReportPanelState extends State<DiagnosticsReportPanel> {
   }
 
   Future<void> _clear() async {
-    if (_busy) return;
+    if (_busy || diagnosticsReportBusy) return;
     final l = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
@@ -178,7 +189,7 @@ class _DiagnosticsReportPanelState extends State<DiagnosticsReportPanel> {
             ],
           ),
         );
-        if (!mounted || confirmed != true) return;
+        if (!mounted || confirmed != true || diagnosticsReportBusy) return;
       }
       await clearDiagnostics();
       if (!mounted) return;

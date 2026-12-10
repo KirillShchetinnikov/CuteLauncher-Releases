@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'bridge_result.dart';
+import 'diagnostics_report.dart';
 import 'document_files.dart';
 
 final _packageId = RegExp(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$');
@@ -203,6 +204,9 @@ class TvCleanerClient {
   }) async {
     if (!['apps', 'disabled', 'restore', 'state'].contains(kind)) {
       throw ArgumentError.value(kind);
+    }
+    if (kind != 'state') {
+      return saveDiagnosticsReport(value, kind: kind, exporter: exporter);
     }
     final dir = await (await getTemporaryDirectory()).createTemp('tv-cleaner-');
     try {

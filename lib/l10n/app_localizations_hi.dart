@@ -5728,6 +5728,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get remoteMappingToggleNightMode => 'नाइट मोड चालू या बंद करें';
 
   @override
+  String get remoteMappingToggleDiagnostics => 'विस्तृत निदान (शुरू/बंद करें)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'लॉन्चर अपडेट करें';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return 'अपडेट $version उपलब्ध है। इंस्टॉल करने के लिए फिर से दबाएँ।';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'स्क्रीनशॉट लें';
 
   @override

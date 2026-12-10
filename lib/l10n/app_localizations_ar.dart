@@ -5716,6 +5716,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remoteMappingToggleNightMode => 'تبديل الوضع الليلي';
 
   @override
+  String get remoteMappingToggleDiagnostics => 'التشخيص الموسّع (بدء وإيقاف)';
+
+  @override
+  String get remoteMappingUpdateLauncher => 'تحديث المشغّل';
+
+  @override
+  String remoteMappingUpdateFound(String version) {
+    return 'التحديث $version متاح. اضغط مرة أخرى للتثبيت.';
+  }
+
+  @override
   String get remoteMappingScreenshot => 'التقاط لقطة شاشة';
 
   @override
