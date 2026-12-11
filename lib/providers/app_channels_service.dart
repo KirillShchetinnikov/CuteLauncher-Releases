@@ -186,6 +186,7 @@ class AppChannelsService extends ChangeNotifier
       this,
       clear: _clearPosters,
       stats: () => MemoryCacheStats(_posters.byteCount, _posters.length),
+      activity: () => _posters.activity,
       breakdown: () => {
         MemoryCacheKind.appChannelPosters: MemoryCacheStats(_posters.byteCount, _posters.length),
       },
@@ -216,7 +217,7 @@ class AppChannelsService extends ChangeNotifier
     const section = PosterCacheSection.appChannels;
     final saving = economy ?? settings.memorySaverEnabled;
     final ram = saving ? section.ram.economy : settings.posterCacheLimit(section, disk: false);
-    final storage = saving ? section.disk.economy : settings.posterCacheLimit(section, disk: true);
+    final storage = settings.posterCacheLimit(section, disk: true);
     _posters.maximumBytes = ram * 1024 * 1024;
     disk?.maximumBytes = storage * 1024 * 1024;
   }
@@ -441,11 +442,12 @@ class AppChannelsService extends ChangeNotifier
     final generation = _generation;
     final epoch = _posterEpoch;
     bool active() => !isDisposed && _foreground && generation == _generation;
-    final diskGeneration = disk?.generation;
+    final storage = disk?.enabled == true ? disk : null;
+    final diskGeneration = storage?.generation;
     ({Uint8List bytes, bool fresh})? onDisk;
-    if (disk != null) {
+    if (storage != null) {
       trace?.stage(PosterStage.disk);
-      onDisk = await disk!.read(uri, freshAfter: _diskFreshAfter);
+      onDisk = await storage.read(uri, freshAfter: _diskFreshAfter);
       if (!active() || demand.priority < 0) return null;
       if (onDisk != null && onDisk.fresh) {
         diagnostics?.count(PosterSource.appChannels, 'diskHit');
@@ -482,11 +484,11 @@ class AppChannelsService extends ChangeNotifier
       if (bytes != null && bytes.isNotEmpty) {
         final result = _cachePoster(uri, bytes, epoch);
         trace?.finish(PosterOutcome.loaded);
-        if (disk != null && epoch == _posterEpoch && disk!.generation == diskGeneration) {
+        if (storage != null && epoch == _posterEpoch && storage.generation == diskGeneration) {
           if (cacheOnDisk) {
-            await disk!.write(uri, bytes, fetchedAt: fetchedAt);
+            storage.enqueueWrite(uri, bytes, fetchedAt: fetchedAt);
           } else {
-            await disk!.remove(uri);
+            await storage.remove(uri);
           }
         }
         return active() ? result : null;

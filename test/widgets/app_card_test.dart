@@ -413,6 +413,27 @@ void main() {
     });
   }
 
+  testWidgets('focus lift and dimming stay in sync and respect reduced motion', (tester) async {
+    await tester.pumpWidget(createWidgetUnderTest());
+    await tester.pumpAndSettle();
+    final card = find.byType(AppCard);
+    AnimatedContainer transform() => tester.widget<AnimatedContainer>(
+        find.descendant(of: card, matching: find.byType(AnimatedContainer)).first);
+    AnimatedOpacity dimming() => tester.widgetList<AnimatedOpacity>(
+        find.descendant(of: card, matching: find.byType(AnimatedOpacity))).last;
+    expect(transform().duration, const Duration(milliseconds: 200));
+    expect(transform().curve.transform(.5), closeTo(.625, .01));
+    expect(dimming().curve, transform().curve);
+    expect(dimming().duration, transform().duration);
+    final dispatcher = tester.platformDispatcher;
+    addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
+    dispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pumpAndSettle();
+    expect(transform().duration, Duration.zero);
+    expect(dimming().duration, Duration.zero);
+  });
+
   testWidgets('lift keeps horizontal and vertical remote traversal in the layout rows', (tester) async {
     SharedPreferences.setMockInitialValues({
       'tile_appearance': '{"focusEffect":"lift","focusLift":50,"focusScale":0,"focusBorderStyle":"none"}',

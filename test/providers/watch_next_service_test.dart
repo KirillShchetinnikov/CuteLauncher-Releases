@@ -8,6 +8,7 @@ import 'package:flauncher/providers/foreground_work.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:flauncher/providers/watch_next_service.dart';
+import 'package:flauncher/poster_disk_cache.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flauncher/models/watch_next_program.dart';
@@ -39,6 +40,36 @@ void main() {
   tearDown(() {
     DiagnosticsStore.instance.clear();
     watchNextStreamController.close();
+  });
+
+  test('late Watch Next response only populates RAM after disk is disabled', () async {
+    SharedPreferences.setMockInitialValues({'show_continue_watching': true});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    final root = await Directory.systemTemp.createTemp('watch-ram-');
+    addTearDown(() => root.delete(recursive: true));
+    final disk = PosterDiskCache(() async => root);
+    final service = WatchNextService(mockChannel, disk: disk, settings: settings);
+    addTearDown(service.dispose);
+    const uri = 'content://poster/pending';
+    final program = WatchNextProgram.fromMap({'id': 1, 'title': 'Item', 'posterArtUri': uri});
+    final started = Completer<void>();
+    final response = Completer<Uint8List>();
+    when(mockChannel.getWatchNextPoster(uri)).thenAnswer((_) {
+      started.complete();
+      return response.future;
+    });
+    await pumpEventQueue();
+    final loading = service.poster(program);
+    await started.future.timeout(const Duration(seconds: 3));
+    await settings.setMemoryLimit(MemoryLimit.watchDisk, 0);
+    expect(await disk.limitApplied, isTrue);
+    response.complete(Uint8List.fromList([1]));
+    expect(await loading, [1]);
+    expect(await service.poster(program), [1]);
+    expect(disk.diagnostics['writes'], 0);
+    expect(await root.list().isEmpty, isTrue);
+    verify(mockChannel.getWatchNextPoster(uri)).called(1);
   });
 
   test('hidden section and catalog owners share one lifecycle-aware subscription', () async {

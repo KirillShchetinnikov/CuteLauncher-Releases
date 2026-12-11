@@ -148,7 +148,7 @@ class _SettingsPanelPageState extends State<SettingsPanelPage> {
       ),
       initialFocus: _homeFocus,
       child: SingleChildScrollView(
-        child: Column(
+        child: RepaintBoundary(child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SettingsSection(
@@ -224,7 +224,7 @@ class _SettingsPanelPageState extends State<SettingsPanelPage> {
               onPressed: () => context.read<AppsService>().openSettings(),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

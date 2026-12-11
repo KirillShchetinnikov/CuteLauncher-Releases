@@ -3,15 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../providers/appearance_service.dart';
 import '../tile_appearance.dart';
+import 'scroll_motion.dart';
 
-final _targets = Expando<({double offset, Future<void> motion})>(
-  'home scroll target',
-);
+double? homeScrollTarget(ScrollPosition position) =>
+    ScrollMotion.active(position)?.target;
 
-bool isRevealingHomeCard(ScrollPosition position) =>
-    _targets[position] != null && position.isScrollingNotifier.value;
-
-/// Bound the distance still to animate when key repeats outpace the strip.
+/// The viewport pins the selected card while the strip catches up.
 void revealHomeCard(
   BuildContext context,
   ScrollPosition position, {
@@ -25,13 +22,7 @@ void revealHomeCard(
   final target = start < offset
       ? start
       : endOffset.clamp(offset, double.infinity);
-  revealHomeOffset(
-    context,
-    position,
-    target,
-    animate: animate,
-    maxAnimatedDistance: step,
-  );
+  revealHomeOffset(context, position, target, animate: animate, step: step);
 }
 
 /// All home sections share the same motion on their enclosing viewport.
@@ -41,7 +32,7 @@ void revealHomeOffset(
   ScrollPosition position,
   double offset, {
   bool animate = true,
-  double maxAnimatedDistance = double.infinity,
+  double step = double.infinity,
 }) {
   final target = offset.clamp(
     position.minScrollExtent,
@@ -55,35 +46,24 @@ void revealHomeOffset(
       ? style.smoothRowScroll
       : style.smoothSectionScroll;
   if (!animate || !enabled || MediaQuery.disableAnimationsOf(context)) {
-    _targets[position] = null;
     position.jumpTo(target);
     return;
   }
-  final pending = _targets[position];
-  if (position.isScrollingNotifier.value &&
-      pending != null &&
-      (pending.offset - target).abs() <= .5) {
+  final pending = ScrollMotion.active(position);
+  if (pending != null && (pending.target - target).abs() <= .5) {
     return;
   }
   // A reversal may ask to stay at the current offset while the old animation
   // is still heading elsewhere. Cancel that motion instead of ignoring it.
   if ((target - position.pixels).abs() <= .5) {
-    _targets[position] = null;
     if (position.isScrollingNotifier.value) position.jumpTo(target);
     return;
   }
-  final distance = target - position.pixels;
-  if (distance.abs() > maxAnimatedDistance) {
-    position.jumpTo(target - distance.sign * maxAnimatedDistance);
-  }
   final speed = horizontal ? style.rowScrollSpeed : style.sectionScrollSpeed;
-  final motion = position.animateTo(
+  ScrollMotion.animate(
+    position,
     target,
     duration: Duration(microseconds: (200000 / speed).round()),
-    curve: Curves.easeInOut,
+    step: step,
   );
-  _targets[position] = (offset: target, motion: motion);
-  motion.whenComplete(() {
-    if (_targets[position]?.motion == motion) _targets[position] = null;
-  });
 }

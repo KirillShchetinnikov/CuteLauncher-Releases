@@ -1683,10 +1683,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryFeatures => 'फ़ीचर द्वारा मेमोरी (कैश)';
 
   @override
-  String get memoryAppIcons => 'ऐप आइकन';
+  String get memoryAppIcons => 'ऐप आइकन (RAM)';
 
   @override
-  String get memoryAppBanners => 'ऐप बैनर';
+  String get memoryAppBanners => 'ऐप बैनर (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'पोस्टर देखना जारी रखें';
@@ -6798,8 +6798,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get deletionGroup => 'हटाना';
 
   @override
+  String get memoryOff => 'बंद';
+
+  @override
+  String get memoryArtworkDisk => 'डिस्क पर आइकन और बैनर';
+
+  @override
+  String get memoryDiskCaches => 'डिस्क कैश';
+
+  @override
+  String get memoryClearOne => 'साफ़ करें';
+
+  @override
+  String get memoryCacheHelp => 'कैश कैसे काम करते हैं';
+
+  @override
+  String get memoryCacheExplanation =>
+      'RAM में इमेज तेज़ी से खुलती हैं। सीमा बढ़ाने पर ज़्यादा RAM लग सकती है। डिकोड की गई इमेज दिखाने के लिए तैयार होती हैं।\n\nडिस्क की कॉपियाँ रीस्टार्ट के बाद भी रहती हैं। स्टोरेज धीमा हो तो कैश बंद करके देखें। कॉपियाँ मिट जाएँगी और कवर दोबारा लोड करने में ज़्यादा डेटा लग सकता है। आपके बैनर सुरक्षित रहेंगे।\n\nप्रीलोड से आस-पास के कार्ड तैयार रहते हैं। स्क्रॉल अटके तो कार्ड की संख्या घटाएँ या प्रीलोड बंद करें।';
+
+  @override
   String get memoryLimitsLocked =>
-      'मेमोरी की बचत चालू है। सीमाएँ बदलने के लिए इसे बंद करें।';
+      'मेमोरी बचत से RAM और प्रीलोड सीमित होते हैं। डिस्क की सीमाएँ बदल सकते हैं।';
 
   @override
   String get memoryOccupied => 'उपयोग में मेमोरी';
@@ -6823,7 +6842,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryResetLimits => 'डिफ़ॉल्ट मेमोरी सीमाएँ बहाल करें';
 
   @override
-  String get memoryClearDisk => 'डिस्क पर पोस्टर कैश साफ़ करें';
+  String get memoryClearDisk => 'डिस्क पर सभी इमेज कैश साफ़ करें';
 
   @override
   String get memoryFreed => 'खाली की गई जगह';
@@ -6950,10 +6969,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get groupFeedPosters => 'फ़ीड के पोस्टर';
 
   @override
-  String get groupAppImages => 'ऐप की इमेज';
+  String get groupAppImages => 'ऐप टाइलें';
 
   @override
-  String get groupDecodedImages => 'डिकोड की गई इमेज';
+  String get groupDecodedImages => 'डिकोड की गई इमेज (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'परिदृश्य और ऋतुएँ';

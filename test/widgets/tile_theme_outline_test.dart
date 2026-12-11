@@ -89,7 +89,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 200));
       expect(color(), isNot(frozen));
-      vertical.animateTo(0, duration: const Duration(seconds: 1), curve: Curves.linear);
+      // Pause on the descending half of the 2.4 s cycle, then keep fading.
+      await tester.pump(const Duration(milliseconds: 900));
+      final fading = color();
+      vertical.animateTo(0, duration: const Duration(milliseconds: 150), curve: Curves.linear);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(color(), fading);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(color().a, lessThan(fading.a));
+      vertical.animateTo(200, duration: const Duration(seconds: 1), curve: Curves.linear);
       await tester.pump();
       await tester.pumpWidget(const SizedBox());
       vertical.dispose(); horizontal.dispose();

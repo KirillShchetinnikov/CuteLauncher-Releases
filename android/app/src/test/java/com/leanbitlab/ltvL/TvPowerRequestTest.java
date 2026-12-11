@@ -173,6 +173,7 @@ public class TvPowerRequestTest {
     private static void press(RemoteButtonRemapper remapper, long time, long duration) {
         assertTrue(remapper.event(new KeyEvent(time, time, KeyEvent.ACTION_DOWN, 4137, 0)));
         assertTrue(remapper.event(new KeyEvent(time, time + duration, KeyEvent.ACTION_UP, 4137, 0)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 
     private static String powerResult() throws InterruptedException {

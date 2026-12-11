@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'package:flauncher/poster_disk_cache.dart';
+import 'package:transparent_image/transparent_image.dart';
 import 'package:flauncher/providers/memory_resources.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,7 +43,7 @@ void main() {
     final restarted = SettingsService(prefs);
     addTearDown(restarted.dispose);
     for (final limit in MemoryLimit.values) {
-      expect(restarted.memoryLimit(limit), limit.economy);
+      expect(restarted.memoryLimit(limit), limit == MemoryLimit.watchDisk ? 128 : limit.economy);
     }
     await restarted.setMemorySaverEnabled(false);
     expect(restarted.memoryLimit(MemoryLimit.feedRam), 128);
@@ -147,5 +150,54 @@ void main() {
     expect(count, 2);
     resources.dispose();
     settings.dispose();
+  });
+
+  test('isolated disk limits, per-source clear, total freed and diagnostics', () async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    final root = await Directory.systemTemp.createTemp('three-caches-');
+    addTearDown(() => root.delete(recursive: true));
+    final feed = PosterDiskCache(() async => Directory('${root.path}/feed'));
+    final watch = PosterDiskCache(() async => Directory('${root.path}/watch'));
+    var artwork = 110;
+    final resources = MemoryResources(settings: settings, posterDisks: {
+      MemoryCacheKind.appChannelPosters: feed,
+      MemoryCacheKind.watchNextPosters: watch,
+    }, artworkCache: (action) async {
+      final before = artwork;
+      if (action == 'clear' || settings.memoryLimit(MemoryLimit.artworkDisk) == 0) artwork = 0;
+      return {'bytes': artwork, 'entries': artwork == 0 ? 0 : 1, 'freed': before - artwork};
+    });
+    addTearDown(resources.dispose);
+    for (final disk in [feed, watch]) {
+      await disk.write('poster', kTransparentImage, fetchedAt: DateTime.now());
+    }
+    final snapshot = await resources.diskCacheBreakdown();
+    expect(snapshot.length, 3);
+    final bytes = snapshot[MemoryLimit.feedDisk]!.bytes;
+    expect(await resources.clearDiskCaches(MemoryLimit.feedDisk), bytes);
+    expect((await watch.stats())?.entries, 1);
+    expect(artwork, 110);
+    expect(await resources.clearDiskCaches(), bytes + 110);
+    await settings.setMemoryLimit(MemoryLimit.preload, 0);
+    await settings.setMemoryLimit(MemoryLimit.watchDisk, 0);
+    await settings.setMemorySaverEnabled(true);
+    await settings.setMemoryLimit(MemoryLimit.artworkDisk, 0);
+    await settings.setMemoryLimit(MemoryLimit.feedDisk, 8);
+    expect(await resources.appliedDiskLimit(MemoryLimit.watchDisk), isTrue);
+    expect(watch.enabled, isFalse);
+    expect(feed.enabled, isTrue);
+    expect(settings.memoryLimit(MemoryLimit.feedDisk), 8);
+    await settings.setMemorySaverEnabled(false);
+    final report = await resources.imageCacheDiagnostics();
+    expect(report['preloadCards'], 0);
+    expect((report['watchDisk'] as Map)['enabled'], isFalse);
+    expect((report['artworkDisk'] as Map)['enabled'], isFalse);
+    expect((report['feedDisk'] as Map)['writeUs'], isA<int>());
+    await settings.resetMemoryLimits();
+    expect(await resources.appliedDiskLimit(MemoryLimit.watchDisk), isTrue);
+    expect(watch.enabled, isTrue);
+    expect(settings.memoryLimit(MemoryLimit.artworkDisk), 32);
   });
 }

@@ -20,7 +20,7 @@ import 'flauncher_test.dart' as fixtures;
 import 'mocks.dart';
 
 class _TrackingScrollController extends ScrollController {
-  final targets = <double>[];
+  int starts = 0;
   @override
   ScrollPosition createScrollPosition(
     ScrollPhysics physics,
@@ -38,13 +38,9 @@ class _TrackingScrollPosition extends ScrollPositionWithSingleContext {
     ScrollPosition? oldPosition,
   ) : super(physics: physics, context: context, oldPosition: oldPosition);
   @override
-  Future<void> animateTo(
-    double to, {
-    required Duration duration,
-    required Curve curve,
-  }) {
-    owner.targets.add(to);
-    return super.animateTo(to, duration: duration, curve: curve);
+  void beginActivity(ScrollActivity? newActivity) {
+    if (newActivity is DrivenScrollActivity) owner.starts++;
+    super.beginActivity(newActivity);
   }
 }
 
@@ -178,7 +174,7 @@ void main() {
           (LogicalKeyboardKey.arrowUp, 8),
           (LogicalKeyboardKey.arrowUp, 4),
         ]) {
-          outer.targets.clear();
+          outer.starts = 0;
           final samples = [outer.offset];
           await tester.sendKeyEvent(key);
           // Include focus materialization, post-frame reveal and its 200 ms motion.
@@ -194,8 +190,8 @@ void main() {
             'grid.$index',
           );
           expect(
-            outer.targets.length,
-            lessThanOrEqualTo(1),
+            outer.starts,
+            samples.last == samples.first ? 0 : 1,
             reason: 'A focus change must not restart the same scroll',
           );
           final direction = (samples.last - samples.first).sign;
@@ -246,7 +242,7 @@ void main() {
         // An already queued reveal must not scroll the wallpaper behind a menu.
         outer.jumpTo(0);
         await tester.pumpAndSettle();
-        outer.targets.clear();
+        outer.starts = 0;
         final sectionContext = tester.element(find.byType(HomeSection));
         final navigator = Navigator.of(sectionContext);
         focus.reveal!();
@@ -260,7 +256,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(outer.targets, isEmpty);
+        expect(outer.starts, 0);
         navigator.pop();
         await tester.pumpAndSettle();
         await tester.pumpWidget(const SizedBox());

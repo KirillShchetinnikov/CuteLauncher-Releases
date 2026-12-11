@@ -1693,10 +1693,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get memoryFeatures => 'Память по функциям (кеши)';
 
   @override
-  String get memoryAppIcons => 'Значки приложений';
+  String get memoryAppIcons => 'Значки в RAM';
 
   @override
-  String get memoryAppBanners => 'Баннеры приложений';
+  String get memoryAppBanners => 'Баннеры в RAM';
 
   @override
   String get memoryWatchNextPosters => 'Постеры «Продолжить просмотр»';
@@ -6836,8 +6836,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deletionGroup => 'Удаление';
 
   @override
+  String get memoryOff => 'Отключено';
+
+  @override
+  String get memoryArtworkDisk => 'Значки и баннеры на диске';
+
+  @override
+  String get memoryDiskCaches => 'Кэши на диске';
+
+  @override
+  String get memoryClearOne => 'Очистить';
+
+  @override
+  String get memoryCacheHelp => 'Как работают кэши';
+
+  @override
+  String get memoryCacheExplanation =>
+      'В RAM изображения открываются быстрее. Чем выше лимит, тем больше оперативной памяти может занять кэш. Готовые изображения уже обработаны для показа.\n\nКэш на диске сохраняет копии после перезапуска. На медленном накопителе попробуйте его отключить. Сохранённые копии удалятся, а обложки могут чаще загружаться из сети и расходовать трафик. Ваши баннеры сохранятся.\n\nПредзагрузка готовит соседние карточки заранее. Если прокрутка тормозит, уменьшите число карточек или отключите предзагрузку.';
+
+  @override
   String get memoryLimitsLocked =>
-      'Включена экономия памяти. Чтобы изменить лимиты, выключите её.';
+      'В режиме экономии можно менять только лимиты диска.';
 
   @override
   String get memoryOccupied => 'Занятая память';
@@ -6861,7 +6880,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get memoryResetLimits => 'Восстановить стандартные лимиты';
 
   @override
-  String get memoryClearDisk => 'Очистить кэш обложек на диске';
+  String get memoryClearDisk => 'Очистить все кэши изображений на диске';
 
   @override
   String get memoryFreed => 'Освобождено';
@@ -6878,7 +6897,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get memoryClearRam => 'Очистить RAM-кэши';
 
   @override
-  String get posterCacheRam => 'Кэш обложек в памяти';
+  String get posterCacheRam => 'Кэш обложек в RAM';
 
   @override
   String get posterCacheDisk => 'Кэш обложек на диске';
@@ -6990,10 +7009,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupFeedPosters => 'Обложки лент';
 
   @override
-  String get groupAppImages => 'Изображения приложений';
+  String get groupAppImages => 'Плитки приложений';
 
   @override
-  String get groupDecodedImages => 'Декодированные изображения';
+  String get groupDecodedImages => 'Декодированные изображения в RAM';
 
   @override
   String get groupLandscapeSeasons => 'Пейзаж и сезоны';

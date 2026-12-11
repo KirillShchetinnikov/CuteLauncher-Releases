@@ -1678,10 +1678,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryFeatures => 'الذاكرة حسب الميزة (ذاكرة التخزين المؤقت)';
 
   @override
-  String get memoryAppIcons => 'أيقونات التطبيقات';
+  String get memoryAppIcons => 'أيقونات التطبيقات (RAM)';
 
   @override
-  String get memoryAppBanners => 'لافتات التطبيق';
+  String get memoryAppBanners => 'لافتات التطبيق (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'مواصلة مشاهدة الملصقات';
@@ -6782,7 +6782,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deletionGroup => 'الحذف';
 
   @override
-  String get memoryLimitsLocked => 'توفير الذاكرة مفعّل. أوقفه لتغيير الحدود.';
+  String get memoryOff => 'معطّل';
+
+  @override
+  String get memoryArtworkDisk => 'الأيقونات واللافتات على القرص';
+
+  @override
+  String get memoryDiskCaches => 'ذاكرات التخزين المؤقت على القرص';
+
+  @override
+  String get memoryClearOne => 'مسح';
+
+  @override
+  String get memoryCacheHelp => 'كيف يعمل التخزين المؤقت؟';
+
+  @override
+  String get memoryCacheExplanation =>
+      'تفتح الصور أسرع من ذاكرة RAM. رفع الحد قد يستهلك ذاكرة أكبر. الصور المفكوكة الترميز جاهزة للعرض.\n\nتبقى نسخ القرص بعد إعادة التشغيل. إذا كان التخزين بطيئًا فجرّب تعطيل التخزين المؤقت. ستُحذف النسخ وقد يزداد استهلاك البيانات عند تنزيل الأغلفة مجددًا. ستبقى لافتاتك الخاصة.\n\nيجهز التحميل المسبق البطاقات المجاورة. إذا تعثر التمرير فقلل عدد البطاقات أو أوقف التحميل المسبق.';
+
+  @override
+  String get memoryLimitsLocked =>
+      'يحد توفير الذاكرة من استخدام RAM والتحميل المسبق. يمكنك تعديل حدود القرص.';
 
   @override
   String get memoryOccupied => 'الذاكرة المستخدمة';
@@ -6807,7 +6827,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryResetLimits => 'استعادة حدود الذاكرة الافتراضية';
 
   @override
-  String get memoryClearDisk => 'مسح الملصقات المخزنة مؤقتًا على القرص';
+  String get memoryClearDisk => 'مسح كل ذاكرات الصور المؤقتة على القرص';
 
   @override
   String get memoryFreed => 'المساحة المحررة';
@@ -6822,7 +6842,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryClearRam => 'مسح ذاكرة RAM المؤقتة';
 
   @override
-  String get posterCacheRam => 'ذاكرة التخزين المؤقت للملصقات في الذاكرة';
+  String get posterCacheRam => 'ذاكرة التخزين المؤقت للملصقات في الذاكرة (RAM)';
 
   @override
   String get posterCacheDisk => 'ذاكرة التخزين المؤقت للملصقات على القرص';
@@ -6934,10 +6954,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupFeedPosters => 'ملصقات الخلاصات';
 
   @override
-  String get groupAppImages => 'صور التطبيقات';
+  String get groupAppImages => 'مربعات التطبيقات';
 
   @override
-  String get groupDecodedImages => 'الصور بعد فك الترميز';
+  String get groupDecodedImages => 'الصور بعد فك الترميز (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'المنظر الطبيعي والفصول';

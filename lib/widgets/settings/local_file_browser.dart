@@ -10,6 +10,7 @@ import '../remote_text_input.dart';
 import '../menu_header_action.dart';
 import 'focusable_settings_tile.dart';
 import 'settings_scroll_behavior.dart';
+import 'settings_scroll_motion.dart';
 import 'settings_page_layout.dart';
 import 'settings_read_only_value.dart';
 
@@ -604,14 +605,8 @@ class _FileBrowserRowState extends State<_FileBrowserRow> {
           (event is KeyDownEvent || event is KeyRepeatEvent) &&
           (event.logicalKey == LogicalKeyboardKey.arrowDown ||
               event.logicalKey == LogicalKeyboardKey.arrowUp)) {
-        final next =
-            (_scroll.offset +
-                    (event.logicalKey == LogicalKeyboardKey.arrowDown
-                        ? 50
-                        : -50))
-                .clamp(0.0, _scroll.position.maxScrollExtent);
-        if (next != _scroll.offset) {
-          _scroll.jumpTo(next);
+        final step = event.logicalKey == LogicalKeyboardKey.arrowDown ? 50.0 : -50.0;
+        if (scrollSettingsText(context, _scroll.position, step)) {
           return KeyEventResult.handled;
         }
       }

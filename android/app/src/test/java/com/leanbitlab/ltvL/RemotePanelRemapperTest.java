@@ -88,6 +88,7 @@ public class RemotePanelRemapperTest {
             var up = new KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, red, 0);
             remapper.observeKey(up);
             assertTrue(remapper.event(up));
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             rows = (List<?>)RemoteRemapDiagnostics.snapshot().get("presses");
             assertEquals(1, rows.size());
             assertEquals(true, ((Map<?, ?>)rows.get(0)).get("receivedUp"));
@@ -108,5 +109,6 @@ public class RemotePanelRemapperTest {
         RemoteButtonRemapper.updated(new RemoteMappingConfiguration(true, Map.of(binding.slot(), binding)));
         assertTrue(remapper.event(new KeyEvent(100, 100, KeyEvent.ACTION_DOWN, KEY, 0)));
         assertTrue(remapper.event(new KeyEvent(100, 110, KeyEvent.ACTION_UP, KEY, 0)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 }

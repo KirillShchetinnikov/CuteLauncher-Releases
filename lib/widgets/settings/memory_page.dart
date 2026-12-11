@@ -18,7 +18,6 @@ import 'settings_information.dart';
 import 'settings_page_layout.dart';
 import 'settings_read_only_value.dart';
 import 'settings_section.dart';
-import 'settings_list_heading.dart';
 import 'settings_route.dart';
 
 class MemoryPage extends StatefulWidget {
@@ -129,11 +128,11 @@ class _MemoryPageState extends State<MemoryPage> with WidgetsBindingObserver {
     ),
   );
 
-  Future<void> _clearDisk() async {
+  Future<void> _clearDisk([MemoryLimit? only]) async {
     if (_clearingDisk || _memory.busy) return;
     setState(() => _clearingDisk = true);
     try {
-      final freed = await context.read<MemoryResources>().clearDiskCaches();
+      final freed = await context.read<MemoryResources>().clearDiskCaches(only);
       if (!mounted) return;
       final l = AppLocalizations.of(context)!;
       showActionNotice(context, freed == null ? l.memoryDiskFailed : '${l.memoryFreed} · ${_bytes(freed)}', error: freed == null);
@@ -215,6 +214,52 @@ class _MemoryPageState extends State<MemoryPage> with WidgetsBindingObserver {
     return limit == null ? _bytes(bytes) : _usage(bytes, limit);
   }
 
+  Widget _diskCaches(AppLocalizations l) {
+    final disks = _memory.diskBreakdown;
+    final settings = context.read<SettingsService>();
+    final total = disks.values.contains(null)
+        ? null
+        : disks.values.fold<int>(0, (sum, value) => sum + value!.bytes);
+    String usage(MemoryLimit limit, MemoryCacheStats? stats) {
+      if (stats == null) return l.memoryUnavailable;
+      if (settings.memoryLimit(limit) == 0) return l.memoryOff;
+      return '${_usage(stats.bytes, limit)} · ${l.memoryCacheEntries(stats.entries)}';
+    }
+
+    return SettingsSection(
+      title: l.memoryDiskCaches,
+      children: [
+        for (final entry in {
+          MemoryLimit.feedDisk: l.appChannelsTitle,
+          MemoryLimit.watchDisk: l.continueWatching,
+          MemoryLimit.artworkDisk: l.groupAppImages,
+        }.entries)
+          if (disks.containsKey(entry.key))
+            FocusableSettingsTile(
+              key: Key('memory-clear-${entry.key.name}'),
+              leading: const Icon(Icons.delete_outline),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${l.memoryClearOne} · ${entry.value}'),
+                  Text(usage(entry.key, disks[entry.key]), style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+              busy: _memory.busy || _clearingDisk,
+              onPressed: () => _clearDisk(entry.key),
+            ),
+        _value(l.trafficTotal, _bytes(total)),
+        FocusableSettingsTile(
+          key: const Key('memory-clear-disk'),
+          leading: const Icon(Icons.delete_sweep_outlined),
+          title: Text(l.memoryClearDisk),
+          busy: _memory.busy || _clearingDisk,
+          onPressed: _clearDisk,
+        ),
+      ],
+    );
+  }
+
   Widget _caches(AppLocalizations l) => SettingsSection(
     title: l.memoryImages,
     children: [
@@ -237,16 +282,6 @@ class _MemoryPageState extends State<MemoryPage> with WidgetsBindingObserver {
           _value(
             entry.value,
             '${_featureUsage(entry.key)} · ${l.memoryCacheEntries(_memory.breakdown[entry.key]?.entries ?? 0)}',
-          ),
-      ],
-      if (_memory.diskBreakdown.isNotEmpty) ...[
-        SettingsListHeading(title: l.posterCacheDisk),
-        for (final entry in _memory.diskBreakdown.entries)
-          _value(
-            entry.key == MemoryCacheKind.appChannelPosters
-                ? l.appChannelsTitle
-                : l.continueWatching,
-            '${_usage(entry.value.bytes, entry.key == MemoryCacheKind.appChannelPosters ? MemoryLimit.feedDisk : MemoryLimit.watchDisk)} · ${l.memoryCacheEntries(entry.value.entries)}',
           ),
       ],
       if (_images)
@@ -275,14 +310,6 @@ class _MemoryPageState extends State<MemoryPage> with WidgetsBindingObserver {
         title: Text(l.memoryClearRam),
         onPressed: _memory.clearCaches,
       ),
-      if (context.read<MemoryResources>().hasPosterDisks)
-        FocusableSettingsTile(
-          key: const Key('memory-clear-disk'),
-          leading: const Icon(Icons.delete_outline),
-          title: Text(l.memoryClearDisk),
-          busy: _memory.busy || _clearingDisk,
-          onPressed: _clearDisk,
-        ),
       if (_memory.clearedCacheAfter != null) ...[
         SettingsMessage(
           text: l.memoryCacheResult(
@@ -386,6 +413,7 @@ class _MemoryPageState extends State<MemoryPage> with WidgetsBindingObserver {
               if (!widget._advanced) ...[
                 _summary(l),
                 _caches(l),
+                if (_memory.diskBreakdown.isNotEmpty) _diskCaches(l),
                 FocusableSettingsTile(
                   key: const Key('memory-advanced'),
                   focusNode: _advancedFocus,

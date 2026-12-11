@@ -151,6 +151,7 @@ public class RemoteTvActionsTest {
     private static void press(RemoteButtonRemapper remapper) {
         assertTrue(remapper.event(new KeyEvent(KeyEvent.ACTION_DOWN, 190)));
         assertTrue(remapper.event(new KeyEvent(KeyEvent.ACTION_UP, 190)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 
     private static void assertStarted(Intent launched, String intentAction, ActivityInfo target) {

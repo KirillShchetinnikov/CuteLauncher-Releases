@@ -55,6 +55,7 @@ public class AllAppsIntentTest {
             RemoteButtonRemapper.updated(config);
             assertTrue(remapper.event(new KeyEvent(100, 100, KeyEvent.ACTION_DOWN, key, 0)));
             assertTrue(remapper.event(new KeyEvent(100, 110, KeyEvent.ACTION_UP, key, 0)));
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             var started = Shadows.shadowOf(service).getNextStartedActivity();
             assertNotNull(started);
             assertEquals(AllAppsActivity.class.getName(), started.getComponent().getClassName());

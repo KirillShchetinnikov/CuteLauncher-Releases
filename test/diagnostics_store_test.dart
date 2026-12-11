@@ -6,6 +6,7 @@ import 'package:flauncher/diagnostics_report.dart';
 import 'package:flauncher/diagnostics_store.dart';
 import 'package:flauncher/diagnostics/poster_loads.dart';
 import 'package:flauncher/providers/settings_service.dart';
+import 'package:flauncher/providers/memory_resources.dart';
 import 'package:flauncher/providers/night_mode_configuration.dart';
 import 'package:flauncher/tv_compatibility_report.dart';
 import 'package:flauncher/weather_sources.dart';
@@ -596,7 +597,16 @@ void main() {
           ? {'androidApi': 34, 'defaultHome': true, 'serial': 'private-serial'}
           : {'pssBytes': 1024, 'path': '/private/file'},
     );
-    final json = jsonEncode(await collectDiagnostics(extended: true));
+    final resources = MemoryResources(artworkCache: (_) async =>
+        {'bytes': 543, 'entries': 2, 'diskHits': 3, 'readUs': 83, 'private-key': 77});
+    addTearDown(resources.dispose);
+    final basic = await collectDiagnostics(memoryResources: resources);
+    expect(basic, isNot(contains('imageCaches')));
+    final extended = await collectDiagnostics(extended: true, memoryResources: resources);
+    final caches = extended['imageCaches'] as Map;
+    expect((caches['artworkDisk'] as Map)['diskHits'], 3);
+    expect((caches['limitsMiB'] as Map)['artworkDisk'], 32);
+    final json = jsonEncode(extended);
     expect(json, contains('1024'));
     expect(json, isNot(contains('private')));
     expect(json, isNot(contains('signature')));

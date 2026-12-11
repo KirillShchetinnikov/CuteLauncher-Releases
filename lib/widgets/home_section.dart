@@ -51,7 +51,9 @@ class HomeSectionOpacity extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = activeSectionId;
     Widget fade(bool selected, Widget? child) => AnimatedOpacity(
-      duration: const Duration(milliseconds: 100),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero : const Duration(milliseconds: 100),
+      curve: LauncherStyle.tileFocusCurve,
       opacity: forceOpaque || selected ? 1 : inactiveOpacity,
       child: child,
     );
@@ -222,7 +224,8 @@ class _HomeSectionState extends State<HomeSection> {
               math.min<int>(_preferredColumn!, layout.lengths[nextRow] - 1)
         : layout.neighbor(index, _logicalDirection(direction));
     if (target != null) {
-      _select(_apps[target].packageName, preserveColumn: vertical, byArrow: !vertical);
+      _select(_apps[target].packageName, preserveColumn: vertical,
+          byArrow: !vertical || layout.mode == 'grid');
     } else if (direction == AxisDirection.up ||
         direction == AxisDirection.down) {
       final box = _bounds.currentContext?.findRenderObject() as RenderBox?;
@@ -283,7 +286,7 @@ class _HomeSectionState extends State<HomeSection> {
       revealHomeCard(context, _scroll.position,
           start: grid ? r * l.stepY : c * l.stepX,
           width: grid ? l.height + l.labelHeight : l.width,
-          step: grid ? l.stepY : l.stepX, animate: byArrow && !grid);
+          step: grid ? l.stepY : l.stepX, animate: byArrow);
     }
     // Mounted destinations can receive focus in this event's microtask. Waiting
     // for layout here adds a blank frame before the post-frame scroll reveal.
@@ -346,8 +349,11 @@ class _HomeSectionState extends State<HomeSection> {
           pos.pixels;
       final double height;
       if (index >= 0 && l != null) {
-        top += l.cell(index).$1 * l.stepY -
-            (l.mode == 'grid' && _scroll.hasClients ? _scroll.offset : 0);
+        // The selected row is pinned while the grid moves underneath it.
+        // The outer viewport must not compensate for the same motion twice.
+        final inner = l.mode == 'grid' && _scroll.hasClients
+            ? homeScrollTarget(_scroll.position) ?? _scroll.offset : 0.0;
+        top += l.cell(index).$1 * l.stepY - inner;
         top -= _topGlowOutset;
         height = l.height + l.labelHeight + _verticalTileInsets + _topGlowOutset;
       } else {

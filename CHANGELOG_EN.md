@@ -2,6 +2,25 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v1.9.5 — 2026-12-11
+
+### Interface
+
+- **Settings scrolling.** A single press moves the list more smoothly. Holding an arrow key keeps it moving smoothly between items.
+- **Home screen scrolling.** The selected card stays visible while you scroll quickly. Scrolling inside grids follows the selected vertical scrolling speed.
+- **Tile focus effects.** Tiles scale, lift, and change dimming in sync. The outline and glow resume pulsing smoothly after scrolling.
+- **Holiday decorations.** Snow, ornaments, and lights move more smoothly on the home screen. Decorations stay still in memory saver mode.
+
+### Memory and caches
+
+- **Disk cache limits.** You can set limits for or disable the image caches for app tiles, app feeds, and Watch Next individually. These settings are also available in memory saver mode.
+- **View and clear disk caches.** The Memory usage page shows the size, limit, and file count of each category. You can clear one category or all of them at once.
+- **Poster preloading.** Preload 4, 8, 16, or 32 cards in the active row, or turn preloading off.
+
+### Remote buttons
+
+- **Unassigned arrow keys.** The remapper passes through regular arrow key presses faster when no action is assigned.
+
 ## v1.9.4 — 2026-12-10
 
 ### Remote buttons

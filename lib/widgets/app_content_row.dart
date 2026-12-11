@@ -603,6 +603,7 @@ class _ContentPreviewRowState extends State<ContentPreviewRow> {
                   canRequestFocus: false,
                   onFocusChange: (focused) => focused ? _schedulePreload() : _resetPreload(),
                   child: ReorderingTileViewport(
+                    prefetch: window > 0,
                     rowLookaheadScreens: settings.memorySaverEnabled ? 0.3 : 1.0,
                     keyByPosition: widget.displayedPrograms != null,
                     layout: layout,
@@ -1155,7 +1156,7 @@ class _ContentPreviewCardState extends State<ContentPreviewCard>
                     duration: animate
                         ? launcherStyle.tileDuration
                         : Duration.zero,
-                    curve: Curves.easeInOut,
+                    curve: LauncherStyle.tileFocusCurve,
                     child: const ColoredBox(color: Colors.black),
                   ),
                 ),
@@ -1334,7 +1335,7 @@ class _ContentPreviewCardState extends State<ContentPreviewCard>
                           : appTiles
                           ? launcherStyle.tileDuration
                           : const Duration(milliseconds: 150),
-                      curve: appTiles ? Curves.easeOutCubic : Curves.linear,
+                      curve: LauncherStyle.tileFocusCurve,
                       // Keep the shrinking artwork outside the viewport clip until
                       // it returns to its cell, below the new focused artwork.
                       onEnd: () {

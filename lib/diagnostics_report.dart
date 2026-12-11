@@ -23,6 +23,7 @@ import 'information_placement.dart';
 import 'panel_layout.dart';
 import 'providers/apps_service.dart';
 import 'providers/night_mode_service.dart';
+import 'providers/memory_resources.dart';
 import 'providers/remote_panel_service.dart';
 import 'providers/settings_service.dart';
 import 'providers/weather_service.dart';
@@ -131,6 +132,7 @@ Future<String?> finishAndSaveDiagnostics(
 
 Future<Map<String, Object>> collectDiagnostics({
   bool extended = false,
+  MemoryResources? memoryResources,
   AppsService? apps,
   SettingsService? settings,
   TileAppearance? appearance,
@@ -209,6 +211,9 @@ Future<Map<String, Object>> collectDiagnostics({
     }
   }
   diagnostics['flutterImageCache'] = store.decodedCacheSnapshot();
+  if (memoryResources != null) {
+    diagnostics['imageCaches'] = await memoryResources.imageCacheDiagnostics();
+  }
 
   Map<String, Object>? compatibility;
   Map<String, Object>? permissionRecovery;

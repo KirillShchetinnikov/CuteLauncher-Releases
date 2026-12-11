@@ -57,4 +57,26 @@ public class AppArtworkCacheTest {
         assertEquals(384, directory.list().length);
         assertArrayEquals(new byte[0], cache.read("empty.app384", true, "1"));
     }
+
+    @Test public void shrinkingAndDisablingProtectOtherFilesAndRejectLateWrites() throws Exception {
+        var root = temporary.getRoot();
+        var cache = new AppArtworkCache(root);
+        cache.save("one", true, "1", new byte[3 * 1024 * 1024]);
+        cache.save("two", false, "1", new byte[3 * 1024 * 1024]);
+        var custom = root.toPath().resolve("app-artwork-v1/custom.png");
+        Files.write(custom, new byte[]{42});
+        var stats = cache.manage(4, false);
+        assertEquals(1L, stats.get("entries").longValue());
+        assertTrue(stats.get("bytes") <= 4 * 1024 * 1024);
+        long generation = cache.generation();
+        assertEquals(stats.get("bytes"), cache.manage(0, false).get("freed"));
+        cache.save("three", false, "1", new byte[]{1});
+        assertNull(cache.read("three", false, "1"));
+        cache.manage(32, false);
+        cache.save("late", false, "1", new byte[]{1}, generation);
+        assertEquals(0L, cache.manage(32, false).get("entries").longValue());
+        cache.save("new", true, "1", new byte[0]);
+        assertTrue(cache.manage(32, true).get("freed") > 0);
+        assertTrue(Files.exists(custom));
+    }
 }

@@ -611,9 +611,10 @@ void main() {
     final previous = VideoPlayerPlatform.instance;
     VideoPlayerPlatform.instance = FakeBackgroundVideo();
     addTearDown(() => VideoPlayerPlatform.instance = previous);
-    final settings = mkSettingsService();
-    when(settings.backgroundSource).thenReturn(mediaFolderSource);
-    when(settings.wallpaperPrecipitation).thenReturn(true);
+    SharedPreferences.setMockInitialValues({'background_source': mediaFolderSource});
+    final settings = SettingsService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+    await settings.setWallpaperPrecipitation(true);
     final wallpaper = mkWallpaperService();
     final videoImport = WallpaperVideoImport();
     addTearDown(videoImport.dispose);
@@ -1463,10 +1464,10 @@ void main() {
       ));
       var index = 0;
       var sampledMotion = false;
-      for (final key in [forward, backward]) {
+      for (final (key, presses) in [(forward, 13), (backward, 13), (forward, 9), (backward, 9)]) {
         final step = key == forward ? 1 : -1;
         var edgeSteps = 0;
-        for (var press = 0; press < 13; press++) {
+        for (var press = 0; press < presses; press++) {
           final before = scroll.pixels;
           if (press == 0) {
             await tester.sendKeyDownEvent(key);
@@ -3811,6 +3812,46 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final smooth in [true, false]) {
+    testWidgets('limited grid scrolls with the selected tile in view smooth=$smooth', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final appearance = AppearanceService(await SharedPreferences.getInstance());
+      addTearDown(appearance.dispose);
+      await appearance.set('smoothSectionScroll', smooth);
+      await appearance.set('smoothRowScroll', !smooth);
+      await appearance.set('focusPulse', false);
+      final apps = mkAppService();
+      final grid = Category(id: 77, name: 'Grid', type: CategoryType.grid, columnsCount: 4)
+        ..applications.addAll(List.generate(40, (i) => fakeApp(packageName: 'limited.$i')));
+      await appearance.setCategory(grid.id, 'maxRows', 2);
+      when(apps.launcherSections).thenReturn([grid]);
+      await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps,
+          mkSettingsService(), appearance: appearance, pixelRatio: 2);
+      final inner = find.descendant(of: find.byType(HomeSection), matching: find.byType(Scrollable));
+      final position = tester.state<ScrollableState>(inner).position;
+      var row = 0;
+      for (final delta in [1, 1, 1, 1, 1, 1, -1, -1, -1, -1]) {
+        row += delta;
+        final before = position.pixels;
+        await tester.sendKeyEvent(delta > 0 ? LogicalKeyboardKey.arrowDown : LogicalKeyboardKey.arrowUp);
+        if (smooth) expect(position.pixels, before);
+        await tester.pump(const Duration(milliseconds: 32));
+        final package = 'limited.${row * 4}';
+        expect(isAppCardFocused(tester, package), isTrue);
+        final rect = tester.getRect(find.byKey(ValueKey(package)));
+        final viewport = tester.getRect(inner);
+        expect(rect.top, greaterThanOrEqualTo(viewport.top - .01));
+        expect(rect.bottom, lessThanOrEqualTo(viewport.bottom + .01));
+        if (row == 3 && delta > 0) expect(position.isScrollingNotifier.value, smooth);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(milliseconds: 650));
+      await tester.pumpAndSettle();
+      verify(apps.launchApp(grid.applications[8])).called(1);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   for (final (smooth, rtl) in [(true, false), (true, true), (false, false)]) {
     testWidgets('ordinary app row keeps focus during scrolling smooth=$smooth rtl=$rtl', (tester) async {
       SharedPreferences.setMockInitialValues({});
@@ -4217,6 +4258,8 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     SharedPreferences.setMockInitialValues({});
     final holiday = NewYearService(await SharedPreferences.getInstance(), clock: () => DateTime(2026, 12, 24));
+    // Let the startup helper settle before starting the continuous Home ticker.
+    await holiday.toggle(HolidayPart.animation, false);
     final apps = mkAppService();
     final category = fakeCategory(name: 'Apps');
     category.applications.add(fakeApp(packageName: 'holiday.home'));
@@ -4224,6 +4267,8 @@ void main() {
     final settings = mkSettingsService();
     when(settings.cardFocusMode).thenReturn(CardFocusMode.settings);
     await _pumpWidgetWithProviders(tester, mkWallpaperService(), apps, settings, holiday: holiday);
+    await holiday.toggle(HolidayPart.animation, true);
+    await tester.pump();
     getFocusNodeForApp(tester, 'holiday.home')!.requestFocus();
     await tester.pump(const Duration(milliseconds: 150));
     final toys = find.descendant(of: find.byType(HolidayHomeLayer),
@@ -4247,6 +4292,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(frame.value, paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(frame.value, paused);
     await tester.pump(const Duration(milliseconds: 100));
     expect(frame.value - paused, closeTo(.1, .001));
     await tester.pumpWidget(const SizedBox());

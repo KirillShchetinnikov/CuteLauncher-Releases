@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers/settings_service.dart';
+import '../../providers/memory_resources.dart';
 import '../action_notice.dart';
 import '../rounded_switch_list_tile.dart';
 import 'focusable_settings_tile.dart';
@@ -101,18 +102,27 @@ class MemorySettingsPage extends StatelessWidget {
     Widget choice(MemoryLimit limit, String title, {bool autofocus = false}) =>
         SettingsChoiceTile<int>(
           title: title,
-          enabled: !locked,
+          enabled: !locked || limit.isDisk,
           autofocus: autofocus,
           value: settings.memoryLimit(limit),
           options: limit.choices,
           label: (n) {
+            if (n == 0) return l.memoryOff;
             final value = MaterialLocalizations.of(context).formatDecimal(n);
             return limit == MemoryLimit.preload
                 ? value
                 : '$value ${l.memoryUnit}';
           },
-          onChanged: (value) =>
-              _save(context, () => settings.setMemoryLimit(limit, value)),
+          onChanged: (value) => _save(context, () async {
+            final resources = context.read<MemoryResources?>();
+            await settings.setMemoryLimit(limit, value);
+            if (limit.isDisk &&
+                resources != null &&
+                !await resources.appliedDiskLimit(limit) &&
+                context.mounted) {
+              showActionNotice(context, l.memoryDiskFailed, error: true);
+            }
+          }),
         );
     final group = section;
     return SettingsPageLayout(
@@ -123,8 +133,8 @@ class MemorySettingsPage extends StatelessWidget {
           if (group != null)
             SettingsSection(
               children: [
-                choice(group.ram, l.posterCacheRam, autofocus: true),
-                choice(group.disk, l.posterCacheDisk),
+                choice(group.ram, l.posterCacheRam, autofocus: !locked),
+                choice(group.disk, l.posterCacheDisk, autofocus: locked),
               ],
             )
           else ...[
@@ -141,6 +151,7 @@ class MemorySettingsPage extends StatelessWidget {
               children: [
                 choice(MemoryLimit.icons, l.memoryAppIcons),
                 choice(MemoryLimit.banners, l.memoryAppBanners),
+                choice(MemoryLimit.artworkDisk, l.memoryArtworkDisk),
               ],
             ),
             SettingsSection(
@@ -150,22 +161,31 @@ class MemorySettingsPage extends StatelessWidget {
                 choice(MemoryLimit.decodedPosters, l.memoryDecodedPosters),
               ],
             ),
-            RoundedSwitchListTile(
-              title: Text(l.memoryBackgroundClear),
-              enabled: !locked,
-              value: settings.clearCachesOnBackground,
-              onChanged: (v) => _save(
-                context,
-                () => settings.setClearCachesOnBackground(v),
-              ),
-            ),
-            FocusableSettingsTile(
-              leading: const Icon(Icons.restore),
-              title: Text(l.memoryResetLimits),
-              enabled: !locked,
-              onPressed: () => _save(context, settings.resetMemoryLimits),
+            SettingsSection(
+              title: l.advancedSettings,
+              children: [
+                RoundedSwitchListTile(
+                  title: Text(l.memoryBackgroundClear),
+                  enabled: !locked,
+                  value: settings.clearCachesOnBackground,
+                  onChanged: (v) => _save(
+                    context,
+                    () => settings.setClearCachesOnBackground(v),
+                  ),
+                ),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.restore),
+                  title: Text(l.memoryResetLimits),
+                  enabled: !locked,
+                  onPressed: () => _save(context, settings.resetMemoryLimits),
+                ),
+              ],
             ),
           ],
+          SettingsHelp(
+            title: l.memoryCacheHelp,
+            text: l.memoryCacheExplanation,
+          ),
         ],
       ),
     );

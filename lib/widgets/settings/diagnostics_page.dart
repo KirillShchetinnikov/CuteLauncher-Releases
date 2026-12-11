@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/apps_service.dart';
+import '../../providers/memory_resources.dart';
 import '../../providers/appearance_service.dart';
 import '../../providers/night_mode_service.dart';
 import '../../providers/remote_panel_service.dart';
@@ -23,6 +24,7 @@ import 'settings_help.dart';
 import 'settings_information.dart';
 import 'settings_page_layout.dart';
 import 'settings_route.dart';
+import 'settings_scroll_motion.dart';
 
 Future<Map<String, Object>> collectLauncherDiagnostics(
   BuildContext context, {
@@ -30,6 +32,7 @@ Future<Map<String, Object>> collectLauncherDiagnostics(
 }) => collectDiagnostics(
   extended: extended,
   apps: context.read<AppsService?>(),
+  memoryResources: context.read<MemoryResources?>(),
   settings: context.read<SettingsService?>(),
   appearance: context.read<AppearanceService?>()?.appearance,
   remotePanel: context.read<RemotePanelService?>(),
@@ -447,13 +450,8 @@ class CompatibilityResultsPage extends StatelessWidget {
                 return KeyEventResult.ignored;
               }
               if (scroll.hasClients) {
-                scroll.animateTo(
-                  (scroll.offset +
-                          (key == LogicalKeyboardKey.arrowDown ? 100 : -100))
-                      .clamp(0, scroll.position.maxScrollExtent),
-                  duration: const Duration(milliseconds: 100),
-                  curve: Curves.easeOut,
-                );
+                final step = key == LogicalKeyboardKey.arrowDown ? 100.0 : -100.0;
+                scrollSettingsText(context, scroll.position, step);
               }
               return KeyEventResult.handled;
             },

@@ -237,7 +237,11 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
     final bool showAppNames = appearance.labels == 'all';
     final String themes = context.select<SettingsService, String>((s) => s.themes);
     final accentColorHex = context.select<SettingsService, String>((s) => s.accentColorHex);
-    final bool appSelectorTransitionAnimationEnabled = appearance.values['focusTransition'] as bool? ?? context.select<SettingsService, bool>((s) => s.appSelectorTransitionAnimationEnabled);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final appSelectorTransitionAnimationEnabled = !reducedMotion &&
+        (appearance.values['focusTransition'] as bool? ??
+            context.select<SettingsService, bool>((s) => s.appSelectorTransitionAnimationEnabled));
+    if (!appSelectorTransitionAnimationEnabled) _paintFocusTransition = false;
 
     final style = LauncherStyle.of(context);
     final borderRadius = style.tileCorners(themes, radius: appearance.number('radius'));
@@ -247,7 +251,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
       onLongPress: (key) => _onLongPress(context, key),
       builder: (context) {
         final bool shouldHighlight = _shouldHighlight(context);
-        if (shouldHighlight) {
+        if (shouldHighlight && appSelectorTransitionAnimationEnabled) {
           _paintFocusTransition = appearance.focusScale > 0 ||
               (appearance.focusEffect == 'lift' && appearance.focusLift > 0);
         }
@@ -265,11 +269,12 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
           },
           child: AnimatedScale(
           scale: _clicked ? 0.9 : 1.0,
-          duration: style.pressDuration,
-          curve: Curves.easeOutCubic,
+          duration: reducedMotion ? Duration.zero : style.pressDuration,
+          curve: LauncherStyle.tileFocusCurve,
           child: AnimatedOpacity(
             opacity: _clicked ? 0.5 : 1.0,
-            duration: style.pressDuration,
+            duration: reducedMotion ? Duration.zero : style.pressDuration,
+            curve: LauncherStyle.tileFocusCurve,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -286,7 +291,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                 setState(() => _paintFocusTransition = false);
                               }
                             },
-                            curve: Curves.easeOutCubic,
+                            curve: LauncherStyle.tileFocusCurve,
                             transformAlignment: showAppNames && appearance.labelPosition == 'below'
                                 ? Alignment.bottomCenter : Alignment.center,
                             transform: _scaleTransform(context, themes, constraints.maxWidth),
@@ -392,7 +397,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                               IgnorePointer(
                                 child: AnimatedOpacity(
                                   duration: appSelectorTransitionAnimationEnabled ? style.tileDuration : Duration.zero,
-                                  curve: Curves.easeInOut,
+                                  curve: LauncherStyle.tileFocusCurve,
                                   opacity: shouldHighlight ? 0 : 0.10,
                                   child: Container(color: Colors.black),
                                 ),
@@ -660,13 +665,13 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
       }
       if (key == LogicalKeyboardKey.arrowLeft && widget.isFirstInRow) {
         _bumpDirection = -1.0;
-        if (!_bumpController.isAnimating) {
+        if (!_bumpController.isAnimating && !MediaQuery.disableAnimationsOf(context)) {
           _bumpController.forward(from: 0.0);
         }
         return KeyEventResult.handled;
       } else if (key == LogicalKeyboardKey.arrowRight && widget.isLastInRow) {
         _bumpDirection = 1.0;
-        if (!_bumpController.isAnimating) {
+        if (!_bumpController.isAnimating && !MediaQuery.disableAnimationsOf(context)) {
           _bumpController.forward(from: 0.0);
         }
         return KeyEventResult.handled;

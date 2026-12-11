@@ -14,6 +14,7 @@ void main() {
     expect(cache['b'], isNull);
     expect(evicted, ['b']);
     cache['huge'] = Uint8List(5);
+    expect(cache.activity, {'hits': 1, 'misses': 1, 'writes': 3});
     expect(cache.byteCount, 4);
     cache['a'] = Uint8List(1);
     expect(cache.byteCount, 3);

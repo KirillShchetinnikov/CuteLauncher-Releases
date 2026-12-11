@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:flauncher/poster_disk_cache.dart';
 import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
@@ -411,6 +413,26 @@ void main() {
     expect(decode['reason'], 'decode');
     expect(decode['variant'], 'displayed');
     expect(decode['alternateImageId'], loads.last['imageId']);
+  });
+
+  test('disk off keeps RAM hits, including during memory saving', () async {
+    final root = await Directory.systemTemp.createTemp('feed-ram-');
+    addTearDown(() => root.delete(recursive: true));
+    final disk = PosterDiskCache(() async => root);
+    final service = AppChannelsService(channel, settings, disk: disk);
+    addTearDown(service.dispose);
+    await settings.setMemoryLimit(MemoryLimit.feedDisk, 0);
+    await settings.setMemorySaverEnabled(true);
+    expect(await disk.limitApplied, isTrue);
+    expect(disk.enabled, isFalse);
+    channel.posterResponse = () async => Uint8List.fromList([1]);
+    const uri = 'content://poster/ram';
+    expect(await service.poster(uri), [1]);
+    expect(await service.poster(uri), [1]);
+    expect(channel.posters, [uri]);
+    expect(disk.diagnostics['reads'], 0);
+    expect(disk.diagnostics['writes'], 0);
+    expect(await root.list().isEmpty, isTrue);
   });
 
   test('a valid poster larger than the cache still reaches the card', () async {

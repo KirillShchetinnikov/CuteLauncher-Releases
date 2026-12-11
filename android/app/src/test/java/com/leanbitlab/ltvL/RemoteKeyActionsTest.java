@@ -242,6 +242,7 @@ public class RemoteKeyActionsTest {
                 var input = physicalEvent(time, action, 165, 0);
                 remapper.observeKey(input);
                 assertTrue(remapper.event(input));
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             }
             awaitCompletion();
             assertEquals("unavailable", RemoteButtonRemapper.status);
@@ -296,6 +297,7 @@ public class RemoteKeyActionsTest {
         assertTrue(remapper.event(physicalEvent(downTime, KeyEvent.ACTION_DOWN, code, 0)));
         assertTrue(remapper.event(physicalEvent(downTime, KeyEvent.ACTION_DOWN, code, 1)));
         assertTrue(remapper.event(physicalEvent(downTime, KeyEvent.ACTION_UP, code, 0)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         assertFalse(remapper.event(physicalEvent(downTime, KeyEvent.ACTION_UP, code, 0)));
     }
 

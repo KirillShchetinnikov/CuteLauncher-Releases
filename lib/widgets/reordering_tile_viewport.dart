@@ -141,11 +141,11 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
     };
   }
 
-  Offset _position(String package) => Offset.lerp(
-    _origins[package] ?? _targets[package],
-    _targets[package],
-    _progress,
-  )!;
+  Offset _position(String package) {
+    final target = _targets[package]!;
+    if (!_motion.isAnimating) return target;
+    return Offset.lerp(_origins[package] ?? target, target, _progress)!;
+  }
 
   @override
   void initState() {
@@ -215,8 +215,8 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
           // Pin the real focused tile while the strip slides under it. Keep
           // pointer scrolling and tile-reorder animations in normal layout.
           final destination = widget.requested ?? selected;
-          final pinSelection = !vertical && destination != null &&
-              widget.controller.hasClients && isRevealingHomeCard(widget.controller.position);
+          final pinSelection = destination != null && widget.controller.hasClients &&
+              homeScrollTarget(widget.controller.position) != null;
           final visible = <int>[
             for (var i = 0; i < widget.packages.length; i++)
               if (widget.materializeAll || widget.packages[i] == selected ||
@@ -229,10 +229,27 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
           };
           final pinned = pinSelection ? widget.packages.indexOf(destination) : -1;
           if (pinned >= 0 && visible.remove(pinned)) visible.add(pinned);
-          double startFor(int index) {
-            final start = _position(widget.packages[index]).dx;
-            if (index != pinned) return start;
-            return start.clamp(scroll, scroll + math.max(0, bounds.maxWidth - size.width));
+          Offset positionFor(int index) {
+            final origin = _position(widget.packages[index]);
+            if (index != pinned) return origin;
+            if (vertical) {
+              final end = scroll + math.max(0.0, bounds.maxHeight - size.height);
+              return Offset(origin.dx, origin.dy.clamp(scroll, end));
+            }
+            final end = scroll + math.max(0.0, bounds.maxWidth - size.width);
+            return Offset(origin.dx.clamp(scroll, end), origin.dy);
+          }
+          Widget positioned(int index) {
+            final package = widget.packages[index];
+            final origin = positionFor(index);
+            return PositionedDirectional(
+              key: ValueKey(('tile-position', widget.keyByPosition ? index : package)),
+              start: origin.dx,
+              top: origin.dy,
+              width: size.width,
+              height: size.height,
+              child: cards[package]!,
+            );
           }
           return Listener(
             onPointerSignal: _onPointerSignal,
@@ -250,18 +267,7 @@ class _ReorderingTileViewportState extends State<ReorderingTileViewport>
                     : bounds.maxHeight,
                 child: Stack(
                   clipBehavior: Clip.none,
-                  children: [
-                    for (final i in visible)
-                        PositionedDirectional(
-                          key: ValueKey(('tile-position',
-                              widget.keyByPosition ? i : widget.packages[i])),
-                          start: startFor(i),
-                          top: _position(widget.packages[i]).dy,
-                          width: size.width,
-                          height: size.height,
-                          child: cards[widget.packages[i]]!,
-                        ),
-                  ],
+                  children: [for (final i in visible) positioned(i)],
                 ),
               ),
             ),

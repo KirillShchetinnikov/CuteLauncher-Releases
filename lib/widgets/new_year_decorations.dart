@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/new_year_service.dart';
@@ -404,9 +405,11 @@ class _HolidayLayer extends StatefulWidget {
 }
 
 class _HolidayLayerState extends State<_HolidayLayer>
-    with WidgetsBindingObserver {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final frame = ValueNotifier<double>(0);
   Timer? timer;
+  Ticker? _homeTicker;
+  double _startSeconds = 0;
   static final clock = Stopwatch()..start();
   late final snowfall = FallingPrecipitation();
   bool tickerEnabled = true;
@@ -446,23 +449,36 @@ class _HolidayLayerState extends State<_HolidayLayer>
   }
 
   void schedule() {
-    if (!enabled || !widget.animate || !foreground || !tickerEnabled) {
+    final active = enabled && widget.animate && foreground && tickerEnabled;
+    final home = widget.scene == _Surface.home;
+    if (!active || !home) _homeTicker?.stop();
+    if (!active || home) {
       timer?.cancel();
       timer = null;
+    }
+    if (!active) {
       if (!enabled || !widget.animate) frame.value = 0;
       return;
     }
-    if (timer != null) return;
-    final start = frame.value == 0 ? clock.elapsedMicroseconds / 1e6 : frame.value;
-    final period = Duration(milliseconds: widget.scene == _Surface.home ? 50 : 100);
-    timer = Timer.periodic(period, (timer) {
-      frame.value = start + timer.tick * period.inMilliseconds / 1000;
-    });
+    if (timer != null || _homeTicker?.isActive == true) return;
+    _startSeconds = frame.value == 0 ? clock.elapsedMicroseconds / 1e6 : frame.value;
+    if (home) {
+      _homeTicker ??= createTicker((elapsed) {
+        frame.value = _startSeconds + elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+      });
+      _homeTicker!.start();
+    } else {
+      // Settings garlands only vary in brightness and keep their low rate.
+      timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+        frame.value = _startSeconds + timer.tick / 10;
+      });
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _homeTicker?.dispose();
     timer?.cancel();
     frame.dispose();
     super.dispose();

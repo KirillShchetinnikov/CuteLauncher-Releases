@@ -1640,10 +1640,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryFeatures => '按功能划分的内存（缓存）';
 
   @override
-  String get memoryAppIcons => '应用程序图标';
+  String get memoryAppIcons => '应用程序图标 (RAM)';
 
   @override
-  String get memoryAppBanners => '应用横幅';
+  String get memoryAppBanners => '应用横幅 (RAM)';
 
   @override
   String get memoryWatchNextPosters => '继续观看海报';
@@ -6511,7 +6511,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deletionGroup => '删除';
 
   @override
-  String get memoryLimitsLocked => '内存节省模式已开启。关闭后可更改限额。';
+  String get memoryOff => '关闭';
+
+  @override
+  String get memoryArtworkDisk => '磁盘上的图标和横幅';
+
+  @override
+  String get memoryDiskCaches => '磁盘缓存';
+
+  @override
+  String get memoryClearOne => '清空';
+
+  @override
+  String get memoryCacheHelp => '缓存的工作原理';
+
+  @override
+  String get memoryCacheExplanation =>
+      'RAM 中的图片打开更快。提高上限可能会占用更多内存。已解码的图片可直接显示。\n\n磁盘副本在重启后仍然保留。如果存储较慢，可以尝试关闭缓存。关闭后将删除副本，重新下载封面可能会增加流量。自定义横幅会保留。\n\n预加载会提前准备相邻卡片。如果滚动卡顿，请减少卡片数量或关闭预加载。';
+
+  @override
+  String get memoryLimitsLocked => '节省内存模式会限制 RAM 和预加载。仍可调整磁盘上限。';
 
   @override
   String get memoryOccupied => '已用内存';
@@ -6535,7 +6554,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryResetLimits => '恢复默认内存限制';
 
   @override
-  String get memoryClearDisk => '清除磁盘上的海报缓存';
+  String get memoryClearDisk => '清空磁盘上的所有图片缓存';
 
   @override
   String get memoryFreed => '已释放空间';
@@ -6550,7 +6569,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryClearRam => '清除内存缓存';
 
   @override
-  String get posterCacheRam => '内存中的海报缓存';
+  String get posterCacheRam => '内存中的海报缓存 (RAM)';
 
   @override
   String get posterCacheDisk => '磁盘上的海报缓存';
@@ -6658,10 +6677,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get groupFeedPosters => '内容流海报';
 
   @override
-  String get groupAppImages => '应用图片';
+  String get groupAppImages => '应用磁贴';
 
   @override
-  String get groupDecodedImages => '已解码的图片';
+  String get groupDecodedImages => '已解码的图片 (RAM)';
 
   @override
   String get groupLandscapeSeasons => '风景与季节';

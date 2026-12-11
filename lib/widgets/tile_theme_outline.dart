@@ -31,6 +31,10 @@ class TileThemeOutline extends StatefulWidget {
 class _TileThemeOutlineState extends State<TileThemeOutline>
     with SingleTickerProviderStateMixin {
   late final _animation = AnimationController(vsync: this);
+  // A full cycle keeps the direction as well as brightness across scroll pauses.
+  late final _brightness = _animation.drive(Animatable<double>.fromCallback(
+    (phase) => Curves.easeInOutSine.transform(1 - (2 * phase - 1).abs()),
+  ));
   bool _effectsAllowed = true;
   final _scrollPositions = <ScrollPosition>[];
 
@@ -40,7 +44,7 @@ class _TileThemeOutlineState extends State<TileThemeOutline>
 
   void _syncAnimation() {
     if (_pulsing && !_scrollPositions.any((p) => p.isScrollingNotifier.value)) {
-      if (!_animation.isAnimating) _animation.repeat(reverse: true);
+      if (!_animation.isAnimating) _animation.repeat();
     } else {
       _animation.stop();
     }
@@ -61,7 +65,7 @@ class _TileThemeOutlineState extends State<TileThemeOutline>
       scrollable.position.isScrollingNotifier.addListener(_syncAnimation);
       ancestor = scrollable.context;
     }
-    _animation.duration = LauncherStyle.of(context).pulseDuration;
+    _animation.duration = LauncherStyle.of(context).pulseDuration * 2;
     final resources = context.watch<MemoryResources?>();
     _effectsAllowed = TickerMode.valuesOf(context).enabled &&
         !MediaQuery.disableAnimationsOf(context) &&
@@ -94,11 +98,11 @@ class _TileThemeOutlineState extends State<TileThemeOutline>
     // The stopped animation retains its brightness while a parent scrolls.
     return IgnorePointer(child: RepaintBoundary(child: CustomPaint(
       painter: widget.borderStyle == 'glow'
-          ? TileGlowPainter(color: color, radius: radius, pulse: _pulsing ? _animation : null)
+          ? TileGlowPainter(color: color, radius: radius, pulse: _pulsing ? _brightness : null)
           : TileOutlinePainter(color: color, radius: radius,
               width: widget.theme == 'classic' ? 4 : 2,
               separator: widget.theme == 'classic' ? 0 : 2,
-              pulse: _pulsing ? _animation : null),
+              pulse: _pulsing ? _brightness : null),
       child: const SizedBox.expand(),
     )));
   }

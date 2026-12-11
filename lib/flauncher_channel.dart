@@ -45,6 +45,9 @@ class FLauncherChannel {
   Future<bool> resetApplicationData() async =>
       await _methodChannel.invokeMethod<bool>('resetApplicationData') == true;
 
+  static Future<Map<String, int>?> artworkCache(String action) =>
+      _methodChannel.invokeMapMethod<String, int>('artworkCache', action);
+
   Future<Map<String, dynamic>> getProcessMemoryUsage() async {
     final data = await _methodChannel.invokeMapMethod<String, dynamic>('getProcessMemoryUsage');
     return data ?? {};

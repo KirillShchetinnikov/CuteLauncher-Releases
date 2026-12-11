@@ -58,9 +58,10 @@ final class RemoteButtonRemapper implements AutoCloseable {
     private final ExecutorService storage = Executors.newSingleThreadExecutor();
     private final ThreadPoolExecutor power = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS,
         new SynchronousQueue<>(), new ThreadPoolExecutor.AbortPolicy());
-    private final ThreadPoolExecutor adbKeys = adbWorker();
-    private final ThreadPoolExecutor adbCommands = adbWorker();
-    private static ThreadPoolExecutor adbWorker() {
+    private final ThreadPoolExecutor launchQueries = boundedWorker();
+    private final ThreadPoolExecutor adbKeys = boundedWorker();
+    private final ThreadPoolExecutor adbCommands = boundedWorker();
+    private static ThreadPoolExecutor boundedWorker() {
         var worker = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(2));
         worker.allowCoreThreadTimeOut(true);
         return worker;
@@ -102,7 +103,10 @@ final class RemoteButtonRemapper implements AutoCloseable {
         editing = value;
         if (value && current != null) current.cancelSequences();
     }
+    private int actionEpoch;
+
     private void cancelSequences() {
+        actionEpoch++;
         for (var token : sequences.values()) cancelSequence(token);
         sequences.clear();
     }
@@ -240,7 +244,14 @@ final class RemoteButtonRemapper implements AutoCloseable {
             holdTimers.put(key, timer);
             main.postAtTime(timer, downTime + RemoteMappingPolicy.HOLD_MS);
         }
-        if (decision.fire() != null) execute(decision.fire(), press);
+        if (decision.fire() != null) {
+            // Return the consume decision to Android before starting any UI or system action.
+            var action = decision.fire();
+            int epoch = actionEpoch;
+            main.post(() -> {
+                if (!closed && epoch == actionEpoch && !assignmentsPaused()) execute(action, press);
+            });
+        }
         return decision.consume();
     }
     private void execute(RemoteMappingConfiguration.Binding binding, RemoteRemapDiagnostics.Press press) {
@@ -439,29 +450,65 @@ final class RemoteButtonRemapper implements AutoCloseable {
         return available ? "success" : "unavailable";
     }
 
-    private String launchApp(Execution binding) {
-        String route = "package_lookup";
+    private record LaunchTarget(String route, Intent intent, String error) {}
+
+    private LaunchTarget resolveApp(String target) {
         try {
-            service.dismissPanel();
-            if (RemoteTvActions.isSettingsPackage(service, binding.target())) {
-                route = "settings_action";
-                var launch = RemoteTvActions.launchSettings(service, binding.target());
-                return appLaunchResult(binding, launch.route(), launch.result());
+            if (RemoteTvActions.isSettingsPackage(service, target)) {
+                return new LaunchTarget("settings_action", null, null);
             }
             var packages = service.getPackageManager();
-            Intent app = packages.getLeanbackLaunchIntentForPackage(binding.target());
-            if (app != null) route = "package_leanback";
-            else {
-                app = packages.getLaunchIntentForPackage(binding.target());
-                if (app != null) route = "package_launcher";
-            }
-            if (app == null) return appLaunchResult(binding, route, RemoteTvActions.LaunchResult.NO_LAUNCH_INTENT);
-            app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            return appLaunchResult(binding, route, RemoteTvActions.tryStartActivity(service, app));
+            Intent app = packages.getLeanbackLaunchIntentForPackage(target);
+            if (app != null) return new LaunchTarget("package_leanback", app, null);
+            app = packages.getLaunchIntentForPackage(target);
+            return new LaunchTarget(app == null ? "package_lookup" : "package_launcher", app, null);
         } catch (RuntimeException error) {
-            binding.recordLaunch(route, error instanceof SecurityException ? "security_exception" : "runtime_exception");
-            throw error;
+            return new LaunchTarget("package_lookup", null,
+                    error instanceof SecurityException ? "security_exception" : "runtime_exception");
         }
+    }
+
+    private String launchApp(Execution binding) {
+        int epoch = actionEpoch;
+        status = "busy";
+        launchQueries.execute(() -> {
+            var target = resolveApp(binding.target());
+            main.post(() -> {
+                if (epoch != actionEpoch || !current(binding) || assignmentsPaused()) {
+                    complete(binding, "idle");
+                    return;
+                }
+                try {
+                    service.dismissPanel();
+                    String route = target.route();
+                    if (target.error() != null) {
+                        binding.recordLaunch(route, target.error());
+                        fail(binding, "unavailable", "security_exception".equals(target.error())
+                                ? R.string.remap_error_permission : R.string.remap_error_app);
+                        return;
+                    }
+                    RemoteTvActions.LaunchResult result;
+                    if ("settings_action".equals(route)) {
+                        var launch = RemoteTvActions.launchSettings(service, binding.target());
+                        route = launch.route();
+                        result = launch.result();
+                    } else if (target.intent() == null) {
+                        result = RemoteTvActions.LaunchResult.NO_LAUNCH_INTENT;
+                    } else {
+                        result = RemoteTvActions.tryStartActivity(service,
+                                target.intent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    }
+                    String outcome = appLaunchResult(binding, route, result);
+                    if (outcome != null) complete(binding, outcome);
+                } catch (RuntimeException error) {
+                    binding.recordLaunch(target.route(), error instanceof SecurityException
+                            ? "security_exception" : "runtime_exception");
+                    fail(binding, "unavailable", error instanceof SecurityException
+                            ? R.string.remap_error_permission : R.string.remap_error_app);
+                }
+            });
+        });
+        return null;
     }
 
     private String appLaunchResult(Execution binding, String route, RemoteTvActions.LaunchResult result) {
@@ -673,6 +720,7 @@ final class RemoteButtonRemapper implements AutoCloseable {
         cancelPowerConfirmation();
         // Allow an accepted bounded power request to finish and release the shared busy guard.
         power.shutdown();
+        launchQueries.shutdownNow();
         adbKeys.getQueue().clear();
         adbKeys.shutdown();
         adbCommands.getQueue().clear();

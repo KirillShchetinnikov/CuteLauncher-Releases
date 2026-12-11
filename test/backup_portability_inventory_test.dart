@@ -68,6 +68,7 @@ class Consumer {
     }
     for (final key in [
       'memory_limit_icons',
+      'memory_limit_artwork_disk',
       'memory_limit_preload',
       'memory_limit_clear_on_background',
       'poster_cache_feeds_ram',

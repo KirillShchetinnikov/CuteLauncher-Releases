@@ -1653,10 +1653,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryFeatures => '機能ごとのメモリ (キャッシュ)';
 
   @override
-  String get memoryAppIcons => 'アプリアイコン';
+  String get memoryAppIcons => 'アプリアイコン (RAM)';
 
   @override
-  String get memoryAppBanners => 'アプリのバナー';
+  String get memoryAppBanners => 'アプリのバナー (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'ポスターを見続ける';
@@ -6617,7 +6617,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deletionGroup => '削除';
 
   @override
-  String get memoryLimitsLocked => 'メモリ節約が有効です。上限を変更するには無効にしてください。';
+  String get memoryOff => 'オフ';
+
+  @override
+  String get memoryArtworkDisk => 'ディスク上のアイコンとバナー';
+
+  @override
+  String get memoryDiskCaches => 'ディスクキャッシュ';
+
+  @override
+  String get memoryClearOne => '消去';
+
+  @override
+  String get memoryCacheHelp => 'キャッシュの仕組み';
+
+  @override
+  String get memoryCacheExplanation =>
+      'RAM にある画像はすぐに開けます。上限を上げると RAM の使用量が増える場合があります。デコード済みの画像はすぐに表示できます。\n\nディスクのコピーは再起動後も残ります。ストレージが遅い場合はキャッシュをオフにしてみてください。コピーが削除され、表紙の再取得で通信量が増える場合があります。自分で設定したバナーは残ります。\n\n先読みは近くのカードを準備します。スクロールが途切れる場合は枚数を減らすか、先読みをオフにしてください。';
+
+  @override
+  String get memoryLimitsLocked => 'メモリ節約時は RAM と先読みが制限されます。ディスクの上限は変更できます。';
 
   @override
   String get memoryOccupied => '使用中のメモリ';
@@ -6641,7 +6660,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryResetLimits => 'メモリ上限を初期値に戻す';
 
   @override
-  String get memoryClearDisk => 'ディスク上のポスターキャッシュを消去';
+  String get memoryClearDisk => 'ディスク上の画像キャッシュをすべて消去';
 
   @override
   String get memoryFreed => '解放した容量';
@@ -6656,7 +6675,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryClearRam => 'RAM キャッシュを消去';
 
   @override
-  String get posterCacheRam => 'ポスターキャッシュ（メモリ）';
+  String get posterCacheRam => 'ポスターキャッシュ（メモリ） (RAM)';
 
   @override
   String get posterCacheDisk => 'ポスターキャッシュ（ディスク）';
@@ -6766,10 +6785,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get groupFeedPosters => 'フィードのポスター';
 
   @override
-  String get groupAppImages => 'アプリの画像';
+  String get groupAppImages => 'アプリのタイル';
 
   @override
-  String get groupDecodedImages => 'デコード済みの画像';
+  String get groupDecodedImages => 'デコード済みの画像 (RAM)';
 
   @override
   String get groupLandscapeSeasons => '風景と季節';

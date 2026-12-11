@@ -24,26 +24,24 @@ class ImageByteCache {
 
   Uint8List? operator [](String key) {
     final value = _entries.remove(key);
-    if (const bool.fromEnvironment('CUTE_PERFORMANCE_PROBE')) {
-      if (value == null) { _misses++; } else { _hits++; }
-    }
+    if (value == null) { _misses++; } else { _hits++; }
     if (value != null) _entries[key] = value;
     return value;
   }
 
   bool containsKey(String key) {
     final present = _entries.containsKey(key);
-    if (const bool.fromEnvironment('CUTE_PERFORMANCE_PROBE') && !present) _misses++;
+    if (!present) _misses++;
     return present;
   }
   void operator []=(String key, Uint8List value) {
-    if (const bool.fromEnvironment('CUTE_PERFORMANCE_PROBE')) _writes++;
     remove(key);
     if (value.lengthInBytes > _maximumBytes || maximumEntries <= 0) return;
     // A short view must not keep a larger codec/input buffer alive.
     final stored = value.buffer.lengthInBytes == value.lengthInBytes
         ? value
         : Uint8List.fromList(value);
+    _writes++;
     _entries[key] = stored;
     _bytes += stored.lengthInBytes;
     _trim();

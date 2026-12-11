@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = {28, 34, 36})
+@Config(sdk = {28, 30, 34, 36})
 public class VolumeWorkaroundTest {
     private static RemoteMappingConfiguration config(String mode) {
         return new RemoteMappingConfiguration(true, Map.of(), mode, 3);
@@ -26,6 +26,26 @@ public class VolumeWorkaroundTest {
         var event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED);
         event.setPackageName("com.android.systemui"); event.setClassName("com.tcl.volume.view.TclVolumeDialog"); return event;
     }
+    @Test public void staleVisibilityReplyCannotOverrideNewPauseOrHardDeadline() {
+        var info = new AccessibilityServiceInfo();
+        var callbacks = new ArrayList<java.util.function.Consumer<Boolean>>();
+        var pause = new VolumeKeyFilterPause(new Handler(Looper.getMainLooper()), () -> info,
+                v -> {}, () -> {}, done -> callbacks.add(done));
+        pause.setDemand(true, false);
+        pause.configure(config("auto"));
+        pause.event(panel());
+        advance(3000);
+        assertEquals(1, callbacks.size());
+        pause.event(panel());
+        callbacks.get(0).accept(false);
+        assertTrue(pause.paused());
+        advance(57000);
+        assertFalse(pause.paused());
+        callbacks.get(1).accept(true);
+        assertTrue(pause.filterEnabled());
+        pause.close();
+    }
+
     @Test public void autoExtendsOnlyVisibleWindowsAndRestoresAtClosureOrHardLimit() {
         var info = new AccessibilityServiceInfo(); info.flags = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         Boolean[] visible = {true};

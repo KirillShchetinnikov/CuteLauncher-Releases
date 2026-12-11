@@ -32,6 +32,7 @@ public class RemoteSequenceTest {
     private static void press(RemoteButtonRemapper remapper) {
         assertTrue(remapper.event(new KeyEvent(KeyEvent.ACTION_DOWN, 190)));
         assertTrue(remapper.event(new KeyEvent(KeyEvent.ACTION_UP, 190)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 
     @Test public void validatesLimitAndProtectsLocalCommandsAtEveryPosition() throws Exception {
@@ -158,6 +159,7 @@ public class RemoteSequenceTest {
             RemoteButtonRemapper.updated(sequence("home", List.of(step("app", "missing.app", 0), step("black_overlay", "", 0))));
             press(remapper);
             main.idle();
+            AccessibilityKeyFilterTest.awaitAppLaunch();
             assertEquals("unavailable", RemoteButtonRemapper.status);
             assertFalse(remapper.blackScreenVisible());
         }

@@ -6,6 +6,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.view.KeyEvent;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.accessibility.AccessibilityEvent;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import androidx.annotation.NonNull;
 
 public class LauncherAccessibilityService extends AccessibilityService {
@@ -17,6 +25,10 @@ public class LauncherAccessibilityService extends AccessibilityService {
     private VolumeKeyFilterPause volumePause;
     private VolumeKeyRepeater volumeRepeater;
     private int volumeWindowId = -1;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private int volumeGeneration;
+    private final ThreadPoolExecutor windows = new ThreadPoolExecutor(0, 1, 15, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(4));
     private boolean volumeWatchEnabled, remapperEnabled;
     private SharedPreferences homeControl;
     private final SharedPreferences.OnSharedPreferenceChangeListener homeControlChanged = (preferences, key) -> {
@@ -26,6 +38,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
     static void volumeConfigured(RemoteMappingConfiguration config) {
         var service = active.get();
         if (service == null || service.volumePause == null) return;
+        service.volumeGeneration++;
         service.remapperEnabled = config.enabled;
         service.refreshKeyFilter();
         service.volumePause.configure(config);
@@ -43,12 +56,12 @@ public class LauncherAccessibilityService extends AccessibilityService {
         if (volumePause != null) volumePause.setDemand(remapperEnabled || homeOverrideEnabled(this),
             RemoteButtonLearning.active() || RemoteButtonsBridge.capturing());
     }
-    private Boolean volumeVisible() {
-        if (volumeWindowId < 0 || (getServiceInfo().getCapabilities()
+    private Boolean volumeVisible(int windowId) {
+        if (windowId < 0 || (getServiceInfo().getCapabilities()
                 & android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_RETRIEVE_WINDOW_CONTENT) == 0) return null;
         var windows = getWindows();
         if (windows.isEmpty()) return null;
-        for (var window : windows) if (window.getId() == volumeWindowId) return true;
+        for (var window : windows) if (window.getId() == windowId) return true;
         return false;
     }
     private boolean systemPackage(String pkg) {
@@ -63,8 +76,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
         if (systemPackages.size() >= 32) systemPackages.remove(systemPackages.keySet().iterator().next());
         systemPackages.put(pkg, system); return system;
     }
-    private boolean volumePanel(android.view.accessibility.AccessibilityEvent event) {
-        if (!volumeWatchEnabled || event == null || event.getEventType() != android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return false;
+    private boolean volumePanel(AccessibilityEvent event) {
         String pkg = event.getPackageName() == null ? null : event.getPackageName().toString();
         String name = event.getClassName() == null ? null : event.getClassName().toString();
         if (!systemPackage(pkg)) return false;
@@ -119,12 +131,24 @@ public class LauncherAccessibilityService extends AccessibilityService {
         info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             | android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
         setServiceInfo(info);
-        var handler = new android.os.Handler(android.os.Looper.getMainLooper());
-        volumePause = new VolumeKeyFilterPause(handler, this::getServiceInfo, this::setServiceInfo, () -> {
+        volumePause = new VolumeKeyFilterPause(main, this::getServiceInfo, this::setServiceInfo, () -> {
             if (remapper != null) remapper.filterPaused();
             RemoteButtonLearning.reset();
-        }, this::volumeVisible);
-        volumeRepeater = new VolumeKeyRepeater(handler, direction -> {
+        }, callback -> {
+            int windowId = volumeWindowId;
+            try {
+                windows.execute(() -> {
+                    boolean visible;
+                    try { visible = Boolean.TRUE.equals(volumeVisible(windowId)); }
+                    catch (RuntimeException unavailable) { visible = false; }
+                    boolean result = visible;
+                    main.post(() -> callback.accept(result));
+                });
+            } catch (RejectedExecutionException busy) {
+                callback.accept(false);
+            }
+        });
+        volumeRepeater = new VolumeKeyRepeater(main, direction -> {
             var audio = getSystemService(android.media.AudioManager.class);
             if (audio != null) audio.adjustSuggestedStreamVolume(direction, android.media.AudioManager.USE_DEFAULT_STREAM_TYPE,
                 android.media.AudioManager.FLAG_SHOW_UI);
@@ -208,6 +232,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
         if (volumePause != null) { volumePause.close(); volumePause = null; }
         if (volumeRepeater != null) { volumeRepeater.close(); volumeRepeater = null; }
         if (remapper != null) { remapper.close(); remapper = null; }
+        volumeGeneration++;
         volumeWatchEnabled = remapperEnabled = false;
         volumeWindowId = -1;
     }
@@ -216,7 +241,7 @@ public class LauncherAccessibilityService extends AccessibilityService {
     @Override public void onDestroy() {
         closeOverlays();
         disconnectKeyHandling();
-        systemPackages.clear();
+        windows.shutdown();
         if (recents != null) { recents.close(); recents = null; }
         if (panel != null) { panel.close(); panel = null; }
         super.onDestroy();
@@ -234,10 +259,32 @@ public class LauncherAccessibilityService extends AccessibilityService {
         catch (RuntimeException e) { return false; }
     }
     @Override
-    public void onAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) {
-        if (volumePause != null && volumePanel(event)) {
-            volumeWindowId = event.getWindowId();
-            volumePause.event(event, true);
+    public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (!volumeWatchEnabled || volumePause == null || event == null ||
+                event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        // The framework recycles the original on return. Only the worker touches the copy.
+        var copy = AccessibilityEvent.obtain(event);
+        int generation = volumeGeneration;
+        int windowId = event.getWindowId();
+        long received = SystemClock.uptimeMillis();
+        try {
+            windows.execute(() -> {
+                try {
+                    if (!volumePanel(copy)) return;
+                    main.post(() -> {
+                        if (generation != volumeGeneration || volumePause == null ||
+                                SystemClock.uptimeMillis() - received > 1000) return;
+                        volumeWindowId = windowId;
+                        volumePause.panelShown();
+                    });
+                } catch (RuntimeException unavailable) {
+                    // The window or service may already be gone.
+                } finally {
+                    copy.recycle();
+                }
+            });
+        } catch (RejectedExecutionException busy) {
+            copy.recycle();
         }
     }
 
@@ -249,10 +296,25 @@ public class LauncherAccessibilityService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        boolean trace = RemoteInputDiagnostics.tracing(event);
+        long received = trace ? SystemClock.uptimeMillis() : 0;
+        long start = trace ? System.nanoTime() : 0;
         RemoteKeyRepeatGuard.INSTANCE.observeRelease(event);
-        if (remapper != null) remapper.observeKey(event);
-        boolean handled = handleLauncherKey(event);
-        RemoteInputDiagnostics.observe("accessibility", event, handled);
+        boolean handled;
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                // Directions cannot be assigned. Keep physical repeats and the original UP intact.
+                if (RemoteButtonsBridge.capturing()) RemoteButtonsBridge.observe(event);
+                handled = false;
+            }
+            default -> {
+                if (remapper != null) remapper.observeKey(event);
+                handled = handleLauncherKey(event);
+            }
+        }
+        if (trace) RemoteInputDiagnostics.filterEvent(event, handled, received, start,
+                volumePause != null && volumePause.filterEnabled(), remapperEnabled);
         return handled;
     }
 

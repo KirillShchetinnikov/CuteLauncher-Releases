@@ -3221,13 +3221,13 @@ abstract class AppLocalizations {
   /// No description provided for @memoryAppIcons.
   ///
   /// In en, this message translates to:
-  /// **'App icons'**
+  /// **'App icons (RAM)'**
   String get memoryAppIcons;
 
   /// No description provided for @memoryAppBanners.
   ///
   /// In en, this message translates to:
-  /// **'App banners'**
+  /// **'App banners (RAM)'**
   String get memoryAppBanners;
 
   /// No description provided for @memoryWatchNextPosters.
@@ -12476,10 +12476,46 @@ abstract class AppLocalizations {
   /// **'Deletion'**
   String get deletionGroup;
 
+  /// No description provided for @memoryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get memoryOff;
+
+  /// No description provided for @memoryArtworkDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Icons and banners on disk'**
+  String get memoryArtworkDisk;
+
+  /// No description provided for @memoryDiskCaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk caches'**
+  String get memoryDiskCaches;
+
+  /// No description provided for @memoryClearOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get memoryClearOne;
+
+  /// No description provided for @memoryCacheHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How caches work'**
+  String get memoryCacheHelp;
+
+  /// No description provided for @memoryCacheExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'RAM keeps images ready for faster access. Higher limits can use more RAM. Decoded images are ready to display.\n\nDisk copies survive restarts. On slow storage, try turning a cache off. This removes its copies and may increase network traffic as posters reload. Custom banners are kept.\n\nPreloading prepares nearby cards. If scrolling stutters, reduce the number of cards or turn preloading off.'**
+  String get memoryCacheExplanation;
+
   /// No description provided for @memoryLimitsLocked.
   ///
   /// In en, this message translates to:
-  /// **'Memory saving is on. Turn it off to edit your limits.'**
+  /// **'Memory saving limits RAM and preloading. Disk limits remain editable.'**
   String get memoryLimitsLocked;
 
   /// No description provided for @memoryOccupied.
@@ -12527,7 +12563,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryClearDisk.
   ///
   /// In en, this message translates to:
-  /// **'Clear posters from disk'**
+  /// **'Clear all image caches on disk'**
   String get memoryClearDisk;
 
   /// No description provided for @memoryFreed.
@@ -12773,13 +12809,13 @@ abstract class AppLocalizations {
   /// No description provided for @groupAppImages.
   ///
   /// In en, this message translates to:
-  /// **'App images'**
+  /// **'App tiles'**
   String get groupAppImages;
 
   /// No description provided for @groupDecodedImages.
   ///
   /// In en, this message translates to:
-  /// **'Decoded images'**
+  /// **'Decoded images (RAM)'**
   String get groupDecodedImages;
 
   /// No description provided for @groupLandscapeSeasons.

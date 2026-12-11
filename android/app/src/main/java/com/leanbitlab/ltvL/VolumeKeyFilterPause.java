@@ -14,7 +14,10 @@ final class VolumeKeyFilterPause implements AutoCloseable {
     private final Supplier<AccessibilityServiceInfo> read;
     private final Consumer<AccessibilityServiceInfo> write;
     private final Runnable cancelHeldActions;
-    private final Supplier<Boolean> visible;
+    private final Consumer<Consumer<Boolean>> checkVisible;
+    private int probe;
+    private boolean filtering;
+    boolean filterEnabled() { return filtering; }
     private final Runnable resume = this::resume;
     private boolean requested, temporary, paused, closed;
     private String mode = "off";
@@ -26,8 +29,13 @@ final class VolumeKeyFilterPause implements AutoCloseable {
     }
     VolumeKeyFilterPause(Handler handler, Supplier<AccessibilityServiceInfo> read,
             Consumer<AccessibilityServiceInfo> write, Runnable cancelHeldActions, Supplier<Boolean> visible) {
+        this(handler, read, write, cancelHeldActions, done -> done.accept(visible.get()));
+    }
+    VolumeKeyFilterPause(Handler handler, Supplier<AccessibilityServiceInfo> read,
+            Consumer<AccessibilityServiceInfo> write, Runnable cancelHeldActions,
+            Consumer<Consumer<Boolean>> checkVisible) {
         this.handler = handler; this.read = read; this.write = write;
-        this.cancelHeldActions = cancelHeldActions; this.visible = visible;
+        this.cancelHeldActions = cancelHeldActions; this.checkVisible = checkVisible;
     }
     void configure(RemoteMappingConfiguration config) {
         String next = config.enabled ? config.volumeMode : "off";
@@ -41,6 +49,7 @@ final class VolumeKeyFilterPause implements AutoCloseable {
         requested = persistent || temporary;
         this.temporary = temporary;
         if (!requested || temporary) {
+            probe++;
             handler.removeCallbacks(resume);
             paused = false;
         }
@@ -60,8 +69,12 @@ final class VolumeKeyFilterPause implements AutoCloseable {
                 event.getPackageName() == null ? "" : event.getPackageName())));
     }
     void event(AccessibilityEvent event, boolean recognized) {
-        if (closed || !requested || temporary || !(mode.equals("auto") || mode.equals("timed")) || event == null
-                || event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !recognized) return;
+        if (event != null && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && recognized)
+            panelShown();
+    }
+    void panelShown() {
+        if (closed || !requested || temporary || !(mode.equals("auto") || mode.equals("timed"))) return;
+        probe++;
         if (!paused) {
             paused = true;
             deadline = SystemClock.uptimeMillis() + MAX_PAUSE_MS;
@@ -74,14 +87,27 @@ final class VolumeKeyFilterPause implements AutoCloseable {
         handler.postDelayed(resume, Math.max(0, Math.min(delay, deadline - SystemClock.uptimeMillis())));
     }
     private void resume() {
-        boolean extend = false;
-        if (!closed && mode.equals("auto") && SystemClock.uptimeMillis() < deadline) {
-            try { extend = Boolean.TRUE.equals(visible.get()); } catch (RuntimeException ignored) { }
+        if (closed || !paused || !mode.equals("auto") || SystemClock.uptimeMillis() >= deadline) {
+            restore();
+            return;
         }
-        if (extend) schedule(1000); else restore();
+        int request = ++probe;
+        // The hard deadline still applies if a vendor window query never returns.
+        handler.postAtTime(resume, deadline);
+        try {
+            checkVisible.accept(visible -> {
+                if (request != probe || closed || !paused) return;
+                handler.removeCallbacks(resume);
+                if (Boolean.TRUE.equals(visible)) schedule(1000); else restore();
+            });
+        } catch (RuntimeException unavailable) {
+            handler.removeCallbacks(resume);
+            restore();
+        }
     }
     private void restore() {
         if (!paused) return;
+        probe++;
         paused = false;
         updateFlag();
     }
@@ -90,6 +116,7 @@ final class VolumeKeyFilterPause implements AutoCloseable {
         if (info == null) return;
         int flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         boolean enable = !closed && requested && !paused;
+        filtering = enable;
         if (enable == ((info.flags & flag) != 0)) return;
         if (enable) info.flags |= flag;
         else info.flags &= ~flag;

@@ -1,9 +1,11 @@
 import 'package:flauncher/l10n/app_localizations.dart';
+import 'package:flauncher/theme/launcher_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'focusable_settings_tile.dart';
 import 'settings_scroll_behavior.dart';
+import 'settings_scroll_motion.dart';
 
 /// Optional help, with a separate D-pad reading stop and bounded text viewport.
 class SettingsHelp extends StatefulWidget {
@@ -70,13 +72,9 @@ class _SettingsHelpState extends State<SettingsHelp>
     if (!down && !up) return KeyEventResult.ignored;
     if (!_scroll.hasClients) return KeyEventResult.handled;
     final position = _scroll.position;
-    final target =
-        (position.pixels + (down ? 1 : -1) * position.viewportDimension * 0.35)
-            .clamp(position.minScrollExtent, position.maxScrollExtent)
-            .toDouble();
-    if (target != position.pixels) {
-      _scroll.jumpTo(target);
-    } else if (up) {
+    final step = (down ? 1 : -1) * position.viewportDimension * .35;
+    if (scrollSettingsText(context, position, step)) return KeyEventResult.handled;
+    if (up) {
       _effectiveHeaderFocus.requestFocus();
     } else if (widget.onReadEnd != null) {
       widget.onReadEnd!();
@@ -130,7 +128,13 @@ class _SettingsHelpState extends State<SettingsHelp>
             onFocusChange: (focused) {
               setState(() => _reading = focused);
               if (focused && _textFocus.context != null) {
-                Scrollable.ensureVisible(_textFocus.context!, alignment: 0.5);
+                Scrollable.ensureVisible(
+                  _textFocus.context!,
+                  alignment: 0.5,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : LauncherStyle.of(context).scrollDuration,
+                );
               }
             },
             child: Padding(

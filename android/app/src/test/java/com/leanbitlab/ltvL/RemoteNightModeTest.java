@@ -74,5 +74,6 @@ public class RemoteNightModeTest {
     private static void press(RemoteButtonRemapper remapper, long time) {
         assertTrue(remapper.event(new KeyEvent(time, time, KeyEvent.ACTION_DOWN, KEY, 0)));
         assertTrue(remapper.event(new KeyEvent(time, time + 10, KeyEvent.ACTION_UP, KEY, 0)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 }

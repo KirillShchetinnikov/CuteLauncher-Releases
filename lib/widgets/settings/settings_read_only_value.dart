@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'focusable_settings_tile.dart';
 import 'settings_scroll_behavior.dart';
+import 'settings_scroll_motion.dart';
 
 /// A labelled value, not help: only truncated values add a focus/expand action.
 class SettingsReadOnlyValue extends StatefulWidget {
@@ -61,13 +62,10 @@ class _SettingsReadOnlyValueState extends State<SettingsReadOnlyValue> {
       return KeyEventResult.ignored;
     }
     final position = _scroll.position;
-    final next =
-        (position.pixels + (down ? 1 : -1) * position.viewportDimension * .65)
-            .clamp(position.minScrollExtent, position.maxScrollExtent)
-            .toDouble();
-    if (next == position.pixels) return KeyEventResult.ignored;
-    _scroll.jumpTo(next);
-    return KeyEventResult.handled;
+    final step = (down ? 1 : -1) * position.viewportDimension * .65;
+    return scrollSettingsText(context, position, step)
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
   @override

@@ -40,10 +40,11 @@ void main() {
     String locale = 'en',
     double width = 400,
     double scale = 1,
+    Future<Map<String, int>?> Function(String)? artworkCache,
   }) async {
     SharedPreferences.setMockInitialValues({});
     settings = SettingsService(await SharedPreferences.getInstance());
-    resources = MemoryResources(settings: settings);
+    resources = MemoryResources(settings: settings, artworkCache: artworkCache);
     cached = 4 * 1024 * 1024;
     resources.register(
       Object(),
@@ -106,6 +107,25 @@ void main() {
   Key? focusedTile() => FocusManager.instance.primaryFocus?.context
       ?.findAncestorWidgetOfExactType<FocusableSettingsTile>()
       ?.key;
+
+  testWidgets('disk cache usage and cleanup do not clear RAM', (tester) async {
+    var bytes = 1 << 20;
+    await mount(tester, artworkCache: (action) async {
+      final old = bytes;
+      if (action == 'clear') bytes = 0;
+      return {'bytes': bytes, 'entries': bytes == 0 ? 0 : 3, 'freed': old - bytes};
+    });
+    expect(find.text('Disk caches'), findsOneWidget);
+    expect(find.text('1.0 MiB / 32.0 MiB · Items: 3'), findsOneWidget);
+    await press(tester, 'memory-clear-artworkDisk');
+    expect(bytes, 0);
+    expect(cached, 4 << 20);
+    expect(find.text('0.0 MiB / 32.0 MiB · Items: 0'), findsOneWidget);
+    expect(focusedTile(), const Key('memory-clear-artworkDisk'));
+    bytes = 1234;
+    await press(tester, 'memory-clear-disk');
+    expect(bytes, 0);
+  });
 
   testWidgets(
     'process memory, per-cache usage and RAM cleanup',

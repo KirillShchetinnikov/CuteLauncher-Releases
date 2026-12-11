@@ -8,6 +8,9 @@ import '../tile_appearance.dart';
 /// Launcher-specific geometry and focus tokens; colors/text remain in ThemeData.
 @immutable
 class LauncherStyle extends ThemeExtension<LauncherStyle> {
+  /// Match the lift, zoom and dimming of both application and content cards.
+  static const tileFocusCurve = Cubic(1 / 3, 1 / 3, 2 / 3, 1);
+
   final double panelRadius;
   final double screenSafeFraction;
   final double dialogRadius;

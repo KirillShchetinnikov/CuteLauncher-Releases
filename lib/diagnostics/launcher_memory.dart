@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import '../flauncher_channel.dart';
 import '../launcher_image_cache.dart';
 import '../providers/memory_resources.dart';
+import '../providers/settings_service.dart';
 
 /// A measurement of this process only. No device-wide or ADB data is used.
 class LauncherMemorySnapshot {
@@ -83,7 +84,7 @@ class LauncherMemory extends ChangeNotifier {
   late int decodedLimit;
   Map<String, Map<String, int>> decodedParts = const {};
   late Map<MemoryCacheKind, MemoryCacheStats> breakdown;
-  Map<MemoryCacheKind, MemoryCacheStats> diskBreakdown = const {};
+  Map<MemoryLimit, MemoryCacheStats?> diskBreakdown = const {};
   int get cacheBytes => encoded.bytes + decodedBytes;
   int? clearedCacheBefore;
   int? clearedCacheAfter;
@@ -104,7 +105,7 @@ class LauncherMemory extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  Future<LauncherMemorySnapshot?> _collect() async {
+  Future<LauncherMemorySnapshot?> _collect({bool includeDisk = false}) async {
     final generation = _generation;
     final observation = _observationGeneration;
     LauncherMemorySnapshot? next;
@@ -116,7 +117,7 @@ class LauncherMemory extends ChangeNotifier {
     } catch (_) {
       /* The previous valid snapshot remains visible. */
     }
-    final disks = await resources.diskCacheBreakdown();
+    final disks = includeDisk ? await resources.diskCacheBreakdown() : diskBreakdown;
     if (_disposed || !_active || generation != _generation) return null;
     diskBreakdown = disks;
     failed = next == null;
@@ -148,7 +149,7 @@ class LauncherMemory extends ChangeNotifier {
     busy = true;
     _changed();
     try {
-      await _collect();
+      await _collect(includeDisk: !observing);
     } finally {
       busy = false;
       _changed();

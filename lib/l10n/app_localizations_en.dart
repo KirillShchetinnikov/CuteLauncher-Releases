@@ -1686,10 +1686,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryFeatures => 'Memory by feature (caches)';
 
   @override
-  String get memoryAppIcons => 'App icons';
+  String get memoryAppIcons => 'App icons (RAM)';
 
   @override
-  String get memoryAppBanners => 'App banners';
+  String get memoryAppBanners => 'App banners (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'Continue Watching posters';
@@ -6807,8 +6807,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletionGroup => 'Deletion';
 
   @override
+  String get memoryOff => 'Off';
+
+  @override
+  String get memoryArtworkDisk => 'Icons and banners on disk';
+
+  @override
+  String get memoryDiskCaches => 'Disk caches';
+
+  @override
+  String get memoryClearOne => 'Clear';
+
+  @override
+  String get memoryCacheHelp => 'How caches work';
+
+  @override
+  String get memoryCacheExplanation =>
+      'RAM keeps images ready for faster access. Higher limits can use more RAM. Decoded images are ready to display.\n\nDisk copies survive restarts. On slow storage, try turning a cache off. This removes its copies and may increase network traffic as posters reload. Custom banners are kept.\n\nPreloading prepares nearby cards. If scrolling stutters, reduce the number of cards or turn preloading off.';
+
+  @override
   String get memoryLimitsLocked =>
-      'Memory saving is on. Turn it off to edit your limits.';
+      'Memory saving limits RAM and preloading. Disk limits remain editable.';
 
   @override
   String get memoryOccupied => 'Memory in use';
@@ -6833,7 +6852,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryResetLimits => 'Restore default memory limits';
 
   @override
-  String get memoryClearDisk => 'Clear posters from disk';
+  String get memoryClearDisk => 'Clear all image caches on disk';
 
   @override
   String get memoryFreed => 'Space freed';
@@ -6959,10 +6978,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupFeedPosters => 'Feed posters';
 
   @override
-  String get groupAppImages => 'App images';
+  String get groupAppImages => 'App tiles';
 
   @override
-  String get groupDecodedImages => 'Decoded images';
+  String get groupDecodedImages => 'Decoded images (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'Landscape and seasons';

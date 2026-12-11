@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/widgets.dart';
 import '../diagnostics_store.dart';
 import '../home_tile_diagnostics.dart';
@@ -31,13 +32,16 @@ class MemoryResources extends ChangeNotifier
   final SettingsService? _settings;
   final bool secondaryEngine;
   final Map<MemoryCacheKind, PosterDiskCache> posterDisks;
+  final Future<Map<String, int>?> Function(String)? artworkCache;
+  int? _artworkLimit;
+  Future<Map<String, int>?>? _applyingArtwork;
   bool _economy = false;
   (int, int, int, int)? _budgets;
   final _resources = <Object, _Resource>{};
   bool _foreground = true;
   bool get isForeground => _foreground;
   bool get economyEnabled => _economy;
-  MemoryResources({this._settings, this.secondaryEngine = false, this.posterDisks = const {}}) {
+  MemoryResources({this._settings, this.secondaryEngine = false, this.artworkCache, this.posterDisks = const {}}) {
     WidgetsBinding.instance.addObserver(this);
     _settings?.addListener(_updateProfile);
     _updateProfile();
@@ -49,6 +53,13 @@ class MemoryResources extends ChangeNotifier
       entry.value.maximumBytes = (_settings?.memoryLimit(limit) ?? limit.normal) * 1024 * 1024;
     }
     int limit(MemoryLimit value) => _settings?.memoryLimit(value) ?? value.normal;
+    final artwork = limit(MemoryLimit.artworkDisk);
+    if (artworkCache != null && artwork != _artworkLimit) {
+      if (_artworkLimit != null || artwork != MemoryLimit.artworkDisk.normal) {
+        _applyingArtwork = _artwork(artwork == 0 ? 'clear' : 'sync');
+      }
+      _artworkLimit = artwork;
+    }
     final budgets = (limit(MemoryLimit.icons), limit(MemoryLimit.banners),
         limit(MemoryLimit.decodedApps), limit(MemoryLimit.decodedPosters));
     final modeChanged = _budgets == null || _economy != enabled;
@@ -102,26 +113,75 @@ class MemoryResources extends ChangeNotifier
       for (final resource in _resources.values) ...resource.disk,
     };
 
-  bool get hasPosterDisks => _disks.isNotEmpty;
+  Map<MemoryLimit, PosterDiskCache> get _posterLimits => {
+    for (final entry in _disks.entries)
+      (entry.key == MemoryCacheKind.appChannelPosters ? MemoryLimit.feedDisk : MemoryLimit.watchDisk): entry.value,
+  };
 
-  Future<int?> clearDiskCaches() async {
-    var freed = 0;
-    for (final disk in _disks.values.toSet()) {
-      final bytes = await disk.clear();
-      if (bytes == null) return null;
-      freed += bytes;
+  Future<Map<String, int>?> _artwork(String action) async {
+    try {
+      final stats = await artworkCache?.call(action).timeout(const Duration(seconds: 5));
+      if (stats == null || stats['entries'] == null || stats['bytes'] == null) return null;
+      return {
+        for (final key in const ['entries', 'bytes', 'freed', 'reads', 'diskHits',
+          'writes', 'readUs', 'writeUs', 'queueWaitUs', 'writeErrors'])
+          if (stats[key] case final int value) key: value,
+      };
+    } on Exception {
+      return null;
     }
-    return freed;
   }
 
-  Future<Map<MemoryCacheKind, MemoryCacheStats>> diskCacheBreakdown() async {
-    final result = <MemoryCacheKind, MemoryCacheStats>{};
-    for (final entry in _disks.entries) {
+  Future<bool> appliedDiskLimit(MemoryLimit limit) async {
+    if (limit == MemoryLimit.artworkDisk) {
+      return _applyingArtwork == null || await _applyingArtwork != null;
+    }
+    return await _posterLimits[limit]?.limitApplied ?? true;
+  }
+
+  Future<int?> clearDiskCaches([MemoryLimit? only]) async {
+    final tasks = <Future<int?>>[
+      for (final entry in _posterLimits.entries)
+        if (only == null || only == entry.key) entry.value.clear(),
+      if (artworkCache != null && (only == null || only == MemoryLimit.artworkDisk))
+        _artwork('clear').then((stats) => stats?['freed']),
+    ];
+    final results = await Future.wait(tasks);
+    if (results.contains(null)) return null;
+    return results.fold<int>(0, (sum, bytes) => sum + bytes!);
+  }
+
+  Future<Map<String, int>?> _artworkStats() async =>
+      _artworkLimit == 0 ? await _applyingArtwork : await _artwork('stats');
+
+  Future<Map<MemoryLimit, MemoryCacheStats?>> diskCacheBreakdown() async {
+    final result = <MemoryLimit, MemoryCacheStats?>{};
+    for (final entry in _posterLimits.entries) {
       final stats = await entry.value.stats();
-      if (stats != null) result[entry.key] = MemoryCacheStats(stats.bytes, stats.entries);
+      result[entry.key] = stats == null ? null : MemoryCacheStats(stats.bytes, stats.entries);
+    }
+    if (artworkCache != null) {
+      final stats = await _artworkStats();
+      result[MemoryLimit.artworkDisk] = stats == null ? null : MemoryCacheStats(stats['bytes']!, stats['entries']!);
     }
     return result;
   }
+
+  Future<Map<String, Object>> imageCacheDiagnostics() async => {
+    'scope': 'cumulativeSinceCacheCreation',
+    'limitsMiB': {
+      for (final limit in MemoryLimit.values)
+        if (limit != MemoryLimit.preload) limit.name: _settings?.memoryLimit(limit) ?? limit.normal,
+    },
+    'preloadCards': _settings?.memoryLimit(MemoryLimit.preload) ?? MemoryLimit.preload.normal,
+    'clearRamInBackground': _settings?.clearCachesOnBackground ?? false,
+    'ram': cacheActivity,
+    for (final entry in _posterLimits.entries)
+      entry.key.name: {'enabled': entry.value.enabled, ...entry.value.diagnostics},
+    if (artworkCache != null)
+      'artworkDisk': {'enabled': _artworkLimit != 0, ...?await _artworkStats()},
+  };
+
   MemoryCacheStats get encodedImages => MemoryCacheStats(
         _resources.values
             .fold(0, (sum, resource) => sum + resource.stats().bytes),
@@ -155,6 +215,9 @@ class MemoryResources extends ChangeNotifier
       // A background transition may deliver both hidden and paused.
       if (wasForeground) {
         _traceLifecycle();
+        for (final disk in _disks.values) {
+          disk.flushAccessTimes();
+        }
         final clearAll = _settings?.clearCachesOnBackground ?? _economy;
         final cache = PaintingBinding.instance.imageCache;
         final releaseDecoded = !secondaryEngine && cache is LauncherImageCache &&

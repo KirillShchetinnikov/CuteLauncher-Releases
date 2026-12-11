@@ -251,10 +251,16 @@ class AppsService extends ChangeNotifier with ServiceLifecycle, WidgetsBindingOb
 
   AppsService(this._fLauncherChannel, this._database, {this._settingsService, this._ownPackageName, this._memoryResources, this.catalogCache, this.work, this.fastInitialCatalog = false, this.onAppLaunched}) {
     _memoryResources?.register(this, clear: clearImageCaches,
-      activity: () => {
-        for (final key in ['hits', 'misses', 'writes'])
-          key: _iconCache.activity[key]! + _bannerCache.activity[key]!,
-        'pending_loads': _imageLoads.length,
+      activity: () {
+        final icons = _iconCache.activity, banners = _bannerCache.activity;
+        return {
+          for (final key in icons.keys) ...{
+            key: icons[key]! + banners[key]!,
+            'icons_$key': icons[key]!,
+            'banners_$key': banners[key]!,
+          },
+          'pending_loads': _imageLoads.length,
+        };
       },
       stats: () => MemoryCacheStats(imageCacheBytes, imageCacheEntries), resume: _notifyImages,
       breakdown: () => {

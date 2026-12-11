@@ -114,7 +114,7 @@ class WatchNextService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
     const section = PosterCacheSection.watchNext;
     final saving = economy ?? settings?.memorySaverEnabled ?? false;
     final ram = saving ? section.ram.economy : settings?.posterCacheLimit(section, disk: false) ?? section.ram.normal;
-    final storage = saving ? section.disk.economy : settings?.posterCacheLimit(section, disk: true) ?? section.disk.normal;
+    final storage = settings?.posterCacheLimit(section, disk: true) ?? section.disk.normal;
     _posterCache.maximumBytes = ram * 1024 * 1024;
     disk?.maximumBytes = storage * 1024 * 1024;
   }
@@ -349,11 +349,12 @@ class WatchNextService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
     PosterLoad? trace,
     PosterLoads? diagnostics,
   ) async {
-    final diskGeneration = disk?.generation;
+    final storage = disk?.enabled == true ? disk : null;
+    final diskGeneration = storage?.generation;
     ({Uint8List bytes, bool fresh})? onDisk;
-    if (disk != null) {
+    if (storage != null) {
       trace?.stage(PosterStage.disk);
-      onDisk = await disk!.read(address, freshAfter: _diskFreshAfter);
+      onDisk = await storage.read(address, freshAfter: _diskFreshAfter);
       if (!_canLoadPoster(generation) || demand.priority < 0) return null;
       if (onDisk != null && onDisk.fresh) {
         diagnostics?.count(PosterSource.watchNext, 'diskHit');
@@ -395,11 +396,11 @@ class WatchNextService extends ChangeNotifier with ServiceLifecycle, WidgetsBind
       }
       _posterCache[address] = bytes;
       trace?.finish(PosterOutcome.loaded);
-      if (disk != null && disk!.generation == diskGeneration) {
+      if (storage != null && storage.generation == diskGeneration) {
         if (cacheOnDisk) {
-          await disk!.write(address, bytes, fetchedAt: fetchedAt);
+          storage.enqueueWrite(address, bytes, fetchedAt: fetchedAt);
         } else {
-          await disk!.remove(address);
+          await storage.remove(address);
         }
       }
       return _canLoadPoster(generation) ? bytes : null;

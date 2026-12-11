@@ -43,13 +43,17 @@ void main() {
           .map((builder) => builder.valueListenable)
           .toSet();
       expect(frames, hasLength(1));
-      final frame = frames.single as ValueNotifier<double>;
-      frame.value = 1.25;
+      final frame = frames.single;
       await tester.pump();
+      for (final micros in [16667, 16667, 8333, 20000]) {
+        final before = frame.value;
+        await tester.pump(Duration(microseconds: micros));
+        expect(frame.value - before, closeTo(micros / 1e6, .000001));
+      }
+      await tester.pump(const Duration(seconds: 1));
       final firstTilt = tilts().first;
-      frame.value = 3.75;
-      await tester.pump();
-      expect(firstTilt * tilts().first, isNegative);
+      await tester.pump(const Duration(milliseconds: 2500));
+      expect(tilts().first, closeTo(-firstTilt, .00001));
       expect(tilts().any((v) => v.abs() > .001), isTrue);
       expect(tilts().every((v) => v.abs() <= .039), isTrue);
       expect(

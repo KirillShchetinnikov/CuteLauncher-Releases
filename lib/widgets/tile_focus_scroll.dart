@@ -43,13 +43,17 @@ Future<void> revealFocusedTile(
     }
     offset = offset.clamp(position.minScrollExtent, position.maxScrollExtent);
     if ((offset - position.pixels).abs() > 0.5) {
-      animations.add(
-        position.animateTo(
-          offset,
-          duration: const Duration(milliseconds: 100),
-          curve: Curves.easeInOut,
-        ),
-      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        position.jumpTo(offset);
+      } else {
+        animations.add(
+          position.animateTo(
+            offset,
+            duration: const Duration(milliseconds: 100),
+            curve: Curves.easeInOut,
+          ),
+        );
+      }
     }
     ancestor = state.context;
   }

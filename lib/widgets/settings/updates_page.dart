@@ -11,6 +11,7 @@ import 'focusable_settings_tile.dart';
 import 'settings_information.dart';
 import 'settings_page_layout.dart';
 import 'settings_scroll_behavior.dart';
+import 'settings_scroll_motion.dart';
 import 'settings_section.dart';
 import 'support_developer_tile.dart';
 
@@ -301,12 +302,7 @@ class _ReleaseNotesDialogState extends State<_ReleaseNotesDialog> {
   void _scrollBy(double direction) {
     if (!_scroll.hasClients) return;
     final position = _scroll.position;
-    position.jumpTo(
-      (position.pixels + direction * position.viewportDimension * .35).clamp(
-        position.minScrollExtent,
-        position.maxScrollExtent,
-      ),
-    );
+    scrollSettingsText(context, position, direction * position.viewportDimension * .35);
   }
 
   @override

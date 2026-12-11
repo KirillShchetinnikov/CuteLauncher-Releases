@@ -328,10 +328,10 @@ visibility and appearance are included in category and appearance backups. Hidin
 keeps your feed selection.
 
 Below the card limit, open **Limits and caches** to set the **Poster cache in RAM** (4, 8, 16, 32, 64,
-or 128 MiB) and **Poster cache on disk** (32, 64, or 128 MiB) separately.
+or 128 MiB) and **Poster cache on disk** (Off, 8, 16, 32, 64, or 128 MiB) separately.
 The defaults are 4 MiB in RAM and 32 MiB on disk. The disk cache lets posters
 return faster when you scroll back. In memory saving mode, the RAM limit is
-1 MiB and the disk limit is 32 MiB for each section. Limits are saved on this TV.
+1 MiB per section and your disk limits stay in effect. Limits are saved on this TV.
 
 Use ←/→ to select content, ↑/↓ to move between sections, and OK to open the
 selected item in its app. At the edge of the screen, ←/→ smoothly scrolls the
@@ -2152,9 +2152,17 @@ build counter for installing updates.
 
 ## Memory and resource saving
 
-Open **Launcher settings → Memory**. Under **Limits and caches**, adjust separate limits for app feed posters, Continue Watching posters, app icons and banners. On the same page, **Decoded images** has separate limits for app and interface images and for posters. You can also choose a 16- or 32-card preload window for the active row, clear RAM caches when leaving the launcher, and restore this device’s default limits.
+Open **Launcher settings → Memory → Limits and caches**.
 
-**Memory saving** applies fixed limits. The controls show the active values and are locked until you turn saving off. Turning it off restores your previous choices. Reducing the disk limit evicts the oldest posters. They load again as you browse.
+- Choose **App feeds** or **Continue Watching** to set independent RAM and disk limits for each source.
+- Preload 4, 8, 16 or 32 cards in the active row. The default is 32. If scrolling stutters, try a smaller window or turn preloading off.
+- Under **App tiles**, icons and banners have separate RAM limits and share a disk limit of 4, 8, 16, 32 or 64 MiB.
+- Under **Decoded images (RAM)**, set separate limits for app and interface images and for posters.
+- You can also clear RAM caches when leaving the launcher and restore the default limits on this TV.
+
+Each of the three disk caches defaults to 32 MiB. Selecting **Off** deletes that category’s cached copies and stops further reads and writes immediately. The RAM cache still works. Posters may use more data if they need to download again after a restart or RAM eviction. Custom banners are preserved.
+
+**Memory saving** temporarily fixes RAM limits and sets preloading to 16 cards. Disk limits remain editable. Turning saving off restores your previous RAM and preload choices.
 
 **Memory usage** shows only the launcher's own memory and works without
 ADB, a computer, or network debugging. The summary shows PSS, measurement time,
@@ -2164,7 +2172,7 @@ the previous result remains visible with a warning.
 The cache section shows sizes, cached image counts by type, and decoded image
 cache usage relative to its limit. Decoded app artwork and posters use separate
 caches. Expand “Image files in memory” to see usage and limits by category.
-A separate action clears the disk caches for both poster sources and displays the space freed.
+**Disk caches** shows usage, limits and file counts by category, plus total disk usage. Press OK on a category to clear it, or choose **Clear all image caches on disk**. The launcher shows how much space was freed and keeps your limits.
 Clearing RAM shows cache sizes and process memory
 before and after the action; settings and files are preserved. Android may release
 memory later, so a cache reduction does not imply an equal drop in process memory.
@@ -2178,7 +2186,7 @@ RSS and graphics are available under “Technical details”, with explanations 
 expandable help. Do not add PSS, RSS, graphics, and caches together: they overlap.
 Cache sizes are not the complete memory usage of individual features.
 
-Memory saving reduces caches and limits demanding visual effects.
+Memory saving reduces RAM caches and limits demanding visual effects.
 When another app hides the Home screen for six seconds, the launcher releases
 it from memory. Returning sooner keeps the tiles ready. After the screen has
 been released, Home recreates it and the artwork takes a little longer to appear.

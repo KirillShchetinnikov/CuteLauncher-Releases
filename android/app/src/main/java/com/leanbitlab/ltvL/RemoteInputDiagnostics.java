@@ -2,6 +2,7 @@ package com.leanbitlab.ltvL;
 
 import android.content.Context;
 import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 import java.util.ArrayDeque;
@@ -36,15 +37,33 @@ final class RemoteInputDiagnostics {
 
     static void observe(String stage, KeyEvent key, Boolean handled) {
         if (!active || !RemoteKeyRepeatGuard.isNavigationKey(key.getKeyCode())) return;
-        record(stage, key, handled);
+        record(stage, key, handled, SystemClock.uptimeMillis(), -1, false, false);
     }
 
-    private static synchronized void record(String stage, KeyEvent key, Boolean handled) {
+    static boolean tracing(KeyEvent key) {
+        return active && RemoteKeyRepeatGuard.isNavigationKey(key.getKeyCode());
+    }
+
+    static void filterEvent(KeyEvent key, boolean handled, long received, long startNanos,
+                            boolean filtering, boolean remapping) {
+        long durationUs = (System.nanoTime() - startNanos) / 1000;
+        record("accessibility", key, handled, received, durationUs, filtering, remapping);
+    }
+
+    private static synchronized void record(String stage, KeyEvent key, Boolean handled,
+            long received, long durationUs, boolean filtering, boolean remapping) {
         if (!active || NativeShellDiagnostics.activeGeneration() == 0) return;
         var event = new LinkedHashMap<String, Object>();
         event.put("stage", stage);
         event.put("observedAtMs", System.currentTimeMillis());
         event.put("eventUptimeMs", key.getEventTime());
+        event.put("receivedUptimeMs", received);
+        event.put("deliveryMs", received - key.getEventTime());
+        if (durationUs >= 0) {
+            event.put("handlerUs", durationUs);
+            event.put("filterEnabled", filtering);
+            event.put("remapperEnabled", remapping);
+        }
         event.put("downUptimeMs", key.getDownTime());
         event.put("keyCode", key.getKeyCode());
         event.put("action", key.getAction());
@@ -59,7 +78,8 @@ final class RemoteInputDiagnostics {
             dropped++;
         }
         events.addLast(event);
-        Log.i(TAG, "session=" + session + " " + event);
+        // Never synchronously format or write logcat from the global key filter.
+        if (durationUs < 0) Log.i(TAG, "session=" + session + " " + event);
     }
 
     static synchronized Map<String, Object> snapshot() {

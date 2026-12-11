@@ -25,10 +25,82 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = {28, 36}, shadows = AccessibilityKeyFilterTest.KeyFilterShadow.class)
+@Config(sdk = {28, 30, 36}, shadows = AccessibilityKeyFilterTest.KeyFilterShadow.class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 @SQLiteMode(SQLiteMode.Mode.LEGACY)
 public class AccessibilityKeyFilterTest {
+    static void awaitAppLaunch() {
+        var loop = shadowOf(android.os.Looper.getMainLooper());
+        loop.idle();
+        long until = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+        while ("busy".equals(RemoteButtonRemapper.status) && System.nanoTime() < until) {
+            java.util.concurrent.locks.LockSupport.parkNanos(1_000_000);
+            loop.idle();
+        }
+        assertNotEquals("busy", RemoteButtonRemapper.status);
+    }
+
+    @Test public void directionsPassThroughWithTimingAndPreserveReleaseAndLearning() {
+        var controller = Robolectric.buildService(LauncherAccessibilityService.class).create();
+        var service = controller.get();
+        service.onServiceConnected();
+        try {
+            configureRemapper(true);
+            NativeShellDiagnostics.start();
+            RemoteInputDiagnostics.start(101L);
+            var learned = new ArrayList<Integer>();
+            RemoteButtonLearning.start(learned::add);
+            long time = android.os.SystemClock.uptimeMillis() - 100;
+            for (int code : List.of(19, 20, 21, 22)) {
+                assertFalse(service.onKeyEvent(new KeyEvent(time, time, KeyEvent.ACTION_DOWN, code, 0)));
+                assertFalse(service.onKeyEvent(new KeyEvent(time, time + 30, KeyEvent.ACTION_DOWN, code, 1)));
+                assertFalse(service.onKeyEvent(new KeyEvent(time, time + 60, KeyEvent.ACTION_UP, code, 0)));
+                assertTrue(RemoteKeyRepeatGuard.INSTANCE.isRepeatAfterRelease(
+                        new KeyEvent(time, time + 90, KeyEvent.ACTION_DOWN, code, 2)));
+            }
+            assertTrue(learned.isEmpty());
+            assertTrue(RemoteButtonLearning.active());
+            RemoteButtonLearning.cancel();
+            RemoteInputDiagnostics.stop();
+            assertFalse(service.onKeyEvent(new KeyEvent(time, time, KeyEvent.ACTION_DOWN, 22, 0)));
+            var events = (List<?>) RemoteInputDiagnostics.snapshot().get("events");
+            assertEquals(12, events.size());
+            for (Object item : events) {
+                var row = (Map<?, ?>) item;
+                assertEquals(false, row.get("handled"));
+                assertEquals(true, row.get("filterEnabled"));
+                assertEquals(true, row.get("remapperEnabled"));
+                assertTrue((long) row.get("handlerUs") >= 0);
+                assertEquals((long) row.get("receivedUptimeMs") - (long) row.get("eventUptimeMs"), row.get("deliveryMs"));
+                assertTrue((long) row.get("deliveryMs") >= 40);
+            }
+        } finally {
+            RemoteInputDiagnostics.clear();
+            NativeShellDiagnostics.clear();
+            controller.destroy();
+        }
+    }
+
+    @Test public void disablingRemapperCancelsAnAcceptedButNotYetStartedAction() {
+        var controller = Robolectric.buildService(LauncherAccessibilityService.class).create();
+        var service = controller.get();
+        service.onServiceConnected();
+        try {
+            int code = KeyEvent.KEYCODE_PROG_RED;
+            var binding = new RemoteMappingConfiguration.Binding(code, true, "all_apps", "");
+            RemoteButtonRemapper.updated(new RemoteMappingConfiguration(true, Map.of(binding.slot(), binding)));
+            assertTrue(service.onKeyEvent(new KeyEvent(100, 100, KeyEvent.ACTION_DOWN, code, 0)));
+            assertTrue(service.onKeyEvent(new KeyEvent(100, 115, KeyEvent.ACTION_UP, code, 0)));
+            configureRemapper(false);
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            KeyFilterShadow activities = Shadow.extract(service);
+            assertNull(activities.getNextStartedActivity());
+            assertFalse(filtering(service));
+        } finally {
+            controller.destroy();
+        }
+    }
+
     @Test public void serviceFiltersOnlyForSavedSettingsOrActiveLearning() {
         var controller = Robolectric.buildService(LauncherAccessibilityService.class).create();
         var service = controller.get();
@@ -87,6 +159,7 @@ public class AccessibilityKeyFilterTest {
             for (int action : List.of(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
                 assertTrue(service.onKeyEvent(new KeyEvent(100, 100 + action, action, red, 0)));
             }
+            awaitAppLaunch();
             var history = RemoteRemapDiagnostics.snapshot();
             var presses = (List<?>)history.get("presses");
             assertEquals(1, presses.size());
@@ -131,6 +204,8 @@ public class AccessibilityKeyFilterTest {
             assertTrue(service.onKeyEvent(new KeyEvent(100, 100, KeyEvent.ACTION_DOWN, red, 0)));
             assertTrue(service.onKeyEvent(new KeyEvent(100, 101, KeyEvent.ACTION_UP, red, 0)));
 
+            assertNull(activities.getNextStartedActivity());
+            awaitAppLaunch();
             var launched = activities.getNextStartedActivity();
             assertNotNull("The existing package assignment must open system settings", launched);
             assertEquals(Settings.ACTION_SETTINGS, launched.getAction());

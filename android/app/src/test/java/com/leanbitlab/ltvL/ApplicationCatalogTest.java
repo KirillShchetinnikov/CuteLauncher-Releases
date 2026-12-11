@@ -169,4 +169,24 @@ public class ApplicationCatalogTest {
             assertFalse(java.util.Arrays.equals(entry, java.nio.file.Files.readAllBytes(path)));
         }
     }
+
+    @Test public void artworkLimitIsSharedByHomeAndAllApps() throws Exception {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var activity = controller.get();
+            var prefs = activity.getSharedPreferences("FlutterSharedPreferences", 0);
+            String name = "example.cache";
+            install(activity, name);
+            var home = new ApplicationCatalog(activity);
+            var allApps = new ApplicationCatalog(activity);
+            prefs.edit().putLong("flutter.memory_limit_artwork_disk", 0).commit();
+            home.manageArtwork("sync");
+            assertArrayEquals(new byte[0], allApps.getCachedArtwork(name, true));
+            assertEquals(0L, home.manageArtwork("sync").get("entries").longValue());
+            prefs.edit().remove("flutter.memory_limit_artwork_disk").commit();
+            home.manageArtwork("sync");
+            allApps.getCachedArtwork(name, true);
+            assertEquals(1L, home.manageArtwork("sync").get("entries").longValue());
+            home.manageArtwork("clear");
+        }
+    }
 }

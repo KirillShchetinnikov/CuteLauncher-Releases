@@ -1700,10 +1700,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memoryFeatures => 'Speicher nach Funktion (Caches)';
 
   @override
-  String get memoryAppIcons => 'App-Symbole';
+  String get memoryAppIcons => 'App-Symbole (RAM)';
 
   @override
-  String get memoryAppBanners => 'App-Banner';
+  String get memoryAppBanners => 'App-Banner (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'Sehen Sie sich weiterhin Poster an';
@@ -6891,8 +6891,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deletionGroup => 'Löschen';
 
   @override
+  String get memoryOff => 'Aus';
+
+  @override
+  String get memoryArtworkDisk => 'Symbole und Banner auf dem Datenträger';
+
+  @override
+  String get memoryDiskCaches => 'Caches auf dem Datenträger';
+
+  @override
+  String get memoryClearOne => 'Leeren';
+
+  @override
+  String get memoryCacheHelp => 'So funktionieren Caches';
+
+  @override
+  String get memoryCacheExplanation =>
+      'Im RAM sind Bilder schneller verfügbar. Höhere Limits können mehr RAM belegen. Dekodierte Bilder sind anzeigebereit.\n\nKopien auf dem Datenträger bleiben nach einem Neustart erhalten. Bei langsamem Speicher kann das Ausschalten helfen. Die Kopien werden gelöscht und erneutes Laden kann mehr Daten verbrauchen. Eigene Banner bleiben erhalten.\n\nBeim Vorladen werden benachbarte Karten vorbereitet. Ruckelt das Scrollen, laden Sie weniger Karten vor oder schalten Sie das Vorladen aus.';
+
+  @override
   String get memoryLimitsLocked =>
-      'Der Speichersparmodus ist aktiv. Schalte ihn aus, um die Limits zu ändern.';
+      'Der Sparmodus begrenzt RAM und Vorladen. Die Speicherlimits auf dem Datenträger bleiben einstellbar.';
 
   @override
   String get memoryOccupied => 'Belegter Speicher';
@@ -6917,7 +6936,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memoryResetLimits => 'Standardlimits wiederherstellen';
 
   @override
-  String get memoryClearDisk => 'Poster vom Datenträger löschen';
+  String get memoryClearDisk => 'Alle Bild-Caches auf dem Datenträger leeren';
 
   @override
   String get memoryFreed => 'Freigegebener Speicher';
@@ -7047,10 +7066,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupFeedPosters => 'Feed-Cover';
 
   @override
-  String get groupAppImages => 'App-Bilder';
+  String get groupAppImages => 'App-Kacheln';
 
   @override
-  String get groupDecodedImages => 'Dekodierte Bilder';
+  String get groupDecodedImages => 'Dekodierte Bilder (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'Landschaft und Jahreszeiten';

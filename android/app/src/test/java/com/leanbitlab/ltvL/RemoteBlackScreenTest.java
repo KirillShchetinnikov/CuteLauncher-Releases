@@ -39,6 +39,7 @@ public class RemoteBlackScreenTest {
             RemoteButtonRemapper.editing = false;
             RemoteButtonRemapper.updated(new RemoteMappingConfiguration(true, Map.of(binding.slot(), binding)));
             press(remapper, 100);
+            AccessibilityKeyFilterTest.awaitAppLaunch();
             assertEquals("unavailable", RemoteButtonRemapper.status);
             assertEquals(service.getString(R.string.remap_error_app), ShadowToast.getTextOfLatestToast());
         }
@@ -89,6 +90,7 @@ public class RemoteBlackScreenTest {
         try (var remapper = new RemoteButtonRemapper(service)) {
             configure("tcl_screen_off");
             press(remapper, 100);
+            AccessibilityKeyFilterTest.awaitAppLaunch();
             assertEquals("unavailable", RemoteButtonRemapper.status);
             assertNull(application.getNextStartedService());
 
@@ -192,5 +194,6 @@ public class RemoteBlackScreenTest {
     private static void press(RemoteButtonRemapper remapper, long time) {
         assertTrue(remapper.event(new KeyEvent(time, time, KeyEvent.ACTION_DOWN, KEY, 0)));
         assertTrue(remapper.event(new KeyEvent(time, time + 10, KeyEvent.ACTION_UP, KEY, 0)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 }

@@ -58,6 +58,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(requested, contains(15));
     expect(requested.every((id) => id < 16), isTrue);
+    requested.clear();
+    await settings.setMemoryLimit(MemoryLimit.preload, 0);
+    await tester.pumpAndSettle();
+    focus.nodeFor('1')!.requestFocus();
+    await tester.pumpAndSettle();
+    expect(requested, isEmpty);
+    await settings.setMemoryLimit(MemoryLimit.preload, 8);
+    await tester.pumpAndSettle();
+    expect(requested, contains(7));
+    expect(requested.every((id) => id < 8), isTrue);
     await tester.pumpWidget(const SizedBox());
     focus.dispose();
     settings.dispose();

@@ -7,6 +7,65 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   for (final axis in Axis.values) {
+    testWidgets('repeats keep momentum without jumping in $axis', (
+      tester,
+    ) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SingleChildScrollView(
+            controller: controller,
+            scrollDirection: axis,
+            child: const SizedBox(width: 4000, height: 4000),
+          ),
+        ),
+      );
+      final context = tester.element(find.byType(SingleChildScrollView));
+      final position = controller.position;
+      void reveal(double target) {
+        if (axis == Axis.vertical) {
+          revealHomeOffset(context, position, target);
+        } else {
+          revealHomeCard(
+            context,
+            position,
+            start: position.viewportDimension + target - 180,
+            width: 180,
+            step: 200,
+            animate: true,
+          );
+        }
+      }
+
+      reveal(200);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 70));
+      final previous = position.pixels;
+      await tester.pump(const Duration(milliseconds: 10));
+      final before = position.pixels;
+      reveal(400);
+      expect(position.pixels, before, reason: 'No synchronous catch-up jump');
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(
+        position.pixels - before,
+        closeTo(before - previous, 4),
+        reason: 'The next frame should carry the incoming speed',
+      );
+      for (var i = 3; i <= 8; i++) {
+        final offset = position.pixels;
+        reveal(i * 200.0);
+        expect(position.pixels, offset);
+        await tester.pump(const Duration(milliseconds: 32));
+        expect(position.pixels, greaterThan(offset));
+      }
+      await tester.pump(const Duration(milliseconds: 168));
+      expect(position.pixels, closeTo(1600, .01));
+      expect(position.isScrollingNotifier.value, isFalse);
+    });
+  }
+
+  for (final axis in Axis.values) {
     testWidgets('scroll speed and switch apply independently to $axis', (
       tester,
     ) async {
@@ -54,6 +113,26 @@ void main() {
         expect(scroll.offset, closeTo(200, 1));
         await tester.pump(half + const Duration(milliseconds: 1));
         expect(scroll.offset, closeTo(400, .01));
+        if (horizontal) {
+          for (final ms in [16, 33, 50, 80]) {
+            scroll.jumpTo(0);
+            for (var i = 1; i <= 8; i++) {
+              final before = scroll.offset;
+              final target = i * 200.0;
+              revealHomeOffset(context, scroll.position, target, step: 200);
+              expect(scroll.offset, before);
+              await tester.pump();
+              await tester.pump(Duration(milliseconds: ms));
+              expect(
+                scroll.offset,
+                inInclusiveRange(target - 200.01, target),
+                reason: 'speed=$speed repeat=${ms}ms card=$i',
+              );
+            }
+            await tester.pumpAndSettle();
+            expect(scroll.offset, 1600);
+          }
+        }
       }
       await appearance.set(toggle, false);
       revealHomeOffset(context, scroll.position, 600);

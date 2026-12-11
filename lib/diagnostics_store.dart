@@ -111,6 +111,7 @@ class DiagnosticsStore {
     'getDiagnosticEnvironment',
     'getTvCompatibilityDiagnostics',
     'getProcessMemoryUsage',
+    'artworkCache',
     'getApplications',
     'getDiagnosticApplications',
     'getApplicationIcon',

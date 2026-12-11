@@ -640,6 +640,10 @@ public class LauncherActivity extends FlutterActivity {
                 case "saveDiagnosticsDownloads" -> documentFiles.saveDiagnosticsDownloads(call.argument("path"), call.argument("name"), result);
                 case "saveBackupDownloads" -> documentFiles.saveDownloads(call.argument("path"), false, null, result);
                 case "saveWallpaperDownloads" -> documentFiles.saveDownloads(call.argument("path"), true, call.argument("videoExtension"), result);
+                case "artworkCache" -> ApplicationLoader.load(sIoExecutor,
+                        task -> new Handler(Looper.getMainLooper()).post(task),
+                        () -> applicationCatalog.manageArtwork(call.arguments()), result::success,
+                        error -> result.error("artwork_cache", "Artwork cache unavailable", DiagnosticErrorDetails.from(error)));
                 case "getProcessMemoryUsage" -> ApplicationLoader.load(sIoExecutor,
                         task -> new Handler(Looper.getMainLooper()).post(task),
                         () -> MemoryDiagnostics.snapshot(getApplicationContext()), result::success,

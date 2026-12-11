@@ -1654,10 +1654,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryFeatures => '기능별 메모리(캐시)';
 
   @override
-  String get memoryAppIcons => '앱 아이콘';
+  String get memoryAppIcons => '앱 아이콘 (RAM)';
 
   @override
-  String get memoryAppBanners => '앱 배너';
+  String get memoryAppBanners => '앱 배너 (RAM)';
 
   @override
   String get memoryWatchNextPosters => '계속해서 포스터를 시청하세요';
@@ -6618,7 +6618,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deletionGroup => '삭제';
 
   @override
-  String get memoryLimitsLocked => '메모리 절약이 켜져 있습니다. 한도를 변경하려면 꺼 주세요.';
+  String get memoryOff => '끄기';
+
+  @override
+  String get memoryArtworkDisk => '디스크의 아이콘 및 배너';
+
+  @override
+  String get memoryDiskCaches => '디스크 캐시';
+
+  @override
+  String get memoryClearOne => '지우기';
+
+  @override
+  String get memoryCacheHelp => '캐시 작동 방식';
+
+  @override
+  String get memoryCacheExplanation =>
+      'RAM의 이미지는 빠르게 열립니다. 한도를 높이면 RAM 사용량이 늘 수 있습니다. 디코딩된 이미지는 바로 표시할 수 있습니다.\n\n디스크 사본은 다시 시작해도 유지됩니다. 저장소가 느리면 캐시를 꺼 보세요. 사본이 삭제되며 표지를 다시 받느라 데이터 사용량이 늘 수 있습니다. 사용자 배너는 유지됩니다.\n\n미리 로드는 주변 카드를 준비합니다. 스크롤이 끊기면 카드 수를 줄이거나 미리 로드를 끄세요.';
+
+  @override
+  String get memoryLimitsLocked =>
+      '메모리 절약 모드는 RAM과 미리 로드를 제한합니다. 디스크 한도는 변경할 수 있습니다.';
 
   @override
   String get memoryOccupied => '사용 중인 메모리';
@@ -6642,7 +6662,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryResetLimits => '기본 메모리 한도 복원';
 
   @override
-  String get memoryClearDisk => '디스크의 포스터 캐시 지우기';
+  String get memoryClearDisk => '디스크의 모든 이미지 캐시 지우기';
 
   @override
   String get memoryFreed => '확보한 공간';
@@ -6657,7 +6677,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryClearRam => 'RAM 캐시 지우기';
 
   @override
-  String get posterCacheRam => '포스터 캐시 (메모리)';
+  String get posterCacheRam => '포스터 캐시 (메모리) (RAM)';
 
   @override
   String get posterCacheDisk => '포스터 캐시 (디스크)';
@@ -6768,10 +6788,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get groupFeedPosters => '피드 포스터';
 
   @override
-  String get groupAppImages => '앱 이미지';
+  String get groupAppImages => '앱 타일';
 
   @override
-  String get groupDecodedImages => '디코딩된 이미지';
+  String get groupDecodedImages => '디코딩된 이미지 (RAM)';
 
   @override
   String get groupLandscapeSeasons => '풍경 및 계절';

@@ -185,22 +185,42 @@ final class ApplicationCatalog {
         }
     }
 
+    private int artworkLimit() {
+        var prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE);
+        long limit;
+        try {
+            limit = prefs.getLong("flutter.memory_limit_artwork_disk", 32);
+        } catch (ClassCastException invalid) {
+            return 32;
+        }
+        return limit == 0 || limit == 4 || limit == 8 || limit == 16 || limit == 64 ? (int) limit : 32;
+    }
+
+    Map<String, Long> manageArtwork(String action) throws java.io.IOException {
+        int limit = artworkLimit();
+        return AppArtworkCache.shared(context.getCacheDir(), limit)
+                .manage(limit, "clear".equals(action), "sync".equals(action));
+    }
+
     byte[] getCachedArtwork(String packageName, boolean banner) {
         PackageManager manager = context.getPackageManager();
         try {
+            int limit = artworkLimit();
+            AppArtworkCache cache = limit == 0 ? null : AppArtworkCache.shared(context.getCacheDir(), limit);
+            long generation = cache == null ? 0 : cache.generation();
             PackageInfo info = manager.getPackageInfo(packageName, 0);
+            if (cache == null) return loadArtwork(info.applicationInfo, manager, banner, 960);
             Configuration config = context.getResources().getConfiguration();
             String revision = Build.FINGERPRINT + ":" + artworkRevision(info) + ":"
                     + config.getLocales().toLanguageTags() + ":"
                     + config.densityDpi + ":" + config.uiMode + ":" + config.orientation + ":"
                     + config.screenLayout + ":" + config.smallestScreenWidthDp + ":"
                     + config.screenWidthDp + ":" + config.screenHeightDp + ":" + config.colorMode;
-            AppArtworkCache cache = new AppArtworkCache(context.getCacheDir());
             byte[] cached = cache.read(packageName, banner, revision);
             if (cached != null) return cached;
 
             byte[] bytes = loadArtwork(info.applicationInfo, manager, banner, 960);
-            if (banner || bytes.length != 0) cache.save(packageName, banner, revision, bytes);
+            if (banner || bytes.length != 0) cache.save(packageName, banner, revision, bytes, generation);
             return bytes;
         } catch (PackageManager.NameNotFoundException ignored) {
             return new byte[0];

@@ -1702,10 +1702,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memoryFeatures => 'Memória por recurso (caches)';
 
   @override
-  String get memoryAppIcons => 'Ícones de aplicativos';
+  String get memoryAppIcons => 'Ícones de aplicativos (RAM)';
 
   @override
-  String get memoryAppBanners => 'Banners de aplicativos';
+  String get memoryAppBanners => 'Banners de aplicativos (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'Continue assistindo pôsteres';
@@ -6891,8 +6891,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deletionGroup => 'Exclusão';
 
   @override
+  String get memoryOff => 'Desativado';
+
+  @override
+  String get memoryArtworkDisk => 'Ícones e banners no disco';
+
+  @override
+  String get memoryDiskCaches => 'Caches no disco';
+
+  @override
+  String get memoryClearOne => 'Limpar';
+
+  @override
+  String get memoryCacheHelp => 'Como funcionam os caches';
+
+  @override
+  String get memoryCacheExplanation =>
+      'As imagens na RAM abrem mais rápido. Limites maiores podem usar mais RAM. Imagens decodificadas estão prontas para exibição.\n\nAs cópias no disco permanecem após reiniciar. Se o armazenamento for lento, tente desativar o cache. As cópias serão apagadas e baixar as capas novamente pode aumentar o consumo de dados. Seus banners serão mantidos.\n\nO pré-carregamento prepara os cartões próximos. Se a rolagem travar, reduza a quantidade ou desative o pré-carregamento.';
+
+  @override
   String get memoryLimitsLocked =>
-      'A economia de memória está ativada. Desative-a para alterar os limites.';
+      'A economia limita a RAM e o pré-carregamento. Os limites de disco continuam ajustáveis.';
 
   @override
   String get memoryOccupied => 'Memória em uso';
@@ -6918,7 +6937,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memoryResetLimits => 'Restaurar limites padrão';
 
   @override
-  String get memoryClearDisk => 'Limpar o cache de pôsteres no disco';
+  String get memoryClearDisk => 'Limpar todos os caches de imagens no disco';
 
   @override
   String get memoryFreed => 'Espaço liberado';
@@ -7049,10 +7068,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupFeedPosters => 'Capas dos feeds';
 
   @override
-  String get groupAppImages => 'Imagens dos aplicativos';
+  String get groupAppImages => 'Blocos de apps';
 
   @override
-  String get groupDecodedImages => 'Imagens decodificadas';
+  String get groupDecodedImages => 'Imagens decodificadas (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'Paisagem e estações';

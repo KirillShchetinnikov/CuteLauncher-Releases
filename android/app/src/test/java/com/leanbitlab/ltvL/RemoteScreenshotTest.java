@@ -124,5 +124,6 @@ public class RemoteScreenshotTest {
     private static void press(RemoteButtonRemapper remapper, int key, long time) {
         assertTrue(remapper.event(new KeyEvent(time, time, KeyEvent.ACTION_DOWN, key, 0)));
         assertTrue(remapper.event(new KeyEvent(time, time + 10, KeyEvent.ACTION_UP, key, 0)));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     }
 }

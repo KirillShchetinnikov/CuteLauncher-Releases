@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-    'manual limits remain visible and locked under the global switch',
+    'memory saving locks RAM but keeps disk editable and preserves disabled caches',
     (tester) async {
       SharedPreferences.setMockInitialValues({
         'poster_cache_watch_next_disk': 128,
@@ -33,6 +33,7 @@ void main() {
       Future<void> open(String label) async {
         final text = find.text(label);
         await tester.ensureVisible(text);
+        await tester.pumpAndSettle();
         await tester.tap(text);
         await tester.pumpAndSettle();
       }
@@ -47,9 +48,13 @@ void main() {
             find.byType(SettingsChoiceTile<int>),
           )
           .toList();
-      expect(choices.map((tile) => tile.value), [1, 32]);
-      expect(choices.every((tile) => !tile.enabled), isTrue);
+      expect(choices.map((tile) => tile.value), [1, 128]);
+      expect(choices.map((tile) => tile.enabled), [false, true]);
+      await open('Poster cache in RAM');
+      expect(find.byType(Dialog), findsNothing);
       await open('Poster cache on disk');
+      await open('Off');
+      expect(settings.memoryLimit(MemoryLimit.watchDisk), 0);
       expect(find.byType(Dialog), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -58,7 +63,7 @@ void main() {
       await open('Memory saving');
       await open('Limits and caches');
       await open('Continue Watching');
-      expect(find.text('128 MiB'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       final decoded = find.text('Decoded app and interface images');
@@ -68,7 +73,9 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Decoded posters'), findsOneWidget);
-      expect(find.text('Advanced'), findsNothing);
+      await tester.scrollUntilVisible(find.text('How caches work'), 140);
+      await open('How caches work');
+      expect(find.textContaining('Disk copies survive'), findsOneWidget);
     },
   );
 }

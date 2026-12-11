@@ -665,8 +665,11 @@ class FLauncherState extends State<FLauncher> {
         children: [
           for (final entry in rowContent.entries)
             if (fadeFeeds)
-              Opacity(
+              AnimatedOpacity(
                 key: ValueKey(entry.key),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero : const Duration(milliseconds: 100),
+                curve: LauncherStyle.tileFocusCurve,
                 opacity: activeFeed == null || activeFeed == entry.key
                     ? 1 : inactiveOpacity,
                 child: entry.value,

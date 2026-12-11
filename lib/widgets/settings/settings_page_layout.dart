@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/appearance_service.dart';
+import 'focusable_settings_tile.dart';
 import 'settings_scroll_behavior.dart';
+import 'settings_scroll_motion.dart';
 
 import 'settings_menu_layout.dart';
 import 'settings_help.dart';
@@ -160,43 +162,46 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
     }
     final viewport = box.localToGlobal(Offset.zero) & box.size;
     final position = _controller.position;
-    if (current.rect.center.dy.isFinite) {
+    final currentRect = current.rect;
+    if (currentRect.center.dy.isFinite) {
       _lastFocus = current;
-      _focusContentY = current.rect.center.dy + position.pixels;
+      _focusContentY = currentRect.center.dy + position.pixels;
     }
     final focusY = current == _lastFocus && _focusContentY != null
         ? _focusContentY! - position.pixels
         : viewport.center.dy;
     // Let normal traversal reach visible controls. Across a text-only gap,
     // move the viewport first so long explanations can be read in steps.
-    final candidates = page.traversalDescendants.toList()
-      ..sort((a, b) => down
-          ? a.rect.center.dy.compareTo(b.rect.center.dy)
-          : b.rect.center.dy.compareTo(a.rect.center.dy));
-    for (final candidate in candidates) {
+    final visible =
+        currentRect.center.dy.isFinite && currentRect.overlaps(viewport);
+    FocusNode? nearest;
+    var distance = double.infinity;
+    for (final candidate in page.traversalDescendants) {
       if (candidate == current) continue;
       final rect = candidate.rect;
       if (!rect.center.dy.isFinite) continue;
-      final ahead = down
-          ? rect.center.dy > focusY + 1
-          : rect.center.dy < focusY - 1;
-      if (ahead && rect.overlaps(viewport)) {
-        if (!current.rect.center.dy.isFinite ||
-            !current.rect.overlaps(viewport)) {
-          candidate.requestFocus();
-          return KeyEventResult.handled;
+      final delta = (rect.center.dy - focusY) * (down ? 1 : -1);
+      if (delta > 1 && rect.overlaps(viewport)) {
+        if (visible) return KeyEventResult.ignored;
+        if (delta < distance) {
+          nearest = candidate;
+          distance = delta;
         }
-        return KeyEventResult.ignored;
       }
     }
-    final target = (position.pixels + (down ? 1 : -1) * viewport.height * 0.35)
-        .clamp(position.minScrollExtent, position.maxScrollExtent)
-        .toDouble();
+    if (nearest != null) {
+      nearest.requestFocus();
+      return KeyEventResult.handled;
+    }
     // At either edge let traversal leave the scrolling body for the fixed
     // header/footer. Consuming the key here traps remote focus in the list.
-    if (target == position.pixels) return KeyEventResult.ignored;
-    _controller.jumpTo(target);
-    return KeyEventResult.handled;
+    return scrollSettingsText(
+          context,
+          position,
+          (down ? 1 : -1) * viewport.height * .35,
+        )
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
   @override
@@ -312,7 +317,36 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
 }
 
 class _SettingsTraversalPolicy extends ReadingOrderTraversalPolicy {
-  _SettingsTraversalPolicy(this.wrapAtEdge);
+  _SettingsTraversalPolicy(this.wrapAtEdge)
+    : super(requestFocusCallback: _requestFocus);
+
+  static void _requestFocus(
+    FocusNode node, {
+    ScrollPositionAlignmentPolicy? alignmentPolicy,
+    double? alignment,
+    Duration? duration,
+    Curve? curve,
+  }) {
+    // A partially visible tile handles its own reveal. Flutter's default
+    // zero-duration reveal would jump to the edge before that animation.
+    final context = node.context;
+    if (context != null &&
+        context
+                .findAncestorWidgetOfExactType<FocusableSettingsTile>()
+                ?.scrollOnFocus ==
+            true &&
+        Scrollable.maybeOf(context)?.position.axis == Axis.vertical) {
+      node.requestFocus();
+      return;
+    }
+    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+      node,
+      alignmentPolicy: alignmentPolicy,
+      alignment: alignment,
+      duration: duration,
+      curve: curve,
+    );
+  }
 
   final bool Function(FocusNode, TraversalDirection) wrapAtEdge;
   final _layouts = Expando<Map<FocusNode, Rect>>();

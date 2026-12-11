@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
 import 'package:flauncher/diagnostics_report.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/appearance_service.dart';
@@ -32,7 +36,14 @@ void main() {
           'stopNativeShellDiagnostics' ||
           'clearNativeShellDiagnostics' => true,
           'getTvCompatibilityDiagnostics' => {'identity': {}, 'checks': {}},
-          'getRemoteInputDiagnostics' => {'events': [], 'dropped': 0},
+          'getRemoteInputDiagnostics' => {
+            'events': [
+              {'stage': 'accessibility', 'keyCode': 22, 'action': 1, 'repeat': 0,
+               'eventUptimeMs': 500, 'receivedUptimeMs': 542, 'deliveryMs': 42,
+               'handlerUs': 56, 'handled': false, 'filterEnabled': true, 'remapperEnabled': true},
+            ],
+            'dropped': 0,
+          },
           'getRemoteInputAdbLog' => {'status': 'unavailable'},
           _ => null,
         };
@@ -81,6 +92,22 @@ void main() {
       final report = await collectDiagnostics(extended: true);
       if (RemoteInputDiagnostics.enabled) {
         final trace = report['remoteInput'] as Map;
+        const paths = MethodChannel('plugins.flutter.io/path_provider');
+        messenger.setMockMethodCallHandler(paths, (_) async => Directory.systemTemp.path);
+        addTearDown(() => messenger.setMockMethodCallHandler(paths, null));
+        final saved = await tester.runAsync(() => saveDiagnosticsReport(report,
+            exporter: (file, {required name}) async {
+          final zip = ZipDecoder().decodeBytes(await file.readAsBytes());
+          expect(zip.files.single.name, 'report.json');
+          final data = jsonDecode(utf8.decode(zip.files.single.content));
+          final up = data['remoteInput']['android']['events'].single;
+          expect(up['deliveryMs'], 42);
+          expect(up['handlerUs'], 56);
+          expect(up['filterEnabled'], true);
+          expect(up['handled'], false);
+          return 'saved';
+        }));
+        expect(saved, 'saved');
         final events = (trace['flutter'] as Map)['events'] as List;
         expect(
           events.where((e) => e['stage'] == 'flutterKey').map((e) => e['type']),

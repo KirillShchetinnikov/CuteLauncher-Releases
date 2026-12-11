@@ -10,6 +10,7 @@ import '../../key_sounds.dart';
 
 import 'settings_value_text.dart';
 import 'settings_panel_style.dart';
+import 'settings_scroll_motion.dart';
 import 'inherited_setting.dart';
 import '../../theme/interface_style.dart';
 import '../panel_tooltip.dart';
@@ -106,7 +107,7 @@ class _FocusableSettingsTileState extends State<FocusableSettingsTile>
   @override
   bool get wantKeepAlive => _focused;
 
-  void _revealIfNeeded(Duration duration) {
+  void _revealIfNeeded() {
     final scrollable = Scrollable.maybeOf(context);
     final target = context.findRenderObject();
     if (scrollable == null || target == null || !target.attached) return;
@@ -130,14 +131,19 @@ class _FocusableSettingsTileState extends State<FocusableSettingsTile>
     );
     if ((offset >= lower - 0.5 && offset <= upper + 0.5) ||
         (destination - offset).abs() <= 0.5) {
+      if (band) stopSettingsScroll(position);
+      return;
+    }
+    if (band) {
+      scrollSettingsTo(context, position, destination);
       return;
     }
     Scrollable.ensureVisible(
       context,
-      alignment: band ? (offset < lower ? 0.6 : 0.4) : 0.5,
+      alignment: 0.5,
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
-          : duration,
+          : LauncherStyle.of(context).scrollDuration,
     );
   }
 
@@ -301,7 +307,7 @@ class _FocusableSettingsTileState extends State<FocusableSettingsTile>
               widget.onFocusChange?.call(hasFocus);
               updateKeepAlive();
               if (hasFocus && widget.scrollOnFocus) {
-                _revealIfNeeded(style.scrollDuration);
+                _revealIfNeeded();
               }
             },
             child: GestureDetector(

@@ -122,14 +122,17 @@ enum FileManagerPreference { ask, builtIn, external }
 
 enum MemoryLimit {
   feedRam('poster_cache_feeds_ram', 4, 1, [4, 8, 16, 32, 64, 128]),
-  feedDisk('poster_cache_feeds_disk', 32, 32, [32, 64, 128]),
+  feedDisk('poster_cache_feeds_disk', 32, 32, [0, 8, 16, 32, 64, 128]),
   watchRam('poster_cache_watch_next_ram', 4, 1, [4, 8, 16, 32, 64, 128]),
-  watchDisk('poster_cache_watch_next_disk', 32, 32, [32, 64, 128]),
+  watchDisk('poster_cache_watch_next_disk', 32, 32, [0, 8, 16, 32, 64, 128]),
+  artworkDisk('memory_limit_artwork_disk', 32, 32, [0, 4, 8, 16, 32, 64]),
   icons('memory_limit_icons', 2, 1, [1, 2, 4, 8]),
   banners('memory_limit_banners', 6, 2, [2, 4, 6, 8, 16]),
   decodedApps('memory_limit_decoded_apps', 20, 8, [8, 16, 20, 32]),
   decodedPosters('memory_limit_decoded_posters', 30, 8, [8, 16, 30, 48, 64]),
-  preload('memory_limit_preload', 32, 16, [16, 32]);
+  preload('memory_limit_preload', 32, 16, [0, 4, 8, 16, 32]);
+
+  bool get isDisk => this == feedDisk || this == watchDisk || this == artworkDisk;
 
   const MemoryLimit(this.key, this.normal, this.economy, this.choices);
   final String key;
@@ -531,7 +534,7 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
   }
 
   int memoryLimit(MemoryLimit limit) =>
-      memorySaverEnabled ? limit.economy : _savedLimit(limit);
+      memorySaverEnabled && !limit.isDisk ? limit.economy : _savedLimit(limit);
 
   bool get clearCachesOnBackground =>
       memorySaverEnabled || _sharedPreferences.get(_clearOnBackgroundKey) == true;
@@ -567,7 +570,7 @@ class SettingsService extends ChangeNotifier with ServiceLifecycle {
   }) => setMemoryLimit(disk ? section.disk : section.ram, value);
 
   Future<void> setMemoryLimit(MemoryLimit limit, int value) async {
-    if (memorySaverEnabled) return;
+    if (memorySaverEnabled && !limit.isDisk) return;
     if (!limit.choices.contains(value)) throw ArgumentError.value(value, limit.key);
     if (value == _savedLimit(limit)) return;
     if (!await _sharedPreferences.setInt(limit.key, value)) throw StateError('Unable to save memory limit');

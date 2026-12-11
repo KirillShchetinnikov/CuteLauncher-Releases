@@ -1688,10 +1688,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryFeatures => 'Özelliğe göre bellek (önbellekler)';
 
   @override
-  String get memoryAppIcons => 'Uygulama simgeleri';
+  String get memoryAppIcons => 'Uygulama simgeleri (RAM)';
 
   @override
-  String get memoryAppBanners => 'Uygulama banner\'ları';
+  String get memoryAppBanners => 'Uygulama banner\'ları (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'Posterleri İzlemeye Devam Edin';
@@ -6805,8 +6805,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deletionGroup => 'Silme';
 
   @override
+  String get memoryOff => 'Kapalı';
+
+  @override
+  String get memoryArtworkDisk => 'Diskteki simgeler ve afişler';
+
+  @override
+  String get memoryDiskCaches => 'Disk önbellekleri';
+
+  @override
+  String get memoryClearOne => 'Temizle';
+
+  @override
+  String get memoryCacheHelp => 'Önbellekler nasıl çalışır?';
+
+  @override
+  String get memoryCacheExplanation =>
+      'RAM’deki görüntüler daha hızlı açılır. Yüksek sınırlar daha fazla RAM kullanabilir. Kodu çözülen görüntüler gösterime hazırdır.\n\nDiskteki kopyalar yeniden başlatıldığında korunur. Depolama yavaşsa önbelleği kapatmayı deneyin. Kopyalar silinir ve kapakları yeniden indirmek veri kullanımını artırabilir. Özel afişler korunur.\n\nÖn yükleme yakındaki kartları hazırlar. Kaydırma takılırsa kart sayısını azaltın veya ön yüklemeyi kapatın.';
+
+  @override
   String get memoryLimitsLocked =>
-      'Bellek tasarrufu açık. Sınırları değiştirmek için kapatın.';
+      'Bellek tasarrufu RAM ve ön yüklemeyi sınırlar. Disk sınırları değiştirilebilir.';
 
   @override
   String get memoryOccupied => 'Kullanılan bellek';
@@ -6831,7 +6850,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryResetLimits => 'Varsayılan bellek sınırlarını geri yükle';
 
   @override
-  String get memoryClearDisk => 'Diskteki poster önbelleğini temizle';
+  String get memoryClearDisk => 'Diskteki tüm görüntü önbelleklerini temizle';
 
   @override
   String get memoryFreed => 'Boşaltılan alan';
@@ -6959,10 +6978,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get groupFeedPosters => 'Akış posterleri';
 
   @override
-  String get groupAppImages => 'Uygulama görselleri';
+  String get groupAppImages => 'Uygulama kutucukları';
 
   @override
-  String get groupDecodedImages => 'Kodu çözülmüş görseller';
+  String get groupDecodedImages => 'Kodu çözülmüş görseller (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'Manzara ve mevsimler';

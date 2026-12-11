@@ -1710,10 +1710,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryFeatures => 'Mémoire par fonctionnalité (caches)';
 
   @override
-  String get memoryAppIcons => 'Icônes d\'application';
+  String get memoryAppIcons => 'Icônes d\'application (RAM)';
 
   @override
-  String get memoryAppBanners => 'Bannières d\'applications';
+  String get memoryAppBanners => 'Bannières d\'applications (RAM)';
 
   @override
   String get memoryWatchNextPosters => 'Continuer à regarder les affiches';
@@ -6901,8 +6901,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deletionGroup => 'Suppression';
 
   @override
+  String get memoryOff => 'Désactivé';
+
+  @override
+  String get memoryArtworkDisk => 'Icônes et bannières sur disque';
+
+  @override
+  String get memoryDiskCaches => 'Caches sur disque';
+
+  @override
+  String get memoryClearOne => 'Vider';
+
+  @override
+  String get memoryCacheHelp => 'Fonctionnement des caches';
+
+  @override
+  String get memoryCacheExplanation =>
+      'Les images en RAM sont plus rapides à afficher. Une limite élevée peut utiliser plus de RAM. Les images décodées sont prêtes à afficher.\n\nLes copies sur disque survivent au redémarrage. Si le stockage est lent, essayez de désactiver le cache. Les copies seront supprimées et le rechargement des affiches peut consommer plus de données. Vos bannières sont conservées.\n\nLe préchargement prépare les fiches voisines. Si le défilement saccade, réduisez leur nombre ou désactivez le préchargement.';
+
+  @override
   String get memoryLimitsLocked =>
-      'L’économie de mémoire est activée. Désactivez-la pour modifier les limites.';
+      'Le mode économie limite la RAM et le préchargement. Les limites du disque restent modifiables.';
 
   @override
   String get memoryOccupied => 'Mémoire utilisée';
@@ -6928,7 +6947,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryResetLimits => 'Rétablir les limites par défaut';
 
   @override
-  String get memoryClearDisk => 'Vider le cache disque des affiches';
+  String get memoryClearDisk => 'Vider tous les caches d’images sur disque';
 
   @override
   String get memoryFreed => 'Espace libéré';
@@ -6945,7 +6964,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryClearRam => 'Vider les caches RAM';
 
   @override
-  String get posterCacheRam => 'Cache des affiches en mémoire';
+  String get posterCacheRam => 'Cache des affiches en mémoire (RAM)';
 
   @override
   String get posterCacheDisk => 'Cache des affiches sur disque';
@@ -7059,10 +7078,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get groupFeedPosters => 'Affiches des flux';
 
   @override
-  String get groupAppImages => 'Images des applications';
+  String get groupAppImages => 'Tuiles des applications';
 
   @override
-  String get groupDecodedImages => 'Images décodées';
+  String get groupDecodedImages => 'Images décodées (RAM)';
 
   @override
   String get groupLandscapeSeasons => 'Paysage et saisons';

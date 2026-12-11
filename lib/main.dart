@@ -269,7 +269,8 @@ Future<void> _runLauncher({bool remotePanel = false, bool recentApps = false, bo
             lazy: false),
         ChangeNotifierProvider(create: (context) => localBackups = AutomaticBackupService(
             context.read<BackupService>(), context.read<SettingsService>(), sharedPreferences)),
-        ChangeNotifierProvider(create: (context) => MemoryResources(settings: context.read<SettingsService>(), secondaryEngine: remotePanel, posterDisks: disks), lazy: remotePanel),
+        ChangeNotifierProvider(create: (context) => MemoryResources(settings: context.read<SettingsService>(), secondaryEngine: remotePanel, posterDisks: disks,
+            artworkCache: remotePanel ? null : FLauncherChannel.artworkCache), lazy: remotePanel),
         ChangeNotifierProvider(create: (context) => AppsService(fLauncherChannel, launcherDatabase(),
           settingsService: context.read<SettingsService>(), ownPackageName: ownPackageName, memoryResources: context.read<MemoryResources>(),
           catalogCache: remotePanel ? null : AppCatalogCache(), work: work, fastInitialCatalog: !remotePanel,
