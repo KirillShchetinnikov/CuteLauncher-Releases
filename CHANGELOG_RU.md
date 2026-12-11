@@ -2,7 +2,7 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [О лаунчере](README.md)
 
-## v1.9.5 — 2026-12-11
+## v1.9.6 — 2026-12-11
 
 ### Интерфейс
 
