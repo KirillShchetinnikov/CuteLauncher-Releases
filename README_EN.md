@@ -162,6 +162,5 @@ the top of each page.
 
 CuteLauncher developer — [Kirill Shchetinnikov](https://github.com/KirillShchetinnikov).
 
-CuteLauncher is distributed under
-[GNU GPLv3](LICENSE). See [project origins and licenses](docs/README_EN.md#происхождение-и-лицензии)
-for the original projects, authors, and licenses covering libraries and assets.
+Versions up to and including 1.9.6 are distributed under [GNU GPLv3](LICENSE).
+See [third-party components and licenses](docs/THIRD_PARTY_EN.md).

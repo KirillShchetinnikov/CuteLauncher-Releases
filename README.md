@@ -163,6 +163,5 @@ APK и снимки исходников до версии 1.9.6 включит�
 
 Автор CuteLauncher — [Kirill Shchetinnikov](https://github.com/KirillShchetinnikov).
 
-CuteLauncher распространяется
-по [GNU GPLv3](LICENSE). Сведения об исходных проектах, авторах и лицензиях
-библиотек и ресурсов — в [разделе о происхождении](docs/README.md#происхождение-и-лицензии).
+Версии до 1.9.6 включительно распространяются по [GNU GPLv3](LICENSE).
+[Сторонние компоненты и лицензии](docs/THIRD_PARTY_RU.md).
