@@ -153,7 +153,7 @@ See the [reporting instructions](docs/USER_GUIDE_EN.md#reporting-an-issue) for d
   additional-feature requirements and firmware-specific behavior.
 - [Documentation](docs/README_EN.md): guide navigation, attribution, and licenses.
 
-Public source code and APKs are available in
+APKs and source snapshots up to version 1.9.6 are available in
 [KirillShchetinnikov/CuteLauncher-Releases](https://github.com/KirillShchetinnikov/CuteLauncher-Releases).
 Documentation is available in Russian and English. Language links appear at
 the top of each page.
@@ -162,6 +162,6 @@ the top of each page.
 
 CuteLauncher developer — [Kirill Shchetinnikov](https://github.com/KirillShchetinnikov).
 
-CuteLauncher is based on LTvLauncher/FLauncher and distributed under
+CuteLauncher is distributed under
 [GNU GPLv3](LICENSE). See [project origins and licenses](docs/README_EN.md#происхождение-и-лицензии)
 for the original projects, authors, and licenses covering libraries and assets.

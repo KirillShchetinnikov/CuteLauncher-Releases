@@ -4,20 +4,20 @@
     {
       "ru": "docs/THIRD_PARTY_RU.md",
       "en": "docs/THIRD_PARTY_EN.md",
-      "ruSha256": "b0699d737dfbffe13719960e056852f3e327ea6947d273c4f015e683d3df611b",
-      "enSha256": "d92aab75b930bd92ceeb430a8e561d5385afac38591d08dcecd143eea2eed145"
+      "ruSha256": "e82102e3ababae6dac04df9580570cb8468b4a5a7df1cddeebf542600b319ebf",
+      "enSha256": "51d0e24cde204d94b824dfb6d5243483052b75c8b4bd499bd93cfeacaf56d9d1"
     },
     {
       "ru": "README.md",
       "en": "README_EN.md",
-      "ruSha256": "f8efa2385e4c3fc48607637c47021b350ca45f18876367ed0f7d9a1169ab71c5",
-      "enSha256": "8162e1dc7389789e9a6a7acc5db390afef2bf25188158aeaa089b7966a8583ea"
+      "ruSha256": "87651c2dd14aaa94a6ee2ef60db66054a0bb71e19e80b8e5c74491b12ec67269",
+      "enSha256": "3dc28fa774c43802b434c5c6a9facf2503aa573a5b96c122a8d8d846997de7e9"
     },
     {
       "ru": "docs/README.md",
       "en": "docs/README_EN.md",
-      "ruSha256": "aca0e4cdc67cb9051b21a1a47970a09f0b8ad2ecb1afe76fc444e91408c2a496",
-      "enSha256": "ab8603b74c464d00d55f2a33ffa5716c9d134c9296407b0d9ca915ac8b2803e2"
+      "ruSha256": "c6caa8ce7ca2210a420ead28312bd63c516e9abd613766cc4c8c4ca9a732aa86",
+      "enSha256": "8e98a773adc24a7ffe5beff8b63498aebb6803b47ba7521a80980157722801cf"
     },
     {
       "ru": "docs/USER_GUIDE_RU.md",

@@ -46,10 +46,7 @@ Describe the steps and expected/actual results. See the
 ## Origins and licenses
 
 CuteLauncher is developed by [Kirill Shchetinnikov](https://github.com/KirillShchetinnikov).
-Source code and APKs are available in [CuteLauncher-Releases](https://github.com/KirillShchetinnikov/CuteLauncher-Releases).
-CuteLauncher is a fork of [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher),
-based on [FLauncher](https://gitlab.com/flauncher/flauncher) by Étienne Fesser
-and [osrosal's fork](https://github.com/osrosal/flauncher).
+APKs and source snapshots up to version 1.9.6 are available in [CuteLauncher-Releases](https://github.com/KirillShchetinnikov/CuteLauncher-Releases).
 
 [GNU GPLv3](../LICENSE), original GPLv3-or-later headers, and author notices are
 preserved. Distributed modified builds require complete corresponding source,

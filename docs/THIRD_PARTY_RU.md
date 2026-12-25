@@ -6,7 +6,7 @@ CuteLauncher использует перечисленные ниже проек
 
 ## Происхождение и платформа
 
-- [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher), [FLauncher](https://gitlab.com/flauncher/flauncher) — Étienne Fesser, [osrosal](https://github.com/osrosal/flauncher): [GNU GPLv3](../LICENSE).
+- Авторы исходных компонентов — Étienne Fesser, Oscar Rojas, LeanBitLab. [GNU GPLv3](../LICENSE).
 - [Flutter / Dart](https://github.com/flutter/flutter): Flutter / Dart authors; BSD-style licenses and third-party notices in Flutter NOTICES.
 - [dadb](https://github.com/mobile-dev-inc/dadb) — mobile.dev inc.: [Apache 2.0](DADB_LICENSE.txt).
 - [apksig](https://android.googlesource.com/platform/tools/apksig/) — Android Open Source Project, проверка подписи APK: [Apache 2.0](../assets/licenses/android_runtime.txt).

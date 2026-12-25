@@ -154,7 +154,7 @@ Android может потребовать разрешение установк�
   требования дополнительных функций и особенности прошивок.
 - [Документация](docs/README.md) — навигация по руководству, авторство и лицензии.
 
-Открытый код и APK находятся в
+APK и снимки исходников до версии 1.9.6 включительно доступны в
 [KirillShchetinnikov/CuteLauncher-Releases](https://github.com/KirillShchetinnikov/CuteLauncher-Releases).
 Документация доступна на русском и английском; ссылки переключения находятся
 в начале каждой страницы.
@@ -163,6 +163,6 @@ Android может потребовать разрешение установк�
 
 Автор CuteLauncher — [Kirill Shchetinnikov](https://github.com/KirillShchetinnikov).
 
-CuteLauncher развивается на основе LTvLauncher/FLauncher и распространяется
+CuteLauncher распространяется
 по [GNU GPLv3](LICENSE). Сведения об исходных проектах, авторах и лицензиях
 библиотек и ресурсов — в [разделе о происхождении](docs/README.md#происхождение-и-лицензии).

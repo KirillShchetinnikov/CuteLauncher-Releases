@@ -46,10 +46,7 @@ APK доступны в [последнем релизе](https://github.com/Kir
 ## Происхождение и лицензии
 
 Автор CuteLauncher — [Kirill Shchetinnikov](https://github.com/KirillShchetinnikov).
-Исходники и APK — [CuteLauncher-Releases](https://github.com/KirillShchetinnikov/CuteLauncher-Releases).
-CuteLauncher создан как форк [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher),
-основанный на [FLauncher](https://gitlab.com/flauncher/flauncher) авторства Étienne Fesser
-и [форке osrosal](https://github.com/osrosal/flauncher).
+APK и снимки исходников до версии 1.9.6 включительно доступны в [CuteLauncher-Releases](https://github.com/KirillShchetinnikov/CuteLauncher-Releases).
 
 Сохраняются [GNU GPLv3](../LICENSE), исходные заголовки GPLv3 или более поздней
 версии и уведомления авторов. Для распространяемых изменённых сборок необходим
