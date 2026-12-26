@@ -2,6 +2,13 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.0-test.2 — 2026-12-26
+
+- **Wallpapers from a folder.** When you return from an app, a photo or video frame stays on screen. A gradient replaces the black background while the folder loads for the first time.
+- **Home screen tiles.** Fixed a jump in the grid when opening settings and returning without making changes.
+- **Ru-Tubych subscriptions and other app feeds.** If an app temporarily returns no cards or a read fails, the launcher retries automatically. You no longer need to select the feed again.
+- **Blurred photo edges.** Restored “Over blurred copy” under Home screen → Background → Wallpaper display → Placement. Narrow photos appear in full, with blurred edges filling the space on either side. Blur is disabled for videos and in memory saver mode.
+
 ## v2.0.0-test.1 — 2026-12-25
 
 ### Moving to Java
