@@ -2,6 +2,56 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.0-test.1 — 2026-12-25
+
+### Moving to Java
+
+- Rewrote the launcher in Java. When upgrading from 1.9.6, CuteLauncher migrates your settings, sections and app layout.
+- Before migration, CuteLauncher saves a settings backup and tries to copy it to Downloads. If Downloads is unavailable, the backup stays in private app storage. If the launcher cannot save the backup, migration continues and you can export your settings manually.
+
+### Appearance and navigation
+
+- Choose Outline, Groups or Fill for settings and widget menus. Group headers can have a line, an icon or a background.
+- Fresh installs use the Groups style, headers with a background, Onest font, a light blue accent and round buttons. On upgrade, the launcher applies the new defaults only to unset options and those still using the previous defaults.
+- Choose the shape of top bar buttons and adjust icon transparency separately. The Quick Settings panel can have its own appearance. Turn off the option to mirror the top bar to customize it independently.
+- On fresh installs, the clock and date appear on the wallpaper by default, with weather on the top bar.
+- Moved app details into the card header and grouped actions. Extra dialogs open beside the settings panel.
+- Returning from a submenu restores the scroll position and selected row. After scrolling, you can resume navigation from a visible row.
+- Removed blur from tiles, the top bar and wallpaper edges.
+- Wallpaper, the top bar and the first tiles appear earlier at startup and when returning Home. Directional input before the grid appears is applied after loading.
+- Pressing Home again preserves the animation. Wallpaper, widgets and notification icons continue to update while settings are open.
+
+### Sections and apps
+
+- Choose which apps appear in any section, including All Apps. Hold OK on a tile and choose App sections to add it to several sections at once or remove it from Home.
+- Bulk selection in the section editor lets you select all apps, clear the selection, select TV or non-TV apps, or invert the selection.
+- Use Move to section to move a tile. Choose Add to Category to keep it in the original section as well.
+- You can delete Favorites, TV Apps and Non-TV Apps. The All Apps section is protected from deletion.
+- The Applications settings page now has separate tabs for user and system apps.
+- Enable automatic addition of new apps separately for each section. By default, new apps go only to All Apps. Select multiple sections, including hidden ones, or disable it everywhere.
+- The cross in the recent apps panel force-stops the selected app. Close all stops every app with a cross. Protected system apps and the default launcher stay open. The panel requires ADB and Accessibility access.
+
+### Quick settings and remote
+
+- Open launcher settings over the current app from Quick Settings. The panel stays visible when opening settings or a widget.
+- Updated the remote button assignment dialog and action list. The chosen command remains visible when focus moves elsewhere.
+- When setting the home app via ADB, if the owner of saved networks is unknown, the launcher warns about possible Wi-Fi loss and asks for confirmation.
+
+### Night mode and sleep timer
+
+- Added extra dimming to the night mode schedule. Set a separate start time, end time and dimming level.
+- The night filter covers recent apps, the sleep timer, the volume indicator and the power confirmation. Quick Settings background dimming has its own control.
+- Fixed recovery of the timer indicator after Android refused to display the window and restoration of TCL night mode on first launch.
+
+### Wallpaper and widgets
+
+- Online wallpaper downloads start when you select a source in settings. Fixed initial downloads and subsequent changes of Wallhaven holiday wallpapers.
+- The holiday wallpaper frame is preserved when returning Home. The launcher loads only enabled decorations.
+- The launcher retries failed online artwork downloads.
+- Fixed the VPN client name disappearing when the top bar refreshed.
+- Added a Bluetooth permission prompt to the remote battery menu.
+- The System widget retains focus and scroll position when readings update.
+
 ## v1.9.6 — 2026-12-11
 
 ### Interface
