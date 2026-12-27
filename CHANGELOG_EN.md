@@ -2,6 +2,34 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.0-test.5 — 2026-12-27
+
+- **Settings search.** Find a setting by name and jump to it. Press Back to return to the results.
+- **Tile appearance.** Open an app’s menu to choose how its image fits the tile and pick an icon from a set or restore the default icon.
+- **App list.** Search all tabs by app name or package name. Apps with the same name show their versions and packages. Long package names scroll when selected.
+- **TCL night profiles.** Schedule sound and picture modes on compatible TVs. Your previous settings return in the morning. Sound profiles require local ADB.
+- **Background monitoring.** Enable CPU and RAM monitoring in the System widget settings to collect data in other apps while the screen is on. Restarting the launcher clears the history.
+- **System widget.** Readings and hourly charts now appear in two columns. TV uptime is shown in days, hours and minutes.
+- **Restore points.** Choose a local restore point in Settings and confirm the rollback. You can undo it even with a one-backup limit.
+- **Launcher recovery.** The recovery screen now includes a grid of TV apps and asks you to confirm the launcher for the Home button.
+- **Error reports.** Find this option directly in Launcher settings. One button now stops extended recording and creates the report.
+- **Update checks.** The first launch of this version enables daily checks and update notifications. You can turn them off afterwards.
+- **ADB sessions.** The first launch enables persistent sessions for background commands and manual actions. You can disable them in ADB settings.
+- **Notifications.** Cards are grouped by day and show their source. The header stays visible. You can open the app when a notification has no action. Filter changes apply before a pop-up appears.
+- **Settings and file browser.** Updated lists, dialogs, wizards and date and weather editors. The file browser shows the folder path. Arrows mark rows you can move.
+- **On-screen keyboard.** The settings panel keeps its height, with wallpaper and tiles visible beside the keyboard. Fixed reopening Gboard TV after pressing Back.
+- **Home button and ADB.** Added connection and service status, updated the confirmation dialog and restored the expandable command list.
+- **Button remapper.** Changing an assignment cancels a press in progress and any pending screenshot. Holding an intercepted Home button opens the launcher once.
+- **Player.** Focus stays on the selected command when artwork appears. A message tells you if the player rejects Play or Pause.
+- **Weather.** Fixed daily ranges in the city’s local time, Fahrenheit rounding and updates after clock changes. Breezy keeps the last valid forecast when incoming data is invalid.
+- **Wallpaper.** If applying a file fails, the previous wallpaper and settings return. Importing a still background replaces local video. Sync preserves local videos and unchanged images.
+- **Backups.** Banners up to 64 megapixels are now included. Existing backups are kept if saving the new limit fails.
+- **Sync.** Fixed delayed updates and preservation of local groups. If enabling sync fails, you can retry in the same wizard.
+- **Sections and APK replacement.** Tile order is preserved across multiple replacements and removal of nearby apps. Removing an app frees its feed slots.
+- **Autostart.** After switching networks, the launcher waits for internet access on the new connection. Fixed startup after boot when the home screen is already open.
+- **Sleep timer.** If the new time cannot be saved, the previous timer stays active.
+- **Calendar and KVN.** The open calendar updates today’s date at midnight. The KVN menu reflects connection changes made outside the launcher.
+
 ## v2.0.0-test.4 — 2026-12-27
 
 - **Refreshing feeds.** Focus the first card and press ← to reload just that feed from Android TV. Use → in a right-to-left interface. To fetch new videos from the service, refresh them in the app itself.
