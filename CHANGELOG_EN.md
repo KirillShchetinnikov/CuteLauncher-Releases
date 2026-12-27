@@ -2,6 +2,36 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.0-test.4 — 2026-12-27
+
+- **Refreshing feeds.** Focus the first card and press ← to reload just that feed from Android TV. Use → in a right-to-left interface. To fetch new videos from the service, refresh them in the app itself.
+- **Remote action order.** Select an action or pause in the assignment editor and press ◀ or ▶. Move the step with ▲ and ▼, press OK and save the assignment.
+- **Long pauses.** Choose “Manual” in the duration list and enter 1 to 360 minutes.
+- **Sleep on TCL.** On compatible TVs with local ADB configured, “Sleep (without confirmation)” now switches the TV from Audio Only to standby. Allow time for the system countdown by adding a pause after “Turn off TCL screen”.
+- **Continue Watching.** When cover art is unavailable, the card shows a movie icon on a background tinted with your accent color.
+- **Feed cards.** Fixed rounded corners on placeholders and progress bars.
+- **Long labels.** Text on the focused card scrolls even when system animations are disabled.
+- **Card spacing.** With custom styling, adjust horizontal spacing in 1 dp steps for app feeds and Continue Watching.
+- **First section position.** With free scrolling, set the offset from 0 to 90% in 1% steps.
+- **System.** Added the current screen resolution and refresh rate.
+- **Weather on the top bar.** Increased the maximum widget width to 420 dp. Fixed the width calculation when the temperature replaces a dash.
+- **Precipitation alert.** The alert now appears alongside the temperature and can wrap to the next line.
+- **Folder wallpapers.** At startup, the launcher shows a saved thumbnail of the last photo or video frame while reading the folder. A read error stays visible until the next attempt on the home screen.
+- **Wallpaper refresh.** You can leave the page and change other settings while online wallpapers, including New Year wallpapers, download. Progress and error details appear below “Refresh wallpapers”.
+- **Download time limits.** Manual refresh now waits up to 20 seconds for images and 90 seconds for Aerial Views videos. If the download fails, the current wallpaper stays in place. A late response cannot replace a background you have since selected.
+- **Standard diagnostic report.** You can now create a report after a failure even if the launcher has restarted. It includes recent actions, errors and crashes, along with details about apps, sections, widgets and remote button assignments.
+- **Extended diagnostics.** Added memory measurements and available system messages from the recording period. The ZIP includes a summary and separate logs for actions, errors and crashes.
+- **Saving reports.** Choose a destination folder under Diagnostics → Reports and recording. This also applies to recordings made with the remote.
+
+## v2.0.0-test.3 — 2026-12-26
+
+- **Wallpaper refresh.** Fixed a delay when changing settings after pressing “Refresh wallpapers”. You can leave the page and change other settings while online wallpapers, including New Year wallpapers, download. Progress and error details appear below the button.
+- **Download time limits.** Manual refresh now waits up to 20 seconds for images and 90 seconds for Aerial Views videos. If the download fails, the current wallpaper stays in place. A late response cannot replace a background you have since selected.
+- **Folder wallpapers.** An error reading a photo or video stays visible until the next attempt on the home screen.
+- **Standard diagnostic report.** You can now create a report after a failure even if the launcher has restarted. It includes recent actions, errors and crashes, along with details about apps, sections, widgets and remote button assignments.
+- **Extended diagnostics.** Added memory measurements and available system messages from the recording period. The ZIP includes a summary and separate logs for actions, errors and crashes.
+- **Saving reports.** Choose a destination folder under Diagnostics → Reports and recording. This also applies to recordings made with the remote.
+
 ## v2.0.0-test.2 — 2026-12-26
 
 - **Wallpapers from a folder.** When you return from an app, a photo or video frame stays on screen. A gradient replaces the black background while the folder loads for the first time.
