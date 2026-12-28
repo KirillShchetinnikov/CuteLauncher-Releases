@@ -2,6 +2,17 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.0-test.6 — 2026-12-28
+
+- **Live TV.** On TVs with a compatible built-in tuner, a TV option now appears at the end of the input list. The system app selects the channel. On some devices, it returns to the last input.
+- **Cover size.** In the feed and Continue Watching settings, choose a shared limit of 4, 8, 16 or 32 MiB per file. The default is 8 MiB. Memory saver temporarily reduces the 16 and 32 MiB limits to 8 MiB.
+- **Cover downloads.** When an online cover exceeds the limit, the launcher tries to load a thumbnail and skips further requests for the oversized cover for 15 minutes.
+- **Top bar.** The minimum height is now 32 dp. Buttons scale with the text and icons stay centered. The bar grows taller when widgets need more space.
+- **Feed scrolling.** Fixed cards extending into the side margins when scrolling in either direction.
+- **Back and Home.** Smooth scrolling and speed settings now apply when returning to the start of a row, going back to the previous section or pressing Home again.
+- **Cover cache.** Fixed a cache cleanup error that could interrupt cover downloads.
+- **Error reports.** Both standard and extended reports now include feed and top bar dimensions and margins, smooth scrolling settings and the active cover size limit.
+
 ## v2.0.0-test.5 — 2026-12-27
 
 - **Settings search.** Find a setting by name and jump to it. Press Back to return to the results.
