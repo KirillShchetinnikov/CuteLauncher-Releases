@@ -2,6 +2,134 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.0 — 2026-12-29
+
+### Moving to Java
+
+- Rewrote the launcher in Java. When upgrading from 1.9.6, CuteLauncher migrates your settings, sections and app layout.
+- Before migration, CuteLauncher saves a settings backup and tries to copy it to Downloads. If Downloads is unavailable, the backup stays in private app storage. If the launcher cannot save the backup, migration continues and you can export your settings manually.
+- **Restore points.** Choose a local restore point in Settings and confirm the rollback. You can undo it even with a one-backup limit.
+- **Launcher recovery.** The recovery screen now includes a grid of TV apps and asks you to confirm the launcher for the Home button.
+- **Update checks.** The first launch of this version enables daily checks and update notifications. You can turn them off afterwards.
+- **ADB sessions.** The first launch enables persistent sessions for background commands and manual actions. You can disable them in ADB settings.
+
+### Settings and appearance
+
+- **Settings search.** Find a setting by name and jump to it. Press Back to return to the results.
+- Choose Outline, Groups or Fill for settings and widget menus. Group headers can have a line, an icon or a background.
+- Fresh installs use the Groups style, headers with a background, Onest font, a light blue accent and round buttons. On upgrade, the launcher applies the new defaults only to unset options and those still using the previous defaults.
+- Choose the shape of top bar buttons and adjust icon transparency separately. The Quick Settings panel can have its own appearance. Turn off the option to mirror the top bar to customize it independently.
+- On fresh installs, the clock and date appear on the wallpaper by default, with weather on the top bar.
+- **Settings and file browser.** Updated lists, dialogs, wizards and date and weather editors. The file browser shows the folder path. Arrows mark rows you can move.
+- **On-screen keyboard.** The settings panel keeps its height, with wallpaper and tiles visible beside the keyboard. Fixed reopening Gboard TV after pressing Back.
+- Returning from a submenu restores the scroll position and selected row. After scrolling, you can resume navigation from a visible row.
+- **Top bar.** The minimum height is now 32 dp. Buttons scale with the text and icons stay centered. The bar grows taller when widgets need more space.
+- Removed blur from tiles and the top bar.
+- **Tile appearance.** Open an app’s menu to choose how its image fits the tile and pick an icon from a set or restore the default icon.
+- **Notifications.** Cards are grouped by day and show their source. The header stays visible. You can open the app when a notification has no action. Filter changes apply before a pop-up appears.
+
+### Sections and apps
+
+- Choose which apps appear in any section, including All Apps. Hold OK on a tile and choose App sections to add it to several sections at once or remove it from Home.
+- Bulk selection in the section editor lets you select all apps, clear the selection, select TV or non-TV apps, or invert the selection.
+- Use Move to section to move a tile. Choose Add to Category to keep it in the original section as well.
+- You can delete Favorites, TV Apps and Non-TV Apps. The All Apps section is protected from deletion.
+- The Applications settings page now has separate tabs for user and system apps.
+- Enable automatic addition of new apps separately for each section. By default, new apps go only to All Apps. Select multiple sections, including hidden ones, or disable it everywhere.
+- **App list.** Search all tabs by app name or package name. Apps with the same name show their versions and packages. Long package names scroll when selected.
+- Moved app details into the card header and grouped actions. Extra dialogs open beside the settings panel.
+- **Sections and APK replacement.** Tile order is preserved across multiple replacements and removal of nearby apps. Removing an app frees its feed slots.
+- The cross in the recent apps panel force-stops the selected app. Close all stops every app with a cross. Protected system apps and the default launcher stay open. The panel requires ADB and Accessibility access.
+- **Live TV.** On TVs with a compatible built-in tuner, a TV option now appears at the end of the input list. The system app selects the channel. On some devices, it returns to the last input.
+
+### Home screen and feeds
+
+- Wallpaper, the top bar and the first tiles appear earlier at startup and when returning Home. Directional input before the grid appears is applied after loading.
+- Pressing Home again preserves the animation. Wallpaper, widgets and notification icons continue to update while settings are open.
+- **Home screen tiles.** Fixed a jump in the grid when opening settings and returning without making changes.
+- **First section position.** With free scrolling, set the offset from 0 to 90% in 1% steps.
+- **Refreshing feeds.** Focus the first card and press Left to reload just that feed from Android TV. Use Right in a right-to-left interface. To fetch new videos from the service, refresh them in the app itself.
+- **Ru-Tubych subscriptions and other app feeds.** If an app temporarily returns no cards or a read fails, the launcher retries automatically. You no longer need to select the feed again.
+- **Card spacing.** With custom styling, adjust horizontal spacing in 1 dp steps for app feeds and Continue Watching.
+- **Feed scrolling.** Fixed cards extending into the side margins when scrolling in either direction.
+- **Back and Home.** Smooth scrolling and speed settings now apply when returning to the start of a row, going back to the previous section or pressing Home again.
+- **Feed cards.** Fixed rounded corners on placeholders and progress bars.
+- **Long labels.** Text on the focused card scrolls even when system animations are disabled.
+- **Continue Watching.** When cover art is unavailable, the card shows a movie icon on a background tinted with your accent color.
+- **Cover size.** In the feed and Continue Watching settings, choose a shared limit of 4, 8, 16 or 32 MiB per file. The default is 8 MiB. Memory saver temporarily reduces the 16 and 32 MiB limits to 8 MiB.
+- **Cover downloads.** When an online cover exceeds the limit, the launcher tries to load a thumbnail and skips further requests for the oversized cover for 15 minutes.
+- **Cover cache.** Fixed a cache cleanup error that could interrupt cover downloads.
+- The launcher retries failed online artwork downloads.
+- **Player.** Focus stays on the selected command when artwork appears. A message tells you if the player rejects Play or Pause.
+- **Home screen.** Reduced the work needed to draw precipitation, the clock and the top bar.
+
+### Remote, quick settings and ADB
+
+- Open launcher settings over the current app from Quick Settings. The panel stays visible when opening settings or a widget.
+- Updated the remote button assignment dialog and action list. The chosen command remains visible when focus moves elsewhere.
+- **Remote action order.** Select an action or pause in the assignment editor and press Left or Right. Move the step with Up and Down, press OK and save the assignment.
+- **Long pauses.** Choose “Manual” in the duration list and enter 1 to 360 minutes.
+- **Original button code.** The remapper can send the original key code over ADB. If you assign an action only to a long press, a short press sends the original key code. Without ADB, the short press has no effect.
+- **Button remapper.** Changing an assignment cancels a press in progress and any pending screenshot. Holding an intercepted Home button opens the launcher once.
+- **Home button and ADB.** Added connection and service status, updated the confirmation dialog and restored the expandable command list.
+- When setting the home app via ADB, if the owner of saved networks is unknown, the launcher warns about possible Wi-Fi loss and asks for confirmation.
+
+### Night mode and sleep timer
+
+- Added extra dimming to the night mode schedule. Set a separate start time, end time and dimming level.
+- The night filter covers recent apps, the sleep timer, the volume indicator and the power confirmation. Quick Settings background dimming has its own control.
+- **TCL night profiles.** Schedule sound and picture modes on compatible TVs. Your previous settings return in the morning. Sound profiles require local ADB.
+- **Sleep on TCL.** On compatible TVs with local ADB configured, “Sleep (without confirmation)” now switches the TV from Audio Only to standby. Allow time for the system countdown by adding a pause after “Turn off TCL screen”.
+- Fixed recovery of the timer indicator after Android refused to display the window and restoration of TCL night mode on first launch.
+- **Sleep timer.** If the new time cannot be saved, the previous timer stays active.
+- **Waking up.** The night filter appears as soon as the TV wakes up. The launcher checks for app changes and refreshes feeds during pauses between remote button presses.
+
+### Wallpaper and holiday decorations
+
+- **New Year countdown widget.** On December 31, the top bar shows a countdown to midnight. You can turn it off under New Year decorations → Widgets and string lights.
+- **New Year celebration.** If the home screen is open, a ten-second countdown leads into fireworks and a greeting at midnight. If you were in another app or your TV was off, you’ll see a shorter greeting the first time you open the home screen on January 1. The celebration works even with decorations turned off.
+- **Celebration preview.** Select “Preview the celebration” under New Year decorations to see the celebration ahead of time. You can replay the preview.
+- **Online wallpaper.** Downloads start as soon as you select a source in settings.
+- **Holiday decorations.** Fixed the initial download and subsequent changes of holiday wallpapers from Wallhaven. The last wallpaper frame stays visible when you return to the home screen. The launcher loads only the decorations you enable.
+- **Folder wallpapers.** At startup, the launcher shows a saved thumbnail of the last photo or video frame while reading the folder. A read error stays visible until the next attempt on the home screen.
+- **Wallpapers from a folder.** When you return from an app, a photo or video frame stays on screen. A gradient replaces the black background while the folder loads for the first time.
+- **Video wallpaper.** When you open settings, the last frame of the video stays on screen.
+- **Wallpaper refresh.** You can leave the page and change other settings while online wallpapers, including New Year wallpapers, download. Progress and error details appear below “Refresh wallpapers”.
+- **Download time limits.** Manual refresh now waits up to 20 seconds for images and 90 seconds for Aerial Views videos. If the download fails, the current wallpaper stays in place. A late response cannot replace a background you have since selected.
+- **Blurred photo edges.** Choose “Over blurred copy” under Home screen → Background → Wallpaper display → Placement. The entire photo stays visible, with blurred edges filling the space on either side. Blur is disabled for videos and in memory saving mode.
+- **Wallpaper.** If applying a file fails, the previous wallpaper and settings return. Importing a still background replaces local video. Sync preserves local videos and unchanged images.
+
+### Widgets and weather
+
+- **System widget.** Readings and hourly charts now appear in two columns. TV uptime is shown in days, hours and minutes.
+- **System.** Added the current screen resolution and refresh rate.
+- **Background monitoring.** Enable CPU and RAM monitoring in the System widget settings to collect data in other apps while the screen is on. Restarting the launcher clears the history.
+- The System widget retains focus and scroll position when readings update.
+- **Weather on the top bar.** Increased the maximum widget width to 420 dp. Fixed the width calculation when the temperature replaces a dash.
+- **Precipitation alert.** The alert now appears alongside the temperature and can wrap to the next line.
+- **Weather.** Fixed daily ranges in the city’s local time, Fahrenheit rounding and updates after clock changes. Breezy keeps the last valid forecast when incoming data is invalid.
+- Fixed the VPN client name disappearing when the top bar refreshed.
+- Added a Bluetooth permission prompt to the remote battery menu.
+- **Calendar and KVN.** The open calendar updates today’s date at midnight. The KVN menu reflects connection changes made outside the launcher.
+
+### Backups and sync
+
+- **Backups.** Banners up to 64 megapixels are now included. Existing backups are kept if saving the new limit fails.
+- **Sync.** Fixed delayed updates and preservation of local groups. If enabling sync fails, you can retry in the same wizard.
+- **Autostart.** After switching networks, the launcher waits for internet access on the new connection. Fixed startup after boot when the home screen is already open.
+
+### Error reports
+
+- **Error reports.** Find this option directly in Launcher settings. One button now stops extended recording and creates the report.
+- **Standard diagnostic report.** You can now create a report after a failure even if the launcher has restarted. It includes recent actions, errors and crashes, along with details about apps, sections, widgets and remote button assignments.
+- **Extended diagnostics.** Added memory measurements and available system messages from the recording period. The ZIP includes a summary and separate logs for actions, errors and crashes.
+- **Saving reports.** Choose a destination folder under Error reports. This also applies to recordings made with the remote.
+- **Error reports.** Both standard and extended reports now include feed and top bar dimensions and margins, smooth scrolling settings and the active cover size limit.
+
+### Supporting the project
+
+- The project support dialog now offers **Cloudtips (Russia)** and **Tribute (worldwide)**. Tribute replaces YooMoney.
+
 ## v2.0.0-test.6 — 2026-12-28
 
 - **Live TV.** On TVs with a compatible built-in tuner, a TV option now appears at the end of the input list. The system app selects the channel. On some devices, it returns to the last input.
