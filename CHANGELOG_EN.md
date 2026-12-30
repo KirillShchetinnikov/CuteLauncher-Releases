@@ -2,6 +2,19 @@
 
 [Русский](CHANGELOG_RU.md) · [English](CHANGELOG_EN.md) · [About the launcher](README_EN.md)
 
+## v2.0.1 — 2026-12-30
+
+### Startup and updates
+
+- **Autostart.** When you set CuteLauncher as the home screen via ADB, it requests autostart permission on TVs that support it. If CuteLauncher cannot confirm the permission, it lets you know and remains the home screen.
+- **Updating from 2.0.0.** If CuteLauncher is already your home screen, it checks the autostart permission after the update and requests it if needed through your existing local ADB connection.
+- **Returning to the home screen.** On Android 11 and later, CuteLauncher tries to reopen the home screen if it was visible when the update was installed and CuteLauncher is the default launcher.
+- **Switching to HDMI.** If Android has yet to detect the selected input after the TV starts, CuteLauncher waits up to 15 seconds beyond the configured delay. Pressing a button on the remote or leaving the home screen cancels the wait.
+
+### Notifications
+
+- Fixed flickering app names and icons when the open notification panel refreshes.
+
 ## v2.0.0 — 2026-12-29
 
 ### Moving to Java
